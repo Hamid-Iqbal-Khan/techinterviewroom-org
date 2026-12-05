@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is Retrieval-Augmented Generation (RAG) and how do you build a… | LLMs &amp; Generative AI interview guide</title>
+<meta name="description" content="RAG answers questions by retrieving relevant passages from your own data and passing them to the LLM in the prompt, so answers are grounded in current,…" />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is Retrieval-Augmented Generation (RAG) and how do you build a… | LLMs &amp; Generative AI interview guide" />
+<meta property="og:description" content="RAG answers questions by retrieving relevant passages from your own data and passing them to the LLM in the prompt, so answers are grounded in current,…" />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is Retrieval-Augmented Generation (RAG) and how do you build a good RAG system?","description":"RAG answers questions by retrieving relevant passages from your own data and passing them to the LLM in the prompt, so answers are grounded in current,…","proficiencyLevel":"Beginner","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"What is Retrieval-Augmented Generation (RAG) and how do y…","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/">LLMs &amp; Generative AI</a></li><li aria-current="page">What is Retrieval-Augmented Generation (RAG) and how do y…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/llms-and-generative-ai/">LLMs &amp; Generative AI</a></p>
+    <h1>What is Retrieval-Augmented Generation (RAG) and how do you build a good RAG system?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 7 in LLMs &amp; Generative AI</p>
+  </header>
+  <div class="prose">
+    <p><strong>RAG</strong> answers questions by <strong>retrieving</strong> relevant passages from your own data and passing them to the LLM in the prompt, so answers are grounded in current, private information with citations, without retraining the model.</p>
+<h3 id="pipeline">Pipeline</h3><ol>
+<li><strong>Ingest</strong>: load documents (PDFs, wikis, tickets), clean them, and split into <strong>chunks</strong> (for example 300–800 tokens with some overlap, respecting headings). Store metadata (source, date, permissions).</li>
+<li><strong>Index</strong>: embed chunks and store them in a vector index (plus a keyword index for hybrid search).</li>
+<li><strong>Retrieve</strong>: embed the user question (optionally rewrite it or generate sub-queries), fetch the top-k chunks, filter by metadata and <strong>access permissions</strong>, and <strong>re-rank</strong>.</li>
+<li><strong>Generate</strong>: prompt the LLM with instructions (&quot;answer only from the context; say you don&#39;t know otherwise; cite sources&quot;) plus the retrieved chunks and the question.</li>
+<li><strong>Evaluate and monitor</strong>: retrieval quality (recall@k, MRR) and answer quality (faithfulness to context, relevance, correctness), with a test set of real questions.</li>
+</ol>
+<h3 id="common-problems-and-fixes">Common problems and fixes</h3><p>Bad chunking (answers split across chunks), retrieval misses (use hybrid search, query rewriting, better embeddings), too many irrelevant chunks (re-rankers, smaller k), stale data (incremental re-indexing), permission leaks (filter by user access at retrieval), and prompt injection inside documents (treat retrieved text as data).</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">from</span> sklearn.feature_extraction.text <span class="hljs-keyword">import</span> TfidfVectorizer
+<span class="hljs-keyword">from</span> sklearn.metrics.pairwise <span class="hljs-keyword">import</span> cosine_similarity
+
+docs = [
+    {<span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-string">&quot;hr-12&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>: <span class="hljs-string">&quot;Employees get 24 days of paid leave per year. Unused leave up to 10 days carries over.&quot;</span>},
+    {<span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-string">&quot;hr-31&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>: <span class="hljs-string">&quot;Work from home is allowed two days a week with manager approval.&quot;</span>},
+    {<span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-string">&quot;it-07&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>: <span class="hljs-string">&quot;Reset your VPN password from the self-service portal; tokens expire every 90 days.&quot;</span>},
+    {<span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-string">&quot;fin-4&quot;</span>, <span class="hljs-string">&quot;text&quot;</span>: <span class="hljs-string">&quot;Travel expenses must be submitted within 30 days with receipts attached.&quot;</span>},
+]
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">chunk</span>(<span class="hljs-params">text, size=<span class="hljs-number">12</span>, overlap=<span class="hljs-number">3</span></span>):
+    words = text.split()
+    <span class="hljs-keyword">return</span> [<span class="hljs-string">&quot; &quot;</span>.join(words[i:i + size]) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">max</span>(<span class="hljs-built_in">len</span>(words) - overlap, <span class="hljs-number">1</span>), size - overlap)]
+
+chunks = [(d[<span class="hljs-string">&quot;id&quot;</span>], c) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> docs <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> chunk(d[<span class="hljs-string">&quot;text&quot;</span>])]
+vectorizer = TfidfVectorizer().fit([c <span class="hljs-keyword">for</span> _, c <span class="hljs-keyword">in</span> chunks])   <span class="hljs-comment"># stand-in for an embedding model</span>
+index = vectorizer.transform([c <span class="hljs-keyword">for</span> _, c <span class="hljs-keyword">in</span> chunks])
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">retrieve</span>(<span class="hljs-params">question, k=<span class="hljs-number">2</span></span>):
+    scores = cosine_similarity(vectorizer.transform([question]), index)[<span class="hljs-number">0</span>]
+    best = scores.argsort()[::-<span class="hljs-number">1</span>][:k]
+    <span class="hljs-keyword">return</span> [(chunks[i][<span class="hljs-number">0</span>], chunks[i][<span class="hljs-number">1</span>], <span class="hljs-built_in">round</span>(<span class="hljs-built_in">float</span>(scores[i]), <span class="hljs-number">3</span>)) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> best <span class="hljs-keyword">if</span> scores[i] &gt; <span class="hljs-number">0</span>]
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">build_prompt</span>(<span class="hljs-params">question</span>):
+    context = <span class="hljs-string">&quot;\n&quot;</span>.join(<span class="hljs-string">f&quot;[<span class="hljs-subst">{src}</span>] <span class="hljs-subst">{text}</span>&quot;</span> <span class="hljs-keyword">for</span> src, text, _ <span class="hljs-keyword">in</span> retrieve(question))
+    <span class="hljs-keyword">return</span> (<span class="hljs-string">&quot;Answer using only the context. Cite sources like [hr-12]. If the answer is not in the context, say you don&#x27;t know.\n\n&quot;</span>
+            <span class="hljs-string">f&quot;Context:\n<span class="hljs-subst">{context}</span>\n\nQuestion: <span class="hljs-subst">{question}</span>\nAnswer:&quot;</span>)
+
+prompt = build_prompt(<span class="hljs-string">&quot;How many days of paid leave do I get?&quot;</span>)
+<span class="hljs-built_in">print</span>(prompt)
+<span class="hljs-keyword">assert</span> <span class="hljs-string">&quot;[hr-12]&quot;</span> <span class="hljs-keyword">in</span> prompt <span class="hljs-keyword">and</span> <span class="hljs-string">&quot;24 days&quot;</span> <span class="hljs-keyword">in</span> prompt
+<span class="hljs-keyword">assert</span> retrieve(<span class="hljs-string">&quot;How often do VPN tokens expire?&quot;</span>)[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>] == <span class="hljs-string">&quot;it-07&quot;</span>
+<span class="hljs-keyword">assert</span> retrieve(<span class="hljs-string">&quot;quantum chromodynamics&quot;</span>) == []              <span class="hljs-comment"># nothing relevant → the app should say &quot;I don&#x27;t know&quot;</span></code></pre></div><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-comment"># illustrative: sending the prompt to an LLM API (Anthropic Python SDK)</span>
+<span class="hljs-keyword">import</span> anthropic
+client = anthropic.Anthropic()
+reply = client.messages.create(model=<span class="hljs-string">&quot;claude-sonnet-5-5&quot;</span>, max_tokens=<span class="hljs-number">400</span>,
+                               messages=[{<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: prompt}])
+<span class="hljs-built_in">print</span>(reply.content[<span class="hljs-number">0</span>].text)</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>RAG or fine-tuning for a company knowledge assistant?</summary><div><p>RAG first: knowledge changes often, answers need citations and per-user permissions, and updating an index is cheap. Fine-tuning teaches style, format or a specialised task behaviour, not reliably new facts. Many production systems use both: RAG for knowledge, light fine-tuning (or good prompting) for tone and structure.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/"><small>← Previous</small><span>What are embeddings and how does vector search work?</span></a>
+    <a class="next" href="/ai-machine-learning/llms-and-generative-ai/prompting-vs-fine-tuning-vs-lora-how-do-you-adapt-an-llm-to-a-task/"><small>Next →</small><span>Prompting vs fine-tuning vs LoRA: how do you adapt an LLM to a task?</span></a>
+  </nav>
+  <section class="related"><h2>More in LLMs &amp; Generative AI</h2><ul class="lessons"><li><a href="/ai-machine-learning/llms-and-generative-ai/how-do-large-language-models-work-tokens-pre-training-and-next-token-pre/"><span class="li-title">How do large language models work? Tokens, pre-training, and next-token prediction.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/"><span class="li-title">What are embeddings and how does vector search work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/prompting-vs-fine-tuning-vs-lora-how-do-you-adapt-an-llm-to-a-task/"><span class="li-title">Prompting vs fine-tuning vs LoRA: how do you adapt an LLM to a task?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-an-llm-application-and-reduce-hallucinations/"><span class="li-title">How do you evaluate an LLM application and reduce hallucinations?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-are-ai-agents-and-tool-calling-how-do-you-design-them-safely/"><span class="li-title">What are AI agents and tool calling? How do you design them safely?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/how-do-you-run-llm-applications-in-production-cost-latency-scaling-and-s/"><span class="li-title">How do you run LLM applications in production? Cost, latency, scaling and safety.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

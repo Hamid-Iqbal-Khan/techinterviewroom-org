@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is data drift and concept drift, and how do you monitor models… | MLOps interview guide</title>
+<meta name="description" content="Models degrade silently because the world changes. Data (covariate) drift: the distribution of inputs changes (new user segments, a new marketing channel, a…" />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/mlops/what-is-data-drift-and-concept-drift-and-how-do-you-monitor-models-in-pr/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is data drift and concept drift, and how do you monitor models… | MLOps interview guide" />
+<meta property="og:description" content="Models degrade silently because the world changes. Data (covariate) drift: the distribution of inputs changes (new user segments, a new marketing channel, a…" />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/mlops/what-is-data-drift-and-concept-drift-and-how-do-you-monitor-models-in-pr/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is data drift and concept drift, and how do you monitor models in production?","description":"Models degrade silently because the world changes. Data (covariate) drift: the distribution of inputs changes (new user segments, a new marketing channel, a…","proficiencyLevel":"Beginner","about":"MLOps","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/mlops/what-is-data-drift-and-concept-drift-and-how-do-you-monitor-models-in-pr/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"MLOps","item":"https://techinterviewroom.org/ai-machine-learning/mlops/"},{"@type":"ListItem","position":4,"name":"What is data drift and concept drift, and how do you moni…","item":"https://techinterviewroom.org/ai-machine-learning/mlops/what-is-data-drift-and-concept-drift-and-how-do-you-monitor-models-in-pr/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/mlops/">MLOps</a></li><li aria-current="page">What is data drift and concept drift, and how do you moni…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/mlops/">MLOps</a></p>
+    <h1>What is data drift and concept drift, and how do you monitor models in production?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 5 in MLOps</p>
+  </header>
+  <div class="prose">
+    <p>Models degrade silently because the world changes.</p>
+<ul>
+<li><strong>Data (covariate) drift</strong>: the distribution of inputs changes (new user segments, a new marketing channel, a sensor recalibrated).</li>
+<li><strong>Concept drift</strong>: the relationship between inputs and the target changes (fraudsters change tactics, prices change after a policy, user behaviour after a pandemic).</li>
+<li><strong>Label / prior drift</strong>: the base rate of the target changes.</li>
+<li><strong>Upstream data issues</strong>: broken pipelines, schema changes, units changed, more nulls: the most common cause of production problems.</li>
+</ul>
+<h3 id="what-to-monitor">What to monitor</h3><ol>
+<li><strong>Service health</strong>: latency, error rate, throughput, resource usage.</li>
+<li><strong>Data quality</strong>: schema, missing values, ranges, category sets per feature.</li>
+<li><strong>Drift</strong>: compare live feature and prediction distributions with the training baseline using <strong>PSI</strong> (population stability index), Kolmogorov-Smirnov tests, Jensen-Shannon distance, or chi-square for categories.</li>
+<li><strong>Performance</strong>: once labels arrive (often delayed), compute real metrics; use proxies before that (prediction distribution, business KPIs, human review samples).</li>
+<li><strong>Business impact</strong>: the KPI the model exists to move.</li>
+</ol>
+<p>PSI rule of thumb: &lt; 0.1 stable, 0.1–0.25 moderate shift, &gt; 0.25 significant shift.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> ks_2samp
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">psi</span>(<span class="hljs-params">expected, actual, bins=<span class="hljs-number">10</span></span>):
+    edges = np.quantile(expected, np.linspace(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, bins + <span class="hljs-number">1</span>))
+    edges[<span class="hljs-number">0</span>], edges[-<span class="hljs-number">1</span>] = -np.inf, np.inf
+    e = np.histogram(expected, edges)[<span class="hljs-number">0</span>] / <span class="hljs-built_in">len</span>(expected)
+    a = np.histogram(actual, edges)[<span class="hljs-number">0</span>] / <span class="hljs-built_in">len</span>(actual)
+    e, a = np.clip(e, <span class="hljs-number">1e-6</span>, <span class="hljs-literal">None</span>), np.clip(a, <span class="hljs-number">1e-6</span>, <span class="hljs-literal">None</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(np.<span class="hljs-built_in">sum</span>((a - e) * np.log(a / e)))
+
+rng = np.random.default_rng(<span class="hljs-number">0</span>)
+train_income = rng.lognormal(<span class="hljs-number">10</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">50_000</span>)
+same_month = rng.lognormal(<span class="hljs-number">10</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">10_000</span>)
+new_segment = np.concatenate([rng.lognormal(<span class="hljs-number">10</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">7_000</span>), rng.lognormal(<span class="hljs-number">9.0</span>, <span class="hljs-number">0.4</span>, <span class="hljs-number">3_000</span>)])   <span class="hljs-comment"># 30% students join</span>
+
+stable, shifted = psi(train_income, same_month), psi(train_income, new_segment)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;PSI stable <span class="hljs-subst">{stable:<span class="hljs-number">.3</span>f}</span>  shifted <span class="hljs-subst">{shifted:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-keyword">assert</span> stable &lt; <span class="hljs-number">0.1</span> <span class="hljs-keyword">and</span> shifted &gt; <span class="hljs-number">0.25</span>
+<span class="hljs-keyword">assert</span> ks_2samp(train_income, new_segment).pvalue &lt; <span class="hljs-number">1e-6</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Drift is detected but accuracy is unknown because labels arrive months later. What do you do?</summary><div><p>Investigate whether the drift is a data bug or real change; estimate impact on segments where labels arrive sooner; watch prediction distributions and business proxies; sample cases for human labelling; and if the drift affects important features, retrain on recent data (with care for label delay) or temporarily fall back to rules or a more robust model.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/ai-machine-learning/mlops/how-do-you-deploy-and-serve-ml-models-batch-vs-online-and-rollout-strate/"><small>← Previous</small><span>How do you deploy and serve ML models? Batch vs online, and rollout strategies.</span></a>
+    <a class="next" href="/ai-machine-learning/mlops/what-is-training-serving-skew-and-how-do-feature-stores-help/"><small>Next →</small><span>What is training-serving skew and how do feature stores help?</span></a>
+  </nav>
+  <section class="related"><h2>More in MLOps</h2><ul class="lessons"><li><a href="/ai-machine-learning/mlops/what-is-mlops-and-what-does-the-ml-lifecycle-look-like-in-production/"><span class="li-title">What is MLOps and what does the ML lifecycle look like in production?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/mlops/how-do-you-deploy-and-serve-ml-models-batch-vs-online-and-rollout-strate/"><span class="li-title">How do you deploy and serve ML models? Batch vs online, and rollout strategies.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/mlops/what-is-training-serving-skew-and-how-do-feature-stores-help/"><span class="li-title">What is training-serving skew and how do feature stores help?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/mlops/how-do-you-set-up-ci-cd-and-continuous-training-for-ml-what-tests-do-ml/"><span class="li-title">How do you set up CI/CD and continuous training for ML? What tests do ML systems need?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

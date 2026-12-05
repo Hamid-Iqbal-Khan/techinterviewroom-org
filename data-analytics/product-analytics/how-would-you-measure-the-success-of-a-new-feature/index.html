@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How would you measure the success of a new feature? | Product Analytics interview guide</title>
+<meta name="description" content="1. Understand the goal: what user problem does it solve, and what business outcome is expected (engagement, retention, revenue, cost)? 2." />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-measure-the-success-of-a-new-feature/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How would you measure the success of a new feature? | Product Analytics interview guide" />
+<meta property="og:description" content="1. Understand the goal: what user problem does it solve, and what business outcome is expected (engagement, retention, revenue, cost)? 2." />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-measure-the-success-of-a-new-feature/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How would you measure the success of a new feature?","description":"1. Understand the goal: what user problem does it solve, and what business outcome is expected (engagement, retention, revenue, cost)? 2.","proficiencyLevel":"Beginner","about":"Product Analytics","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-measure-the-success-of-a-new-feature/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Product Analytics","item":"https://techinterviewroom.org/data-analytics/product-analytics/"},{"@type":"ListItem","position":4,"name":"How would you measure the success of a new feature?","item":"https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-measure-the-success-of-a-new-feature/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/product-analytics/">Product Analytics</a></li><li aria-current="page">How would you measure the success of a new feature?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/product-analytics/">Product Analytics</a></p>
+    <h1>How would you measure the success of a new feature?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 5 in Product Analytics</p>
+  </header>
+  <div class="prose">
+    <h3 id="framework">Framework</h3><ol>
+<li><strong>Understand the goal</strong>: what user problem does it solve, and what business outcome is expected (engagement, retention, revenue, cost)?</li>
+<li><strong>Define success metrics</strong>:<ul>
+<li><strong>Adoption</strong>: % of eligible users who try it (reach), and <strong>repeat usage</strong> (do they come back to it?).</li>
+<li><strong>Outcome</strong>: the change it should cause (time to complete a task, conversion, retention).</li>
+<li><strong>Guardrails</strong>: what must not get worse (performance, cannibalisation of other features, support tickets).</li>
+</ul>
+</li>
+<li><strong>Measurement design</strong>: an A/B test whenever possible (randomise exposure); if not, a staged rollout with difference-in-differences or a holdout group.</li>
+<li><strong>Segment</strong> results (new vs existing users, platforms, markets) and look beyond the launch spike (novelty effect).</li>
+<li><strong>Decide</strong>: thresholds for ship, iterate or roll back, agreed before launch.</li>
+</ol>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">text</span><pre><code class="hljs">Feature: &quot;Reorder&quot; button on the home screen of a grocery app
+
+Goal: make repeat purchases faster → more orders from existing customers
+
+Primary metric:    orders per active customer per 28 days (treatment vs control)
+Adoption:          % of active customers who tap Reorder at least once in 28 days; % who use it 2+ times
+Efficiency:        median time from app open to order placed for repeat orders
+Guardrails:        average basket size (does reordering shrink baskets?), discovery of new products,
+                   app start time, support contacts about wrong items
+Design:            A/B test, 50/50 by user, 4 weeks (two full monthly shopping cycles for many users)
+Decision rule:     ship if orders per customer +2% or more with no guardrail worse than −1%;
+                   if adoption is high but orders flat, investigate cannibalisation of normal ordering</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>The feature has high adoption but the primary metric did not move. What does it mean?</summary><div><p>Users may be substituting the new feature for an existing path (cannibalisation) rather than doing more; the outcome metric might take longer to move than the test ran; or the effect is real but smaller than the test could detect. Look at the path users took before and the effect on efficiency metrics, and decide whether the feature is still worth keeping for experience or cost reasons.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/data-analytics/product-analytics/a-key-metric-dropped-10-week-over-week-how-do-you-investigate/"><small>← Previous</small><span>A key metric dropped 10% week over week. How do you investigate?</span></a>
+    <a class="next" href="/data-analytics/product-analytics/how-do-you-analyse-churn-and-customer-lifetime-value-ltv/"><small>Next →</small><span>How do you analyse churn and customer lifetime value (LTV)?</span></a>
+  </nav>
+  <section class="related"><h2>More in Product Analytics</h2><ul class="lessons"><li><a href="/data-analytics/product-analytics/how-do-you-choose-metrics-for-a-product-north-star-input-guardrail-and-c/"><span class="li-title">How do you choose metrics for a product: North Star, input, guardrail and counter metrics?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/how-do-you-approach-a-guesstimate-market-sizing-question/"><span class="li-title">How do you approach a guesstimate (market sizing) question?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/a-key-metric-dropped-10-week-over-week-how-do-you-investigate/"><span class="li-title">A key metric dropped 10% week over week. How do you investigate?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/how-do-you-analyse-churn-and-customer-lifetime-value-ltv/"><span class="li-title">How do you analyse churn and customer lifetime value (LTV)?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

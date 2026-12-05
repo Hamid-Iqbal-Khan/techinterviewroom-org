@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Correlation vs causation: confounders, Simpson's paradox, and how t… | Statistics &amp; A/B Testing interview guide</title>
+<meta name="description" content="Correlation measures how two variables move together; causation means changing one changes the other." />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/correlation-vs-causation-confounders-simpson-s-paradox-and-how-to-establ/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Correlation vs causation: confounders, Simpson's paradox, and how t… | Statistics &amp; A/B Testing interview guide" />
+<meta property="og:description" content="Correlation measures how two variables move together; causation means changing one changes the other." />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/correlation-vs-causation-confounders-simpson-s-paradox-and-how-to-establ/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Correlation vs causation: confounders, Simpson's paradox, and how to establish causality.","description":"Correlation measures how two variables move together; causation means changing one changes the other.","proficiencyLevel":"Beginner","about":"Statistics & A/B Testing","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/correlation-vs-causation-confounders-simpson-s-paradox-and-how-to-establ/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Statistics & A/B Testing","item":"https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/"},{"@type":"ListItem","position":4,"name":"Correlation vs causation: confounders, Simpson's paradox,…","item":"https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/correlation-vs-causation-confounders-simpson-s-paradox-and-how-to-establ/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/statistics-and-a-b-testing/">Statistics &amp; A/B Testing</a></li><li aria-current="page">Correlation vs causation: confounders, Simpson's paradox,…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/statistics-and-a-b-testing/">Statistics &amp; A/B Testing</a></p>
+    <h1>Correlation vs causation: confounders, Simpson's paradox, and how to establish causality.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 6 of 7 in Statistics &amp; A/B Testing</p>
+  </header>
+  <div class="prose">
+    <p><strong>Correlation</strong> measures how two variables move together; <strong>causation</strong> means changing one changes the other. Correlation can come from:</p>
+<ul>
+<li><strong>Confounders</strong>: a third variable drives both (ice cream sales and drownings both rise in summer).</li>
+<li><strong>Reverse causality</strong>: engaged users use a feature, rather than the feature creating engagement.</li>
+<li><strong>Selection bias</strong>: only certain users appear in the data (survey respondents, users who did not churn).</li>
+<li><strong>Chance</strong>: with many metrics, some correlate by luck.</li>
+</ul>
+<h3 id="simpson-and-39-s-paradox">Simpson&#39;s paradox</h3><p>A trend in every subgroup reverses when the groups are combined, because the groups have different sizes and baselines. Always check results within important segments (platform, country, new vs returning).</p>
+<h3 id="establishing-causality">Establishing causality</h3><ol>
+<li><strong>Randomised experiments (A/B tests)</strong>: the gold standard.</li>
+<li>When you cannot randomise: <strong>difference-in-differences</strong> (compare the change in a treated group with the change in a control group), <strong>regression discontinuity</strong> (a threshold assigns treatment), <strong>instrumental variables</strong>, <strong>synthetic control</strong>, propensity-score matching, and controlling for confounders in regression. Each relies on assumptions you must state.</li>
+</ol>
+<p>Pearson correlation measures <strong>linear</strong> relationships and is sensitive to outliers; Spearman (rank) correlation captures monotonic relationships.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-comment"># Simpson&#x27;s paradox: Variant B wins on each platform but &quot;loses&quot; overall</span>
+rows = [
+    (<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;desktop&quot;</span>, <span class="hljs-number">800</span>, <span class="hljs-number">80</span>), (<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;mobile&quot;</span>, <span class="hljs-number">200</span>, <span class="hljs-number">6</span>),
+    (<span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-string">&quot;desktop&quot;</span>, <span class="hljs-number">200</span>, <span class="hljs-number">22</span>), (<span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-string">&quot;mobile&quot;</span>, <span class="hljs-number">800</span>, <span class="hljs-number">32</span>),
+]
+df = pd.DataFrame(rows, columns=[<span class="hljs-string">&quot;variant&quot;</span>, <span class="hljs-string">&quot;platform&quot;</span>, <span class="hljs-string">&quot;users&quot;</span>, <span class="hljs-string">&quot;conversions&quot;</span>])
+df[<span class="hljs-string">&quot;rate&quot;</span>] = df.conversions / df.users
+
+by_segment = df.pivot(index=<span class="hljs-string">&quot;platform&quot;</span>, columns=<span class="hljs-string">&quot;variant&quot;</span>, values=<span class="hljs-string">&quot;rate&quot;</span>)
+overall = df.groupby(<span class="hljs-string">&quot;variant&quot;</span>)[[<span class="hljs-string">&quot;users&quot;</span>, <span class="hljs-string">&quot;conversions&quot;</span>]].<span class="hljs-built_in">sum</span>()
+overall[<span class="hljs-string">&quot;rate&quot;</span>] = overall.conversions / overall.users
+<span class="hljs-built_in">print</span>(by_segment.<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>), overall.rate.<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>), sep=<span class="hljs-string">&quot;\n&quot;</span>)
+
+<span class="hljs-keyword">assert</span> (by_segment[<span class="hljs-string">&quot;B&quot;</span>] &gt; by_segment[<span class="hljs-string">&quot;A&quot;</span>]).<span class="hljs-built_in">all</span>()          <span class="hljs-comment"># B better on desktop AND mobile</span>
+<span class="hljs-keyword">assert</span> overall.loc[<span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-string">&quot;rate&quot;</span>] &lt; overall.loc[<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;rate&quot;</span>]  <span class="hljs-comment"># ...but worse overall: B got mostly mobile users</span></code></pre></div><p>The traffic mix differed between variants, which in a real A/B test would also point to a randomisation bug (sample ratio mismatch per segment).</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Users who use feature X retain 30% better. Should we push everyone to use it?</summary><div><p>Not yet: highly engaged users are more likely both to try X and to retain (selection bias). Run an experiment that encourages a random half to use X, or use a quasi-experimental method, and measure the causal effect on retention before investing.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/data-analytics/statistics-and-a-b-testing/what-is-a-confidence-interval-and-how-do-you-compute-one-including-with/"><small>← Previous</small><span>What is a confidence interval and how do you compute one, including with the bootstrap?</span></a>
+    <a class="next" href="/data-analytics/statistics-and-a-b-testing/how-do-you-handle-multiple-testing-variance-reduction-cuped-and-heteroge/"><small>Next →</small><span>How do you handle multiple testing, variance reduction (CUPED) and heterogeneous effects in experiments?</span></a>
+  </nav>
+  <section class="related"><h2>More in Statistics &amp; A/B Testing</h2><ul class="lessons"><li><a href="/data-analytics/statistics-and-a-b-testing/mean-median-mode-variance-and-standard-deviation-when-do-you-use-each/"><span class="li-title">Mean, median, mode, variance and standard deviation: when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/explain-common-probability-distributions-and-bayes-theorem-with-an-examp/"><span class="li-title">Explain common probability distributions and Bayes' theorem with an example.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/explain-hypothesis-testing-null-hypothesis-p-value-significance-level-an/"><span class="li-title">Explain hypothesis testing: null hypothesis, p-value, significance level, and Type I and Type II errors.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/how-do-you-design-an-a-b-test-sample-size-randomisation-and-duration/"><span class="li-title">How do you design an A/B test? Sample size, randomisation and duration.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/what-is-a-confidence-interval-and-how-do-you-compute-one-including-with/"><span class="li-title">What is a confidence interval and how do you compute one, including with the bootstrap?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/how-do-you-handle-multiple-testing-variance-reduction-cuped-and-heteroge/"><span class="li-title">How do you handle multiple testing, variance reduction (CUPED) and heterogeneous effects in experiments?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

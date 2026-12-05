@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you explore and aggregate a dataset with pandas groupby? | Python for Data interview guide</title>
+<meta name="description" content="pandas is the standard Python library for tabular data. A DataFrame is a table of named columns (Series) sharing an index." />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you explore and aggregate a dataset with pandas groupby? | Python for Data interview guide" />
+<meta property="og:description" content="pandas is the standard Python library for tabular data. A DataFrame is a table of named columns (Series) sharing an index." />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you explore and aggregate a dataset with pandas groupby?","description":"pandas is the standard Python library for tabular data. A DataFrame is a table of named columns (Series) sharing an index.","proficiencyLevel":"Beginner","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Python for Data","item":"https://techinterviewroom.org/data-analytics/python-for-data/"},{"@type":"ListItem","position":4,"name":"How do you explore and aggregate a dataset with pandas gr…","item":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/python-for-data/">Python for Data</a></li><li aria-current="page">How do you explore and aggregate a dataset with pandas gr…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/python-for-data/">Python for Data</a></p>
+    <h1>How do you explore and aggregate a dataset with pandas groupby?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 6 in Python for Data</p>
+  </header>
+  <div class="prose">
+    <p><strong>pandas</strong> is the standard Python library for tabular data. A <code>DataFrame</code> is a table of named columns (<code>Series</code>) sharing an index.</p>
+<h3 id="first-look-at-new-data">First look at new data</h3><p><code>df.shape</code>, <code>df.head()</code>, <code>df.info()</code> (types and non-null counts), <code>df.describe()</code> (numeric summary), <code>df[&#39;col&#39;].value_counts()</code>, <code>df.isna().sum()</code>, <code>df.nunique()</code>, <code>df.duplicated().sum()</code>.</p>
+<h3 id="split-apply-combine-with-groupby">Split-apply-combine with groupby</h3><ul>
+<li><code>df.groupby(&#39;city&#39;)[&#39;amount&#39;].sum()</code>: one aggregate.</li>
+<li><strong>Named aggregation</strong> for several outputs with clear names: <code>.agg(orders=(&#39;order_id&#39;, &#39;count&#39;), revenue=(&#39;amount&#39;, &#39;sum&#39;))</code>.</li>
+<li><code>transform</code> returns a result aligned to the <strong>original rows</strong> (share of a group total, group-wise normalisation).</li>
+<li><code>filter</code> keeps or drops whole groups (cities with at least 100 orders).</li>
+<li><code>pd.pivot_table</code> and <code>pd.crosstab</code> for two-dimensional summaries.</li>
+</ul>
+<h3 id="selecting-rows">Selecting rows</h3><p><code>df.loc[rows, cols]</code> by labels and boolean masks; <code>df.iloc</code> by position; <code>df.query(&quot;amount &gt; 100 and city == &#39;Pune&#39;&quot;)</code> for readable filters. Combine conditions with <code>&amp;</code> and <code>|</code>, each in parentheses.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+orders = pd.DataFrame({
+    <span class="hljs-string">&quot;order_id&quot;</span>: <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">9</span>),
+    <span class="hljs-string">&quot;city&quot;</span>: [<span class="hljs-string">&quot;Pune&quot;</span>, <span class="hljs-string">&quot;Pune&quot;</span>, <span class="hljs-string">&quot;Delhi&quot;</span>, <span class="hljs-string">&quot;Delhi&quot;</span>, <span class="hljs-string">&quot;Delhi&quot;</span>, <span class="hljs-string">&quot;Mumbai&quot;</span>, <span class="hljs-string">&quot;Mumbai&quot;</span>, <span class="hljs-string">&quot;Pune&quot;</span>],
+    <span class="hljs-string">&quot;channel&quot;</span>: [<span class="hljs-string">&quot;app&quot;</span>, <span class="hljs-string">&quot;web&quot;</span>, <span class="hljs-string">&quot;app&quot;</span>, <span class="hljs-string">&quot;app&quot;</span>, <span class="hljs-string">&quot;web&quot;</span>, <span class="hljs-string">&quot;app&quot;</span>, <span class="hljs-string">&quot;web&quot;</span>, <span class="hljs-string">&quot;app&quot;</span>],
+    <span class="hljs-string">&quot;amount&quot;</span>: [<span class="hljs-number">250</span>, <span class="hljs-number">400</span>, <span class="hljs-number">120</span>, <span class="hljs-number">380</span>, <span class="hljs-number">90</span>, <span class="hljs-number">600</span>, <span class="hljs-number">150</span>, <span class="hljs-number">310</span>],
+})
+
+summary = (
+    orders.groupby(<span class="hljs-string">&quot;city&quot;</span>)
+    .agg(orders=(<span class="hljs-string">&quot;order_id&quot;</span>, <span class="hljs-string">&quot;count&quot;</span>), revenue=(<span class="hljs-string">&quot;amount&quot;</span>, <span class="hljs-string">&quot;sum&quot;</span>), avg_order=(<span class="hljs-string">&quot;amount&quot;</span>, <span class="hljs-string">&quot;mean&quot;</span>))
+    .sort_values(<span class="hljs-string">&quot;revenue&quot;</span>, ascending=<span class="hljs-literal">False</span>)
+)
+<span class="hljs-built_in">print</span>(summary)
+<span class="hljs-keyword">assert</span> summary.index[<span class="hljs-number">0</span>] == <span class="hljs-string">&quot;Pune&quot;</span> <span class="hljs-keyword">and</span> summary.loc[<span class="hljs-string">&quot;Pune&quot;</span>, <span class="hljs-string">&quot;revenue&quot;</span>] == <span class="hljs-number">960</span>
+
+<span class="hljs-comment"># Each order&#x27;s share of its city&#x27;s revenue (transform keeps the original shape)</span>
+orders[<span class="hljs-string">&quot;city_share&quot;</span>] = orders.amount / orders.groupby(<span class="hljs-string">&quot;city&quot;</span>)[<span class="hljs-string">&quot;amount&quot;</span>].transform(<span class="hljs-string">&quot;sum&quot;</span>)
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">abs</span>(orders.loc[orders.city == <span class="hljs-string">&quot;Delhi&quot;</span>, <span class="hljs-string">&quot;city_share&quot;</span>].<span class="hljs-built_in">sum</span>() - <span class="hljs-number">1</span>) &lt; <span class="hljs-number">1e-9</span>
+
+pivot = pd.pivot_table(orders, index=<span class="hljs-string">&quot;city&quot;</span>, columns=<span class="hljs-string">&quot;channel&quot;</span>, values=<span class="hljs-string">&quot;amount&quot;</span>, aggfunc=<span class="hljs-string">&quot;sum&quot;</span>, fill_value=<span class="hljs-number">0</span>)
+<span class="hljs-keyword">assert</span> pivot.loc[<span class="hljs-string">&quot;Mumbai&quot;</span>, <span class="hljs-string">&quot;web&quot;</span>] == <span class="hljs-number">150</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is the difference between agg, transform and apply on a groupby?</summary><div><p><code>agg</code> reduces each group to one row per group. <code>transform</code> returns a value for every original row (same index), ideal for adding group-level columns. <code>apply</code> runs an arbitrary function per group and is the most flexible but slowest; prefer built-in aggregations and <code>transform</code> where possible.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/"><small>Next →</small><span>How do you join DataFrames in pandas, and what goes wrong?</span></a>
+  </nav>
+  <section class="related"><h2>More in Python for Data</h2><ul class="lessons"><li><a href="/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/"><span class="li-title">How do you join DataFrames in pandas, and what goes wrong?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/"><span class="li-title">How do you handle missing values, duplicates and messy types in pandas?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/python-for-data/how-do-you-work-with-dates-and-time-series-in-pandas/"><span class="li-title">How do you work with dates and time series in pandas?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/python-for-data/how-do-you-make-pandas-code-fast-and-memory-efficient/"><span class="li-title">How do you make pandas code fast and memory-efficient?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/python-for-data/how-do-you-detect-outliers-and-anomalies-in-a-metric-time-series-with-py/"><span class="li-title">How do you detect outliers and anomalies in a metric time series with Python?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

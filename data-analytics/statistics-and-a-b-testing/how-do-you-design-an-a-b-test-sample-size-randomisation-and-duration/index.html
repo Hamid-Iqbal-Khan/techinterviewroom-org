@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you design an A/B test? Sample size, randomisation and durat… | Statistics &amp; A/B Testing interview guide</title>
+<meta name="description" content="1. Hypothesis and primary metric (one decision metric, for example checkout conversion) plus guardrail metrics that must not get worse (latency, refunds,…" />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/how-do-you-design-an-a-b-test-sample-size-randomisation-and-duration/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you design an A/B test? Sample size, randomisation and durat… | Statistics &amp; A/B Testing interview guide" />
+<meta property="og:description" content="1. Hypothesis and primary metric (one decision metric, for example checkout conversion) plus guardrail metrics that must not get worse (latency, refunds,…" />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/how-do-you-design-an-a-b-test-sample-size-randomisation-and-duration/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you design an A/B test? Sample size, randomisation and duration.","description":"1. Hypothesis and primary metric (one decision metric, for example checkout conversion) plus guardrail metrics that must not get worse (latency, refunds,…","proficiencyLevel":"Beginner","about":"Statistics & A/B Testing","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/how-do-you-design-an-a-b-test-sample-size-randomisation-and-duration/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Statistics & A/B Testing","item":"https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/"},{"@type":"ListItem","position":4,"name":"How do you design an A/B test? Sample size, randomisation…","item":"https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/how-do-you-design-an-a-b-test-sample-size-randomisation-and-duration/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/statistics-and-a-b-testing/">Statistics &amp; A/B Testing</a></li><li aria-current="page">How do you design an A/B test? Sample size, randomisation…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/statistics-and-a-b-testing/">Statistics &amp; A/B Testing</a></p>
+    <h1>How do you design an A/B test? Sample size, randomisation and duration.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 7 in Statistics &amp; A/B Testing</p>
+  </header>
+  <div class="prose">
+    <h3 id="design-checklist">Design checklist</h3><ol>
+<li><strong>Hypothesis and primary metric</strong> (one decision metric, for example checkout conversion) plus <strong>guardrail metrics</strong> that must not get worse (latency, refunds, unsubscribe rate).</li>
+<li><strong>Randomisation unit</strong>: usually the user (consistent experience), sometimes session or page view; cluster-level (city, store) when users interact.</li>
+<li><strong>Minimum detectable effect (MDE)</strong>: the smallest lift worth detecting.</li>
+<li><strong>Sample size</strong> from the baseline rate, MDE, α (0.05) and power (0.8). Small effects need big samples: the required size grows with 1/MDE².</li>
+<li><strong>Duration</strong>: at least one or two full weekly cycles to cover weekday and weekend behaviour, and long enough to reach the sample size.</li>
+<li>Run an <strong>A/A test</strong> or check the <strong>sample ratio</strong> (a 50/50 split that arrives as 52/48 signals a bug: sample ratio mismatch).</li>
+<li>Decide the analysis plan <strong>before</strong> looking: no stopping early when p dips below 0.05.</li>
+</ol>
+<h3 id="common-threats">Common threats</h3><p>Novelty and primacy effects, seasonality, network effects (marketplaces, social products), multiple metrics or variants inflating false positives, and bots.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> math
+<span class="hljs-keyword">from</span> scipy.stats <span class="hljs-keyword">import</span> norm
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">sample_size_per_group</span>(<span class="hljs-params">p_base, mde_abs, alpha=<span class="hljs-number">0.05</span>, power=<span class="hljs-number">0.8</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Users per variant for a two-sided two-proportion test.&quot;&quot;&quot;</span>
+    p_new = p_base + mde_abs
+    z_a, z_b = norm.ppf(<span class="hljs-number">1</span> - alpha / <span class="hljs-number">2</span>), norm.ppf(power)
+    p_bar = (p_base + p_new) / <span class="hljs-number">2</span>
+    num = (z_a * math.sqrt(<span class="hljs-number">2</span> * p_bar * (<span class="hljs-number">1</span> - p_bar)) + z_b * math.sqrt(p_base * (<span class="hljs-number">1</span> - p_base) + p_new * (<span class="hljs-number">1</span> - p_new))) ** <span class="hljs-number">2</span>
+    <span class="hljs-keyword">return</span> math.ceil(num / mde_abs ** <span class="hljs-number">2</span>)
+
+n_half_pt = sample_size_per_group(<span class="hljs-number">0.05</span>, <span class="hljs-number">0.005</span>)    <span class="hljs-comment"># detect 5.0% -&gt; 5.5%</span>
+n_one_pt = sample_size_per_group(<span class="hljs-number">0.05</span>, <span class="hljs-number">0.01</span>)      <span class="hljs-comment"># detect 5.0% -&gt; 6.0%</span>
+<span class="hljs-built_in">print</span>(n_half_pt, n_one_pt)
+<span class="hljs-keyword">assert</span> <span class="hljs-number">30_000</span> &lt; n_half_pt &lt; <span class="hljs-number">33_000</span>
+<span class="hljs-keyword">assert</span> <span class="hljs-number">3.5</span> &lt; n_half_pt / n_one_pt &lt; <span class="hljs-number">4.2</span>           <span class="hljs-comment"># halving the MDE needs about 4x the users</span>
+
+daily_users = <span class="hljs-number">8_000</span>                                <span class="hljs-comment"># eligible users per day, split 50/50</span>
+days = math.ceil(<span class="hljs-number">2</span> * n_half_pt / daily_users)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;run for at least <span class="hljs-subst">{<span class="hljs-built_in">max</span>(days, <span class="hljs-number">14</span>)}</span> days&quot;</span>)    <span class="hljs-comment"># and at least two full weeks</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why is &quot;peeking&quot; at an A/B test every day a problem?</summary><div><p>Each look is another chance to see p &lt; 0.05 by luck, so stopping at the first significant result inflates the false-positive rate well above 5%. Fix the sample size in advance, or use methods designed for continuous monitoring (sequential tests such as group sequential designs or always-valid p-values) or Bayesian analysis with a pre-agreed decision rule.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/data-analytics/statistics-and-a-b-testing/explain-hypothesis-testing-null-hypothesis-p-value-significance-level-an/"><small>← Previous</small><span>Explain hypothesis testing: null hypothesis, p-value, significance level, and Type I and Type II errors.</span></a>
+    <a class="next" href="/data-analytics/statistics-and-a-b-testing/what-is-a-confidence-interval-and-how-do-you-compute-one-including-with/"><small>Next →</small><span>What is a confidence interval and how do you compute one, including with the bootstrap?</span></a>
+  </nav>
+  <section class="related"><h2>More in Statistics &amp; A/B Testing</h2><ul class="lessons"><li><a href="/data-analytics/statistics-and-a-b-testing/mean-median-mode-variance-and-standard-deviation-when-do-you-use-each/"><span class="li-title">Mean, median, mode, variance and standard deviation: when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/explain-common-probability-distributions-and-bayes-theorem-with-an-examp/"><span class="li-title">Explain common probability distributions and Bayes' theorem with an example.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/explain-hypothesis-testing-null-hypothesis-p-value-significance-level-an/"><span class="li-title">Explain hypothesis testing: null hypothesis, p-value, significance level, and Type I and Type II errors.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/what-is-a-confidence-interval-and-how-do-you-compute-one-including-with/"><span class="li-title">What is a confidence interval and how do you compute one, including with the bootstrap?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/correlation-vs-causation-confounders-simpson-s-paradox-and-how-to-establ/"><span class="li-title">Correlation vs causation: confounders, Simpson's paradox, and how to establish causality.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/statistics-and-a-b-testing/how-do-you-handle-multiple-testing-variance-reduction-cuped-and-heteroge/"><span class="li-title">How do you handle multiple testing, variance reduction (CUPED) and heterogeneous effects in experiments?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

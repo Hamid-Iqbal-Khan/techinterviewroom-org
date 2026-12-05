@@ -328,6 +328,72 @@
   <url><loc>https://techinterviewroom.org/angular/angular/how-do-routing-lazy-loading-and-guards-work-in-angular/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/template-driven-vs-reactive-forms-in-angular-and-how-do-you-validate-the/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/how-do-you-make-a-large-angular-application-fast-ssr-hydration-defer-and/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-calculate-a-conversion-funnel-in-sql/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-build-a-retention-cohort-analysis-in-sql/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-remove-duplicates-and-get-the-latest-record-per-key/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-calculate-medians-percentiles-and-pivot-tables-in-sql/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-sessionise-events-and-solve-gaps-and-islands-problems/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/mean-median-mode-variance-and-standard-deviation-when-do-you-use-each/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/explain-common-probability-distributions-and-bayes-theorem-with-an-examp/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/explain-hypothesis-testing-null-hypothesis-p-value-significance-level-an/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/how-do-you-design-an-a-b-test-sample-size-randomisation-and-duration/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/what-is-a-confidence-interval-and-how-do-you-compute-one-including-with/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/correlation-vs-causation-confounders-simpson-s-paradox-and-how-to-establ/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/how-do-you-handle-multiple-testing-variance-reduction-cuped-and-heteroge/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-work-with-dates-and-time-series-in-pandas/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-make-pandas-code-fast-and-memory-efficient/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-detect-outliers-and-anomalies-in-a-metric-time-series-with-py/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/bi-and-visualization/how-do-you-choose-the-right-chart-for-the-data/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/bi-and-visualization/how-do-you-present-an-analysis-to-stakeholders-and-turn-data-into-a-reco/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/bi-and-visualization/how-do-you-design-a-dashboard-that-people-actually-use/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/bi-and-visualization/how-do-power-bi-data-models-and-dax-measures-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/bi-and-visualization/tableau-vs-power-bi-vs-looker-what-are-the-differences-and-what-are-lod/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/data-modeling-and-etl/oltp-vs-olap-and-what-is-a-data-warehouse-data-lake-and-lakehouse/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/data-modeling-and-etl/explain-dimensional-modelling-facts-dimensions-star-and-snowflake-schema/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/data-modeling-and-etl/what-are-slowly-changing-dimensions-scd-type-1-2-and-3/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/data-modeling-and-etl/etl-vs-elt-and-how-does-dbt-fit-into-a-modern-data-stack/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/data-modeling-and-etl/how-do-you-ensure-data-quality-and-trust-in-analytics-pipelines/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/product-analytics/how-do-you-choose-metrics-for-a-product-north-star-input-guardrail-and-c/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/product-analytics/how-do-you-approach-a-guesstimate-market-sizing-question/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/product-analytics/a-key-metric-dropped-10-week-over-week-how-do-you-investigate/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-measure-the-success-of-a-new-feature/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/product-analytics/how-do-you-analyse-churn-and-customer-lifetime-value-ltv/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/what-are-supervised-unsupervised-self-supervised-and-reinforcement-learn/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/which-metrics-do-you-use-for-regression-and-what-are-their-trade-offs/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/what-is-feature-engineering-and-how-do-you-encode-scale-and-select-featu/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/explain-the-bias-variance-trade-off-overfitting-and-underfitting/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/how-do-you-split-data-and-validate-models-cross-validation-and-data-leak/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/which-metrics-do-you-use-for-classification-precision-recall-f1-roc-auc/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/what-is-regularisation-explain-l1-l2-and-elastic-net/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/how-do-you-handle-imbalanced-classes/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-do-linear-and-logistic-regression-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-do-decision-trees-and-random-forests-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-does-gradient-boosting-work-and-how-do-xgboost-lightgbm-and-catboost/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-algorithms/explain-k-nearest-neighbours-naive-bayes-and-support-vector-machines/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-do-clustering-algorithms-work-k-means-hierarchical-and-dbscan/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-pca-and-when-do-you-use-dimensionality-reduction/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/deep-learning/how-does-a-neural-network-learn-explain-forward-pass-loss-backpropagatio/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/deep-learning/why-do-activation-functions-matter-explain-vanishing-and-exploding-gradi/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/deep-learning/compare-optimisers-sgd-momentum-adam-adamw-and-explain-learning-rate-sch/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/deep-learning/how-do-convolutional-neural-networks-cnns-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/deep-learning/how-do-you-prevent-overfitting-and-debug-a-deep-learning-model/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/deep-learning/rnns-lstms-and-transformers-how-does-self-attention-work-and-why-did-tra/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-large-language-models-work-tokens-pre-training-and-next-token-pre/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/prompting-vs-fine-tuning-vs-lora-how-do-you-adapt-an-llm-to-a-task/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-an-llm-application-and-reduce-hallucinations/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-ai-agents-and-tool-calling-how-do-you-design-them-safely/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-run-llm-applications-in-production-cost-latency-scaling-and-s/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/mlops/what-is-mlops-and-what-does-the-ml-lifecycle-look-like-in-production/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/mlops/how-do-you-deploy-and-serve-ml-models-batch-vs-online-and-rollout-strate/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/mlops/what-is-data-drift-and-concept-drift-and-how-do-you-monitor-models-in-pr/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/mlops/what-is-training-serving-skew-and-how-do-feature-stores-help/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/mlops/how-do-you-set-up-ci-cd-and-continuous-training-for-ml-what-tests-do-ml/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/java/java/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/java/advanced-java/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/java/java-8/</loc><lastmod>2026-12-05</lastmod></url>
@@ -371,6 +437,17 @@
   <url><loc>https://techinterviewroom.org/react/react-ecosystem/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/statistics-and-a-b-testing/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/python-for-data/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/bi-and-visualization/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/data-modeling-and-etl/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/product-analytics/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/ml-algorithms/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/deep-learning/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/mlops/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/java/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/spring-boot/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/microservices/</loc><lastmod>2026-12-05</lastmod></url>
@@ -383,5 +460,7 @@
   <url><loc>https://techinterviewroom.org/react/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/data-analytics/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/ai-machine-learning/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/search/</loc><lastmod>2026-12-05</lastmod></url>
 </urlset>

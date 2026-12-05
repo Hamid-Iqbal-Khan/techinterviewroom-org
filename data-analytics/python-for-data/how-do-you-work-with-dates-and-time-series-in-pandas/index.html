@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you work with dates and time series in pandas? | Python for Data interview guide</title>
+<meta name="description" content="Parse with pd.to_datetime; set a DatetimeIndex for time-series operations. The .dt accessor: .dt.date, .dt.month, .dt.day_name(), .dt.to_period('M'),…" />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-work-with-dates-and-time-series-in-pandas/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you work with dates and time series in pandas? | Python for Data interview guide" />
+<meta property="og:description" content="Parse with pd.to_datetime; set a DatetimeIndex for time-series operations. The .dt accessor: .dt.date, .dt.month, .dt.day_name(), .dt.to_period('M'),…" />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-work-with-dates-and-time-series-in-pandas/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you work with dates and time series in pandas?","description":"Parse with pd.to_datetime; set a DatetimeIndex for time-series operations. The .dt accessor: .dt.date, .dt.month, .dt.day_name(), .dt.to_period('M'),…","proficiencyLevel":"Beginner","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-work-with-dates-and-time-series-in-pandas/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Python for Data","item":"https://techinterviewroom.org/data-analytics/python-for-data/"},{"@type":"ListItem","position":4,"name":"How do you work with dates and time series in pandas?","item":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-work-with-dates-and-time-series-in-pandas/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/python-for-data/">Python for Data</a></li><li aria-current="page">How do you work with dates and time series in pandas?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/python-for-data/">Python for Data</a></p>
+    <h1>How do you work with dates and time series in pandas?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 6 in Python for Data</p>
+  </header>
+  <div class="prose">
+    <h3 id="essentials">Essentials</h3><ul>
+<li>Parse with <code>pd.to_datetime</code>; set a <code>DatetimeIndex</code> for time-series operations.</li>
+<li>The <code>.dt</code> accessor: <code>.dt.date</code>, <code>.dt.month</code>, <code>.dt.day_name()</code>, <code>.dt.to_period(&#39;M&#39;)</code>, <code>.dt.tz_convert(&#39;Asia/Kolkata&#39;)</code>.</li>
+<li><strong>Resample</strong> to a frequency: <code>df.resample(&#39;D&#39;).sum()</code>, <code>&#39;W&#39;</code>, <code>&#39;MS&#39;</code> (month start). Missing periods appear (fill them deliberately).</li>
+<li><strong>Rolling windows</strong>: <code>rolling(7).mean()</code> for a 7-period moving average; time-based <code>rolling(&#39;7D&#39;)</code> for irregular data.</li>
+<li><strong>Shift and change</strong>: <code>shift(1)</code>, <code>diff()</code>, <code>pct_change()</code> for growth and week-over-week comparisons.</li>
+<li><code>groupby</code> with <code>pd.Grouper(key=&#39;ts&#39;, freq=&#39;W&#39;)</code> to resample within groups.</li>
+</ul>
+<h3 id="pitfalls">Pitfalls</h3><p>Time zones (store UTC, convert for reporting), daylight-saving gaps, incomplete current periods (today&#39;s partial day looks like a drop), and leakage in forecasting (never use future rows when building features).</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+rng = np.random.default_rng(<span class="hljs-number">3</span>)
+idx = pd.date_range(<span class="hljs-string">&quot;2026-10-01&quot;</span>, <span class="hljs-string">&quot;2026-11-30 23:00&quot;</span>, freq=<span class="hljs-string">&quot;h&quot;</span>, tz=<span class="hljs-string">&quot;UTC&quot;</span>)
+orders = pd.Series(rng.poisson(<span class="hljs-number">5</span>, <span class="hljs-built_in">len</span>(idx)), index=idx, name=<span class="hljs-string">&quot;orders&quot;</span>)
+
+daily = orders.tz_convert(<span class="hljs-string">&quot;Asia/Kolkata&quot;</span>).resample(<span class="hljs-string">&quot;D&quot;</span>).<span class="hljs-built_in">sum</span>()
+weekly = daily.resample(<span class="hljs-string">&quot;W-MON&quot;</span>).<span class="hljs-built_in">sum</span>()
+report = pd.DataFrame({
+    <span class="hljs-string">&quot;orders&quot;</span>: daily,
+    <span class="hljs-string">&quot;ma_7d&quot;</span>: daily.rolling(<span class="hljs-number">7</span>).mean(),
+    <span class="hljs-string">&quot;wow_change&quot;</span>: daily.pct_change(<span class="hljs-number">7</span>),          <span class="hljs-comment"># same weekday last week</span>
+})
+<span class="hljs-built_in">print</span>(report.tail())
+
+<span class="hljs-keyword">assert</span> orders.<span class="hljs-built_in">sum</span>() == daily.<span class="hljs-built_in">sum</span>()               <span class="hljs-comment"># resampling keeps totals</span>
+<span class="hljs-keyword">assert</span> report[<span class="hljs-string">&quot;ma_7d&quot;</span>].isna().<span class="hljs-built_in">sum</span>() == <span class="hljs-number">6</span>         <span class="hljs-comment"># first 6 days lack a full window</span>
+monthly = daily.groupby(daily.index.tz_localize(<span class="hljs-literal">None</span>).to_period(<span class="hljs-string">&quot;M&quot;</span>)).<span class="hljs-built_in">sum</span>()
+<span class="hljs-comment"># UTC data ending 30 Nov 23:59 runs into 1 Dec 05:29 in IST: a partial December appears</span>
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">list</span>(monthly.index.astype(<span class="hljs-built_in">str</span>)) == [<span class="hljs-string">&quot;2026-10&quot;</span>, <span class="hljs-string">&quot;2026-11&quot;</span>, <span class="hljs-string">&quot;2026-12&quot;</span>]
+<span class="hljs-keyword">assert</span> daily.index[-<span class="hljs-number">1</span>].day == <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> daily.iloc[-<span class="hljs-number">1</span>] &lt; daily.iloc[:-<span class="hljs-number">1</span>].mean() / <span class="hljs-number">2</span>   <span class="hljs-comment"># partial day looks like a &quot;drop&quot;</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why might a daily chart show a sharp drop on the last day?</summary><div><p>The last day is usually incomplete (data until now or a delayed pipeline), so its total looks low. Exclude the current partial period, label it as partial, or compare like-for-like (today until this hour vs last week until this hour).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/"><small>← Previous</small><span>How do you handle missing values, duplicates and messy types in pandas?</span></a>
+    <a class="next" href="/data-analytics/python-for-data/how-do-you-make-pandas-code-fast-and-memory-efficient/"><small>Next →</small><span>How do you make pandas code fast and memory-efficient?</span></a>
+  </nav>
+  <section class="related"><h2>More in Python for Data</h2><ul class="lessons"><li><a href="/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/"><span class="li-title">How do you explore and aggregate a dataset with pandas groupby?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/"><span class="li-title">How do you join DataFrames in pandas, and what goes wrong?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/"><span class="li-title">How do you handle missing values, duplicates and messy types in pandas?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/python-for-data/how-do-you-make-pandas-code-fast-and-memory-efficient/"><span class="li-title">How do you make pandas code fast and memory-efficient?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/python-for-data/how-do-you-detect-outliers-and-anomalies-in-a-metric-time-series-with-py/"><span class="li-title">How do you detect outliers and anomalies in a metric time series with Python?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

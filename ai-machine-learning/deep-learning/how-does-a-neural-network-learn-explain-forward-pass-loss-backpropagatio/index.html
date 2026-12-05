@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How does a neural network learn? Explain forward pass, loss, backpr… | Deep Learning interview guide</title>
+<meta name="description" content="A neural network stacks layers; each layer computes activation(W·x + b). Non-linear activations let the network learn non-linear functions (without them,…" />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/deep-learning/how-does-a-neural-network-learn-explain-forward-pass-loss-backpropagatio/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How does a neural network learn? Explain forward pass, loss, backpr… | Deep Learning interview guide" />
+<meta property="og:description" content="A neural network stacks layers; each layer computes activation(W·x + b). Non-linear activations let the network learn non-linear functions (without them,…" />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/deep-learning/how-does-a-neural-network-learn-explain-forward-pass-loss-backpropagatio/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does a neural network learn? Explain forward pass, loss, backpropagation and gradient descent.","description":"A neural network stacks layers; each layer computes activation(W·x + b). Non-linear activations let the network learn non-linear functions (without them,…","proficiencyLevel":"Beginner","about":"Deep Learning","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/deep-learning/how-does-a-neural-network-learn-explain-forward-pass-loss-backpropagatio/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"Deep Learning","item":"https://techinterviewroom.org/ai-machine-learning/deep-learning/"},{"@type":"ListItem","position":4,"name":"How does a neural network learn? Explain forward pass, lo…","item":"https://techinterviewroom.org/ai-machine-learning/deep-learning/how-does-a-neural-network-learn-explain-forward-pass-loss-backpropagatio/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/deep-learning/">Deep Learning</a></li><li aria-current="page">How does a neural network learn? Explain forward pass, lo…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/deep-learning/">Deep Learning</a></p>
+    <h1>How does a neural network learn? Explain forward pass, loss, backpropagation and gradient descent.</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 6 in Deep Learning</p>
+  </header>
+  <div class="prose">
+    <p>A <strong>neural network</strong> stacks layers; each layer computes <code>activation(W·x + b)</code>. Non-linear activations let the network learn non-linear functions (without them, many layers collapse into one linear layer).</p>
+<h3 id="the-training-loop">The training loop</h3><ol>
+<li><strong>Forward pass</strong>: compute predictions from inputs through the layers.</li>
+<li><strong>Loss</strong>: measure the error (cross-entropy for classification, MSE for regression).</li>
+<li><strong>Backpropagation</strong>: apply the <strong>chain rule</strong> from the loss back through each layer to get the gradient of the loss with respect to every weight. Frameworks (PyTorch, TensorFlow, JAX) do this automatically (<strong>autograd</strong>).</li>
+<li><strong>Gradient descent</strong>: move each weight a small step against its gradient: <code>w ← w − learning_rate × ∂loss/∂w</code>.</li>
+<li>Repeat over <strong>mini-batches</strong> of data for many <strong>epochs</strong>.</li>
+</ol>
+<h3 id="vocabulary">Vocabulary</h3><p><strong>Epoch</strong> (one pass over the data), <strong>batch size</strong>, <strong>learning rate</strong>, <strong>parameters</strong> (learned weights) vs <strong>hyperparameters</strong> (chosen settings), <strong>logits</strong> (raw scores before softmax).</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-comment"># A 2-layer network learns XOR, which no linear model can, using hand-written backpropagation</span>
+rng = np.random.default_rng(<span class="hljs-number">0</span>)
+X = np.array([[<span class="hljs-number">0</span>, <span class="hljs-number">0</span>], [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>], [<span class="hljs-number">1</span>, <span class="hljs-number">0</span>], [<span class="hljs-number">1</span>, <span class="hljs-number">1</span>]], dtype=<span class="hljs-built_in">float</span>)
+y = np.array([[<span class="hljs-number">0</span>], [<span class="hljs-number">1</span>], [<span class="hljs-number">1</span>], [<span class="hljs-number">0</span>]], dtype=<span class="hljs-built_in">float</span>)
+
+W1, b1 = rng.normal(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, (<span class="hljs-number">2</span>, <span class="hljs-number">8</span>)), np.zeros(<span class="hljs-number">8</span>)
+W2, b2 = rng.normal(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, (<span class="hljs-number">8</span>, <span class="hljs-number">1</span>)), np.zeros(<span class="hljs-number">1</span>)
+sigmoid = <span class="hljs-keyword">lambda</span> z: <span class="hljs-number">1</span> / (<span class="hljs-number">1</span> + np.exp(-z))
+lr = <span class="hljs-number">0.5</span>
+
+<span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">5_000</span>):
+    <span class="hljs-comment"># forward</span>
+    h = np.tanh(X @ W1 + b1)
+    p = sigmoid(h @ W2 + b2)
+    loss = -np.mean(y * np.log(p + <span class="hljs-number">1e-9</span>) + (<span class="hljs-number">1</span> - y) * np.log(<span class="hljs-number">1</span> - p + <span class="hljs-number">1e-9</span>))
+    <span class="hljs-comment"># backward (chain rule)</span>
+    d_logits = (p - y) / <span class="hljs-built_in">len</span>(X)                 <span class="hljs-comment"># dLoss/dz for sigmoid + cross-entropy</span>
+    dW2, db2 = h.T @ d_logits, d_logits.<span class="hljs-built_in">sum</span>(<span class="hljs-number">0</span>)
+    d_h = d_logits @ W2.T * (<span class="hljs-number">1</span> - h ** <span class="hljs-number">2</span>)        <span class="hljs-comment"># tanh&#x27;(z) = 1 - tanh(z)^2</span>
+    dW1, db1 = X.T @ d_h, d_h.<span class="hljs-built_in">sum</span>(<span class="hljs-number">0</span>)
+    <span class="hljs-comment"># gradient descent step</span>
+    W1 -= lr * dW1; b1 -= lr * db1; W2 -= lr * dW2; b2 -= lr * db2
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;final loss <span class="hljs-subst">{loss:<span class="hljs-number">.4</span>f}</span>, predictions <span class="hljs-subst">{p.ravel().<span class="hljs-built_in">round</span>(<span class="hljs-number">2</span>)}</span>&quot;</span>)
+<span class="hljs-keyword">assert</span> loss &lt; <span class="hljs-number">0.05</span>
+<span class="hljs-keyword">assert</span> ((p &gt; <span class="hljs-number">0.5</span>).astype(<span class="hljs-built_in">int</span>) == y).<span class="hljs-built_in">all</span>()</code></pre></div><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-comment"># illustrative: the same model in PyTorch, where autograd computes the gradients</span>
+<span class="hljs-keyword">import</span> torch, torch.nn <span class="hljs-keyword">as</span> nn
+model = nn.Sequential(nn.Linear(<span class="hljs-number">2</span>, <span class="hljs-number">8</span>), nn.Tanh(), nn.Linear(<span class="hljs-number">8</span>, <span class="hljs-number">1</span>))
+opt = torch.optim.SGD(model.parameters(), lr=<span class="hljs-number">0.5</span>)
+loss_fn = nn.BCEWithLogitsLoss()
+<span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">5_000</span>):
+    opt.zero_grad()
+    loss = loss_fn(model(X_t), y_t)
+    loss.backward()        <span class="hljs-comment"># backpropagation</span>
+    opt.step()             <span class="hljs-comment"># gradient descent</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why initialise weights randomly instead of with zeros?</summary><div><p>With identical weights, every neuron in a layer computes the same output and receives the same gradient, so they stay identical forever (symmetry). Random initialisation breaks symmetry; schemes like Xavier/Glorot and He initialisation scale the randomness to keep activations and gradients stable across layers.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/ai-machine-learning/deep-learning/why-do-activation-functions-matter-explain-vanishing-and-exploding-gradi/"><small>Next →</small><span>Why do activation functions matter? Explain vanishing and exploding gradients.</span></a>
+  </nav>
+  <section class="related"><h2>More in Deep Learning</h2><ul class="lessons"><li><a href="/ai-machine-learning/deep-learning/why-do-activation-functions-matter-explain-vanishing-and-exploding-gradi/"><span class="li-title">Why do activation functions matter? Explain vanishing and exploding gradients.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/deep-learning/compare-optimisers-sgd-momentum-adam-adamw-and-explain-learning-rate-sch/"><span class="li-title">Compare optimisers (SGD, momentum, Adam/AdamW) and explain learning-rate schedules.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/deep-learning/how-do-convolutional-neural-networks-cnns-work/"><span class="li-title">How do convolutional neural networks (CNNs) work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/deep-learning/how-do-you-prevent-overfitting-and-debug-a-deep-learning-model/"><span class="li-title">How do you prevent overfitting and debug a deep learning model?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/deep-learning/rnns-lstms-and-transformers-how-does-self-attention-work-and-why-did-tra/"><span class="li-title">RNNs, LSTMs and transformers: how does self-attention work and why did transformers win?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you compute DAU, MAU, stickiness and rolling 7-day metrics? | Analytics SQL interview guide</title>
+<meta name="description" content="DAU: distinct users active on a day. WAU / MAU: distinct users active in a week / 30-day window." />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you compute DAU, MAU, stickiness and rolling 7-day metrics? | Analytics SQL interview guide" />
+<meta property="og:description" content="DAU: distinct users active on a day. WAU / MAU: distinct users active in a week / 30-day window." />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you compute DAU, MAU, stickiness and rolling 7-day metrics?","description":"DAU: distinct users active on a day. WAU / MAU: distinct users active in a week / 30-day window.","proficiencyLevel":"Beginner","about":"Analytics SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Analytics SQL","item":"https://techinterviewroom.org/data-analytics/analytics-sql/"},{"@type":"ListItem","position":4,"name":"How do you compute DAU, MAU, stickiness and rolling 7-day…","item":"https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/analytics-sql/">Analytics SQL</a></li><li aria-current="page">How do you compute DAU, MAU, stickiness and rolling 7-day…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/analytics-sql/">Analytics SQL</a></p>
+    <h1>How do you compute DAU, MAU, stickiness and rolling 7-day metrics?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 6 in Analytics SQL</p>
+  </header>
+  <div class="prose">
+    <h3 id="definitions">Definitions</h3><ul>
+<li><strong>DAU</strong>: distinct users active on a day. <strong>WAU / MAU</strong>: distinct users active in a week / 30-day window.</li>
+<li><strong>Stickiness</strong> = DAU / MAU: the share of monthly users who come back on a typical day (20% means about 6 days a month).</li>
+<li><strong>Rolling 7-day average</strong>: smooths weekday/weekend patterns.</li>
+</ul>
+<h3 id="the-trap">The trap</h3><p>MAU is a <strong>distinct count over a window</strong>, so you cannot sum or average daily DAU to get it, and a simple window function <code>COUNT(DISTINCT) OVER (...)</code> is not supported in most databases. Use a <strong>date spine</strong> joined to activity within the window, or approximate distinct counts (<code>APPROX_COUNT_DISTINCT</code>, HyperLogLog) on very large data.</p>
+<h3 id="date-spines">Date spines</h3><p>Generate one row per day (<code>generate_series</code> in PostgreSQL, <code>GENERATE_DATE_ARRAY</code> in BigQuery) so days with no activity still appear with 0 instead of disappearing from charts.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-comment">-- PostgreSQL: DAU, rolling 30-day MAU, stickiness, and 7-day average DAU</span>
+<span class="hljs-keyword">WITH</span> days <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">SELECT</span> d::<span class="hljs-type">date</span> <span class="hljs-keyword">AS</span> <span class="hljs-keyword">day</span> <span class="hljs-keyword">FROM</span> generate_series(<span class="hljs-type">DATE</span> <span class="hljs-string">&#x27;2026-11-01&#x27;</span>, <span class="hljs-type">DATE</span> <span class="hljs-string">&#x27;2026-11-30&#x27;</span>, <span class="hljs-type">INTERVAL</span> <span class="hljs-string">&#x27;1 day&#x27;</span>) d
+),
+daily <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">SELECT</span> d.day, <span class="hljs-built_in">COUNT</span>(<span class="hljs-keyword">DISTINCT</span> a.user_id) <span class="hljs-keyword">AS</span> dau
+  <span class="hljs-keyword">FROM</span> days d
+  <span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> activity a <span class="hljs-keyword">ON</span> a.active_at::<span class="hljs-type">date</span> <span class="hljs-operator">=</span> d.day
+  <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> d.day
+),
+monthly <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">SELECT</span> d.day, <span class="hljs-built_in">COUNT</span>(<span class="hljs-keyword">DISTINCT</span> a.user_id) <span class="hljs-keyword">AS</span> mau
+  <span class="hljs-keyword">FROM</span> days d
+  <span class="hljs-keyword">LEFT</span> <span class="hljs-keyword">JOIN</span> activity a <span class="hljs-keyword">ON</span> a.active_at::<span class="hljs-type">date</span> <span class="hljs-keyword">BETWEEN</span> d.day <span class="hljs-operator">-</span> <span class="hljs-number">29</span> <span class="hljs-keyword">AND</span> d.day
+  <span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> d.day
+)
+<span class="hljs-keyword">SELECT</span> daily.day,
+       dau,
+       mau,
+       ROUND(<span class="hljs-number">100.0</span> <span class="hljs-operator">*</span> dau <span class="hljs-operator">/</span> <span class="hljs-built_in">NULLIF</span>(mau, <span class="hljs-number">0</span>), <span class="hljs-number">1</span>)                                         <span class="hljs-keyword">AS</span> stickiness_pct,
+       ROUND(<span class="hljs-built_in">AVG</span>(dau) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> daily.day <span class="hljs-keyword">ROWS</span> <span class="hljs-keyword">BETWEEN</span> <span class="hljs-number">6</span> PRECEDING <span class="hljs-keyword">AND</span> <span class="hljs-keyword">CURRENT</span> <span class="hljs-type">ROW</span>), <span class="hljs-number">1</span>) <span class="hljs-keyword">AS</span> dau_7d_avg
+<span class="hljs-keyword">FROM</span> daily <span class="hljs-keyword">JOIN</span> monthly <span class="hljs-keyword">USING</span> (<span class="hljs-keyword">day</span>)
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> daily.day;</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>The rolling-window join is slow on billions of rows. What do you do?</summary><div><p>Pre-aggregate to one row per user per day first (a daily activity table), use approximate distinct counts or HyperLogLog sketches that can be merged across days, and partition the activity table by date so each window scans only 30 partitions.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/data-analytics/analytics-sql/how-do-you-build-a-retention-cohort-analysis-in-sql/"><small>← Previous</small><span>How do you build a retention cohort analysis in SQL?</span></a>
+    <a class="next" href="/data-analytics/analytics-sql/how-do-you-remove-duplicates-and-get-the-latest-record-per-key/"><small>Next →</small><span>How do you remove duplicates and get the latest record per key?</span></a>
+  </nav>
+  <section class="related"><h2>More in Analytics SQL</h2><ul class="lessons"><li><a href="/data-analytics/analytics-sql/how-do-you-calculate-a-conversion-funnel-in-sql/"><span class="li-title">How do you calculate a conversion funnel in SQL?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/analytics-sql/how-do-you-build-a-retention-cohort-analysis-in-sql/"><span class="li-title">How do you build a retention cohort analysis in SQL?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/analytics-sql/how-do-you-remove-duplicates-and-get-the-latest-record-per-key/"><span class="li-title">How do you remove duplicates and get the latest record per key?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/analytics-sql/how-do-you-calculate-medians-percentiles-and-pivot-tables-in-sql/"><span class="li-title">How do you calculate medians, percentiles and pivot tables in SQL?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/analytics-sql/how-do-you-sessionise-events-and-solve-gaps-and-islands-problems/"><span class="li-title">How do you sessionise events and solve &quot;gaps and islands&quot; problems?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

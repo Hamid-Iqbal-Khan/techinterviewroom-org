@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do large language models work? Tokens, pre-training, and next-t… | LLMs &amp; Generative AI interview guide</title>
+<meta name="description" content="A large language model (LLM) is a decoder-only transformer trained to predict the next token given the previous ones." />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-large-language-models-work-tokens-pre-training-and-next-token-pre/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do large language models work? Tokens, pre-training, and next-t… | LLMs &amp; Generative AI interview guide" />
+<meta property="og:description" content="A large language model (LLM) is a decoder-only transformer trained to predict the next token given the previous ones." />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-large-language-models-work-tokens-pre-training-and-next-token-pre/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do large language models work? Tokens, pre-training, and next-token prediction.","description":"A large language model (LLM) is a decoder-only transformer trained to predict the next token given the previous ones.","proficiencyLevel":"Beginner","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-large-language-models-work-tokens-pre-training-and-next-token-pre/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"How do large language models work? Tokens, pre-training, …","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-large-language-models-work-tokens-pre-training-and-next-token-pre/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/">LLMs &amp; Generative AI</a></li><li aria-current="page">How do large language models work? Tokens, pre-training, …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/llms-and-generative-ai/">LLMs &amp; Generative AI</a></p>
+    <h1>How do large language models work? Tokens, pre-training, and next-token prediction.</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 7 in LLMs &amp; Generative AI</p>
+  </header>
+  <div class="prose">
+    <p>A <strong>large language model (LLM)</strong> is a decoder-only <strong>transformer</strong> trained to predict the <strong>next token</strong> given the previous ones.</p>
+<h3 id="tokens">Tokens</h3><p>Text is split into <strong>tokens</strong> (sub-word pieces) by a tokenizer such as <strong>BPE</strong> (byte-pair encoding): frequent words are single tokens, rare words split into pieces. Models have a fixed <strong>vocabulary</strong> (tens to hundreds of thousands of tokens) and a <strong>context window</strong> (the maximum tokens they can attend to). Pricing and limits are counted in tokens; for English, roughly 1 token ≈ ¾ of a word.</p>
+<h3 id="training-stages">Training stages</h3><ol>
+<li><strong>Pre-training</strong>: self-supervised next-token prediction on trillions of tokens of text and code. The model learns grammar, facts, reasoning patterns.</li>
+<li><strong>Supervised fine-tuning (SFT) / instruction tuning</strong>: train on examples of instructions and good responses.</li>
+<li><strong>Preference tuning</strong>: <strong>RLHF</strong> (reinforcement learning from human feedback) or methods like <strong>DPO</strong>, plus constitutional/AI-feedback approaches, to make answers helpful, honest and safe.</li>
+<li>Increasingly, <strong>reinforcement learning on verifiable tasks</strong> (maths, code) to improve reasoning.</li>
+</ol>
+<h3 id="generation-decoding">Generation (decoding)</h3><p>At each step the model outputs a probability distribution over the vocabulary; a token is chosen and appended, and the process repeats. <strong>Temperature</strong> scales randomness (0 → nearly deterministic, higher → more varied); <strong>top-k</strong> and <strong>top-p (nucleus)</strong> sampling restrict choices to the most likely tokens.</p>
+<h3 id="limits-to-remember">Limits to remember</h3><p>LLMs can <strong>hallucinate</strong> (produce fluent but false statements), have a <strong>knowledge cutoff</strong>, can be sensitive to prompt wording, and do not reliably do exact arithmetic or retrieve facts without tools or retrieval.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-comment"># Next-token sampling from logits with temperature and top-p</span>
+vocab = [<span class="hljs-string">&quot;Paris&quot;</span>, <span class="hljs-string">&quot;London&quot;</span>, <span class="hljs-string">&quot;Berlin&quot;</span>, <span class="hljs-string">&quot;pizza&quot;</span>, <span class="hljs-string">&quot;the&quot;</span>]
+logits = np.array([<span class="hljs-number">6.0</span>, <span class="hljs-number">3.5</span>, <span class="hljs-number">3.0</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">1.0</span>])         <span class="hljs-comment"># model scores for &quot;The capital of France is ...&quot;</span>
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">probs</span>(<span class="hljs-params">logits, temperature=<span class="hljs-number">1.0</span></span>):
+    z = logits / temperature
+    e = np.exp(z - z.<span class="hljs-built_in">max</span>())
+    <span class="hljs-keyword">return</span> e / e.<span class="hljs-built_in">sum</span>()
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">top_p_filter</span>(<span class="hljs-params">p, top_p=<span class="hljs-number">0.9</span></span>):
+    order = np.argsort(p)[::-<span class="hljs-number">1</span>]
+    keep = order[: np.searchsorted(np.cumsum(p[order]), top_p) + <span class="hljs-number">1</span>]
+    out = np.zeros_like(p); out[keep] = p[keep]
+    <span class="hljs-keyword">return</span> out / out.<span class="hljs-built_in">sum</span>()
+
+p_cold, p_hot = probs(logits, <span class="hljs-number">0.2</span>), probs(logits, <span class="hljs-number">2.0</span>)
+<span class="hljs-built_in">print</span>({v: <span class="hljs-built_in">round</span>(x, <span class="hljs-number">3</span>) <span class="hljs-keyword">for</span> v, x <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(vocab, p_hot)})
+<span class="hljs-keyword">assert</span> p_cold[<span class="hljs-number">0</span>] &gt; <span class="hljs-number">0.999</span>                       <span class="hljs-comment"># low temperature: almost always &quot;Paris&quot;</span>
+<span class="hljs-keyword">assert</span> p_hot[<span class="hljs-number">3</span>] &gt; <span class="hljs-number">10</span> * p_cold[<span class="hljs-number">3</span>]               <span class="hljs-comment"># high temperature: unlikely tokens become likelier</span>
+<span class="hljs-keyword">assert</span> top_p_filter(probs(logits), <span class="hljs-number">0.9</span>)[<span class="hljs-number">3</span>] == <span class="hljs-number">0</span>  <span class="hljs-comment"># nucleus sampling drops the long tail (&quot;pizza&quot;)</span>
+
+<span class="hljs-comment"># Rough token budgeting: ~0.75 English words per token</span>
+words = <span class="hljs-number">1_500</span>
+approx_tokens = <span class="hljs-built_in">round</span>(words / <span class="hljs-number">0.75</span>)
+<span class="hljs-keyword">assert</span> approx_tokens == <span class="hljs-number">2_000</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why can an LLM answer confidently and still be wrong?</summary><div><p>It is trained to produce likely continuations, not to verify truth; when its training data is sparse or conflicting, it still generates plausible text. Grounding with retrieval (RAG), tool use (search, calculators, code execution), asking it to cite sources, and evaluation of factuality reduce but do not eliminate hallucinations.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/"><small>Next →</small><span>What are embeddings and how does vector search work?</span></a>
+  </nav>
+  <section class="related"><h2>More in LLMs &amp; Generative AI</h2><ul class="lessons"><li><a href="/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/"><span class="li-title">What are embeddings and how does vector search work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/"><span class="li-title">What is Retrieval-Augmented Generation (RAG) and how do you build a good RAG system?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/prompting-vs-fine-tuning-vs-lora-how-do-you-adapt-an-llm-to-a-task/"><span class="li-title">Prompting vs fine-tuning vs LoRA: how do you adapt an LLM to a task?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-an-llm-application-and-reduce-hallucinations/"><span class="li-title">How do you evaluate an LLM application and reduce hallucinations?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-are-ai-agents-and-tool-calling-how-do-you-design-them-safely/"><span class="li-title">What are AI agents and tool calling? How do you design them safely?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/how-do-you-run-llm-applications-in-production-cost-latency-scaling-and-s/"><span class="li-title">How do you run LLM applications in production? Cost, latency, scaling and safety.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

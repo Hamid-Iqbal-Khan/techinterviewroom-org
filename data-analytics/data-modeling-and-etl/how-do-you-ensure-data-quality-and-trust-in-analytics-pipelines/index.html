@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you ensure data quality and trust in analytics pipelines? | Data Modeling &amp; ETL interview guide</title>
+<meta name="description" content="Completeness (no missing rows or fields), uniqueness (no duplicates), validity (values in allowed ranges and formats), consistency (totals match the source,…" />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/data-modeling-and-etl/how-do-you-ensure-data-quality-and-trust-in-analytics-pipelines/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you ensure data quality and trust in analytics pipelines? | Data Modeling &amp; ETL interview guide" />
+<meta property="og:description" content="Completeness (no missing rows or fields), uniqueness (no duplicates), validity (values in allowed ranges and formats), consistency (totals match the source,…" />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/data-modeling-and-etl/how-do-you-ensure-data-quality-and-trust-in-analytics-pipelines/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you ensure data quality and trust in analytics pipelines?","description":"Completeness (no missing rows or fields), uniqueness (no duplicates), validity (values in allowed ranges and formats), consistency (totals match the source,…","proficiencyLevel":"Expert","about":"Data Modeling & ETL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/how-do-you-ensure-data-quality-and-trust-in-analytics-pipelines/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Data Modeling & ETL","item":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/"},{"@type":"ListItem","position":4,"name":"How do you ensure data quality and trust in analytics pip…","item":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/how-do-you-ensure-data-quality-and-trust-in-analytics-pipelines/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/data-modeling-and-etl/">Data Modeling &amp; ETL</a></li><li aria-current="page">How do you ensure data quality and trust in analytics pip…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/data-modeling-and-etl/">Data Modeling &amp; ETL</a></p>
+    <h1>How do you ensure data quality and trust in analytics pipelines?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Data Modeling &amp; ETL</p>
+  </header>
+  <div class="prose">
+    <h3 id="dimensions-of-data-quality">Dimensions of data quality</h3><p><strong>Completeness</strong> (no missing rows or fields), <strong>uniqueness</strong> (no duplicates), <strong>validity</strong> (values in allowed ranges and formats), <strong>consistency</strong> (totals match the source, foreign keys resolve), <strong>timeliness / freshness</strong> (data arrives when expected) and <strong>accuracy</strong> (matches reality).</p>
+<h3 id="practices">Practices</h3><ul>
+<li><strong>Tests in the pipeline</strong>: dbt tests or Great Expectations on keys, nulls, accepted values, relationships, row-count and volume anomalies; fail the run or quarantine bad data before it reaches dashboards.</li>
+<li><strong>Data contracts</strong> with source teams: agreed schemas and semantics, with schema changes reviewed (breaking changes caught in CI).</li>
+<li><strong>Freshness SLAs</strong> and monitoring (dbt source freshness, observability tools) with alerts to owners.</li>
+<li><strong>Reconciliation</strong>: compare warehouse totals with source systems (orders count, revenue) daily.</li>
+<li><strong>Lineage and documentation</strong> so people can trace a dashboard number back to its sources.</li>
+<li><strong>Ownership</strong>: every dataset and metric has an owner; incidents have a process (like software on-call).</li>
+<li>Late-arriving data and backfills handled by reprocessing windows, not manual fixes.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_orders</span>(<span class="hljs-params">df: pd.DataFrame, expected_min_rows: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]:
+    <span class="hljs-string">&quot;&quot;&quot;Return a list of failed checks for a daily orders extract.&quot;&quot;&quot;</span>
+    failures = []
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(df) &lt; expected_min_rows:
+        failures.append(<span class="hljs-string">f&quot;volume: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(df)}</span> rows &lt; <span class="hljs-subst">{expected_min_rows}</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> df[<span class="hljs-string">&quot;order_id&quot;</span>].duplicated().<span class="hljs-built_in">any</span>():
+        failures.append(<span class="hljs-string">f&quot;uniqueness: <span class="hljs-subst">{df[<span class="hljs-string">&#x27;order_id&#x27;</span>].duplicated().<span class="hljs-built_in">sum</span>()}</span> duplicate order_id&quot;</span>)
+    <span class="hljs-keyword">if</span> df[<span class="hljs-string">&quot;customer_id&quot;</span>].isna().<span class="hljs-built_in">any</span>():
+        failures.append(<span class="hljs-string">&quot;completeness: null customer_id&quot;</span>)
+    bad_status = <span class="hljs-built_in">set</span>(df[<span class="hljs-string">&quot;status&quot;</span>]) - {<span class="hljs-string">&quot;pending&quot;</span>, <span class="hljs-string">&quot;completed&quot;</span>, <span class="hljs-string">&quot;cancelled&quot;</span>, <span class="hljs-string">&quot;refunded&quot;</span>}
+    <span class="hljs-keyword">if</span> bad_status:
+        failures.append(<span class="hljs-string">f&quot;validity: unexpected status <span class="hljs-subst">{<span class="hljs-built_in">sorted</span>(bad_status)}</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> (df[<span class="hljs-string">&quot;amount&quot;</span>] &lt; <span class="hljs-number">0</span>).<span class="hljs-built_in">any</span>():
+        failures.append(<span class="hljs-string">&quot;validity: negative amount&quot;</span>)
+    <span class="hljs-keyword">return</span> failures
+
+good = pd.DataFrame({<span class="hljs-string">&quot;order_id&quot;</span>: [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>], <span class="hljs-string">&quot;customer_id&quot;</span>: [<span class="hljs-number">7</span>, <span class="hljs-number">8</span>, <span class="hljs-number">9</span>],
+                     <span class="hljs-string">&quot;status&quot;</span>: [<span class="hljs-string">&quot;completed&quot;</span>, <span class="hljs-string">&quot;pending&quot;</span>, <span class="hljs-string">&quot;refunded&quot;</span>], <span class="hljs-string">&quot;amount&quot;</span>: [<span class="hljs-number">100.0</span>, <span class="hljs-number">50.0</span>, <span class="hljs-number">20.0</span>]})
+bad = pd.DataFrame({<span class="hljs-string">&quot;order_id&quot;</span>: [<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">3</span>], <span class="hljs-string">&quot;customer_id&quot;</span>: [<span class="hljs-number">7</span>, <span class="hljs-literal">None</span>, <span class="hljs-number">9</span>],
+                    <span class="hljs-string">&quot;status&quot;</span>: [<span class="hljs-string">&quot;completed&quot;</span>, <span class="hljs-string">&quot;shipped&quot;</span>, <span class="hljs-string">&quot;refunded&quot;</span>], <span class="hljs-string">&quot;amount&quot;</span>: [<span class="hljs-number">100.0</span>, -<span class="hljs-number">5.0</span>, <span class="hljs-number">20.0</span>]})
+
+<span class="hljs-keyword">assert</span> check_orders(good, expected_min_rows=<span class="hljs-number">3</span>) == []
+problems = check_orders(bad, expected_min_rows=<span class="hljs-number">5</span>)
+<span class="hljs-built_in">print</span>(*problems, sep=<span class="hljs-string">&quot;\n&quot;</span>)
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(problems) == <span class="hljs-number">5</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>A dashboard number changed overnight and the CEO noticed. How do you investigate?</summary><div><p>Check freshness and pipeline runs first (did a load fail or run twice?), then compare the metric at each layer (source → staging → mart) to find where it diverges, look at recent code or schema changes (git history, source schema changes), and check for late or deleted data. Communicate quickly with an initial assessment and an ETA, then add a test so the same issue is caught automatically next time.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/data-analytics/data-modeling-and-etl/etl-vs-elt-and-how-does-dbt-fit-into-a-modern-data-stack/"><small>← Previous</small><span>ETL vs ELT, and how does dbt fit into a modern data stack?</span></a>
+    <a class="next" href="/data-analytics/"><small>Back to</small><span>Data Analytics learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Data Modeling &amp; ETL</h2><ul class="lessons"><li><a href="/data-analytics/data-modeling-and-etl/oltp-vs-olap-and-what-is-a-data-warehouse-data-lake-and-lakehouse/"><span class="li-title">OLTP vs OLAP, and what is a data warehouse, data lake and lakehouse?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/data-modeling-and-etl/explain-dimensional-modelling-facts-dimensions-star-and-snowflake-schema/"><span class="li-title">Explain dimensional modelling: facts, dimensions, star and snowflake schemas, and grain.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/data-modeling-and-etl/what-are-slowly-changing-dimensions-scd-type-1-2-and-3/"><span class="li-title">What are slowly changing dimensions (SCD Type 1, 2 and 3)?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/data-analytics/data-modeling-and-etl/etl-vs-elt-and-how-does-dbt-fit-into-a-modern-data-stack/"><span class="li-title">ETL vs ELT, and how does dbt fit into a modern data stack?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>
