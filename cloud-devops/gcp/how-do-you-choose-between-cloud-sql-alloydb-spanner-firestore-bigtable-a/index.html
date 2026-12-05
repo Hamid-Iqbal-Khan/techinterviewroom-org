@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you choose between Cloud SQL, AlloyDB, Spanner, Firestore, B… | GCP interview guide</title>
-<meta name="description" content="Cloud SQL: managed MySQL, PostgreSQL and SQL Server; regional HA with a standby; read replicas." />
+<meta name="description" content="Google Cloud databases target different workloads: Cloud SQL (managed MySQL, PostgreSQL, SQL Server), AlloyDB (high-performance PostgreSQL), Spanner…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/gcp/how-do-you-choose-between-cloud-sql-alloydb-spanner-firestore-bigtable-a/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you choose between Cloud SQL, AlloyDB, Spanner, Firestore, B… | GCP interview guide" />
-<meta property="og:description" content="Cloud SQL: managed MySQL, PostgreSQL and SQL Server; regional HA with a standby; read replicas." />
+<meta property="og:description" content="Google Cloud databases target different workloads: Cloud SQL (managed MySQL, PostgreSQL, SQL Server), AlloyDB (high-performance PostgreSQL), Spanner…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/gcp/how-do-you-choose-between-cloud-sql-alloydb-spanner-firestore-bigtable-a/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you choose between Cloud SQL, AlloyDB, Spanner, Firestore, Bigtable and BigQuery?","description":"Cloud SQL: managed MySQL, PostgreSQL and SQL Server; regional HA with a standby; read replicas.","proficiencyLevel":"Expert","about":"GCP","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/gcp/how-do-you-choose-between-cloud-sql-alloydb-spanner-firestore-bigtable-a/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you choose between Cloud SQL, AlloyDB, Spanner, Firestore, Bigtable and BigQuery?","description":"Google Cloud databases target different workloads: Cloud SQL (managed MySQL, PostgreSQL, SQL Server), AlloyDB (high-performance PostgreSQL), Spanner…","proficiencyLevel":"Expert","about":"GCP","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/gcp/how-do-you-choose-between-cloud-sql-alloydb-spanner-firestore-bigtable-a/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"GCP","item":"https://techinterviewroom.org/cloud-devops/gcp/"},{"@type":"ListItem","position":4,"name":"How do you choose between Cloud SQL, AlloyDB, Spanner, Fi…","item":"https://techinterviewroom.org/cloud-devops/gcp/how-do-you-choose-between-cloud-sql-alloydb-spanner-firestore-bigtable-a/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 6 in GCP</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Google Cloud databases target different workloads: Cloud SQL (managed MySQL, PostgreSQL, SQL Server), AlloyDB (high-performance PostgreSQL), Spanner (globally distributed SQL), Firestore (document database), Bigtable (wide-column, massive throughput) and BigQuery (analytics warehouse).</p>
+</aside>
     <ul>
 <li><strong>Cloud SQL</strong>: managed MySQL, PostgreSQL and SQL Server; regional HA with a standby; read replicas. For typical OLTP relational workloads that fit on one primary.</li>
 <li><strong>AlloyDB for PostgreSQL</strong>: PostgreSQL-compatible with Google&#39;s storage layer; higher transactional throughput, fast analytical queries with a columnar engine, faster failover. For demanding PostgreSQL workloads.</li>

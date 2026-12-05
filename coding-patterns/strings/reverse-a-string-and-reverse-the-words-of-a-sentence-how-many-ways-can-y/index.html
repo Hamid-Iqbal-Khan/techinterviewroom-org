@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Reverse a string and reverse the words of a sentence. How many ways… | Strings interview guide</title>
-<meta name="description" content="Reverse &quot;hello&quot; → &quot;olleh&quot;; reverse the word order of &quot; the sky is blue &quot; → &quot;blue is sky the&quot; (collapse extra spaces)." />
+<meta name="description" content="Reversing a string flips the order of its characters, and reversing words flips the order of words while keeping each word intact." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Reverse a string and reverse the words of a sentence. How many ways… | Strings interview guide" />
-<meta property="og:description" content="Reverse &quot;hello&quot; → &quot;olleh&quot;; reverse the word order of &quot; the sky is blue &quot; → &quot;blue is sky the&quot; (collapse extra spaces)." />
+<meta property="og:description" content="Reversing a string flips the order of its characters, and reversing words flips the order of words while keeping each word intact." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reverse a string and reverse the words of a sentence. How many ways can you do it in Java?","description":"Reverse \"hello\" → \"olleh\"; reverse the word order of \" the sky is blue \" → \"blue is sky the\" (collapse extra spaces).","proficiencyLevel":"Beginner","about":"Strings","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reverse a string and reverse the words of a sentence. How many ways can you do it in Java?","description":"Reversing a string flips the order of its characters, and reversing words flips the order of words while keeping each word intact.","proficiencyLevel":"Beginner","about":"Strings","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Strings","item":"https://techinterviewroom.org/coding-patterns/strings/"},{"@type":"ListItem","position":4,"name":"Reverse a string and reverse the words of a sentence. How…","item":"https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 4 in Strings</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Reversing a string flips the order of its characters, and reversing words flips the order of words while keeping each word intact. In Java you can use <code>StringBuilder.reverse()</code>, a two-pointer swap on a char array, or split, reverse and join for words, all in O(n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Reverse <code>&quot;hello&quot;</code> → <code>&quot;olleh&quot;</code>; reverse the word order of <code>&quot;  the sky  is blue &quot;</code> → <code>&quot;blue is sky the&quot;</code> (collapse extra spaces). The most frequently asked Java string question.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Two pointers swapping in a char array</strong>, or library helpers. For word order: reverse the whole string, then each word (in place), or split and join.</p>
 <h3 id="approach-1-loop-from-the-end-with-string-concatenation-feasible-but-o-n">Approach 1: Loop from the end with string concatenation (feasible but O(n²))</h3><p>Each <code>+=</code> creates a new String, so a long string costs quadratic time.</p>

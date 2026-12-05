@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Search in a rotated sorted array. Compare linear search, find-pivot… | Binary Search interview guide</title>
-<meta name="description" content="A sorted array rotated at an unknown pivot: [4, 5, 6, 7, 0, 1, 2], target 0 → index 4. Distinct values. Required O(log n)." />
+<meta name="description" content="Search in a rotated sorted array finds a target in a sorted array that was shifted around a pivot." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/binary-search/search-in-a-rotated-sorted-array-compare-linear-search-find-pivot-then-s/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Search in a rotated sorted array. Compare linear search, find-pivot… | Binary Search interview guide" />
-<meta property="og:description" content="A sorted array rotated at an unknown pivot: [4, 5, 6, 7, 0, 1, 2], target 0 → index 4. Distinct values. Required O(log n)." />
+<meta property="og:description" content="Search in a rotated sorted array finds a target in a sorted array that was shifted around a pivot." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/binary-search/search-in-a-rotated-sorted-array-compare-linear-search-find-pivot-then-s/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Search in a rotated sorted array. Compare linear search, find-pivot-then-search, and one-pass binary search.","description":"A sorted array rotated at an unknown pivot: [4, 5, 6, 7, 0, 1, 2], target 0 → index 4. Distinct values. Required O(log n).","proficiencyLevel":"Beginner","about":"Binary Search","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/binary-search/search-in-a-rotated-sorted-array-compare-linear-search-find-pivot-then-s/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Search in a rotated sorted array. Compare linear search, find-pivot-then-search, and one-pass binary search.","description":"Search in a rotated sorted array finds a target in a sorted array that was shifted around a pivot.","proficiencyLevel":"Beginner","about":"Binary Search","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/binary-search/search-in-a-rotated-sorted-array-compare-linear-search-find-pivot-then-s/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Binary Search","item":"https://techinterviewroom.org/coding-patterns/binary-search/"},{"@type":"ListItem","position":4,"name":"Search in a rotated sorted array. Compare linear search, …","item":"https://techinterviewroom.org/coding-patterns/binary-search/search-in-a-rotated-sorted-array-compare-linear-search-find-pivot-then-s/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 3 in Binary Search</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Search in a rotated sorted array finds a target in a sorted array that was shifted around a pivot. Modified binary search decides at each step which half is sorted and whether the target lies in it, still running in O(log n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p>A sorted array rotated at an unknown pivot: <code>[4, 5, 6, 7, 0, 1, 2]</code>, target 0 → index 4. Distinct values. Required O(log n).</p>
 <h3 id="pattern">Pattern</h3><p><strong>Binary search on a partially sorted range</strong>: at every step at least one half (<code>lo..mid</code> or <code>mid..hi</code>) is sorted; check whether the target lies in the sorted half and discard the other.</p>
 <h3 id="approach-1-linear-scan-feasible-o-n">Approach 1: Linear scan (feasible, O(n))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">RotatedLinear</span> {

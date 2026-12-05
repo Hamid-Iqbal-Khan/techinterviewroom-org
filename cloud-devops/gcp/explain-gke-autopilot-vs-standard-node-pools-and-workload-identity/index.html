@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain GKE: Autopilot vs Standard, node pools and Workload Identity. | GCP interview guide</title>
-<meta name="description" content="Autopilot: Google manages nodes, scaling, security hardening and upgrades; you pay for pod requests; best practices are enforced (no privileged pods,…" />
+<meta name="description" content="GKE is Google's managed Kubernetes. Autopilot mode manages nodes for you and bills per pod, while Standard mode gives you control of node pools; node pools…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/gcp/explain-gke-autopilot-vs-standard-node-pools-and-workload-identity/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain GKE: Autopilot vs Standard, node pools and Workload Identity. | GCP interview guide" />
-<meta property="og:description" content="Autopilot: Google manages nodes, scaling, security hardening and upgrades; you pay for pod requests; best practices are enforced (no privileged pods,…" />
+<meta property="og:description" content="GKE is Google's managed Kubernetes. Autopilot mode manages nodes for you and bills per pod, while Standard mode gives you control of node pools; node pools…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/gcp/explain-gke-autopilot-vs-standard-node-pools-and-workload-identity/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain GKE: Autopilot vs Standard, node pools and Workload Identity.","description":"Autopilot: Google manages nodes, scaling, security hardening and upgrades; you pay for pod requests; best practices are enforced (no privileged pods,…","proficiencyLevel":"Expert","about":"GCP","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/gcp/explain-gke-autopilot-vs-standard-node-pools-and-workload-identity/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain GKE: Autopilot vs Standard, node pools and Workload Identity.","description":"GKE is Google's managed Kubernetes. Autopilot mode manages nodes for you and bills per pod, while Standard mode gives you control of node pools; node pools…","proficiencyLevel":"Expert","about":"GCP","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/gcp/explain-gke-autopilot-vs-standard-node-pools-and-workload-identity/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"GCP","item":"https://techinterviewroom.org/cloud-devops/gcp/"},{"@type":"ListItem","position":4,"name":"Explain GKE: Autopilot vs Standard, node pools and Worklo…","item":"https://techinterviewroom.org/cloud-devops/gcp/explain-gke-autopilot-vs-standard-node-pools-and-workload-identity/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 6 in GCP</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>GKE is Google&#39;s managed Kubernetes. Autopilot mode manages nodes for you and bills per pod, while Standard mode gives you control of node pools; node pools group nodes with the same machine type. Workload Identity lets pods act as Google service accounts without key files.</p>
+</aside>
     <h3 id="autopilot-vs-standard">Autopilot vs Standard</h3><ul>
 <li><strong>Autopilot</strong>: Google manages nodes, scaling, security hardening and upgrades; you pay for pod requests; best practices are enforced (no privileged pods, resource requests required). Less to operate, fewer knobs.</li>
 <li><strong>Standard</strong>: you manage node pools (machine types, autoscaling, upgrades, surge settings) and pay for nodes. Needed for privileged workloads, custom kernels or node-level tuning, some GPU and special hardware scenarios, or tight bin-packing control.</li>

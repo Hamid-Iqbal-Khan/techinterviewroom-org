@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Low-level design: design a parking lot system in Java. | Design &amp; LLD interview guide</title>
-<meta name="description" content="A multi-level parking lot with spots of different sizes (motorcycle, compact, large), entry and exit gates, tickets, fees by duration and vehicle type, and…" />
+<meta name="description" content="A parking lot low-level design models a real system as classes: levels, spots of different sizes, vehicles, tickets and payments, with clear responsibilities…" />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Low-level design: design a parking lot system in Java. | Design &amp; LLD interview guide" />
-<meta property="og:description" content="A multi-level parking lot with spots of different sizes (motorcycle, compact, large), entry and exit gates, tickets, fees by duration and vehicle type, and…" />
+<meta property="og:description" content="A parking lot low-level design models a real system as classes: levels, spots of different sizes, vehicles, tickets and payments, with clear responsibilities…" />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Low-level design: design a parking lot system in Java.","description":"A multi-level parking lot with spots of different sizes (motorcycle, compact, large), entry and exit gates, tickets, fees by duration and vehicle type, and…","proficiencyLevel":"Expert","about":"Design & LLD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Low-level design: design a parking lot system in Java.","description":"A parking lot low-level design models a real system as classes: levels, spots of different sizes, vehicles, tickets and payments, with clear responsibilities…","proficiencyLevel":"Expert","about":"Design & LLD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"Design & LLD","item":"https://techinterviewroom.org/system-design/design-and-lld/"},{"@type":"ListItem","position":4,"name":"Low-level design: design a parking lot system in Java.","item":"https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 3 in Design &amp; LLD</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A parking lot low-level design models a real system as classes: levels, spots of different sizes, vehicles, tickets and payments, with clear responsibilities and relationships. It tests object-oriented modelling, design patterns such as Strategy for pricing and spot allocation, and thread safety.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>A multi-level parking lot with spots of different sizes (motorcycle, compact, large), entry and exit gates, tickets, fees by duration and vehicle type, and real-time availability. Interviewers assess object modelling, SOLID, patterns and concurrency.</p>
 <h3 id="design">Design</h3><ul>
 <li><strong>Entities</strong>: <code>ParkingLot</code> → <code>Level</code>s → <code>ParkingSpot</code>s; <code>Vehicle</code> types; <code>Ticket</code>.</li>

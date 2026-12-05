@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a ticket booking system like BookMyShow or Ticketmaster. | System Design interview guide</title>
-<meta name="description" content="Browse events and shows, view a seat map, select specific seats, hold them while paying, confirm booking, cancel." />
+<meta name="description" content="A ticket booking system sells seats for shows or events without double-selling any seat." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a ticket booking system like BookMyShow or Ticketmaster. | System Design interview guide" />
-<meta property="og:description" content="Browse events and shows, view a seat map, select specific seats, hold them while paying, confirm booking, cancel." />
+<meta property="og:description" content="A ticket booking system sells seats for shows or events without double-selling any seat." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a ticket booking system like BookMyShow or Ticketmaster.","description":"Browse events and shows, view a seat map, select specific seats, hold them while paying, confirm booking, cancel.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a ticket booking system like BookMyShow or Ticketmaster.","description":"A ticket booking system sells seats for shows or events without double-selling any seat.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a ticket booking system like BookMyShow or Ticketm…","item":"https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 22 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A ticket booking system sells seats for shows or events without double-selling any seat. The core is temporary seat holds with expiry, concurrency control (row locks, optimistic versions or atomic Redis operations) when confirming, payment integration, and a queue or waiting room for traffic spikes on popular events.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">🎟️</span><div><small>Design at a glance</small><p>Hold the seat for a few minutes, take payment, then confirm, and let a waiting room shape the rush.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>5–10 min</b><span>seat hold</span></div><div class="bp-num"><b>1</b><span>winner per seat</span></div><div class="bp-num"><b>1000s/s</b><span>admitted from the waiting room</span></div><div class="bp-num"><b>0</b><span>double bookings</span></div></div>

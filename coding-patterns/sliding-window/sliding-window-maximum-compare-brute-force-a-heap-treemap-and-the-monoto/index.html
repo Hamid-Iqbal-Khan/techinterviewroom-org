@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Sliding window maximum. Compare brute force, a heap / TreeMap and t… | Sliding Window interview guide</title>
-<meta name="description" content="Return the maximum of every window of size k. nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3 → [3, 3, 5, 5, 6, 7]." />
+<meta name="description" content="Sliding window maximum returns the largest value in every window of size K. A monotonic deque stores indices in decreasing order of value, dropping smaller…" />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/sliding-window/sliding-window-maximum-compare-brute-force-a-heap-treemap-and-the-monoto/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Sliding window maximum. Compare brute force, a heap / TreeMap and t… | Sliding Window interview guide" />
-<meta property="og:description" content="Return the maximum of every window of size k. nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3 → [3, 3, 5, 5, 6, 7]." />
+<meta property="og:description" content="Sliding window maximum returns the largest value in every window of size K. A monotonic deque stores indices in decreasing order of value, dropping smaller…" />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/sliding-window/sliding-window-maximum-compare-brute-force-a-heap-treemap-and-the-monoto/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sliding window maximum. Compare brute force, a heap / TreeMap and the monotonic deque.","description":"Return the maximum of every window of size k. nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3 → [3, 3, 5, 5, 6, 7].","proficiencyLevel":"Expert","about":"Sliding Window","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/sliding-window/sliding-window-maximum-compare-brute-force-a-heap-treemap-and-the-monoto/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sliding window maximum. Compare brute force, a heap / TreeMap and the monotonic deque.","description":"Sliding window maximum returns the largest value in every window of size K. A monotonic deque stores indices in decreasing order of value, dropping smaller…","proficiencyLevel":"Expert","about":"Sliding Window","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/sliding-window/sliding-window-maximum-compare-brute-force-a-heap-treemap-and-the-monoto/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Sliding Window","item":"https://techinterviewroom.org/coding-patterns/sliding-window/"},{"@type":"ListItem","position":4,"name":"Sliding window maximum. Compare brute force, a heap / Tre…","item":"https://techinterviewroom.org/coding-patterns/sliding-window/sliding-window-maximum-compare-brute-force-a-heap-treemap-and-the-monoto/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Sliding Window</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Sliding window maximum returns the largest value in every window of size K. A monotonic deque stores indices in decreasing order of value, dropping smaller elements as new ones arrive and expired indices from the front, so each element is processed once, giving O(n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Return the maximum of every window of size k. <code>nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3</code> → <code>[3, 3, 5, 5, 6, 7]</code>.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Monotonic deque</strong>: keep indices whose values are in decreasing order; anything smaller than a newer element can never be a future maximum, so it is dropped. The front is always the current maximum.</p>
 <h3 id="approach-1-scan-every-window-feasible-o-n-k">Approach 1: Scan every window (feasible, O(n·k))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">WindowMaxBrute</span> {

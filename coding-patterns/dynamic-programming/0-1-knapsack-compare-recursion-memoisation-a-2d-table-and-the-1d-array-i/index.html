@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>0/1 Knapsack. Compare recursion, memoisation, a 2D table and the 1D… | Dynamic Programming interview guide</title>
-<meta name="description" content="Items with weights and values, capacity W; each item can be taken at most once. Maximise total value." />
+<meta name="description" content="The 0/1 knapsack problem picks items, each with a weight and value and usable at most once, to maximise value within a weight capacity." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/dynamic-programming/0-1-knapsack-compare-recursion-memoisation-a-2d-table-and-the-1d-array-i/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="0/1 Knapsack. Compare recursion, memoisation, a 2D table and the 1D… | Dynamic Programming interview guide" />
-<meta property="og:description" content="Items with weights and values, capacity W; each item can be taken at most once. Maximise total value." />
+<meta property="og:description" content="The 0/1 knapsack problem picks items, each with a weight and value and usable at most once, to maximise value within a weight capacity." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/dynamic-programming/0-1-knapsack-compare-recursion-memoisation-a-2d-table-and-the-1d-array-i/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"0/1 Knapsack. Compare recursion, memoisation, a 2D table and the 1D array iterated backwards.","description":"Items with weights and values, capacity W; each item can be taken at most once. Maximise total value.","proficiencyLevel":"Expert","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/0-1-knapsack-compare-recursion-memoisation-a-2d-table-and-the-1d-array-i/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"0/1 Knapsack. Compare recursion, memoisation, a 2D table and the 1D array iterated backwards.","description":"The 0/1 knapsack problem picks items, each with a weight and value and usable at most once, to maximise value within a weight capacity.","proficiencyLevel":"Expert","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/0-1-knapsack-compare-recursion-memoisation-a-2d-table-and-the-1d-array-i/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/"},{"@type":"ListItem","position":4,"name":"0/1 Knapsack. Compare recursion, memoisation, a 2D table …","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/0-1-knapsack-compare-recursion-memoisation-a-2d-table-and-the-1d-array-i/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 6 in Dynamic Programming</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The 0/1 knapsack problem picks items, each with a weight and value and usable at most once, to maximise value within a weight capacity. Dynamic programming over items and capacities solves it in O(n·W), and iterating capacity backwards lets a single 1D array suffice.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Items with weights and values, capacity W; each item can be taken at most once. Maximise total value.
 <code>weights = [1, 3, 4, 5], values = [1, 4, 5, 7], W = 7</code> → 9 (items with weights 3 and 4).</p>
 <h3 id="pattern">Pattern</h3><p><strong>Take-or-skip DP</strong>: <code>dp[i][w]</code> = best value using the first i items within capacity w = <code>max(skip: dp[i-1][w], take: dp[i-1][w - wt] + val)</code>.</p>

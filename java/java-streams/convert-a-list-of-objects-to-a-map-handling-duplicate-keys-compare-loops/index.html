@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Convert a list of objects to a Map, handling duplicate keys. Compar… | Java Streams interview guide</title>
-<meta name="description" content="Convert List&lt;Employee&gt; to a map keyed by department. Interviewers ask what happens with duplicate keys and how to choose what to keep." />
+<meta name="description" content="Converting a list of objects to a Map indexes them by a key, for example employees by ID." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Convert a list of objects to a Map, handling duplicate keys. Compar… | Java Streams interview guide" />
-<meta property="og:description" content="Convert List&lt;Employee&gt; to a map keyed by department. Interviewers ask what happens with duplicate keys and how to choose what to keep." />
+<meta property="og:description" content="Converting a list of objects to a Map indexes them by a key, for example employees by ID." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Convert a list of objects to a Map, handling duplicate keys. Compare loops, toMap, toMap with merge, and groupingBy.","description":"Convert List<Employee> to a map keyed by department. Interviewers ask what happens with duplicate keys and how to choose what to keep.","proficiencyLevel":"Beginner","about":"Java Streams","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Convert a list of objects to a Map, handling duplicate keys. Compare loops, toMap, toMap with merge, and groupingBy.","description":"Converting a list of objects to a Map indexes them by a key, for example employees by ID.","proficiencyLevel":"Beginner","about":"Java Streams","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java Streams","item":"https://techinterviewroom.org/java/java-streams/"},{"@type":"ListItem","position":4,"name":"Convert a list of objects to a Map, handling duplicate ke…","item":"https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 4 in Java Streams</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Converting a list of objects to a Map indexes them by a key, for example employees by ID. <code>Collectors.toMap</code> throws <code>IllegalStateException</code> on duplicate keys unless you pass a merge function, and <code>groupingBy</code> is the right choice when several objects may share a key and you want a list per key.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Convert <code>List&lt;Employee&gt;</code> to a map keyed by department. Interviewers ask what happens with duplicate keys and how to choose what to keep.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">record</span> <span class="hljs-title class_">Emp</span><span class="hljs-params">(String name, String dept, <span class="hljs-type">int</span> salary)</span> {}</code></pre></div><h3 id="approach-1-plain-loop-java-7-style">Approach 1: Plain loop (Java 7 style)</h3><p>Last write silently wins.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.HashMap;

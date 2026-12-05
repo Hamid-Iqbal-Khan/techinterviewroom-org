@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you evaluate an LLM application and reduce hallucinations? | LLMs &amp; Generative AI interview guide</title>
-<meta name="description" content="LLM outputs are open-ended, so evaluation needs a deliberate strategy, ideally automated and run on every change (prompt, model, retrieval settings), like…" />
+<meta name="description" content="Evaluating an LLM application means measuring answer quality on a representative test set with metrics such as correctness, faithfulness to sources and…" />
 <link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-an-llm-application-and-reduce-hallucinations/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you evaluate an LLM application and reduce hallucinations? | LLMs &amp; Generative AI interview guide" />
-<meta property="og:description" content="LLM outputs are open-ended, so evaluation needs a deliberate strategy, ideally automated and run on every change (prompt, model, retrieval settings), like…" />
+<meta property="og:description" content="Evaluating an LLM application means measuring answer quality on a representative test set with metrics such as correctness, faithfulness to sources and…" />
 <meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-an-llm-application-and-reduce-hallucinations/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you evaluate an LLM application and reduce hallucinations?","description":"LLM outputs are open-ended, so evaluation needs a deliberate strategy, ideally automated and run on every change (prompt, model, retrieval settings), like…","proficiencyLevel":"Expert","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-an-llm-application-and-reduce-hallucinations/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you evaluate an LLM application and reduce hallucinations?","description":"Evaluating an LLM application means measuring answer quality on a representative test set with metrics such as correctness, faithfulness to sources and…","proficiencyLevel":"Expert","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-an-llm-application-and-reduce-hallucinations/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"How do you evaluate an LLM application and reduce halluci…","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-an-llm-application-and-reduce-hallucinations/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 7 in LLMs &amp; Generative AI</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Evaluating an LLM application means measuring answer quality on a representative test set with metrics such as correctness, faithfulness to sources and relevance, using reference answers, LLM-as-judge and human review. Hallucinations are reduced by grounding with RAG, requiring citations, allowing &#39;I don&#39;t know&#39; and checking outputs.</p>
+</aside>
     <p>LLM outputs are open-ended, so evaluation needs a deliberate strategy, ideally automated and run on every change (prompt, model, retrieval settings), like unit tests.</p>
 <h3 id="build-an-evaluation-set">Build an evaluation set</h3><p>Collect realistic inputs (from logs, users, domain experts), including edge cases and adversarial cases, with reference answers or grading criteria. Start with 50–200 examples and grow it from production failures.</p>
 <h3 id="metrics-and-graders">Metrics and graders</h3><ul>

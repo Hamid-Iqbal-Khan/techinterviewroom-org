@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you sessionise events and solve &quot;gaps and islands&quot; problems? | Analytics SQL interview guide</title>
-<meta name="description" content="Gaps and islands problems find runs of consecutive rows (islands) separated by breaks (gaps): login streaks, sessions, periods a machine was down,…" />
+<meta name="description" content="Sessionisation groups a user's events into sessions, starting a new session after a gap of inactivity such as 30 minutes." />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-sessionise-events-and-solve-gaps-and-islands-problems/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you sessionise events and solve &quot;gaps and islands&quot; problems? | Analytics SQL interview guide" />
-<meta property="og:description" content="Gaps and islands problems find runs of consecutive rows (islands) separated by breaks (gaps): login streaks, sessions, periods a machine was down,…" />
+<meta property="og:description" content="Sessionisation groups a user's events into sessions, starting a new session after a gap of inactivity such as 30 minutes." />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-sessionise-events-and-solve-gaps-and-islands-problems/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you sessionise events and solve \"gaps and islands\" problems?","description":"Gaps and islands problems find runs of consecutive rows (islands) separated by breaks (gaps): login streaks, sessions, periods a machine was down,…","proficiencyLevel":"Expert","about":"Analytics SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-sessionise-events-and-solve-gaps-and-islands-problems/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you sessionise events and solve \"gaps and islands\" problems?","description":"Sessionisation groups a user's events into sessions, starting a new session after a gap of inactivity such as 30 minutes.","proficiencyLevel":"Expert","about":"Analytics SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-sessionise-events-and-solve-gaps-and-islands-problems/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Analytics SQL","item":"https://techinterviewroom.org/data-analytics/analytics-sql/"},{"@type":"ListItem","position":4,"name":"How do you sessionise events and solve \"gaps and islands\"…","item":"https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-sessionise-events-and-solve-gaps-and-islands-problems/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 6 in Analytics SQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Sessionisation groups a user&#39;s events into sessions, starting a new session after a gap of inactivity such as 30 minutes. &#39;Gaps and islands&#39; problems find runs of consecutive values; both use <code>LAG</code> to flag where a new group starts and a running <code>SUM</code> of those flags to number the groups.</p>
+</aside>
     <p><strong>Gaps and islands</strong> problems find runs of consecutive rows (islands) separated by breaks (gaps): login streaks, sessions, periods a machine was down, consecutive days a product was out of stock.</p>
 <h3 id="sessionisation">Sessionisation</h3><p>A new session starts when the gap since the user&#39;s previous event exceeds a timeout (often 30 minutes):</p>
 <ol>

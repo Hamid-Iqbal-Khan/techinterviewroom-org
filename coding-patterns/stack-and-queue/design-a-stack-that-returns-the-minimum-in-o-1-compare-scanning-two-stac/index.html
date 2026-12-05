@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a stack that returns the minimum in O(1). Compare scanning, … | Stack &amp; Queue interview guide</title>
-<meta name="description" content="Support push, pop, top and getMin, all in O(1). Auxiliary state per stack level: store, alongside each element, what the answer would be if that element were…" />
+<meta name="description" content="A min stack supports push, pop, top and getMin, all in O(1). It stores alongside each value the minimum at that point, either as pairs or in a second stack…" />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/stack-and-queue/design-a-stack-that-returns-the-minimum-in-o-1-compare-scanning-two-stac/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a stack that returns the minimum in O(1). Compare scanning, … | Stack &amp; Queue interview guide" />
-<meta property="og:description" content="Support push, pop, top and getMin, all in O(1). Auxiliary state per stack level: store, alongside each element, what the answer would be if that element were…" />
+<meta property="og:description" content="A min stack supports push, pop, top and getMin, all in O(1). It stores alongside each value the minimum at that point, either as pairs or in a second stack…" />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/stack-and-queue/design-a-stack-that-returns-the-minimum-in-o-1-compare-scanning-two-stac/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a stack that returns the minimum in O(1). Compare scanning, two stacks and encoded values.","description":"Support push, pop, top and getMin, all in O(1). Auxiliary state per stack level: store, alongside each element, what the answer would be if that element were…","proficiencyLevel":"Beginner","about":"Stack & Queue","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/stack-and-queue/design-a-stack-that-returns-the-minimum-in-o-1-compare-scanning-two-stac/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a stack that returns the minimum in O(1). Compare scanning, two stacks and encoded values.","description":"A min stack supports push, pop, top and getMin, all in O(1). It stores alongside each value the minimum at that point, either as pairs or in a second stack…","proficiencyLevel":"Beginner","about":"Stack & Queue","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/stack-and-queue/design-a-stack-that-returns-the-minimum-in-o-1-compare-scanning-two-stac/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Stack & Queue","item":"https://techinterviewroom.org/coding-patterns/stack-and-queue/"},{"@type":"ListItem","position":4,"name":"Design a stack that returns the minimum in O(1). Compare …","item":"https://techinterviewroom.org/coding-patterns/stack-and-queue/design-a-stack-that-returns-the-minimum-in-o-1-compare-scanning-two-stac/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 4 in Stack &amp; Queue</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A min stack supports push, pop, top and getMin, all in O(1). It stores alongside each value the minimum at that point, either as pairs or in a second stack of minimums, so popping restores the previous minimum automatically.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Support <code>push</code>, <code>pop</code>, <code>top</code> and <code>getMin</code>, all in O(1).</p>
 <h3 id="pattern">Pattern</h3><p><strong>Auxiliary state per stack level</strong>: store, alongside each element, what the answer would be if that element were the top.</p>
 <h3 id="approach-1-scan-on-getmin-feasible-o-n-getmin">Approach 1: Scan on getMin (feasible, O(n) getMin)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayDeque;

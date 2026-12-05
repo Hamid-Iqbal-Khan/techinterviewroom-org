@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Java 17: Sum all numbers in a nested, mixed-type structure. Compare… | Java 17 interview guide</title>
-<meta name="description" content="Given List&lt;Object&gt; containing Integer, Double, numeric Strings, nested Lists and Maps (sum their values), return the total." />
+<meta name="description" content="Summing numbers in a nested, mixed-type structure means walking lists, maps and scalars of different types and adding every numeric leaf." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Java 17: Sum all numbers in a nested, mixed-type structure. Compare… | Java 17 interview guide" />
-<meta property="og:description" content="Given List&lt;Object&gt; containing Integer, Double, numeric Strings, nested Lists and Maps (sum their values), return the total." />
+<meta property="og:description" content="Summing numbers in a nested, mixed-type structure means walking lists, maps and scalars of different types and adding every numeric leaf." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Sum all numbers in a nested, mixed-type structure. Compare casts, pattern matching, streams and an iterative stack.","description":"Given List<Object> containing Integer, Double, numeric Strings, nested Lists and Maps (sum their values), return the total.","proficiencyLevel":"Expert","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Sum all numbers in a nested, mixed-type structure. Compare casts, pattern matching, streams and an iterative stack.","description":"Summing numbers in a nested, mixed-type structure means walking lists, maps and scalars of different types and adding every numeric leaf.","proficiencyLevel":"Expert","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 17","item":"https://techinterviewroom.org/java/java-17/"},{"@type":"ListItem","position":4,"name":"Java 17: Sum all numbers in a nested, mixed-type structur…","item":"https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 8 in Java 17</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Summing numbers in a nested, mixed-type structure means walking lists, maps and scalars of different types and adding every numeric leaf. Modern Java handles it with pattern matching (<code>if (o instanceof List&lt;?&gt; l)</code>), recursion or an explicit stack, replacing chains of <code>instanceof</code> checks and manual casts.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Given <code>List&lt;Object&gt;</code> containing <code>Integer</code>, <code>Double</code>, numeric <code>String</code>s, nested <code>List</code>s and <code>Map</code>s (sum their values), return the total. It tests type checks, recursion, and pattern matching for <code>instanceof</code> (Java 16+).</p>
 <h3 id="approach-1-java-8-instanceof-with-casts-recursive">Approach 1: Java 8 instanceof with casts (recursive)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Collection;
 <span class="hljs-keyword">import</span> java.util.Map;

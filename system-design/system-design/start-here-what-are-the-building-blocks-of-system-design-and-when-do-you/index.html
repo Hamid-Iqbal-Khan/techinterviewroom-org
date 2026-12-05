@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Start here: what are the building blocks of system design, and when… | System Design interview guide</title>
-<meta name="description" content="Each block solves one specific problem. Learn what it fixes and what it costs, and you can assemble any architecture." />
+<meta name="description" content="System design building blocks are reusable components that appear in almost every architecture: load balancers, caches, CDNs, databases (SQL and NoSQL),…" />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Start here: what are the building blocks of system design, and when… | System Design interview guide" />
-<meta property="og:description" content="Each block solves one specific problem. Learn what it fixes and what it costs, and you can assemble any architecture." />
+<meta property="og:description" content="System design building blocks are reusable components that appear in almost every architecture: load balancers, caches, CDNs, databases (SQL and NoSQL),…" />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start here: what are the building blocks of system design, and when do you use each?","description":"Each block solves one specific problem. Learn what it fixes and what it costs, and you can assemble any architecture.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start here: what are the building blocks of system design, and when do you use each?","description":"System design building blocks are reusable components that appear in almost every architecture: load balancers, caches, CDNs, databases (SQL and NoSQL),…","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Start here: what are the building blocks of system design…","item":"https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read · Lesson 2 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>System design building blocks are reusable components that appear in almost every architecture: load balancers, caches, CDNs, databases (SQL and NoSQL), message queues, object storage, search indexes and rate limiters. Knowing what problem each solves, and its cost, lets you assemble designs quickly.</p>
+</aside>
     <h3 id="the-blocks-you-will-see-in-every-design">The blocks you will see in every design</h3><p>Each block solves one specific problem. Learn what it fixes and what it costs, and you can assemble any architecture.</p>
 <h3 id="1-load-balancer">1. Load balancer</h3><p>Spreads requests over several servers and stops sending traffic to unhealthy ones. Layer 4 (TCP) or layer 7 (HTTP, can route by path). <strong>Use when</strong> one server is not enough or you need failover. <strong>Cost:</strong> servers must be stateless; the balancer itself must be redundant (cloud load balancers are).</p>
 <figure class="diagram"><figcaption>Load balancer</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Users</span></div></div><div class="dg-edge"><span>↓</span><em>requests</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">Load balancer (health checks)</span></div></div><div class="dg-edge"><span>↓</span><em>spread evenly</em></div><div class="dg-tier"><span class="dg-label">Servers</span><div class="dg-nodes"><span class="dg-node k-box">Server A</span><span class="dg-node k-box">Server B</span><span class="dg-node k-box">Server C</span></div></div></figure><h3 id="2-cache">2. Cache</h3><p>Keeps frequently read data in memory (Redis, Memcached, or in-process Caffeine). <strong>Use when</strong> the same data is read far more often than it changes. <strong>Cost:</strong> stale data and invalidation complexity; a cold cache after restart.

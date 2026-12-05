@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock. | Advanced Java interview guide</title>
-<meta name="description" content="Intrinsic monitor lock on an object; reentrant; released automatically when the block exits, even on exception." />
+<meta name="description" content="These are Java's locking tools. synchronized is the simple built-in monitor lock; ReentrantLock adds tryLock, timeouts, fairness and interruptibility;…" />
 <link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock. | Advanced Java interview guide" />
-<meta property="og:description" content="Intrinsic monitor lock on an object; reentrant; released automatically when the block exits, even on exception." />
+<meta property="og:description" content="These are Java's locking tools. synchronized is the simple built-in monitor lock; ReentrantLock adds tryLock, timeouts, fairness and interruptibility;…" />
 <meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock.","description":"Intrinsic monitor lock on an object; reentrant; released automatically when the block exits, even on exception.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock.","description":"These are Java's locking tools. synchronized is the simple built-in monitor lock; ReentrantLock adds tryLock, timeouts, fairness and interruptibility;…","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"Compare synchronized, ReentrantLock, ReadWriteLock and St…","item":"https://techinterviewroom.org/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 2 of 10 in Advanced Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>These are Java&#39;s locking tools. <code>synchronized</code> is the simple built-in monitor lock; <code>ReentrantLock</code> adds tryLock, timeouts, fairness and interruptibility; <code>ReadWriteLock</code> lets many readers share access while writers are exclusive; and <code>StampedLock</code> adds optimistic reads for read-heavy data. Pick the simplest one that meets the need.</p>
+</aside>
     <h3 id="synchronized">synchronized</h3><ul>
 <li>Intrinsic monitor lock on an object; reentrant; released automatically when the block exits, even on exception.</li>
 <li>Simple and well optimised by the JVM (biased locking was removed in JDK 18, but thin/fat locking and lock elision still apply).</li>

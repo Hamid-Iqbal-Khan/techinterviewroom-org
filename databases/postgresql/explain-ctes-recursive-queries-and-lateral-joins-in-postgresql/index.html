@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain CTEs, recursive queries and LATERAL joins in PostgreSQL. | PostgreSQL interview guide</title>
-<meta name="description" content="WITH name AS (...) names a subquery to make complex queries readable. Since PostgreSQL 12, simple CTEs are inlined into the main query (optimised together);…" />
+<meta name="description" content="A CTE (WITH clause) names a subquery so complex SQL reads as steps; a recursive CTE repeatedly joins to itself to walk hierarchies such as org charts or…" />
 <link rel="canonical" href="https://techinterviewroom.org/databases/postgresql/explain-ctes-recursive-queries-and-lateral-joins-in-postgresql/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain CTEs, recursive queries and LATERAL joins in PostgreSQL. | PostgreSQL interview guide" />
-<meta property="og:description" content="WITH name AS (...) names a subquery to make complex queries readable. Since PostgreSQL 12, simple CTEs are inlined into the main query (optimised together);…" />
+<meta property="og:description" content="A CTE (WITH clause) names a subquery so complex SQL reads as steps; a recursive CTE repeatedly joins to itself to walk hierarchies such as org charts or…" />
 <meta property="og:url" content="https://techinterviewroom.org/databases/postgresql/explain-ctes-recursive-queries-and-lateral-joins-in-postgresql/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain CTEs, recursive queries and LATERAL joins in PostgreSQL.","description":"WITH name AS (...) names a subquery to make complex queries readable. Since PostgreSQL 12, simple CTEs are inlined into the main query (optimised together);…","proficiencyLevel":"Beginner","about":"PostgreSQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/postgresql/explain-ctes-recursive-queries-and-lateral-joins-in-postgresql/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain CTEs, recursive queries and LATERAL joins in PostgreSQL.","description":"A CTE (WITH clause) names a subquery so complex SQL reads as steps; a recursive CTE repeatedly joins to itself to walk hierarchies such as org charts or…","proficiencyLevel":"Beginner","about":"PostgreSQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/postgresql/explain-ctes-recursive-queries-and-lateral-joins-in-postgresql/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"PostgreSQL","item":"https://techinterviewroom.org/databases/postgresql/"},{"@type":"ListItem","position":4,"name":"Explain CTEs, recursive queries and LATERAL joins in Post…","item":"https://techinterviewroom.org/databases/postgresql/explain-ctes-recursive-queries-and-lateral-joins-in-postgresql/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 6 in PostgreSQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A CTE (<code>WITH</code> clause) names a subquery so complex SQL reads as steps; a recursive CTE repeatedly joins to itself to walk hierarchies such as org charts or category trees. A <code>LATERAL</code> join lets a subquery refer to columns of the preceding table, which makes &#39;top N per row&#39; queries simple.</p>
+</aside>
     <h3 id="common-table-expressions">Common Table Expressions</h3><p><code>WITH name AS (...)</code> names a subquery to make complex queries readable. Since PostgreSQL 12, simple CTEs are <strong>inlined</strong> into the main query (optimised together); add <code>MATERIALIZED</code> to force computing them once, or <code>NOT MATERIALIZED</code> to force inlining.</p>
 <p>Data-modifying CTEs can chain writes: <code>WITH moved AS (DELETE ... RETURNING *) INSERT INTO archive SELECT * FROM moved</code>.</p>
 <h3 id="recursive-ctes">Recursive CTEs</h3><p><code>WITH RECURSIVE</code> has an anchor query plus a recursive part that references the CTE, repeated until no new rows appear. Used for hierarchies (org charts, category trees, bill of materials) and graph walks. Add a depth limit or cycle detection (<code>CYCLE</code> clause) for safety.</p>

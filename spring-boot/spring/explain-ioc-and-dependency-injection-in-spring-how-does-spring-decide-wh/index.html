@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain IoC and dependency injection in Spring. How does Spring dec… | Spring interview guide</title>
-<meta name="description" content="Objects do not create their dependencies; a container creates objects (beans), wires them together and manages their lifecycle." />
+<meta name="description" content="Inversion of Control means the framework, not your code, creates objects and wires their dependencies; dependency injection is how Spring does it, preferably…" />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring/explain-ioc-and-dependency-injection-in-spring-how-does-spring-decide-wh/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain IoC and dependency injection in Spring. How does Spring dec… | Spring interview guide" />
-<meta property="og:description" content="Objects do not create their dependencies; a container creates objects (beans), wires them together and manages their lifecycle." />
+<meta property="og:description" content="Inversion of Control means the framework, not your code, creates objects and wires their dependencies; dependency injection is how Spring does it, preferably…" />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring/explain-ioc-and-dependency-injection-in-spring-how-does-spring-decide-wh/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain IoC and dependency injection in Spring. How does Spring decide which bean to inject?","description":"Objects do not create their dependencies; a container creates objects (beans), wires them together and manages their lifecycle.","proficiencyLevel":"Beginner","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/explain-ioc-and-dependency-injection-in-spring-how-does-spring-decide-wh/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain IoC and dependency injection in Spring. How does Spring decide which bean to inject?","description":"Inversion of Control means the framework, not your code, creates objects and wires their dependencies; dependency injection is how Spring does it, preferably…","proficiencyLevel":"Beginner","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/explain-ioc-and-dependency-injection-in-spring-how-does-spring-decide-wh/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring","item":"https://techinterviewroom.org/spring-boot/spring/"},{"@type":"ListItem","position":4,"name":"Explain IoC and dependency injection in Spring. How does …","item":"https://techinterviewroom.org/spring-boot/spring/explain-ioc-and-dependency-injection-in-spring-how-does-spring-decide-wh/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 8 in Spring</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Inversion of Control means the framework, not your code, creates objects and wires their dependencies; dependency injection is how Spring does it, preferably through constructors. Spring picks a bean by type first, then narrows candidates with <code>@Primary</code>, <code>@Qualifier</code> or the parameter name.</p>
+</aside>
     <h3 id="inversion-of-control">Inversion of Control</h3><p>Objects do not create their dependencies; a container creates objects (beans), wires them together and manages their lifecycle. Code depends on abstractions, and configuration decides the implementation. This makes classes easier to test (inject a fake) and to change.</p>
 <h3 id="applicationcontext-vs-beanfactory">ApplicationContext vs BeanFactory</h3><p><code>BeanFactory</code> is the basic container (lazy instantiation, DI). <code>ApplicationContext</code> builds on it with eager singleton creation (so configuration errors fail at startup), events, internationalisation, environment and profiles, AOP integration and automatic registration of <code>BeanPostProcessor</code>s. Applications always use an <code>ApplicationContext</code>.</p>
 <h3 id="injection-styles">Injection styles</h3><ul>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>OLTP vs OLAP, and what is a data warehouse, data lake and lakehouse? | Data Modeling &amp; ETL interview guide</title>
-<meta name="description" content="OLTP (online transaction processing): the application databases (PostgreSQL, MySQL, Oracle)." />
+<meta name="description" content="OLTP systems handle many small, fast transactions for running the business, while OLAP systems handle large analytical queries over history." />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/data-modeling-and-etl/oltp-vs-olap-and-what-is-a-data-warehouse-data-lake-and-lakehouse/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="OLTP vs OLAP, and what is a data warehouse, data lake and lakehouse? | Data Modeling &amp; ETL interview guide" />
-<meta property="og:description" content="OLTP (online transaction processing): the application databases (PostgreSQL, MySQL, Oracle)." />
+<meta property="og:description" content="OLTP systems handle many small, fast transactions for running the business, while OLAP systems handle large analytical queries over history." />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/data-modeling-and-etl/oltp-vs-olap-and-what-is-a-data-warehouse-data-lake-and-lakehouse/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"OLTP vs OLAP, and what is a data warehouse, data lake and lakehouse?","description":"OLTP (online transaction processing): the application databases (PostgreSQL, MySQL, Oracle).","proficiencyLevel":"Beginner","about":"Data Modeling & ETL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/oltp-vs-olap-and-what-is-a-data-warehouse-data-lake-and-lakehouse/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"OLTP vs OLAP, and what is a data warehouse, data lake and lakehouse?","description":"OLTP systems handle many small, fast transactions for running the business, while OLAP systems handle large analytical queries over history.","proficiencyLevel":"Beginner","about":"Data Modeling & ETL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/oltp-vs-olap-and-what-is-a-data-warehouse-data-lake-and-lakehouse/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Data Modeling & ETL","item":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/"},{"@type":"ListItem","position":4,"name":"OLTP vs OLAP, and what is a data warehouse, data lake and…","item":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/oltp-vs-olap-and-what-is-a-data-warehouse-data-lake-and-lakehouse/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 5 in Data Modeling &amp; ETL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>OLTP systems handle many small, fast transactions for running the business, while OLAP systems handle large analytical queries over history. A data warehouse stores cleaned, structured data for analytics, a data lake stores raw data of any format cheaply, and a lakehouse adds warehouse features (ACID tables, SQL) on top of lake storage.</p>
+</aside>
     <h3 id="oltp-vs-olap">OLTP vs OLAP</h3><ul>
 <li><strong>OLTP</strong> (online transaction processing): the application databases (PostgreSQL, MySQL, Oracle). Many small reads and writes, normalised schemas, row storage, strict consistency.</li>
 <li><strong>OLAP</strong> (online analytical processing): analytics over large history. Few large scans and aggregations, denormalised schemas, <strong>columnar storage</strong> (reads only the needed columns, compresses well), massively parallel engines.</li>

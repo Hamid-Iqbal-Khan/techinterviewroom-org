@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Binary search on the answer: minimum ship capacity to deliver packa… | Binary Search interview guide</title>
-<meta name="description" content="Package weights must be shipped in order; each day the ship carries a prefix of the remaining packages up to its capacity." />
+<meta name="description" content="Binary search on the answer searches the range of possible answers rather than the array itself, when a 'can we do it with X?' check is monotonic." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/binary-search/binary-search-on-the-answer-minimum-ship-capacity-to-deliver-packages-wi/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Binary search on the answer: minimum ship capacity to deliver packa… | Binary Search interview guide" />
-<meta property="og:description" content="Package weights must be shipped in order; each day the ship carries a prefix of the remaining packages up to its capacity." />
+<meta property="og:description" content="Binary search on the answer searches the range of possible answers rather than the array itself, when a 'can we do it with X?' check is monotonic." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/binary-search/binary-search-on-the-answer-minimum-ship-capacity-to-deliver-packages-wi/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Binary search on the answer: minimum ship capacity to deliver packages within D days.","description":"Package weights must be shipped in order; each day the ship carries a prefix of the remaining packages up to its capacity.","proficiencyLevel":"Expert","about":"Binary Search","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/binary-search/binary-search-on-the-answer-minimum-ship-capacity-to-deliver-packages-wi/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Binary search on the answer: minimum ship capacity to deliver packages within D days.","description":"Binary search on the answer searches the range of possible answers rather than the array itself, when a 'can we do it with X?' check is monotonic.","proficiencyLevel":"Expert","about":"Binary Search","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/binary-search/binary-search-on-the-answer-minimum-ship-capacity-to-deliver-packages-wi/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Binary Search","item":"https://techinterviewroom.org/coding-patterns/binary-search/"},{"@type":"ListItem","position":4,"name":"Binary search on the answer: minimum ship capacity to del…","item":"https://techinterviewroom.org/coding-patterns/binary-search/binary-search-on-the-answer-minimum-ship-capacity-to-deliver-packages-wi/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 3 in Binary Search</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Binary search on the answer searches the range of possible answers rather than the array itself, when a &#39;can we do it with X?&#39; check is monotonic. For ship capacity, test a capacity with a greedy O(n) simulation and binary search between the largest package and the total weight.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Package weights must be shipped in order; each day the ship carries a prefix of the remaining packages up to its capacity. Find the minimum capacity to finish within D days. <code>weights = [1..10], D = 5</code> → 15.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Binary search on the answer space</strong>: when &quot;is capacity C enough?&quot; is monotonic (if C works, any larger C works), binary search the smallest C that works between <code>max(weights)</code> and <code>sum(weights)</code>, using a greedy O(n) feasibility check.</p>
 <h3 id="approach-1-try-every-capacity-from-the-lower-bound-feasible-o-n-range">Approach 1: Try every capacity from the lower bound (feasible, O(n × range))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Arrays;

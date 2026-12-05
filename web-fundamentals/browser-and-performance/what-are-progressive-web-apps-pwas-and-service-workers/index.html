@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are Progressive Web Apps (PWAs) and service workers? | Browser &amp; Performance interview guide</title>
+<meta name="description" content="A Progressive Web App is a website that can be installed and behave like a native app, with offline support, a home screen icon and push notifications." />
+<link rel="canonical" href="https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-are-progressive-web-apps-pwas-and-service-workers/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are Progressive Web Apps (PWAs) and service workers? | Browser &amp; Performance interview guide" />
+<meta property="og:description" content="A Progressive Web App is a website that can be installed and behave like a native app, with offline support, a home screen icon and push notifications." />
+<meta property="og:url" content="https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-are-progressive-web-apps-pwas-and-service-workers/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are Progressive Web Apps (PWAs) and service workers?","description":"A Progressive Web App is a website that can be installed and behave like a native app, with offline support, a home screen icon and push notifications.","proficiencyLevel":"Beginner","about":"Browser & Performance","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-are-progressive-web-apps-pwas-and-service-workers/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"HTML, CSS & Web Performance","item":"https://techinterviewroom.org/web-fundamentals/"},{"@type":"ListItem","position":3,"name":"Browser & Performance","item":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/"},{"@type":"ListItem","position":4,"name":"What are Progressive Web Apps (PWAs) and service workers?","item":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-are-progressive-web-apps-pwas-and-service-workers/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a></li><li><a href="/web-fundamentals/browser-and-performance/">Browser &amp; Performance</a></li><li aria-current="page">What are Progressive Web Apps (PWAs) and service workers?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/web-fundamentals/browser-and-performance/">Browser &amp; Performance</a></p>
+    <h1>What are Progressive Web Apps (PWAs) and service workers?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 6 of 20 in Browser &amp; Performance</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A Progressive Web App is a website that can be installed and behave like a native app, with offline support, a home screen icon and push notifications. It needs HTTPS, a web app manifest describing its name and icons, and a service worker, a background script that intercepts network requests to serve cached responses.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Manifest: name, icons, <code>start_url</code>, <code>display: standalone</code>, theme colour.</li>
+<li>Service worker lifecycle: install (cache assets), activate (clean old caches), fetch (serve requests).</li>
+<li>Caching strategies: cache-first, network-first, stale-while-revalidate.</li>
+<li>Workbox simplifies service worker caching rules.</li>
+<li>Updates require care: a new service worker waits until old tabs close unless you skip waiting.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>PWAs give offline resilience and faster repeat loads. The hardest part is cache invalidation: shipping a buggy service worker can serve stale files for a long time, so version caches and test the update flow.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-comment">// sw.js</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">CACHE</span> = <span class="hljs-string">&#x27;app-v3&#x27;</span>;
+<span class="hljs-variable language_">self</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;install&#x27;</span>, <span class="hljs-function"><span class="hljs-params">e</span> =&gt;</span> {
+  e.<span class="hljs-title function_">waitUntil</span>(caches.<span class="hljs-title function_">open</span>(<span class="hljs-variable constant_">CACHE</span>).<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">c</span> =&gt;</span> c.<span class="hljs-title function_">addAll</span>([<span class="hljs-string">&#x27;/&#x27;</span>, <span class="hljs-string">&#x27;/app.js&#x27;</span>, <span class="hljs-string">&#x27;/styles.css&#x27;</span>])));
+});
+<span class="hljs-variable language_">self</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;activate&#x27;</span>, <span class="hljs-function"><span class="hljs-params">e</span> =&gt;</span> {
+  e.<span class="hljs-title function_">waitUntil</span>(caches.<span class="hljs-title function_">keys</span>().<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">keys</span> =&gt;</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>(keys.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">k</span> =&gt;</span> k !== <span class="hljs-variable constant_">CACHE</span>).<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">k</span> =&gt;</span> caches.<span class="hljs-title function_">delete</span>(k)))));
+});
+<span class="hljs-variable language_">self</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;fetch&#x27;</span>, <span class="hljs-function"><span class="hljs-params">e</span> =&gt;</span> {
+  e.<span class="hljs-title function_">respondWith</span>(caches.<span class="hljs-title function_">match</span>(e.<span class="hljs-property">request</span>).<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">hit</span> =&gt;</span> hit ?? <span class="hljs-title function_">fetch</span>(e.<span class="hljs-property">request</span>)));
+});
+<span class="hljs-comment">// main.js: if (&#x27;serviceWorker&#x27; in navigator) navigator.serviceWorker.register(&#x27;/sw.js&#x27;);</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Which strategy suits an API returning frequently changing data?</summary><div><p>Network-first with a cache fallback, or stale-while-revalidate if slightly old data is acceptable. Cache-first suits versioned static assets.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/web-fundamentals/browser-and-performance/how-do-cookies-sessions-and-jwt-based-authentication-work-in-the-browser/"><small>← Previous</small><span>How do cookies, sessions and JWT-based authentication work in the browser?</span></a>
+    <a class="next" href="/web-fundamentals/browser-and-performance/how-do-you-use-browser-devtools-to-debug-frontend-problems/"><small>Next →</small><span>How do you use browser DevTools to debug frontend problems?</span></a>
+  </nav>
+  <section class="related"><h2>More in Browser &amp; Performance</h2><ul class="lessons"><li><a href="/web-fundamentals/browser-and-performance/what-is-the-dom-and-how-do-you-select-and-update-elements-with-javascrip/"><span class="li-title">What is the DOM, and how do you select and update elements with JavaScript?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/what-is-cors-and-how-do-you-fix-a-cors-error/"><span class="li-title">What is CORS, and how do you fix a CORS error?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/what-is-the-difference-between-async-and-defer-on-script-tags/"><span class="li-title">What is the difference between async and defer on script tags?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/what-are-the-main-http-methods-and-status-codes-a-frontend-developer-sho/"><span class="li-title">What are the main HTTP methods and status codes a frontend developer should know?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/how-do-cookies-sessions-and-jwt-based-authentication-work-in-the-browser/"><span class="li-title">How do cookies, sessions and JWT-based authentication work in the browser?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/how-do-you-use-browser-devtools-to-debug-frontend-problems/"><span class="li-title">How do you use browser DevTools to debug frontend problems?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

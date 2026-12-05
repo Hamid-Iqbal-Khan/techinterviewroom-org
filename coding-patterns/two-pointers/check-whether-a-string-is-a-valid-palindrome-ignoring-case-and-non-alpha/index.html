@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Check whether a string is a valid palindrome (ignoring case and non… | Two Pointers interview guide</title>
-<meta name="description" content="&quot;A man, a plan, a canal: Panama&quot; → true; &quot;race a car&quot; → false. Converging two pointers: one index from each end moving inward, comparing as they go; stop…" />
+<meta name="description" content="A valid palindrome reads the same forwards and backwards once letters are lower-cased and non-alphanumeric characters ignored." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Check whether a string is a valid palindrome (ignoring case and non… | Two Pointers interview guide" />
-<meta property="og:description" content="&quot;A man, a plan, a canal: Panama&quot; → true; &quot;race a car&quot; → false. Converging two pointers: one index from each end moving inward, comparing as they go; stop…" />
+<meta property="og:description" content="A valid palindrome reads the same forwards and backwards once letters are lower-cased and non-alphanumeric characters ignored." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check whether a string is a valid palindrome (ignoring case and non-alphanumerics). Compare StringBuilder, streams and two pointers.","description":"\"A man, a plan, a canal: Panama\" → true; \"race a car\" → false. Converging two pointers: one index from each end moving inward, comparing as they go; stop…","proficiencyLevel":"Beginner","about":"Two Pointers","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check whether a string is a valid palindrome (ignoring case and non-alphanumerics). Compare StringBuilder, streams and two pointers.","description":"A valid palindrome reads the same forwards and backwards once letters are lower-cased and non-alphanumeric characters ignored.","proficiencyLevel":"Beginner","about":"Two Pointers","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Two Pointers","item":"https://techinterviewroom.org/coding-patterns/two-pointers/"},{"@type":"ListItem","position":4,"name":"Check whether a string is a valid palindrome (ignoring ca…","item":"https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 5 in Two Pointers</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A valid palindrome reads the same forwards and backwards once letters are lower-cased and non-alphanumeric characters ignored. Building a cleaned, reversed copy is simple but uses O(n) space; two pointers moving inward and skipping non-alphanumerics check it in O(n) time and O(1) space.</p>
+</aside>
     <h3 id="problem">Problem</h3><p><code>&quot;A man, a plan, a canal: Panama&quot;</code> → true; <code>&quot;race a car&quot;</code> → false.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Converging two pointers</strong>: one index from each end moving inward, comparing as they go; stop early on the first mismatch. Works on any symmetric check over a sequence.</p>
 <h3 id="approach-1-clean-reverse-with-stringbuilder-and-compare-feasible-o-n-tim">Approach 1: Clean, reverse with StringBuilder and compare (feasible, O(n) time, O(n) space)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">PalindromeReverse</span> {

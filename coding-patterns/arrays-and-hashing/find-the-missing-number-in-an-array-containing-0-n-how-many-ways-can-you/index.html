@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Find the missing number in an array containing 0..n. How many ways … | Arrays &amp; Hashing interview guide</title>
-<meta name="description" content="An array holds n distinct numbers taken from 0..n, so exactly one is missing. [3, 0, 1] → 2." />
+<meta name="description" content="The missing number problem asks which value from 0..n is absent from an array of n distinct numbers." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/arrays-and-hashing/find-the-missing-number-in-an-array-containing-0-n-how-many-ways-can-you/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Find the missing number in an array containing 0..n. How many ways … | Arrays &amp; Hashing interview guide" />
-<meta property="og:description" content="An array holds n distinct numbers taken from 0..n, so exactly one is missing. [3, 0, 1] → 2." />
+<meta property="og:description" content="The missing number problem asks which value from 0..n is absent from an array of n distinct numbers." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/arrays-and-hashing/find-the-missing-number-in-an-array-containing-0-n-how-many-ways-can-you/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the missing number in an array containing 0..n. How many ways can you solve it?","description":"An array holds n distinct numbers taken from 0..n, so exactly one is missing. [3, 0, 1] → 2.","proficiencyLevel":"Beginner","about":"Arrays & Hashing","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/find-the-missing-number-in-an-array-containing-0-n-how-many-ways-can-you/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the missing number in an array containing 0..n. How many ways can you solve it?","description":"The missing number problem asks which value from 0..n is absent from an array of n distinct numbers.","proficiencyLevel":"Beginner","about":"Arrays & Hashing","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/find-the-missing-number-in-an-array-containing-0-n-how-many-ways-can-you/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Arrays & Hashing","item":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/"},{"@type":"ListItem","position":4,"name":"Find the missing number in an array containing 0..n. How …","item":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/find-the-missing-number-in-an-array-containing-0-n-how-many-ways-can-you/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 6 in Arrays &amp; Hashing</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The missing number problem asks which value from 0..n is absent from an array of n distinct numbers. Approaches include sorting, a HashSet, the arithmetic sum formula <code>n(n+1)/2</code> minus the actual sum, and XOR-ing all indices and values; the last two run in O(n) time and O(1) space.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>An array holds n distinct numbers taken from <code>0..n</code>, so exactly one is missing. <code>[3, 0, 1]</code> → <code>2</code>. One of the most frequently asked warm-up questions in Java interviews, because it has many correct solutions with different trade-offs.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Hashing or math on the whole range.</strong> When the input is &quot;almost&quot; a known set, compare it to that set: with a set (memory), with a sum or XOR (constant memory), or by sorting.</p>
 <h3 id="approach-1-check-every-candidate-feasible-o-n">Approach 1: Check every candidate (feasible, O(n²))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">MissingBrute</span> {

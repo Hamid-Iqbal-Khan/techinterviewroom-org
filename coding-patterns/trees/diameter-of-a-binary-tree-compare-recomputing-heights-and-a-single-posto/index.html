@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Diameter of a binary tree. Compare recomputing heights and a single… | Trees interview guide</title>
-<meta name="description" content="The diameter is the number of edges on the longest path between any two nodes (it may not pass through the root)." />
+<meta name="description" content="The diameter of a binary tree is the number of edges on the longest path between any two nodes, which need not pass through the root." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/trees/diameter-of-a-binary-tree-compare-recomputing-heights-and-a-single-posto/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Diameter of a binary tree. Compare recomputing heights and a single… | Trees interview guide" />
-<meta property="og:description" content="The diameter is the number of edges on the longest path between any two nodes (it may not pass through the root)." />
+<meta property="og:description" content="The diameter of a binary tree is the number of edges on the longest path between any two nodes, which need not pass through the root." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/trees/diameter-of-a-binary-tree-compare-recomputing-heights-and-a-single-posto/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diameter of a binary tree. Compare recomputing heights and a single postorder pass.","description":"The diameter is the number of edges on the longest path between any two nodes (it may not pass through the root).","proficiencyLevel":"Beginner","about":"Trees","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/trees/diameter-of-a-binary-tree-compare-recomputing-heights-and-a-single-posto/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diameter of a binary tree. Compare recomputing heights and a single postorder pass.","description":"The diameter of a binary tree is the number of edges on the longest path between any two nodes, which need not pass through the root.","proficiencyLevel":"Beginner","about":"Trees","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/trees/diameter-of-a-binary-tree-compare-recomputing-heights-and-a-single-posto/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Trees","item":"https://techinterviewroom.org/coding-patterns/trees/"},{"@type":"ListItem","position":4,"name":"Diameter of a binary tree. Compare recomputing heights an…","item":"https://techinterviewroom.org/coding-patterns/trees/diameter-of-a-binary-tree-compare-recomputing-heights-and-a-single-posto/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 5 in Trees</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The diameter of a binary tree is the number of edges on the longest path between any two nodes, which need not pass through the root. A single postorder pass computes each subtree&#39;s height and updates the best <code>leftHeight + rightHeight</code>, giving O(n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p>The diameter is the number of edges on the longest path between any two nodes (it may not pass through the root).</p>
 <h3 id="pattern">Pattern</h3><p><strong>Postorder &quot;return one thing, record another&quot;</strong>: each call returns the height of its subtree to its parent, and on the way updates a global answer using both children&#39;s heights.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">DNode</span> {

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you detect outliers and anomalies in a metric time series wi… | Python for Data interview guide</title>
-<meta name="description" content="Z-score: flag points more than 3 standard deviations from the mean. Sensitive to the outliers themselves and to skew." />
+<meta name="description" content="Outlier and anomaly detection finds values that deviate strongly from expected behaviour." />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-detect-outliers-and-anomalies-in-a-metric-time-series-with-py/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you detect outliers and anomalies in a metric time series wi… | Python for Data interview guide" />
-<meta property="og:description" content="Z-score: flag points more than 3 standard deviations from the mean. Sensitive to the outliers themselves and to skew." />
+<meta property="og:description" content="Outlier and anomaly detection finds values that deviate strongly from expected behaviour." />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-detect-outliers-and-anomalies-in-a-metric-time-series-with-py/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you detect outliers and anomalies in a metric time series with Python?","description":"Z-score: flag points more than 3 standard deviations from the mean. Sensitive to the outliers themselves and to skew.","proficiencyLevel":"Expert","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-detect-outliers-and-anomalies-in-a-metric-time-series-with-py/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you detect outliers and anomalies in a metric time series with Python?","description":"Outlier and anomaly detection finds values that deviate strongly from expected behaviour.","proficiencyLevel":"Expert","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-detect-outliers-and-anomalies-in-a-metric-time-series-with-py/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Python for Data","item":"https://techinterviewroom.org/data-analytics/python-for-data/"},{"@type":"ListItem","position":4,"name":"How do you detect outliers and anomalies in a metric time…","item":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-detect-outliers-and-anomalies-in-a-metric-time-series-with-py/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 6 in Python for Data</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Outlier and anomaly detection finds values that deviate strongly from expected behaviour. Simple methods are z-scores and IQR fences; time series need methods that account for trend and seasonality, such as rolling medians with MAD or comparing against a seasonal baseline.</p>
+</aside>
     <h3 id="simple-statistical-methods">Simple statistical methods</h3><ul>
 <li><strong>Z-score</strong>: flag points more than 3 standard deviations from the mean. Sensitive to the outliers themselves and to skew.</li>
 <li><strong>Robust z-score</strong> with the <strong>median and MAD</strong> (median absolute deviation): <code>0.6745 × (x − median) / MAD</code>, flag |z| &gt; 3.5. Much more robust.</li>

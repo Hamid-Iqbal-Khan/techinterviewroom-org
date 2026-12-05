@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you choose between ArrayList, LinkedList, HashMap, LinkedHas… | Java interview guide</title>
-<meta name="description" content="ArrayList: backed by an array; O(1) random access and amortised O(1) append; O(n) insert/remove in the middle. Best default because it is cache-friendly." />
+<meta name="description" content="Java's collections trade speed, ordering and memory differently: ArrayList gives fast index access, LinkedList is rarely the right choice, HashMap gives O(1)…" />
 <link rel="canonical" href="https://techinterviewroom.org/java/java/how-do-you-choose-between-arraylist-linkedlist-hashmap-linkedhashmap-and/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you choose between ArrayList, LinkedList, HashMap, LinkedHas… | Java interview guide" />
-<meta property="og:description" content="ArrayList: backed by an array; O(1) random access and amortised O(1) append; O(n) insert/remove in the middle. Best default because it is cache-friendly." />
+<meta property="og:description" content="Java's collections trade speed, ordering and memory differently: ArrayList gives fast index access, LinkedList is rarely the right choice, HashMap gives O(1)…" />
 <meta property="og:url" content="https://techinterviewroom.org/java/java/how-do-you-choose-between-arraylist-linkedlist-hashmap-linkedhashmap-and/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you choose between ArrayList, LinkedList, HashMap, LinkedHashMap and TreeMap?","description":"ArrayList: backed by an array; O(1) random access and amortised O(1) append; O(n) insert/remove in the middle. Best default because it is cache-friendly.","proficiencyLevel":"Beginner","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/how-do-you-choose-between-arraylist-linkedlist-hashmap-linkedhashmap-and/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you choose between ArrayList, LinkedList, HashMap, LinkedHashMap and TreeMap?","description":"Java's collections trade speed, ordering and memory differently: ArrayList gives fast index access, LinkedList is rarely the right choice, HashMap gives O(1)…","proficiencyLevel":"Beginner","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/how-do-you-choose-between-arraylist-linkedlist-hashmap-linkedhashmap-and/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java","item":"https://techinterviewroom.org/java/java/"},{"@type":"ListItem","position":4,"name":"How do you choose between ArrayList, LinkedList, HashMap,…","item":"https://techinterviewroom.org/java/java/how-do-you-choose-between-arraylist-linkedlist-hashmap-linkedhashmap-and/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 12 in Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Java&#39;s collections trade speed, ordering and memory differently: <code>ArrayList</code> gives fast index access, <code>LinkedList</code> is rarely the right choice, <code>HashMap</code> gives O(1) lookups with no order, <code>LinkedHashMap</code> keeps insertion (or access) order, and <code>TreeMap</code> keeps keys sorted at O(log n). Choose by the operations you perform most.</p>
+</aside>
     <h3 id="lists-and-deques">Lists and deques</h3><ul>
 <li><strong>ArrayList</strong>: backed by an array; O(1) random access and amortised O(1) append; O(n) insert/remove in the middle. Best default because it is cache-friendly.</li>
 <li><strong>LinkedList</strong>: doubly linked; O(1) insert/remove <em>given a node</em>, but finding the node is O(n), and every element costs an extra object with two pointers. Rarely the right choice in practice.</li>

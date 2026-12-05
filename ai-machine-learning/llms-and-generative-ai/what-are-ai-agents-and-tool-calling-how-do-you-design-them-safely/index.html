@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What are AI agents and tool calling? How do you design them safely? | LLMs &amp; Generative AI interview guide</title>
-<meta name="description" content="An agent is an LLM-driven loop that decides which actions to take to reach a goal: it can call tools (APIs, search, databases, code execution), observe the…" />
+<meta name="description" content="An AI agent is an LLM that works in a loop: it decides which tool to call, such as search, code or an API, observes the result, and continues until the task…" />
 <link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-ai-agents-and-tool-calling-how-do-you-design-them-safely/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What are AI agents and tool calling? How do you design them safely? | LLMs &amp; Generative AI interview guide" />
-<meta property="og:description" content="An agent is an LLM-driven loop that decides which actions to take to reach a goal: it can call tools (APIs, search, databases, code execution), observe the…" />
+<meta property="og:description" content="An AI agent is an LLM that works in a loop: it decides which tool to call, such as search, code or an API, observes the result, and continues until the task…" />
 <meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-ai-agents-and-tool-calling-how-do-you-design-them-safely/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are AI agents and tool calling? How do you design them safely?","description":"An agent is an LLM-driven loop that decides which actions to take to reach a goal: it can call tools (APIs, search, databases, code execution), observe the…","proficiencyLevel":"Expert","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-ai-agents-and-tool-calling-how-do-you-design-them-safely/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are AI agents and tool calling? How do you design them safely?","description":"An AI agent is an LLM that works in a loop: it decides which tool to call, such as search, code or an API, observes the result, and continues until the task…","proficiencyLevel":"Expert","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-ai-agents-and-tool-calling-how-do-you-design-them-safely/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"What are AI agents and tool calling? How do you design th…","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-ai-agents-and-tool-calling-how-do-you-design-them-safely/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 7 in LLMs &amp; Generative AI</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>An AI agent is an LLM that works in a loop: it decides which tool to call, such as search, code or an API, observes the result, and continues until the task is done. Safe design means least-privilege tools, validated inputs, step limits, human approval for risky actions and defence against prompt injection.</p>
+</aside>
     <p>An <strong>agent</strong> is an LLM-driven loop that decides which actions to take to reach a goal: it can call <strong>tools</strong> (APIs, search, databases, code execution), observe the results, and continue until done.</p>
 <h3 id="tool-calling-function-calling">Tool calling (function calling)</h3><p>You describe tools with names, descriptions and JSON schemas for parameters. The model replies with a structured request to call a tool; <strong>your code</strong> executes it and returns the result to the model, which then answers or calls another tool. Protocols like <strong>MCP (Model Context Protocol)</strong> standardise how tools and data sources are exposed to models.</p>
 <h3 id="design-patterns">Design patterns</h3><ul>

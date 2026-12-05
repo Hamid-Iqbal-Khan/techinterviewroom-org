@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How does MySQL replication work, and what are the HA options? | MySQL interview guide</title>
-<meta name="description" content="The primary writes every change to the binary log. Each replica's I/O thread copies it into a relay log, and SQL applier threads replay it (in parallel with…" />
+<meta name="description" content="MySQL replication copies changes from a source to replicas by shipping the binary log, asynchronously by default or semi-synchronously for safer failover;…" />
 <link rel="canonical" href="https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How does MySQL replication work, and what are the HA options? | MySQL interview guide" />
-<meta property="og:description" content="The primary writes every change to the binary log. Each replica's I/O thread copies it into a relay log, and SQL applier threads replay it (in parallel with…" />
+<meta property="og:description" content="MySQL replication copies changes from a source to replicas by shipping the binary log, asynchronously by default or semi-synchronously for safer failover;…" />
 <meta property="og:url" content="https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does MySQL replication work, and what are the HA options?","description":"The primary writes every change to the binary log. Each replica's I/O thread copies it into a relay log, and SQL applier threads replay it (in parallel with…","proficiencyLevel":"Expert","about":"MySQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does MySQL replication work, and what are the HA options?","description":"MySQL replication copies changes from a source to replicas by shipping the binary log, asynchronously by default or semi-synchronously for safer failover;…","proficiencyLevel":"Expert","about":"MySQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"MySQL","item":"https://techinterviewroom.org/databases/mysql/"},{"@type":"ListItem","position":4,"name":"How does MySQL replication work, and what are the HA opti…","item":"https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 5 in MySQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>MySQL replication copies changes from a source to replicas by shipping the binary log, asynchronously by default or semi-synchronously for safer failover; GTIDs make failover easier. High availability options include InnoDB Cluster (Group Replication), Orchestrator-managed replicas and managed services.</p>
+</aside>
     <h3 id="binary-log-replication">Binary log replication</h3><p>The primary writes every change to the <strong>binary log</strong>. Each replica&#39;s I/O thread copies it into a relay log, and SQL applier threads replay it (in parallel with <code>replica_parallel_workers</code>). Use <strong>row-based</strong> binlog format (the default), and <strong>GTIDs</strong> (global transaction ids) so replicas can be repointed after failover without file and position bookkeeping.</p>
 <h3 id="durability-modes">Durability modes</h3><ul>
 <li><strong>Asynchronous</strong> (default): fastest, but a primary crash can lose the last transactions.</li>

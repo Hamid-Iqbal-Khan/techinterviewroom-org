@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you configure liveness, readiness and startup probes and gra… | Kubernetes interview guide</title>
-<meta name="description" content="Startup probe: gives slow-starting applications time; liveness and readiness are not checked until it succeeds. Use it instead of a huge initialDelaySeconds." />
+<meta name="description" content="Probes let Kubernetes check a container's state: liveness restarts a stuck container, readiness removes it from Service endpoints until it can serve traffic,…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-configure-liveness-readiness-and-startup-probes-and-graceful/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you configure liveness, readiness and startup probes and gra… | Kubernetes interview guide" />
-<meta property="og:description" content="Startup probe: gives slow-starting applications time; liveness and readiness are not checked until it succeeds. Use it instead of a huge initialDelaySeconds." />
+<meta property="og:description" content="Probes let Kubernetes check a container's state: liveness restarts a stuck container, readiness removes it from Service endpoints until it can serve traffic,…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-configure-liveness-readiness-and-startup-probes-and-graceful/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you configure liveness, readiness and startup probes and graceful shutdown for a Spring Boot app?","description":"Startup probe: gives slow-starting applications time; liveness and readiness are not checked until it succeeds. Use it instead of a huge initialDelaySeconds.","proficiencyLevel":"Expert","about":"Kubernetes","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-configure-liveness-readiness-and-startup-probes-and-graceful/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you configure liveness, readiness and startup probes and graceful shutdown for a Spring Boot app?","description":"Probes let Kubernetes check a container's state: liveness restarts a stuck container, readiness removes it from Service endpoints until it can serve traffic,…","proficiencyLevel":"Expert","about":"Kubernetes","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-configure-liveness-readiness-and-startup-probes-and-graceful/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"https://techinterviewroom.org/cloud-devops/kubernetes/"},{"@type":"ListItem","position":4,"name":"How do you configure liveness, readiness and startup prob…","item":"https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-configure-liveness-readiness-and-startup-probes-and-graceful/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 7 in Kubernetes</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Probes let Kubernetes check a container&#39;s state: liveness restarts a stuck container, readiness removes it from Service endpoints until it can serve traffic, and startup protects slow-starting apps. Graceful shutdown handles SIGTERM, stops accepting new requests and finishes in-flight ones before the grace period ends.</p>
+</aside>
     <h3 id="probes">Probes</h3><ul>
 <li><strong>Startup probe</strong>: gives slow-starting applications time; liveness and readiness are not checked until it succeeds. Use it instead of a huge <code>initialDelaySeconds</code>.</li>
 <li><strong>Readiness probe</strong>: &quot;can I receive traffic now?&quot; Failing removes the pod from Service endpoints <strong>without restarting</strong> it (during warm-up, overload, or when a critical dependency is unavailable).</li>

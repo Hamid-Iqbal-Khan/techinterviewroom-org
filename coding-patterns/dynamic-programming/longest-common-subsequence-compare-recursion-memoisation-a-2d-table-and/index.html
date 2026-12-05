@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Longest common subsequence. Compare recursion, memoisation, a 2D ta… | Dynamic Programming interview guide</title>
-<meta name="description" content="&quot;abcde&quot; and &quot;ace&quot; → 3 (&quot;ace&quot;). Characters keep their order but need not be contiguous." />
+<meta name="description" content="The longest common subsequence (LCS) of two strings is the longest sequence of characters appearing in both in the same order, not necessarily contiguously." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/dynamic-programming/longest-common-subsequence-compare-recursion-memoisation-a-2d-table-and/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Longest common subsequence. Compare recursion, memoisation, a 2D ta… | Dynamic Programming interview guide" />
-<meta property="og:description" content="&quot;abcde&quot; and &quot;ace&quot; → 3 (&quot;ace&quot;). Characters keep their order but need not be contiguous." />
+<meta property="og:description" content="The longest common subsequence (LCS) of two strings is the longest sequence of characters appearing in both in the same order, not necessarily contiguously." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/dynamic-programming/longest-common-subsequence-compare-recursion-memoisation-a-2d-table-and/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Longest common subsequence. Compare recursion, memoisation, a 2D table and a rolling 1D array.","description":"\"abcde\" and \"ace\" → 3 (\"ace\"). Characters keep their order but need not be contiguous.","proficiencyLevel":"Expert","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/longest-common-subsequence-compare-recursion-memoisation-a-2d-table-and/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Longest common subsequence. Compare recursion, memoisation, a 2D table and a rolling 1D array.","description":"The longest common subsequence (LCS) of two strings is the longest sequence of characters appearing in both in the same order, not necessarily contiguously.","proficiencyLevel":"Expert","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/longest-common-subsequence-compare-recursion-memoisation-a-2d-table-and/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/"},{"@type":"ListItem","position":4,"name":"Longest common subsequence. Compare recursion, memoisatio…","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/longest-common-subsequence-compare-recursion-memoisation-a-2d-table-and/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 6 in Dynamic Programming</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The longest common subsequence (LCS) of two strings is the longest sequence of characters appearing in both in the same order, not necessarily contiguously. Dynamic programming fills a table where <code>dp[i][j]</code> is the LCS of the two prefixes, in O(m·n) time, and a rolling array reduces space to O(n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p><code>&quot;abcde&quot;</code> and <code>&quot;ace&quot;</code> → 3 (<code>&quot;ace&quot;</code>). Characters keep their order but need not be contiguous.</p>
 <h3 id="pattern">Pattern</h3><p><strong>2D DP on two sequences</strong>: <code>dp[i][j]</code> = answer for prefixes <code>a[0..i)</code> and <code>b[0..j)</code>; if the last characters match, extend the diagonal; otherwise take the better of dropping one character from either string.</p>
 <h3 id="approach-1-plain-recursion-feasible-o-2-m-n">Approach 1: Plain recursion (feasible, O(2^(m+n)))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">LcsRecursive</span> {

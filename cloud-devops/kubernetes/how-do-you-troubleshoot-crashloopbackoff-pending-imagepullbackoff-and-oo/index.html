@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you troubleshoot CrashLoopBackOff, Pending, ImagePullBackOff… | Kubernetes interview guide</title>
-<meta name="description" content="kubectl get pods -o wide, kubectl describe pod (events at the bottom), kubectl logs pod [-c container] [--previous], kubectl get events…" />
+<meta name="description" content="Pod failure states each point to a cause: CrashLoopBackOff means the container keeps exiting, Pending means it cannot be scheduled, ImagePullBackOff means…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-troubleshoot-crashloopbackoff-pending-imagepullbackoff-and-oo/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you troubleshoot CrashLoopBackOff, Pending, ImagePullBackOff… | Kubernetes interview guide" />
-<meta property="og:description" content="kubectl get pods -o wide, kubectl describe pod (events at the bottom), kubectl logs pod [-c container] [--previous], kubectl get events…" />
+<meta property="og:description" content="Pod failure states each point to a cause: CrashLoopBackOff means the container keeps exiting, Pending means it cannot be scheduled, ImagePullBackOff means…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-troubleshoot-crashloopbackoff-pending-imagepullbackoff-and-oo/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you troubleshoot CrashLoopBackOff, Pending, ImagePullBackOff and OOMKilled pods?","description":"kubectl get pods -o wide, kubectl describe pod (events at the bottom), kubectl logs pod [-c container] [--previous], kubectl get events…","proficiencyLevel":"Expert","about":"Kubernetes","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-troubleshoot-crashloopbackoff-pending-imagepullbackoff-and-oo/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you troubleshoot CrashLoopBackOff, Pending, ImagePullBackOff and OOMKilled pods?","description":"Pod failure states each point to a cause: CrashLoopBackOff means the container keeps exiting, Pending means it cannot be scheduled, ImagePullBackOff means…","proficiencyLevel":"Expert","about":"Kubernetes","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-troubleshoot-crashloopbackoff-pending-imagepullbackoff-and-oo/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"https://techinterviewroom.org/cloud-devops/kubernetes/"},{"@type":"ListItem","position":4,"name":"How do you troubleshoot CrashLoopBackOff, Pending, ImageP…","item":"https://techinterviewroom.org/cloud-devops/kubernetes/how-do-you-troubleshoot-crashloopbackoff-pending-imagepullbackoff-and-oo/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 7 in Kubernetes</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Pod failure states each point to a cause: CrashLoopBackOff means the container keeps exiting, Pending means it cannot be scheduled, ImagePullBackOff means the image cannot be pulled, and OOMKilled means it exceeded its memory limit. <code>kubectl describe</code>, logs (including <code>--previous</code>) and events reveal the details.</p>
+</aside>
     <h3 id="toolkit">Toolkit</h3><p><code>kubectl get pods -o wide</code>, <code>kubectl describe pod</code> (events at the bottom), <code>kubectl logs pod [-c container] [--previous]</code>, <code>kubectl get events --sort-by=.lastTimestamp</code>, <code>kubectl top pod/node</code>, <code>kubectl debug</code> (ephemeral containers), <code>kubectl exec</code>.</p>
 <h3 id="pending">Pending</h3><p>The scheduler cannot place the pod. <code>describe</code> shows why: insufficient CPU or memory (requests too large, or the cluster is full and the autoscaler cannot add nodes), node selector, affinity or taint mismatch, an unbound PersistentVolumeClaim (wrong storage class or zone), or a quota exceeded.</p>
 <h3 id="imagepullbackoff-errimagepull">ImagePullBackOff / ErrImagePull</h3><p>Wrong image name or tag, a missing <code>imagePullSecret</code> for a private registry, registry auth or rate limits, the node cannot reach the registry (network, proxy), or wrong architecture (ARM vs AMD64).</p>

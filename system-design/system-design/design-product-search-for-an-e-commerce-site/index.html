@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design product search for an e-commerce site. | System Design interview guide</title>
-<meta name="description" content="Full-text search over 100 M products with typo tolerance, synonyms, filters and facets (brand, price range, rating, availability), sorting, and relevance…" />
+<meta name="description" content="E-commerce product search returns relevant products for a text query, with filters, facets and ranking, in milliseconds." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-product-search-for-an-e-commerce-site/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design product search for an e-commerce site. | System Design interview guide" />
-<meta property="og:description" content="Full-text search over 100 M products with typo tolerance, synonyms, filters and facets (brand, price range, rating, availability), sorting, and relevance…" />
+<meta property="og:description" content="E-commerce product search returns relevant products for a text query, with filters, facets and ranking, in milliseconds." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-product-search-for-an-e-commerce-site/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design product search for an e-commerce site.","description":"Full-text search over 100 M products with typo tolerance, synonyms, filters and facets (brand, price range, rating, availability), sorting, and relevance…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-product-search-for-an-e-commerce-site/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design product search for an e-commerce site.","description":"E-commerce product search returns relevant products for a text query, with filters, facets and ranking, in milliseconds.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-product-search-for-an-e-commerce-site/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design product search for an e-commerce site.","item":"https://techinterviewroom.org/system-design/system-design/design-product-search-for-an-e-commerce-site/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 28 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>E-commerce product search returns relevant products for a text query, with filters, facets and ranking, in milliseconds. It uses an inverted index (Elasticsearch or OpenSearch) fed from the product catalogue by change data capture, plus query understanding, relevance ranking and personalisation.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">🔎</span><div><small>Design at a glance</small><p>The database stays the truth; events keep a search index fresh; ranking turns matches into sales.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>&lt; 200 ms</b><span>p99 search</span></div><div class="bp-num"><b>seconds</b><span>price and stock freshness</span></div><div class="bp-num"><b>2</b><span>stages: retrieve, then rank</span></div><div class="bp-num"><b>100s of M</b><span>products</span></div></div>

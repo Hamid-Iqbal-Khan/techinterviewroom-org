@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you explore and aggregate a dataset with pandas groupby? | Python for Data interview guide</title>
-<meta name="description" content="pandas is the standard Python library for tabular data. A DataFrame is a table of named columns (Series) sharing an index." />
+<meta name="description" content="Exploring data in pandas starts with info, describe and value_counts to understand types, ranges and missing values." />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you explore and aggregate a dataset with pandas groupby? | Python for Data interview guide" />
-<meta property="og:description" content="pandas is the standard Python library for tabular data. A DataFrame is a table of named columns (Series) sharing an index." />
+<meta property="og:description" content="Exploring data in pandas starts with info, describe and value_counts to understand types, ranges and missing values." />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you explore and aggregate a dataset with pandas groupby?","description":"pandas is the standard Python library for tabular data. A DataFrame is a table of named columns (Series) sharing an index.","proficiencyLevel":"Beginner","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you explore and aggregate a dataset with pandas groupby?","description":"Exploring data in pandas starts with info, describe and value_counts to understand types, ranges and missing values.","proficiencyLevel":"Beginner","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Python for Data","item":"https://techinterviewroom.org/data-analytics/python-for-data/"},{"@type":"ListItem","position":4,"name":"How do you explore and aggregate a dataset with pandas gr…","item":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-explore-and-aggregate-a-dataset-with-pandas-groupby/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 6 in Python for Data</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Exploring data in pandas starts with <code>info</code>, <code>describe</code> and <code>value_counts</code> to understand types, ranges and missing values. <code>groupby</code> splits rows into groups, applies an aggregation such as <code>sum</code>, <code>mean</code> or several via <code>agg</code>, and combines the results, like SQL&#39;s <code>GROUP BY</code>.</p>
+</aside>
     <p><strong>pandas</strong> is the standard Python library for tabular data. A <code>DataFrame</code> is a table of named columns (<code>Series</code>) sharing an index.</p>
 <h3 id="first-look-at-new-data">First look at new data</h3><p><code>df.shape</code>, <code>df.head()</code>, <code>df.info()</code> (types and non-null counts), <code>df.describe()</code> (numeric summary), <code>df[&#39;col&#39;].value_counts()</code>, <code>df.isna().sum()</code>, <code>df.nunique()</code>, <code>df.duplicated().sum()</code>.</p>
 <h3 id="split-apply-combine-with-groupby">Split-apply-combine with groupby</h3><ul>

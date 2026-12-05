@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What are the different SQL joins? Explain with an example. | SQL Fundamentals interview guide</title>
-<meta name="description" content="A join combines rows from two tables using a related column, usually a foreign key. INNER JOIN: only rows that match in both tables." />
+<meta name="description" content="A SQL join combines rows from two tables based on a related column. An INNER JOIN keeps only matching rows, LEFT and RIGHT joins keep all rows from one side…" />
 <link rel="canonical" href="https://techinterviewroom.org/databases/sql-fundamentals/what-are-the-different-sql-joins-explain-with-an-example/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What are the different SQL joins? Explain with an example. | SQL Fundamentals interview guide" />
-<meta property="og:description" content="A join combines rows from two tables using a related column, usually a foreign key. INNER JOIN: only rows that match in both tables." />
+<meta property="og:description" content="A SQL join combines rows from two tables based on a related column. An INNER JOIN keeps only matching rows, LEFT and RIGHT joins keep all rows from one side…" />
 <meta property="og:url" content="https://techinterviewroom.org/databases/sql-fundamentals/what-are-the-different-sql-joins-explain-with-an-example/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are the different SQL joins? Explain with an example.","description":"A join combines rows from two tables using a related column, usually a foreign key. INNER JOIN: only rows that match in both tables.","proficiencyLevel":"Beginner","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/what-are-the-different-sql-joins-explain-with-an-example/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are the different SQL joins? Explain with an example.","description":"A SQL join combines rows from two tables based on a related column. An INNER JOIN keeps only matching rows, LEFT and RIGHT joins keep all rows from one side…","proficiencyLevel":"Beginner","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/what-are-the-different-sql-joins-explain-with-an-example/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"SQL Fundamentals","item":"https://techinterviewroom.org/databases/sql-fundamentals/"},{"@type":"ListItem","position":4,"name":"What are the different SQL joins? Explain with an example.","item":"https://techinterviewroom.org/databases/sql-fundamentals/what-are-the-different-sql-joins-explain-with-an-example/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 8 in SQL Fundamentals</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A SQL join combines rows from two tables based on a related column. An INNER JOIN keeps only matching rows, LEFT and RIGHT joins keep all rows from one side with NULLs where nothing matches, FULL OUTER keeps both sides, CROSS JOIN produces every combination, and a self join joins a table to itself.</p>
+</aside>
     <p>A <strong>join</strong> combines rows from two tables using a related column, usually a foreign key.</p>
 <h3 id="the-main-joins">The main joins</h3><ul>
 <li><strong>INNER JOIN</strong>: only rows that match in both tables.</li>

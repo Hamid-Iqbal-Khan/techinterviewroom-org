@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain resource requests and limits, QoS classes and autoscaling (… | Kubernetes interview guide</title>
-<meta name="description" content="Requests: what the scheduler reserves on a node; they determine placement and the CPU share under contention. Limits: hard caps." />
+<meta name="description" content="Requests reserve CPU and memory for scheduling, and limits cap what a container may use; together they define the pod's QoS class (Guaranteed, Burstable,…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/kubernetes/explain-resource-requests-and-limits-qos-classes-and-autoscaling-hpa-vpa/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain resource requests and limits, QoS classes and autoscaling (… | Kubernetes interview guide" />
-<meta property="og:description" content="Requests: what the scheduler reserves on a node; they determine placement and the CPU share under contention. Limits: hard caps." />
+<meta property="og:description" content="Requests reserve CPU and memory for scheduling, and limits cap what a container may use; together they define the pod's QoS class (Guaranteed, Burstable,…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/kubernetes/explain-resource-requests-and-limits-qos-classes-and-autoscaling-hpa-vpa/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain resource requests and limits, QoS classes and autoscaling (HPA, VPA, cluster autoscaler, KEDA).","description":"Requests: what the scheduler reserves on a node; they determine placement and the CPU share under contention. Limits: hard caps.","proficiencyLevel":"Expert","about":"Kubernetes","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/kubernetes/explain-resource-requests-and-limits-qos-classes-and-autoscaling-hpa-vpa/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain resource requests and limits, QoS classes and autoscaling (HPA, VPA, cluster autoscaler, KEDA).","description":"Requests reserve CPU and memory for scheduling, and limits cap what a container may use; together they define the pod's QoS class (Guaranteed, Burstable,…","proficiencyLevel":"Expert","about":"Kubernetes","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/kubernetes/explain-resource-requests-and-limits-qos-classes-and-autoscaling-hpa-vpa/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"https://techinterviewroom.org/cloud-devops/kubernetes/"},{"@type":"ListItem","position":4,"name":"Explain resource requests and limits, QoS classes and aut…","item":"https://techinterviewroom.org/cloud-devops/kubernetes/explain-resource-requests-and-limits-qos-classes-and-autoscaling-hpa-vpa/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 7 in Kubernetes</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Requests reserve CPU and memory for scheduling, and limits cap what a container may use; together they define the pod&#39;s QoS class (Guaranteed, Burstable, BestEffort). Autoscaling adjusts replicas (HPA, KEDA for event-driven scaling), pod sizes (VPA) or the number of nodes (Cluster Autoscaler).</p>
+</aside>
     <h3 id="requests-and-limits">Requests and limits</h3><ul>
 <li><strong>Requests</strong>: what the scheduler reserves on a node; they determine placement and the CPU share under contention.</li>
 <li><strong>Limits</strong>: hard caps. Exceeding <strong>memory</strong> gets the container OOMKilled; exceeding <strong>CPU</strong> throttles it (it is never killed for CPU).</li>

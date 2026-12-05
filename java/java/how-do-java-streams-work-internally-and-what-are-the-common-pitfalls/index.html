@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do Java Streams work internally, and what are the common pitfalls? | Java interview guide</title>
-<meta name="description" content="A stream is a source (collection, array, generator), zero or more intermediate operations (filter, map, sorted) and one terminal operation (collect, forEach,…" />
+<meta name="description" content="A Java Stream is a lazy pipeline of operations over a data source: intermediate operations such as filter and map are only described, and nothing runs until…" />
 <link rel="canonical" href="https://techinterviewroom.org/java/java/how-do-java-streams-work-internally-and-what-are-the-common-pitfalls/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do Java Streams work internally, and what are the common pitfalls? | Java interview guide" />
-<meta property="og:description" content="A stream is a source (collection, array, generator), zero or more intermediate operations (filter, map, sorted) and one terminal operation (collect, forEach,…" />
+<meta property="og:description" content="A Java Stream is a lazy pipeline of operations over a data source: intermediate operations such as filter and map are only described, and nothing runs until…" />
 <meta property="og:url" content="https://techinterviewroom.org/java/java/how-do-java-streams-work-internally-and-what-are-the-common-pitfalls/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do Java Streams work internally, and what are the common pitfalls?","description":"A stream is a source (collection, array, generator), zero or more intermediate operations (filter, map, sorted) and one terminal operation (collect, forEach,…","proficiencyLevel":"Beginner","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/how-do-java-streams-work-internally-and-what-are-the-common-pitfalls/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do Java Streams work internally, and what are the common pitfalls?","description":"A Java Stream is a lazy pipeline of operations over a data source: intermediate operations such as filter and map are only described, and nothing runs until…","proficiencyLevel":"Beginner","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/how-do-java-streams-work-internally-and-what-are-the-common-pitfalls/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java","item":"https://techinterviewroom.org/java/java/"},{"@type":"ListItem","position":4,"name":"How do Java Streams work internally, and what are the com…","item":"https://techinterviewroom.org/java/java/how-do-java-streams-work-internally-and-what-are-the-common-pitfalls/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 7 of 12 in Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A Java Stream is a lazy pipeline of operations over a data source: intermediate operations such as <code>filter</code> and <code>map</code> are only described, and nothing runs until a terminal operation such as <code>collect</code> pulls elements through one at a time. Common pitfalls are reusing a stream, side effects inside lambdas, and misusing parallel streams.</p>
+</aside>
     <h3 id="pipeline-model">Pipeline model</h3><ul>
 <li>A stream is a <strong>source</strong> (collection, array, generator), zero or more <strong>intermediate operations</strong> (<code>filter</code>, <code>map</code>, <code>sorted</code>) and one <strong>terminal operation</strong> (<code>collect</code>, <code>forEach</code>, <code>reduce</code>).</li>
 <li>Intermediate operations are <strong>lazy</strong>; nothing runs until the terminal operation. The pipeline then processes elements <strong>one at a time through all stages</strong> (vertical processing), not stage by stage.</li>

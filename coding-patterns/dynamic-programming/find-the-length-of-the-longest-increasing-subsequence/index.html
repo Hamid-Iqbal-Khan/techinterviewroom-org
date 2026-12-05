@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Find the length of the longest increasing subsequence. | Dynamic Programming interview guide</title>
-<meta name="description" content="[10, 9, 2, 5, 3, 7, 101, 18] → 4 (for example 2, 3, 7, 18). Elements need not be contiguous." />
+<meta name="description" content="The longest increasing subsequence (LIS) is the longest set of elements, not necessarily adjacent, that appear in strictly increasing order." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Find the length of the longest increasing subsequence. | Dynamic Programming interview guide" />
-<meta property="og:description" content="[10, 9, 2, 5, 3, 7, 101, 18] → 4 (for example 2, 3, 7, 18). Elements need not be contiguous." />
+<meta property="og:description" content="The longest increasing subsequence (LIS) is the longest set of elements, not necessarily adjacent, that appear in strictly increasing order." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the length of the longest increasing subsequence.","description":"[10, 9, 2, 5, 3, 7, 101, 18] → 4 (for example 2, 3, 7, 18). Elements need not be contiguous.","proficiencyLevel":"Expert","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the length of the longest increasing subsequence.","description":"The longest increasing subsequence (LIS) is the longest set of elements, not necessarily adjacent, that appear in strictly increasing order.","proficiencyLevel":"Expert","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/"},{"@type":"ListItem","position":4,"name":"Find the length of the longest increasing subsequence.","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 6 in Dynamic Programming</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The longest increasing subsequence (LIS) is the longest set of elements, not necessarily adjacent, that appear in strictly increasing order. Dynamic programming solves it in O(n^2), and patience sorting with binary search over the smallest tail of each length solves it in O(n log n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p><code>[10, 9, 2, 5, 3, 7, 101, 18]</code> → 4 (for example <code>2, 3, 7, 18</code>). Elements need not be contiguous.</p>
 <h3 id="approach">Approach</h3><ul>
 <li>O(n²) DP: <code>dp[i]</code> = length of the LIS ending at i = 1 + max <code>dp[j]</code> for <code>j &lt; i</code> with <code>a[j] &lt; a[i]</code>.</li>

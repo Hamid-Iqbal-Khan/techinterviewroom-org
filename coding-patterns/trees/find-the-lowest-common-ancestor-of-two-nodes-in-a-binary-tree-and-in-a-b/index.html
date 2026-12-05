@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Find the lowest common ancestor of two nodes in a binary tree (and … | Trees interview guide</title>
-<meta name="description" content="Given two nodes p and q, return the deepest node that has both as descendants (a node can be its own descendant)." />
+<meta name="description" content="The lowest common ancestor (LCA) of two nodes is the deepest node that has both as descendants." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/trees/find-the-lowest-common-ancestor-of-two-nodes-in-a-binary-tree-and-in-a-b/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Find the lowest common ancestor of two nodes in a binary tree (and … | Trees interview guide" />
-<meta property="og:description" content="Given two nodes p and q, return the deepest node that has both as descendants (a node can be its own descendant)." />
+<meta property="og:description" content="The lowest common ancestor (LCA) of two nodes is the deepest node that has both as descendants." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/trees/find-the-lowest-common-ancestor-of-two-nodes-in-a-binary-tree-and-in-a-b/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the lowest common ancestor of two nodes in a binary tree (and in a BST).","description":"Given two nodes p and q, return the deepest node that has both as descendants (a node can be its own descendant).","proficiencyLevel":"Beginner","about":"Trees","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/trees/find-the-lowest-common-ancestor-of-two-nodes-in-a-binary-tree-and-in-a-b/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the lowest common ancestor of two nodes in a binary tree (and in a BST).","description":"The lowest common ancestor (LCA) of two nodes is the deepest node that has both as descendants.","proficiencyLevel":"Beginner","about":"Trees","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/trees/find-the-lowest-common-ancestor-of-two-nodes-in-a-binary-tree-and-in-a-b/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Trees","item":"https://techinterviewroom.org/coding-patterns/trees/"},{"@type":"ListItem","position":4,"name":"Find the lowest common ancestor of two nodes in a binary …","item":"https://techinterviewroom.org/coding-patterns/trees/find-the-lowest-common-ancestor-of-two-nodes-in-a-binary-tree-and-in-a-b/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 5 in Trees</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The lowest common ancestor (LCA) of two nodes is the deepest node that has both as descendants. In a binary tree, recursion returns the node where the two targets are found in different subtrees; in a BST you simply walk down from the root using value comparisons.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Given two nodes p and q, return the deepest node that has both as descendants (a node can be its own descendant).</p>
 <h3 id="approach">Approach</h3><ul>
 <li><strong>Binary tree</strong>: recurse; if the current node is null, p or q, return it. Otherwise search both subtrees. If both sides return non-null, the current node is the LCA; otherwise pass up the non-null side.</li>

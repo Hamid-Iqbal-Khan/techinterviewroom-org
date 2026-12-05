@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Java 8: How do default and static interface methods let you evolve … | Java 8 interview guide</title>
-<meta name="description" content="PaymentGateway has 30 implementations across teams. You must add a refund operation (most gateways can reuse a generic implementation) and a shared…" />
+<meta name="description" content="Default methods are interface methods with a body, and static interface methods are utility methods that belong to the interface." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Java 8: How do default and static interface methods let you evolve … | Java 8 interview guide" />
-<meta property="og:description" content="PaymentGateway has 30 implementations across teams. You must add a refund operation (most gateways can reuse a generic implementation) and a shared…" />
+<meta property="og:description" content="Default methods are interface methods with a body, and static interface methods are utility methods that belong to the interface." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.","description":"PaymentGateway has 30 implementations across teams. You must add a refund operation (most gateways can reuse a generic implementation) and a shared…","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.","description":"Default methods are interface methods with a body, and static interface methods are utility methods that belong to the interface.","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: How do default and static interface methods let y…","item":"https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 6 of 10 in Java 8</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Default methods are interface methods with a body, and static interface methods are utility methods that belong to the interface. Default methods let library authors add new methods to an existing interface without breaking every class that already implements it; that is how <code>Collection.stream()</code> was added in Java 8.</p>
+</aside>
     <h3 id="problem">Problem</h3><p><code>PaymentGateway</code> has 30 implementations across teams. You must add a <code>refund</code> operation (most gateways can reuse a generic implementation) and a shared validation helper, without breaking any implementation.</p>
 <h3 id="approach-1-add-an-abstract-method-breaks-everyone">Approach 1: Add an abstract method (breaks everyone)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">PaymentGatewayV1</span> {
     <span class="hljs-type">String</span> <span class="hljs-title function_">charge</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span>;

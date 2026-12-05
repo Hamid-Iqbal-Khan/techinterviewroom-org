@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you choose between RDS/Aurora, DynamoDB and ElastiCache? How… | AWS interview guide</title>
-<meta name="description" content="RDS: managed PostgreSQL, MySQL, Oracle, SQL Server, MariaDB; Multi-AZ standby for failover; read replicas." />
+<meta name="description" content="RDS and Aurora are managed relational databases for structured, transactional data; DynamoDB is a serverless key-value and document store designed around…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you choose between RDS/Aurora, DynamoDB and ElastiCache? How… | AWS interview guide" />
-<meta property="og:description" content="RDS: managed PostgreSQL, MySQL, Oracle, SQL Server, MariaDB; Multi-AZ standby for failover; read replicas." />
+<meta property="og:description" content="RDS and Aurora are managed relational databases for structured, transactional data; DynamoDB is a serverless key-value and document store designed around…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you choose between RDS/Aurora, DynamoDB and ElastiCache? How do you design DynamoDB keys?","description":"RDS: managed PostgreSQL, MySQL, Oracle, SQL Server, MariaDB; Multi-AZ standby for failover; read replicas.","proficiencyLevel":"Expert","about":"AWS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you choose between RDS/Aurora, DynamoDB and ElastiCache? How do you design DynamoDB keys?","description":"RDS and Aurora are managed relational databases for structured, transactional data; DynamoDB is a serverless key-value and document store designed around…","proficiencyLevel":"Expert","about":"AWS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"AWS","item":"https://techinterviewroom.org/cloud-devops/aws/"},{"@type":"ListItem","position":4,"name":"How do you choose between RDS/Aurora, DynamoDB and Elasti…","item":"https://techinterviewroom.org/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 7 in AWS</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>RDS and Aurora are managed relational databases for structured, transactional data; DynamoDB is a serverless key-value and document store designed around known access patterns; ElastiCache is managed Redis or Memcached for caching. DynamoDB keys are designed so each query hits one partition key and sort-key range.</p>
+</aside>
     <h3 id="rds-and-aurora-relational">RDS and Aurora (relational)</h3><ul>
 <li>RDS: managed PostgreSQL, MySQL, Oracle, SQL Server, MariaDB; Multi-AZ standby for failover; read replicas.</li>
 <li><strong>Aurora</strong>: AWS&#39;s cloud-native storage layer (six copies across three AZs), faster failover (typically under 30 s), up to 15 low-lag replicas, Global Database for cross-region DR, Serverless v2 for variable load.</li>

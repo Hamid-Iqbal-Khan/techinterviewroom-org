@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Why does the choice of primary key matter so much in InnoDB? | MySQL interview guide</title>
-<meta name="description" content="Because InnoDB stores rows inside the primary-key index (a clustered index): Rows are physically ordered by the primary key." />
+<meta name="description" content="InnoDB stores each table as a clustered index ordered by the primary key, and every secondary index stores the primary key value as its row pointer." />
 <link rel="canonical" href="https://techinterviewroom.org/databases/mysql/why-does-the-choice-of-primary-key-matter-so-much-in-innodb/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Why does the choice of primary key matter so much in InnoDB? | MySQL interview guide" />
-<meta property="og:description" content="Because InnoDB stores rows inside the primary-key index (a clustered index): Rows are physically ordered by the primary key." />
+<meta property="og:description" content="InnoDB stores each table as a clustered index ordered by the primary key, and every secondary index stores the primary key value as its row pointer." />
 <meta property="og:url" content="https://techinterviewroom.org/databases/mysql/why-does-the-choice-of-primary-key-matter-so-much-in-innodb/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Why does the choice of primary key matter so much in InnoDB?","description":"Because InnoDB stores rows inside the primary-key index (a clustered index): Rows are physically ordered by the primary key.","proficiencyLevel":"Beginner","about":"MySQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/mysql/why-does-the-choice-of-primary-key-matter-so-much-in-innodb/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Why does the choice of primary key matter so much in InnoDB?","description":"InnoDB stores each table as a clustered index ordered by the primary key, and every secondary index stores the primary key value as its row pointer.","proficiencyLevel":"Beginner","about":"MySQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/mysql/why-does-the-choice-of-primary-key-matter-so-much-in-innodb/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"MySQL","item":"https://techinterviewroom.org/databases/mysql/"},{"@type":"ListItem","position":4,"name":"Why does the choice of primary key matter so much in InnoDB?","item":"https://techinterviewroom.org/databases/mysql/why-does-the-choice-of-primary-key-matter-so-much-in-innodb/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 5 in MySQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>InnoDB stores each table as a clustered index ordered by the primary key, and every secondary index stores the primary key value as its row pointer. A short, monotonically increasing key (such as BIGINT AUTO_INCREMENT) keeps inserts sequential and indexes small; random UUIDs cause page splits and bloat.</p>
+</aside>
     <p>Because InnoDB stores rows <strong>inside the primary-key index</strong> (a clustered index):</p>
 <ul>
 <li>Rows are physically ordered by the primary key.</li>

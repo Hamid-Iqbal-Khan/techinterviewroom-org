@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain the Java Memory Model, happens-before and the volatile keyw… | Advanced Java interview guide</title>
-<meta name="description" content="CPUs cache values in registers and per-core caches, and both the JIT compiler and the CPU reorder instructions." />
+<meta name="description" content="The Java Memory Model defines when a write made by one thread is guaranteed to be visible to another." />
 <link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain the Java Memory Model, happens-before and the volatile keyw… | Advanced Java interview guide" />
-<meta property="og:description" content="CPUs cache values in registers and per-core caches, and both the JIT compiler and the CPU reorder instructions." />
+<meta property="og:description" content="The Java Memory Model defines when a write made by one thread is guaranteed to be visible to another." />
 <meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain the Java Memory Model, happens-before and the volatile keyword.","description":"CPUs cache values in registers and per-core caches, and both the JIT compiler and the CPU reorder instructions.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain the Java Memory Model, happens-before and the volatile keyword.","description":"The Java Memory Model defines when a write made by one thread is guaranteed to be visible to another.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"Explain the Java Memory Model, happens-before and the vol…","item":"https://techinterviewroom.org/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 1 of 10 in Advanced Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The Java Memory Model defines when a write made by one thread is guaranteed to be visible to another. Its happens-before rules (locks, <code>volatile</code>, thread start and join) provide that guarantee. A <code>volatile</code> field gives visibility and ordering on every read and write, but it does not make compound actions such as <code>count++</code> atomic.</p>
+</aside>
     <h3 id="why-a-memory-model-exists">Why a memory model exists</h3><p>CPUs cache values in registers and per-core caches, and both the JIT compiler and the CPU reorder instructions. Without rules, one thread&#39;s write might never become visible to another thread, or become visible out of order. The Java Memory Model (JMM, JSR-133) defines when a write by one thread is <strong>guaranteed</strong> to be visible to a read in another.</p>
 <h3 id="happens-before">Happens-before</h3><p>If action A happens-before action B, then A&#39;s effects are visible to B. The main rules:</p>
 <ul>

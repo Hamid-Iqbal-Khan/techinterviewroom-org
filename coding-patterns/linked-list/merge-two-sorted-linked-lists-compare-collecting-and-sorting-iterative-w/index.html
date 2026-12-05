@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Merge two sorted linked lists. Compare collecting and sorting, iter… | Linked List interview guide</title>
-<meta name="description" content="1 → 2 → 4 and 1 → 3 → 4 → 1 → 1 → 2 → 3 → 4 → 4, reusing the existing nodes. Dummy (sentinel) head + tail pointer: start from a fake node so the first real…" />
+<meta name="description" content="Merging two sorted linked lists produces one sorted list by repeatedly taking the smaller head." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/linked-list/merge-two-sorted-linked-lists-compare-collecting-and-sorting-iterative-w/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Merge two sorted linked lists. Compare collecting and sorting, iter… | Linked List interview guide" />
-<meta property="og:description" content="1 → 2 → 4 and 1 → 3 → 4 → 1 → 1 → 2 → 3 → 4 → 4, reusing the existing nodes. Dummy (sentinel) head + tail pointer: start from a fake node so the first real…" />
+<meta property="og:description" content="Merging two sorted linked lists produces one sorted list by repeatedly taking the smaller head." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/linked-list/merge-two-sorted-linked-lists-compare-collecting-and-sorting-iterative-w/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Merge two sorted linked lists. Compare collecting and sorting, iterative with a dummy node, and recursion.","description":"1 → 2 → 4 and 1 → 3 → 4 → 1 → 1 → 2 → 3 → 4 → 4, reusing the existing nodes. Dummy (sentinel) head + tail pointer: start from a fake node so the first real…","proficiencyLevel":"Beginner","about":"Linked List","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/linked-list/merge-two-sorted-linked-lists-compare-collecting-and-sorting-iterative-w/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Merge two sorted linked lists. Compare collecting and sorting, iterative with a dummy node, and recursion.","description":"Merging two sorted linked lists produces one sorted list by repeatedly taking the smaller head.","proficiencyLevel":"Beginner","about":"Linked List","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/linked-list/merge-two-sorted-linked-lists-compare-collecting-and-sorting-iterative-w/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Linked List","item":"https://techinterviewroom.org/coding-patterns/linked-list/"},{"@type":"ListItem","position":4,"name":"Merge two sorted linked lists. Compare collecting and sor…","item":"https://techinterviewroom.org/coding-patterns/linked-list/merge-two-sorted-linked-lists-compare-collecting-and-sorting-iterative-w/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 5 in Linked List</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Merging two sorted linked lists produces one sorted list by repeatedly taking the smaller head. A dummy node avoids special cases for the head, and the iterative version runs in O(n + m) time and O(1) extra space.</p>
+</aside>
     <h3 id="problem">Problem</h3><p><code>1 → 2 → 4</code> and <code>1 → 3 → 4</code> → <code>1 → 1 → 2 → 3 → 4 → 4</code>, reusing the existing nodes.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Dummy (sentinel) head + tail pointer</strong>: start from a fake node so the first real node needs no special case, and always append the smaller head.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ListNode</span> {

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Java 21: Evaluate and simplify an expression tree. Compare instance… | Java 21 interview guide</title>
-<meta name="description" content="Model arithmetic expressions Num, Add, Mul, Neg and implement eval and simplify (x + 0 → x, x * 1 → x, x * 0 → 0, --x → x)." />
+<meta name="description" content="An expression tree represents a formula as nodes such as numbers, additions and multiplications." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Java 21: Evaluate and simplify an expression tree. Compare instance… | Java 21 interview guide" />
-<meta property="og:description" content="Model arithmetic expressions Num, Add, Mul, Neg and implement eval and simplify (x + 0 → x, x * 1 → x, x * 0 → 0, --x → x)." />
+<meta property="og:description" content="An expression tree represents a formula as nodes such as numbers, additions and multiplications." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.","description":"Model arithmetic expressions Num, Add, Mul, Neg and implement eval and simplify (x + 0 → x, x * 1 → x, x * 0 → 0, --x → x).","proficiencyLevel":"Expert","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.","description":"An expression tree represents a formula as nodes such as numbers, additions and multiplications.","proficiencyLevel":"Expert","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 21","item":"https://techinterviewroom.org/java/java-21/"},{"@type":"ListItem","position":4,"name":"Java 21: Evaluate and simplify an expression tree. Compar…","item":"https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 8 in Java 21</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>An expression tree represents a formula as nodes such as numbers, additions and multiplications. Java 21 lets you model the nodes as records under a sealed interface and evaluate or simplify them with <code>switch</code> and record patterns, replacing <code>instanceof</code> chains or the visitor pattern with concise, compiler-checked code.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Model arithmetic expressions <code>Num</code>, <code>Add</code>, <code>Mul</code>, <code>Neg</code> and implement <code>eval</code> and <code>simplify</code> (<code>x + 0 → x</code>, <code>x * 1 → x</code>, <code>x * 0 → 0</code>, <code>--x → x</code>). It is the textbook showcase for Java 21&#39;s pattern matching for <code>switch</code> (JEP 441) and record patterns (JEP 440).</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">sealed</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Expr</span> <span class="hljs-keyword">permits</span> Num, Add, Mul, Neg {}
 <span class="hljs-keyword">record</span> <span class="hljs-title class_">Num</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Expr</span> {}

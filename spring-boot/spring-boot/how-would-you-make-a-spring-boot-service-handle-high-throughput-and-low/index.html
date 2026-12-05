@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How would you make a Spring Boot service handle high throughput and… | Spring Boot interview guide</title>
-<meta name="description" content="Load test (Gatling, k6, JMeter) with production-like data; watch p50/p95/p99 latency, throughput, error rate and saturation of every pool." />
+<meta name="description" content="High throughput and low latency come from removing bottlenecks: efficient queries and connection pools, caching, async or virtual threads for I/O-bound work,…" />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How would you make a Spring Boot service handle high throughput and… | Spring Boot interview guide" />
-<meta property="og:description" content="Load test (Gatling, k6, JMeter) with production-like data; watch p50/p95/p99 latency, throughput, error rate and saturation of every pool." />
+<meta property="og:description" content="High throughput and low latency come from removing bottlenecks: efficient queries and connection pools, caching, async or virtual threads for I/O-bound work,…" />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How would you make a Spring Boot service handle high throughput and low latency?","description":"Load test (Gatling, k6, JMeter) with production-like data; watch p50/p95/p99 latency, throughput, error rate and saturation of every pool.","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How would you make a Spring Boot service handle high throughput and low latency?","description":"High throughput and low latency come from removing bottlenecks: efficient queries and connection pools, caching, async or virtual threads for I/O-bound work,…","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"How would you make a Spring Boot service handle high thro…","item":"https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 10 of 10 in Spring Boot</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>High throughput and low latency come from removing bottlenecks: efficient queries and connection pools, caching, async or virtual threads for I/O-bound work, tuned JVM and GC, payload compression and pagination. Load testing and profiling show where time actually goes before you change anything.</p>
+</aside>
     <h3 id="1-measure-first">1. Measure first</h3><p>Load test (Gatling, k6, JMeter) with production-like data; watch p50/p95/p99 latency, throughput, error rate and saturation of every pool. Profile with JFR or async-profiler. Fix the actual bottleneck.</p>
 <h3 id="2-threads-and-i-o">2. Threads and I/O</h3><ul>
 <li><strong>Virtual threads</strong> (<code>spring.threads.virtual.enabled=true</code>, Java 21+) remove the Tomcat thread pool (default 200) as the limit for I/O-bound services.</li>

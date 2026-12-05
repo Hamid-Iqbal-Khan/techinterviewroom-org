@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a distributed rate limiter for an API platform. | System Design interview guide</title>
-<meta name="description" content="Limit requests per client (API key, user or IP) per rule, for example 100 requests/minute per key and 1,000/day per plan; different limits per endpoint." />
+<meta name="description" content="A distributed rate limiter caps how many requests a client may make in a time window across all servers of an API." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a distributed rate limiter for an API platform. | System Design interview guide" />
-<meta property="og:description" content="Limit requests per client (API key, user or IP) per rule, for example 100 requests/minute per key and 1,000/day per plan; different limits per endpoint." />
+<meta property="og:description" content="A distributed rate limiter caps how many requests a client may make in a time window across all servers of an API." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a distributed rate limiter for an API platform.","description":"Limit requests per client (API key, user or IP) per rule, for example 100 requests/minute per key and 1,000/day per plan; different limits per endpoint.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a distributed rate limiter for an API platform.","description":"A distributed rate limiter caps how many requests a client may make in a time window across all servers of an API.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a distributed rate limiter for an API platform.","item":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read · Lesson 4 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A distributed rate limiter caps how many requests a client may make in a time window across all servers of an API. It uses an algorithm such as token bucket or sliding window, with counters in a shared fast store like Redis, and must add minimal latency while staying correct under concurrency.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">🚦</span><div><small>Design at a glance</small><p>A bucket of tokens per client, refilled drip by drip, checked in one atomic Redis call.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>&lt; 2 ms</b><span>added latency</span></div><div class="bp-num"><b>1</b><span>Redis round trip per request</span></div><div class="bp-num"><b>429</b><span>with Retry-After</span></div><div class="bp-num"><b>5 ms</b><span>timeout, then fail open</span></div></div>

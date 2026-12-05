@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Check whether two strings are anagrams. Compare sorting, int[26], H… | Strings interview guide</title>
-<meta name="description" content="&quot;listen&quot; and &quot;silent&quot; → true; &quot;rat&quot; and &quot;car&quot; → false. Character frequency counting: anagrams have identical character counts." />
+<meta name="description" content="Two strings are anagrams when they contain the same characters with the same counts." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/strings/check-whether-two-strings-are-anagrams-compare-sorting-int-26-hashmap-an/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Check whether two strings are anagrams. Compare sorting, int[26], H… | Strings interview guide" />
-<meta property="og:description" content="&quot;listen&quot; and &quot;silent&quot; → true; &quot;rat&quot; and &quot;car&quot; → false. Character frequency counting: anagrams have identical character counts." />
+<meta property="og:description" content="Two strings are anagrams when they contain the same characters with the same counts." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/strings/check-whether-two-strings-are-anagrams-compare-sorting-int-26-hashmap-an/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check whether two strings are anagrams. Compare sorting, int[26], HashMap and streams.","description":"\"listen\" and \"silent\" → true; \"rat\" and \"car\" → false. Character frequency counting: anagrams have identical character counts.","proficiencyLevel":"Beginner","about":"Strings","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/strings/check-whether-two-strings-are-anagrams-compare-sorting-int-26-hashmap-an/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check whether two strings are anagrams. Compare sorting, int[26], HashMap and streams.","description":"Two strings are anagrams when they contain the same characters with the same counts.","proficiencyLevel":"Beginner","about":"Strings","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/strings/check-whether-two-strings-are-anagrams-compare-sorting-int-26-hashmap-an/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Strings","item":"https://techinterviewroom.org/coding-patterns/strings/"},{"@type":"ListItem","position":4,"name":"Check whether two strings are anagrams. Compare sorting, …","item":"https://techinterviewroom.org/coding-patterns/strings/check-whether-two-strings-are-anagrams-compare-sorting-int-26-hashmap-an/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 2 of 4 in Strings</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Two strings are anagrams when they contain the same characters with the same counts. Sorting both and comparing is O(n log n); counting characters with an <code>int[26]</code> array (or a HashMap for Unicode) is O(n) and the usual optimal answer.</p>
+</aside>
     <h3 id="problem">Problem</h3><p><code>&quot;listen&quot;</code> and <code>&quot;silent&quot;</code> → true; <code>&quot;rat&quot;</code> and <code>&quot;car&quot;</code> → false.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Character frequency counting</strong>: anagrams have identical character counts. A fixed alphabet means an <code>int[]</code>; anything else a <code>HashMap</code>.</p>
 <h3 id="approach-1-sort-both-and-compare-o-n-log-n">Approach 1: Sort both and compare (O(n log n))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Arrays;

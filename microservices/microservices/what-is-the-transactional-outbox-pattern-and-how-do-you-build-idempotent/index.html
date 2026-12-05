@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is the transactional outbox pattern, and how do you build idem… | Microservices interview guide</title>
-<meta name="description" content="A service must update its database and publish an event. If it writes the DB and then crashes before publishing, other services never hear about the change;…" />
+<meta name="description" content="The transactional outbox pattern writes a business change and the event describing it to the same database in one transaction; a relay then publishes the…" />
 <link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What is the transactional outbox pattern, and how do you build idem… | Microservices interview guide" />
-<meta property="og:description" content="A service must update its database and publish an event. If it writes the DB and then crashes before publishing, other services never hear about the change;…" />
+<meta property="og:description" content="The transactional outbox pattern writes a business change and the event describing it to the same database in one transaction; a relay then publishes the…" />
 <meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is the transactional outbox pattern, and how do you build idempotent consumers?","description":"A service must update its database and publish an event. If it writes the DB and then crashes before publishing, other services never hear about the change;…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is the transactional outbox pattern, and how do you build idempotent consumers?","description":"The transactional outbox pattern writes a business change and the event describing it to the same database in one transaction; a relay then publishes the…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"What is the transactional outbox pattern, and how do you …","item":"https://techinterviewroom.org/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 10 in Microservices</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The transactional outbox pattern writes a business change and the event describing it to the same database in one transaction; a relay then publishes the event to the broker. Idempotent consumers make duplicate deliveries harmless, typically by recording processed message IDs.</p>
+</aside>
     <h3 id="the-dual-write-problem">The dual-write problem</h3><p>A service must update its database <strong>and</strong> publish an event. If it writes the DB and then crashes before publishing, other services never hear about the change; if it publishes first and the DB commit fails, they hear about a change that never happened. You cannot make a DB commit and a Kafka send atomic.</p>
 <h3 id="the-outbox">The outbox</h3><ol>
 <li>In the <strong>same local transaction</strong> as the business change, insert a row into an <code>outbox</code> table (aggregate id, event type, payload, timestamp).</li>

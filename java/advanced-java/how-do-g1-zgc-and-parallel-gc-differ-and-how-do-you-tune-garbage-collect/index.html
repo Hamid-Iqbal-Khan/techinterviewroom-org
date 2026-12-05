@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do G1, ZGC and Parallel GC differ, and how do you tune garbage … | Advanced Java interview guide</title>
-<meta name="description" content="GC finds objects unreachable from GC roots (thread stacks, static fields, JNI references) and reclaims them." />
+<meta name="description" content="Garbage collectors make different trade-offs. Parallel GC maximises throughput with stop-the-world pauses, G1 (the default) balances throughput and…" />
 <link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do G1, ZGC and Parallel GC differ, and how do you tune garbage … | Advanced Java interview guide" />
-<meta property="og:description" content="GC finds objects unreachable from GC roots (thread stacks, static fields, JNI references) and reclaims them." />
+<meta property="og:description" content="Garbage collectors make different trade-offs. Parallel GC maximises throughput with stop-the-world pauses, G1 (the default) balances throughput and…" />
 <meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do G1, ZGC and Parallel GC differ, and how do you tune garbage collection?","description":"GC finds objects unreachable from GC roots (thread stacks, static fields, JNI references) and reclaims them.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do G1, ZGC and Parallel GC differ, and how do you tune garbage collection?","description":"Garbage collectors make different trade-offs. Parallel GC maximises throughput with stop-the-world pauses, G1 (the default) balances throughput and…","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"How do G1, ZGC and Parallel GC differ, and how do you tun…","item":"https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 8 of 10 in Advanced Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Garbage collectors make different trade-offs. Parallel GC maximises throughput with stop-the-world pauses, G1 (the default) balances throughput and predictable pause times by collecting heap regions, and ZGC keeps pauses around a millisecond even on huge heaps. Tuning starts from GC logs and a clear goal for latency, throughput or memory.</p>
+</aside>
     <h3 id="basics">Basics</h3><p>GC finds objects unreachable from <strong>GC roots</strong> (thread stacks, static fields, JNI references) and reclaims them. Most objects die young (the generational hypothesis), so collectors scan the young generation frequently and cheaply and the old generation rarely.</p>
 <h3 id="collectors">Collectors</h3><ul>
 <li><strong>Parallel GC</strong>: stop-the-world, multi-threaded; maximises throughput; pauses grow with heap size. Good for batch jobs.</li>

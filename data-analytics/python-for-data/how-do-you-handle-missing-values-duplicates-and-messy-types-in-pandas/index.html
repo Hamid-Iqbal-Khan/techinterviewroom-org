@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you handle missing values, duplicates and messy types in pan… | Python for Data interview guide</title>
-<meta name="description" content="df.isna().sum(), df.duplicated(subset=[...]).sum(), df.dtypes, df['col'].unique() for odd categories, and pd.to_numeric(..., errors='coerce') to reveal…" />
+<meta name="description" content="Real data has gaps and errors. pandas finds missing values with isna, fills or drops them with fillna and dropna, removes duplicates with drop_duplicates,…" />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you handle missing values, duplicates and messy types in pan… | Python for Data interview guide" />
-<meta property="og:description" content="df.isna().sum(), df.duplicated(subset=[...]).sum(), df.dtypes, df['col'].unique() for odd categories, and pd.to_numeric(..., errors='coerce') to reveal…" />
+<meta property="og:description" content="Real data has gaps and errors. pandas finds missing values with isna, fills or drops them with fillna and dropna, removes duplicates with drop_duplicates,…" />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you handle missing values, duplicates and messy types in pandas?","description":"df.isna().sum(), df.duplicated(subset=[...]).sum(), df.dtypes, df['col'].unique() for odd categories, and pd.to_numeric(..., errors='coerce') to reveal…","proficiencyLevel":"Beginner","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you handle missing values, duplicates and messy types in pandas?","description":"Real data has gaps and errors. pandas finds missing values with isna, fills or drops them with fillna and dropna, removes duplicates with drop_duplicates,…","proficiencyLevel":"Beginner","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Python for Data","item":"https://techinterviewroom.org/data-analytics/python-for-data/"},{"@type":"ListItem","position":4,"name":"How do you handle missing values, duplicates and messy ty…","item":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-handle-missing-values-duplicates-and-messy-types-in-pandas/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 6 in Python for Data</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Real data has gaps and errors. pandas finds missing values with <code>isna</code>, fills or drops them with <code>fillna</code> and <code>dropna</code>, removes duplicates with <code>drop_duplicates</code>, and fixes messy types with <code>to_numeric</code>, <code>to_datetime</code> and string methods, choosing each treatment based on why the data is wrong.</p>
+</aside>
     <h3 id="find-the-problems">Find the problems</h3><p><code>df.isna().sum()</code>, <code>df.duplicated(subset=[...]).sum()</code>, <code>df.dtypes</code>, <code>df[&#39;col&#39;].unique()</code> for odd categories, and <code>pd.to_numeric(..., errors=&#39;coerce&#39;)</code> to reveal non-numeric strings.</p>
 <h3 id="missing-values-decide-per-column">Missing values: decide per column</h3><ul>
 <li><strong>Drop</strong> rows (<code>dropna(subset=[...])</code>) when few and missing at random.</li>

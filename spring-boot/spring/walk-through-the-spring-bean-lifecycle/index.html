@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Walk through the Spring bean lifecycle. | Spring interview guide</title>
-<meta name="description" content="1. Bean definition loading: from component scanning, @Bean methods, auto-configuration." />
+<meta name="description" content="The bean lifecycle is the sequence Spring follows for every bean: instantiate, inject dependencies, call Aware callbacks, run BeanPostProcessors before and…" />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Walk through the Spring bean lifecycle. | Spring interview guide" />
-<meta property="og:description" content="1. Bean definition loading: from component scanning, @Bean methods, auto-configuration." />
+<meta property="og:description" content="The bean lifecycle is the sequence Spring follows for every bean: instantiate, inject dependencies, call Aware callbacks, run BeanPostProcessors before and…" />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Walk through the Spring bean lifecycle.","description":"1. Bean definition loading: from component scanning, @Bean methods, auto-configuration.","proficiencyLevel":"Expert","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Walk through the Spring bean lifecycle.","description":"The bean lifecycle is the sequence Spring follows for every bean: instantiate, inject dependencies, call Aware callbacks, run BeanPostProcessors before and…","proficiencyLevel":"Expert","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring","item":"https://techinterviewroom.org/spring-boot/spring/"},{"@type":"ListItem","position":4,"name":"Walk through the Spring bean lifecycle.","item":"https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 8 in Spring</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The bean lifecycle is the sequence Spring follows for every bean: instantiate, inject dependencies, call Aware callbacks, run <code>BeanPostProcessor</code>s before and after initialisation (<code>@PostConstruct</code>, <code>afterPropertiesSet</code>), use the bean, and finally call destroy callbacks (<code>@PreDestroy</code>) on shutdown.</p>
+</aside>
     <h3 id="lifecycle-of-a-singleton-bean">Lifecycle of a singleton bean</h3><ol>
 <li><strong>Bean definition</strong> loading: from component scanning, <code>@Bean</code> methods, auto-configuration. <code>BeanFactoryPostProcessor</code>s run now and can modify definitions (for example <code>PropertySourcesPlaceholderConfigurer</code> resolves <code>${...}</code>).</li>
 <li><strong>Instantiation</strong>: the constructor is called (constructor injection happens here).</li>

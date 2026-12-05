@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Find the median of a data stream. Compare sorting on demand, a sort… | Heaps &amp; Intervals interview guide</title>
-<meta name="description" content="Support addNum(x) and findMedian() over a growing stream. After 1, 2 → 1.5; after 3 → 2." />
+<meta name="description" content="Finding the median of a data stream means returning the middle value at any time as numbers keep arriving." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/heaps-and-intervals/find-the-median-of-a-data-stream-compare-sorting-on-demand-a-sorted-list/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Find the median of a data stream. Compare sorting on demand, a sort… | Heaps &amp; Intervals interview guide" />
-<meta property="og:description" content="Support addNum(x) and findMedian() over a growing stream. After 1, 2 → 1.5; after 3 → 2." />
+<meta property="og:description" content="Finding the median of a data stream means returning the middle value at any time as numbers keep arriving." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/heaps-and-intervals/find-the-median-of-a-data-stream-compare-sorting-on-demand-a-sorted-list/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the median of a data stream. Compare sorting on demand, a sorted list with binary insertion, and two heaps.","description":"Support addNum(x) and findMedian() over a growing stream. After 1, 2 → 1.5; after 3 → 2.","proficiencyLevel":"Expert","about":"Heaps & Intervals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/heaps-and-intervals/find-the-median-of-a-data-stream-compare-sorting-on-demand-a-sorted-list/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the median of a data stream. Compare sorting on demand, a sorted list with binary insertion, and two heaps.","description":"Finding the median of a data stream means returning the middle value at any time as numbers keep arriving.","proficiencyLevel":"Expert","about":"Heaps & Intervals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/heaps-and-intervals/find-the-median-of-a-data-stream-compare-sorting-on-demand-a-sorted-list/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Heaps & Intervals","item":"https://techinterviewroom.org/coding-patterns/heaps-and-intervals/"},{"@type":"ListItem","position":4,"name":"Find the median of a data stream. Compare sorting on dema…","item":"https://techinterviewroom.org/coding-patterns/heaps-and-intervals/find-the-median-of-a-data-stream-compare-sorting-on-demand-a-sorted-list/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Heaps &amp; Intervals</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Finding the median of a data stream means returning the middle value at any time as numbers keep arriving. Two heaps, a max-heap for the lower half and a min-heap for the upper half kept balanced in size, give O(log n) inserts and O(1) median queries.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Support <code>addNum(x)</code> and <code>findMedian()</code> over a growing stream. After 1, 2 → 1.5; after 3 → 2.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Two heaps</strong>: a max-heap holds the smaller half and a min-heap the larger half; balanced sizes put the median at the heap tops.</p>
 <h3 id="approach-1-store-all-numbers-and-sort-on-each-query-feasible-o-n-log-n-p">Approach 1: Store all numbers and sort on each query (feasible, O(n log n) per query)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;

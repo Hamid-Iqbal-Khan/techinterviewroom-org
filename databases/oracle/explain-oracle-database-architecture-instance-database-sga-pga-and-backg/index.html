@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain Oracle Database architecture: instance, database, SGA, PGA … | Oracle interview guide</title>
-<meta name="description" content="An Oracle database is the set of files on disk; an instance is the memory and processes that open and serve it." />
+<meta name="description" content="An Oracle instance is the memory (SGA, shared by all sessions, and PGA, private to each session) plus background processes (DBWn, LGWR, CKPT, SMON, PMON),…" />
 <link rel="canonical" href="https://techinterviewroom.org/databases/oracle/explain-oracle-database-architecture-instance-database-sga-pga-and-backg/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain Oracle Database architecture: instance, database, SGA, PGA … | Oracle interview guide" />
-<meta property="og:description" content="An Oracle database is the set of files on disk; an instance is the memory and processes that open and serve it." />
+<meta property="og:description" content="An Oracle instance is the memory (SGA, shared by all sessions, and PGA, private to each session) plus background processes (DBWn, LGWR, CKPT, SMON, PMON),…" />
 <meta property="og:url" content="https://techinterviewroom.org/databases/oracle/explain-oracle-database-architecture-instance-database-sga-pga-and-backg/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Oracle Database architecture: instance, database, SGA, PGA and background processes.","description":"An Oracle database is the set of files on disk; an instance is the memory and processes that open and serve it.","proficiencyLevel":"Beginner","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/explain-oracle-database-architecture-instance-database-sga-pga-and-backg/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Oracle Database architecture: instance, database, SGA, PGA and background processes.","description":"An Oracle instance is the memory (SGA, shared by all sessions, and PGA, private to each session) plus background processes (DBWn, LGWR, CKPT, SMON, PMON),…","proficiencyLevel":"Beginner","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/explain-oracle-database-architecture-instance-database-sga-pga-and-backg/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"Oracle","item":"https://techinterviewroom.org/databases/oracle/"},{"@type":"ListItem","position":4,"name":"Explain Oracle Database architecture: instance, database,…","item":"https://techinterviewroom.org/databases/oracle/explain-oracle-database-architecture-instance-database-sga-pga-and-backg/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 5 in Oracle</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>An Oracle instance is the memory (SGA, shared by all sessions, and PGA, private to each session) plus background processes (DBWn, LGWR, CKPT, SMON, PMON), and the database is the set of data files, redo logs and control files on disk. In a RAC cluster, several instances open one database.</p>
+</aside>
     <p>An Oracle <strong>database</strong> is the set of files on disk; an <strong>instance</strong> is the memory and processes that open and serve it. One database is usually served by one instance; <strong>Real Application Clusters (RAC)</strong> run several instances on different servers against the same shared database.</p>
 <h3 id="files">Files</h3><ul>
 <li><strong>Datafiles</strong> grouped into <strong>tablespaces</strong> (SYSTEM, SYSAUX, USERS, TEMP, UNDO, application tablespaces).</li>

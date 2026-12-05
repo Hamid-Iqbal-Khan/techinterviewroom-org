@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Implement a thread-safe in-memory cache with per-entry TTL. | Concurrency interview guide</title>
-<meta name="description" content="Build put(key, value, ttl), get(key) (returns empty if expired) and remove(key) safe for concurrent use, cleaning up expired entries so memory does not grow…" />
+<meta name="description" content="A TTL cache stores entries that expire after a time-to-live. A thread-safe version uses a ConcurrentHashMap of value and expiry time, treats expired entries…" />
 <link rel="canonical" href="https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Implement a thread-safe in-memory cache with per-entry TTL. | Concurrency interview guide" />
-<meta property="og:description" content="Build put(key, value, ttl), get(key) (returns empty if expired) and remove(key) safe for concurrent use, cleaning up expired entries so memory does not grow…" />
+<meta property="og:description" content="A TTL cache stores entries that expire after a time-to-live. A thread-safe version uses a ConcurrentHashMap of value and expiry time, treats expired entries…" />
 <meta property="og:url" content="https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a thread-safe in-memory cache with per-entry TTL.","description":"Build put(key, value, ttl), get(key) (returns empty if expired) and remove(key) safe for concurrent use, cleaning up expired entries so memory does not grow…","proficiencyLevel":"Expert","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a thread-safe in-memory cache with per-entry TTL.","description":"A TTL cache stores entries that expire after a time-to-live. A thread-safe version uses a ConcurrentHashMap of value and expiry time, treats expired entries…","proficiencyLevel":"Expert","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Concurrency","item":"https://techinterviewroom.org/java/concurrency/"},{"@type":"ListItem","position":4,"name":"Implement a thread-safe in-memory cache with per-entry TTL.","item":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 5 in Concurrency</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A TTL cache stores entries that expire after a time-to-live. A thread-safe version uses a <code>ConcurrentHashMap</code> of value and expiry time, treats expired entries as missing on read, and cleans them up with a scheduled sweeper or lazily, optionally with a size bound.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Build <code>put(key, value, ttl)</code>, <code>get(key)</code> (returns empty if expired) and <code>remove(key)</code> safe for concurrent use, cleaning up expired entries so memory does not grow forever. A common senior-level exercise testing concurrency and design.</p>
 <h3 id="approach">Approach</h3><ul>
 <li>Store entries in a <code>ConcurrentHashMap&lt;K, Entry&lt;V&gt;&gt;</code> where each entry holds the value and its expiry time (from <code>System.nanoTime()</code>, monotonic).</li>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a ride-hailing service like Uber or Ola. | System Design interview guide</title>
-<meta name="description" content="Riders request a ride; the system matches a nearby available driver; both see each other's live location; trip lifecycle, fare calculation, payment, ratings." />
+<meta name="description" content="A ride-hailing service matches riders with nearby drivers in real time and tracks the trip until payment." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a ride-hailing service like Uber or Ola. | System Design interview guide" />
-<meta property="og:description" content="Riders request a ride; the system matches a nearby available driver; both see each other's live location; trip lifecycle, fare calculation, payment, ratings." />
+<meta property="og:description" content="A ride-hailing service matches riders with nearby drivers in real time and tracks the trip until payment." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a ride-hailing service like Uber or Ola.","description":"Riders request a ride; the system matches a nearby available driver; both see each other's live location; trip lifecycle, fare calculation, payment, ratings.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a ride-hailing service like Uber or Ola.","description":"A ride-hailing service matches riders with nearby drivers in real time and tracks the trip until payment.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a ride-hailing service like Uber or Ola.","item":"https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 17 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A ride-hailing service matches riders with nearby drivers in real time and tracks the trip until payment. It ingests frequent driver location updates into a geospatial index (geohash, quadtree or H3), runs a matching service with dispatch logic, and manages trip state, pricing and payments reliably.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">🚕</span><div><small>Design at a glance</small><p>Drivers ping where they are, riders get the nearest free driver, the trip is a state machine.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>5 M</b><span>active drivers</span></div><div class="bp-num"><b>1.25 M/s</b><span>location writes</span></div><div class="bp-num"><b>every 4 s</b><span>driver ping</span></div><div class="bp-num"><b>20 M</b><span>trips per day</span></div></div>

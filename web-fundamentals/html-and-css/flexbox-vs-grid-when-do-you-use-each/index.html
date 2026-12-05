@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Flexbox vs Grid: when do you use each? | HTML &amp; CSS interview guide</title>
-<meta name="description" content="Lays items out in a row or a column. The content drives the sizes: items grow and shrink to share space." />
+<meta name="description" content="Flexbox lays out items in one dimension, a row or a column, and is ideal for aligning and distributing items within a component." />
 <link rel="canonical" href="https://techinterviewroom.org/web-fundamentals/html-and-css/flexbox-vs-grid-when-do-you-use-each/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Flexbox vs Grid: when do you use each? | HTML &amp; CSS interview guide" />
-<meta property="og:description" content="Lays items out in a row or a column. The content drives the sizes: items grow and shrink to share space." />
+<meta property="og:description" content="Flexbox lays out items in one dimension, a row or a column, and is ideal for aligning and distributing items within a component." />
 <meta property="og:url" content="https://techinterviewroom.org/web-fundamentals/html-and-css/flexbox-vs-grid-when-do-you-use-each/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Flexbox vs Grid: when do you use each?","description":"Lays items out in a row or a column. The content drives the sizes: items grow and shrink to share space.","proficiencyLevel":"Beginner","about":"HTML & CSS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/html-and-css/flexbox-vs-grid-when-do-you-use-each/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Flexbox vs Grid: when do you use each?","description":"Flexbox lays out items in one dimension, a row or a column, and is ideal for aligning and distributing items within a component.","proficiencyLevel":"Beginner","about":"HTML & CSS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/html-and-css/flexbox-vs-grid-when-do-you-use-each/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"HTML, CSS & Web Performance","item":"https://techinterviewroom.org/web-fundamentals/"},{"@type":"ListItem","position":3,"name":"HTML & CSS","item":"https://techinterviewroom.org/web-fundamentals/html-and-css/"},{"@type":"ListItem","position":4,"name":"Flexbox vs Grid: when do you use each?","item":"https://techinterviewroom.org/web-fundamentals/html-and-css/flexbox-vs-grid-when-do-you-use-each/"}]}</script>
 </head>
 <body class="">
@@ -41,9 +41,11 @@
   <header class="a-head">
     <p class="kicker"><a href="/web-fundamentals/html-and-css/">HTML &amp; CSS</a></p>
     <h1>Flexbox vs Grid: when do you use each?</h1>
-    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 7 in HTML &amp; CSS</p>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 12 of 21 in HTML &amp; CSS</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Flexbox lays out items in one dimension, a row or a column, and is ideal for aligning and distributing items within a component. Grid lays out two dimensions at once, rows and columns, and suits page layouts and anything where items must line up both ways.</p>
+</aside>
     <h3 id="flexbox-one-dimension">Flexbox: one dimension</h3><p>Lays items out in a <strong>row or a column</strong>. The content drives the sizes: items grow and shrink to share space.</p>
 <ul>
 <li><code>justify-content</code> aligns on the main axis, <code>align-items</code> on the cross axis, <code>gap</code> spaces items.</li>
@@ -91,10 +93,10 @@
   <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
 </aside>
   <nav class="pager" aria-label="Lessons">
-    <a class="prev" href="/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/"><small>← Previous</small><span>Explain the CSS box model and box-sizing.</span></a>
+    <a class="prev" href="/web-fundamentals/html-and-css/how-do-images-work-responsively-in-html-srcset-sizes-picture-lazy-loadin/"><small>← Previous</small><span>How do images work responsively in HTML (srcset, sizes, picture, lazy loading)?</span></a>
     <a class="next" href="/web-fundamentals/html-and-css/how-does-specificity-work-explain-the-cascade-layers-and-important/"><small>Next →</small><span>How does specificity work? Explain the cascade, layers and !important.</span></a>
   </nav>
-  <section class="related"><h2>More in HTML &amp; CSS</h2><ul class="lessons"><li><a href="/web-fundamentals/html-and-css/what-is-semantic-html-and-why-does-it-matter/"><span class="li-title">What is semantic HTML and why does it matter?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/"><span class="li-title">Explain the CSS box model and box-sizing.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/how-does-specificity-work-explain-the-cascade-layers-and-important/"><span class="li-title">How does specificity work? Explain the cascade, layers and !important.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/explain-css-positioning-and-stacking-contexts-why-does-z-index-sometimes/"><span class="li-title">Explain CSS positioning and stacking contexts. Why does z-index sometimes not work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/how-do-you-build-a-responsive-layout-explain-media-queries-container-que/"><span class="li-title">How do you build a responsive layout? Explain media queries, container queries and fluid units.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-are-web-components-how-do-custom-elements-shadow-dom-and-slots-work/"><span class="li-title">What are Web Components? How do custom elements, Shadow DOM and slots work?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+  <section class="related"><h2>More in HTML &amp; CSS</h2><ul class="lessons"><li><a href="/web-fundamentals/html-and-css/what-is-semantic-html-and-why-does-it-matter/"><span class="li-title">What is semantic HTML and why does it matter?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/"><span class="li-title">Explain the CSS box model and box-sizing.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-is-the-structure-of-an-html-document-and-what-do-doctype-head-and-m/"><span class="li-title">What is the structure of an HTML document, and what do DOCTYPE, head and meta tags do?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-is-the-difference-between-block-inline-and-inline-block-elements/"><span class="li-title">What is the difference between block, inline and inline-block elements?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/how-do-you-build-an-accessible-html-form/"><span class="li-title">How do you build an accessible HTML form?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-are-css-selectors-combinators-and-pseudo-classes/"><span class="li-title">What are CSS selectors, combinators and pseudo-classes?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

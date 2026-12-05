@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Implement a classnames utility that builds a class string from stri… | Frontend Coding interview guide</title>
+<meta name="description" content="A classnames utility combines conditional CSS class names into one space-separated string, like the popular clsx and classnames packages." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-classnames-utility-that-builds-a-class-string-from-strings-a/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Implement a classnames utility that builds a class string from stri… | Frontend Coding interview guide" />
+<meta property="og:description" content="A classnames utility combines conditional CSS class names into one space-separated string, like the popular clsx and classnames packages." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-classnames-utility-that-builds-a-class-string-from-strings-a/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a classnames utility that builds a class string from strings, arrays and objects.","description":"A classnames utility combines conditional CSS class names into one space-separated string, like the popular clsx and classnames packages.","proficiencyLevel":"Beginner","about":"Frontend Coding","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-classnames-utility-that-builds-a-class-string-from-strings-a/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"Frontend Coding","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/"},{"@type":"ListItem","position":4,"name":"Implement a classnames utility that builds a class string…","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-classnames-utility-that-builds-a-class-string-from-strings-a/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></li><li aria-current="page">Implement a classnames utility that builds a class string…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></p>
+    <h1>Implement a classnames utility that builds a class string from strings, arrays and objects.</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 3 of 20 in Frontend Coding</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A classnames utility combines conditional CSS class names into one space-separated string, like the popular <code>clsx</code> and <code>classnames</code> packages. It accepts strings, numbers, arrays (recursively) and objects whose truthy values decide which keys are included, while ignoring falsy values.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Strings and numbers are added as they are (if truthy).</li>
+<li>Arrays are flattened recursively.</li>
+<li>Objects add each key whose value is truthy.</li>
+<li><code>null</code>, <code>undefined</code>, <code>false</code> and <code>&#39;&#39;</code> are skipped.</li>
+<li>Return a single space-separated string without extra spaces.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>This is a warm-up question that tests type checks, recursion and clean string building. Collecting parts into an array and joining once avoids messy leading or trailing spaces.</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">cx</span>(<span class="hljs-params">...args</span>) {
+  <span class="hljs-keyword">const</span> out = [];
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> arg <span class="hljs-keyword">of</span> args) {
+    <span class="hljs-keyword">if</span> (!arg) <span class="hljs-keyword">continue</span>;
+    <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> arg === <span class="hljs-string">&#x27;string&#x27;</span> || <span class="hljs-keyword">typeof</span> arg === <span class="hljs-string">&#x27;number&#x27;</span>) out.<span class="hljs-title function_">push</span>(<span class="hljs-title class_">String</span>(arg));
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(arg)) { <span class="hljs-keyword">const</span> inner = <span class="hljs-title function_">cx</span>(...arg); <span class="hljs-keyword">if</span> (inner) out.<span class="hljs-title function_">push</span>(inner); }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> arg === <span class="hljs-string">&#x27;object&#x27;</span>) {
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [key, on] <span class="hljs-keyword">of</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(arg)) <span class="hljs-keyword">if</span> (on) out.<span class="hljs-title function_">push</span>(key);
+    }
+  }
+  <span class="hljs-keyword">return</span> out.<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27; &#x27;</span>);
+}</code></pre></div>
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs">assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">cx</span>(<span class="hljs-string">&#x27;btn&#x27;</span>, { <span class="hljs-string">&#x27;btn-primary&#x27;</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">disabled</span>: <span class="hljs-literal">false</span> }), <span class="hljs-string">&#x27;btn btn-primary&#x27;</span>);
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">cx</span>(<span class="hljs-string">&#x27;a&#x27;</span>, [<span class="hljs-string">&#x27;b&#x27;</span>, [<span class="hljs-string">&#x27;c&#x27;</span>, { <span class="hljs-attr">d</span>: <span class="hljs-number">1</span> }]], <span class="hljs-literal">null</span>, <span class="hljs-literal">undefined</span>, <span class="hljs-number">0</span>, <span class="hljs-string">&#x27;&#x27;</span>), <span class="hljs-string">&#x27;a b c d&#x27;</span>);
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">cx</span>(), <span class="hljs-string">&#x27;&#x27;</span>);
+<span class="hljs-keyword">const</span> isActive = <span class="hljs-literal">true</span>, size = <span class="hljs-string">&#x27;lg&#x27;</span>;
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">cx</span>(<span class="hljs-string">&#x27;tab&#x27;</span>, isActive &amp;&amp; <span class="hljs-string">&#x27;tab--active&#x27;</span>, <span class="hljs-string">`tab--<span class="hljs-subst">${size}</span>`</span>), <span class="hljs-string">&#x27;tab tab--active tab--lg&#x27;</span>);</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why is the number 0 skipped?</summary><div><p>Because it is falsy, matching the behaviour of <code>classnames</code>. If you need <code>0</code> as a class, convert it to a string first.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/"><small>← Previous</small><span>Write polyfills for Array.prototype.map, filter, reduce and Function.prototype.bind.</span></a>
+    <a class="next" href="/javascript-typescript/frontend-coding/implement-groupby-and-countby-for-an-array/"><small>Next →</small><span>Implement groupBy and countBy for an array.</span></a>
+  </nav>
+  <section class="related"><h2>More in Frontend Coding</h2><ul class="lessons"><li><a href="/javascript-typescript/frontend-coding/implement-an-eventemitter-pub-sub-with-on-off-once-and-emit/"><span class="li-title">Implement an EventEmitter (pub/sub) with on, off, once and emit.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/"><span class="li-title">Write polyfills for Array.prototype.map, filter, reduce and Function.prototype.bind.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-groupby-and-countby-for-an-array/"><span class="li-title">Implement groupBy and countBy for an array.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-get-and-set-for-nested-object-paths-like-lodash-get-set/"><span class="li-title">Implement get and set for nested object paths (like lodash get/set).</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-sleep-a-promise-timeout-wrapper-and-retry-with-a-fixed-delay/"><span class="li-title">Implement sleep, a promise timeout wrapper, and retry with a fixed delay.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-debounce-and-throttle-when-do-you-use-each/"><span class="li-title">Implement debounce and throttle. When do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

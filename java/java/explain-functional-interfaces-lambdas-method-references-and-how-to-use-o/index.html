@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain functional interfaces, lambdas, method references and how t… | Java interview guide</title>
-<meta name="description" content="A functional interface has exactly one abstract method (Function, Supplier, Consumer, Predicate, BiFunction, UnaryOperator, or your own annotated with…" />
+<meta name="description" content="A functional interface has exactly one abstract method, so a lambda or a method reference can implement it in a single expression." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java/explain-functional-interfaces-lambdas-method-references-and-how-to-use-o/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain functional interfaces, lambdas, method references and how t… | Java interview guide" />
-<meta property="og:description" content="A functional interface has exactly one abstract method (Function, Supplier, Consumer, Predicate, BiFunction, UnaryOperator, or your own annotated with…" />
+<meta property="og:description" content="A functional interface has exactly one abstract method, so a lambda or a method reference can implement it in a single expression." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java/explain-functional-interfaces-lambdas-method-references-and-how-to-use-o/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain functional interfaces, lambdas, method references and how to use Optional well.","description":"A functional interface has exactly one abstract method (Function, Supplier, Consumer, Predicate, BiFunction, UnaryOperator, or your own annotated with…","proficiencyLevel":"Beginner","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/explain-functional-interfaces-lambdas-method-references-and-how-to-use-o/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain functional interfaces, lambdas, method references and how to use Optional well.","description":"A functional interface has exactly one abstract method, so a lambda or a method reference can implement it in a single expression.","proficiencyLevel":"Beginner","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/explain-functional-interfaces-lambdas-method-references-and-how-to-use-o/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java","item":"https://techinterviewroom.org/java/java/"},{"@type":"ListItem","position":4,"name":"Explain functional interfaces, lambdas, method references…","item":"https://techinterviewroom.org/java/java/explain-functional-interfaces-lambdas-method-references-and-how-to-use-o/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 8 of 12 in Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A functional interface has exactly one abstract method, so a lambda or a method reference can implement it in a single expression. <code>Optional</code> is a container for a value that may be absent, designed as a method return type to make &#39;no result&#39; explicit instead of returning <code>null</code>.</p>
+</aside>
     <h3 id="functional-interfaces-and-lambdas">Functional interfaces and lambdas</h3><ul>
 <li>A functional interface has exactly one abstract method (<code>Function</code>, <code>Supplier</code>, <code>Consumer</code>, <code>Predicate</code>, <code>BiFunction</code>, <code>UnaryOperator</code>, or your own annotated with <code>@FunctionalInterface</code>).</li>
 <li>A lambda is compiled to an <code>invokedynamic</code> call site bootstrapped by <code>LambdaMetafactory</code>, not to an anonymous inner class file. Non-capturing lambdas are effectively singletons.</li>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Validate a binary search tree. Compare inorder list, recursive boun… | Trees interview guide</title>
-<meta name="description" content="Check that for every node, all values in the left subtree are smaller and all in the right subtree are larger (strictly)." />
+<meta name="description" content="Validating a binary search tree checks that every node's value is strictly within the bounds set by its ancestors, not just its direct children." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/trees/validate-a-binary-search-tree-compare-inorder-list-recursive-bounds-and/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Validate a binary search tree. Compare inorder list, recursive boun… | Trees interview guide" />
-<meta property="og:description" content="Check that for every node, all values in the left subtree are smaller and all in the right subtree are larger (strictly)." />
+<meta property="og:description" content="Validating a binary search tree checks that every node's value is strictly within the bounds set by its ancestors, not just its direct children." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/trees/validate-a-binary-search-tree-compare-inorder-list-recursive-bounds-and/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Validate a binary search tree. Compare inorder list, recursive bounds and iterative inorder.","description":"Check that for every node, all values in the left subtree are smaller and all in the right subtree are larger (strictly).","proficiencyLevel":"Beginner","about":"Trees","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/trees/validate-a-binary-search-tree-compare-inorder-list-recursive-bounds-and/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Validate a binary search tree. Compare inorder list, recursive bounds and iterative inorder.","description":"Validating a binary search tree checks that every node's value is strictly within the bounds set by its ancestors, not just its direct children.","proficiencyLevel":"Beginner","about":"Trees","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/trees/validate-a-binary-search-tree-compare-inorder-list-recursive-bounds-and/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Trees","item":"https://techinterviewroom.org/coding-patterns/trees/"},{"@type":"ListItem","position":4,"name":"Validate a binary search tree. Compare inorder list, recu…","item":"https://techinterviewroom.org/coding-patterns/trees/validate-a-binary-search-tree-compare-inorder-list-recursive-bounds-and/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 5 in Trees</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Validating a binary search tree checks that every node&#39;s value is strictly within the bounds set by its ancestors, not just its direct children. Recursion passing down min and max bounds, or an inorder traversal checking that values are strictly increasing, solves it in O(n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Check that for every node, all values in the left subtree are smaller and all in the right subtree are larger (strictly).</p>
 <h3 id="pattern">Pattern</h3><p><strong>Pass constraints down the recursion</strong> (min/max bounds), or use the fact that an inorder traversal of a valid BST is strictly increasing.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">BNode</span> {

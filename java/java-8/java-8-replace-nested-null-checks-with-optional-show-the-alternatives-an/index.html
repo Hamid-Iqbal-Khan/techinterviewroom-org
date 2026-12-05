@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Java 8: Replace nested null checks with Optional. Show the alternat… | Java 8 interview guide</title>
-<meta name="description" content="user.getAddress().getCity() can fail with NullPointerException at any level. Return the city of a user's address in upper case, or &quot;UNKNOWN&quot;." />
+<meta name="description" content="Optional is a container that may or may not hold a value, used to model 'maybe absent' results without null." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Java 8: Replace nested null checks with Optional. Show the alternat… | Java 8 interview guide" />
-<meta property="og:description" content="user.getAddress().getCity() can fail with NullPointerException at any level. Return the city of a user's address in upper case, or &quot;UNKNOWN&quot;." />
+<meta property="og:description" content="Optional is a container that may or may not hold a value, used to model 'maybe absent' results without null." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.","description":"user.getAddress().getCity() can fail with NullPointerException at any level. Return the city of a user's address in upper case, or \"UNKNOWN\".","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.","description":"Optional is a container that may or may not hold a value, used to model 'maybe absent' results without null.","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: Replace nested null checks with Optional. Show th…","item":"https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 10 in Java 8</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p><code>Optional</code> is a container that may or may not hold a value, used to model &#39;maybe absent&#39; results without <code>null</code>. Nested null checks become a chain of <code>map</code>, <code>flatMap</code>, <code>filter</code> and <code>orElse</code> calls. Using <code>Optional</code> for fields or parameters, or calling <code>get()</code> without checking, are anti-patterns.</p>
+</aside>
     <h3 id="problem">Problem</h3><p><code>user.getAddress().getCity()</code> can fail with <code>NullPointerException</code> at any level. Return the city of a user&#39;s address in upper case, or <code>&quot;UNKNOWN&quot;</code>.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Optional;
 

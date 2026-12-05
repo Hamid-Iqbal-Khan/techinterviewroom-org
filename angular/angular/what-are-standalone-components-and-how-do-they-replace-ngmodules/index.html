@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are standalone components, and how do they replace NgModules? | Angular interview guide</title>
+<meta name="description" content="A standalone component declares its own dependencies in an imports array instead of belonging to an NgModule." />
+<link rel="canonical" href="https://techinterviewroom.org/angular/angular/what-are-standalone-components-and-how-do-they-replace-ngmodules/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are standalone components, and how do they replace NgModules? | Angular interview guide" />
+<meta property="og:description" content="A standalone component declares its own dependencies in an imports array instead of belonging to an NgModule." />
+<meta property="og:url" content="https://techinterviewroom.org/angular/angular/what-are-standalone-components-and-how-do-they-replace-ngmodules/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are standalone components, and how do they replace NgModules?","description":"A standalone component declares its own dependencies in an imports array instead of belonging to an NgModule.","proficiencyLevel":"Beginner","about":"Angular","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/angular/angular/what-are-standalone-components-and-how-do-they-replace-ngmodules/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Angular","item":"https://techinterviewroom.org/angular/"},{"@type":"ListItem","position":3,"name":"Angular","item":"https://techinterviewroom.org/angular/angular/"},{"@type":"ListItem","position":4,"name":"What are standalone components, and how do they replace N…","item":"https://techinterviewroom.org/angular/angular/what-are-standalone-components-and-how-do-they-replace-ngmodules/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/angular/">Angular</a></li><li><a href="/angular/angular/">Angular</a></li><li aria-current="page">What are standalone components, and how do they replace N…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/angular/angular/">Angular</a></p>
+    <h1>What are standalone components, and how do they replace NgModules?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 3 of 20 in Angular</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A standalone component declares its own dependencies in an <code>imports</code> array instead of belonging to an NgModule. Since Angular 17 standalone is the default, and applications bootstrap with <code>bootstrapApplication</code> and providers such as <code>provideRouter</code>, which makes code simpler and easier to lazy-load.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li><code>@Component({ imports: [RouterLink, DatePipe] })</code> lists exactly what the template uses.</li>
+<li>No <code>declarations</code> or shared modules needed.</li>
+<li><code>bootstrapApplication(AppComponent, { providers: [...] })</code> replaces <code>AppModule</code>.</li>
+<li>Routes can lazy-load a single component with <code>loadComponent</code>.</li>
+<li>NgModules still work and can be imported into standalone components.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>NgModules added a second layer of organisation that confused many developers and made tree shaking harder. Standalone components make dependencies explicit per component, so it is obvious what a template uses and the bundler can drop unused code.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">ts</span><pre><code class="hljs"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Component</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@angular/core&#x27;</span>;
+<span class="hljs-keyword">import</span> { bootstrapApplication } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@angular/platform-browser&#x27;</span>;
+<span class="hljs-keyword">import</span> { provideRouter, <span class="hljs-title class_">RouterOutlet</span>, <span class="hljs-title class_">RouterLink</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@angular/router&#x27;</span>;
+<span class="hljs-keyword">import</span> { provideHttpClient } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@angular/common/http&#x27;</span>;
+
+<span class="hljs-meta">@Component</span>({
+  <span class="hljs-attr">selector</span>: <span class="hljs-string">&#x27;app-root&#x27;</span>,
+  <span class="hljs-attr">imports</span>: [<span class="hljs-title class_">RouterOutlet</span>, <span class="hljs-title class_">RouterLink</span>],
+  <span class="hljs-attr">template</span>: <span class="hljs-string">`&lt;nav&gt;&lt;a routerLink=&quot;/questions&quot;&gt;Questions&lt;/a&gt;&lt;/nav&gt;&lt;router-outlet /&gt;`</span>,
+})
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">AppComponent</span> {}
+
+<span class="hljs-title function_">bootstrapApplication</span>(<span class="hljs-title class_">AppComponent</span>, {
+  <span class="hljs-attr">providers</span>: [<span class="hljs-title function_">provideRouter</span>([
+    { <span class="hljs-attr">path</span>: <span class="hljs-string">&#x27;questions&#x27;</span>, <span class="hljs-attr">loadComponent</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-keyword">import</span>(<span class="hljs-string">&#x27;./questions.component&#x27;</span>).<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">m</span> =&gt;</span> m.<span class="hljs-property">QuestionsComponent</span>) },
+  ]), <span class="hljs-title function_">provideHttpClient</span>()],
+});</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you migrate an existing app to standalone?</summary><div><p>Run the official schematic <code>ng generate @angular/core:standalone</code>, which converts components, removes unnecessary modules and switches bootstrapping in several steps.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/angular/angular/how-do-components-communicate-in-angular-inputs-outputs-model-and-servic/"><small>← Previous</small><span>How do components communicate in Angular? Inputs, outputs, model and services.</span></a>
+    <a class="next" href="/angular/angular/what-is-data-binding-in-angular-interpolation-property-event-and-two-way/"><small>Next →</small><span>What is data binding in Angular (interpolation, property, event and two-way binding)?</span></a>
+  </nav>
+  <section class="related"><h2>More in Angular</h2><ul class="lessons"><li><a href="/angular/angular/what-is-angular-and-what-are-its-building-blocks/"><span class="li-title">What is Angular and what are its building blocks?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/angular/angular/how-do-components-communicate-in-angular-inputs-outputs-model-and-servic/"><span class="li-title">How do components communicate in Angular? Inputs, outputs, model and services.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/angular/angular/what-is-data-binding-in-angular-interpolation-property-event-and-two-way/"><span class="li-title">What is data binding in Angular (interpolation, property, event and two-way binding)?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/angular/angular/what-is-the-new-control-flow-syntax-if-for-switch-in-angular/"><span class="li-title">What is the new control flow syntax (@if, @for, @switch) in Angular?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/angular/angular/what-are-pipes-in-angular-and-what-is-the-difference-between-pure-and-im/"><span class="li-title">What are pipes in Angular, and what is the difference between pure and impure pipes?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/angular/angular/what-are-signals-in-angular-and-how-do-signal-computed-and-effect-work/"><span class="li-title">What are signals in Angular, and how do signal, computed and effect work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

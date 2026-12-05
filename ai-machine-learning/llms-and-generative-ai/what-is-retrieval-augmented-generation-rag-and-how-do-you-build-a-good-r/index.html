@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is Retrieval-Augmented Generation (RAG) and how do you build a… | LLMs &amp; Generative AI interview guide</title>
-<meta name="description" content="RAG answers questions by retrieving relevant passages from your own data and passing them to the LLM in the prompt, so answers are grounded in current,…" />
+<meta name="description" content="Retrieval-Augmented Generation (RAG) retrieves relevant passages from your own data and includes them in the LLM prompt, so answers are grounded in current,…" />
 <link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What is Retrieval-Augmented Generation (RAG) and how do you build a… | LLMs &amp; Generative AI interview guide" />
-<meta property="og:description" content="RAG answers questions by retrieving relevant passages from your own data and passing them to the LLM in the prompt, so answers are grounded in current,…" />
+<meta property="og:description" content="Retrieval-Augmented Generation (RAG) retrieves relevant passages from your own data and includes them in the LLM prompt, so answers are grounded in current,…" />
 <meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is Retrieval-Augmented Generation (RAG) and how do you build a good RAG system?","description":"RAG answers questions by retrieving relevant passages from your own data and passing them to the LLM in the prompt, so answers are grounded in current,…","proficiencyLevel":"Beginner","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is Retrieval-Augmented Generation (RAG) and how do you build a good RAG system?","description":"Retrieval-Augmented Generation (RAG) retrieves relevant passages from your own data and includes them in the LLM prompt, so answers are grounded in current,…","proficiencyLevel":"Beginner","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"What is Retrieval-Augmented Generation (RAG) and how do y…","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-retrieval-augmented-generation-rag-and-how-do-you-build-a-good-r/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 7 in LLMs &amp; Generative AI</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Retrieval-Augmented Generation (RAG) retrieves relevant passages from your own data and includes them in the LLM prompt, so answers are grounded in current, private sources and can cite them. A good RAG system depends on chunking, hybrid search, re-ranking, grounded prompts and systematic evaluation.</p>
+</aside>
     <p><strong>RAG</strong> answers questions by <strong>retrieving</strong> relevant passages from your own data and passing them to the LLM in the prompt, so answers are grounded in current, private information with citations, without retraining the model.</p>
 <h3 id="pipeline">Pipeline</h3><ol>
 <li><strong>Ingest</strong>: load documents (PDFs, wikis, tickets), clean them, and split into <strong>chunks</strong> (for example 300–800 tokens with some overlap, respecting headings). Store metadata (source, date, permissions).</li>

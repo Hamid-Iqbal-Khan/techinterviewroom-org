@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Product of array except self without division. Show brute force, di… | Arrays &amp; Hashing interview guide</title>
-<meta name="description" content="Return out[i] = product of every element except nums[i]. [1, 2, 3, 4] → [24, 12, 8, 6]. Constraint: O(n), and usually &quot;without using division&quot;." />
+<meta name="description" content="Product of array except self builds an output where each position holds the product of all other elements." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/arrays-and-hashing/product-of-array-except-self-without-division-show-brute-force-division/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Product of array except self without division. Show brute force, di… | Arrays &amp; Hashing interview guide" />
-<meta property="og:description" content="Return out[i] = product of every element except nums[i]. [1, 2, 3, 4] → [24, 12, 8, 6]. Constraint: O(n), and usually &quot;without using division&quot;." />
+<meta property="og:description" content="Product of array except self builds an output where each position holds the product of all other elements." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/arrays-and-hashing/product-of-array-except-self-without-division-show-brute-force-division/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Product of array except self without division. Show brute force, division and prefix/suffix products.","description":"Return out[i] = product of every element except nums[i]. [1, 2, 3, 4] → [24, 12, 8, 6]. Constraint: O(n), and usually \"without using division\".","proficiencyLevel":"Beginner","about":"Arrays & Hashing","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/product-of-array-except-self-without-division-show-brute-force-division/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Product of array except self without division. Show brute force, division and prefix/suffix products.","description":"Product of array except self builds an output where each position holds the product of all other elements.","proficiencyLevel":"Beginner","about":"Arrays & Hashing","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/product-of-array-except-self-without-division-show-brute-force-division/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Arrays & Hashing","item":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/"},{"@type":"ListItem","position":4,"name":"Product of array except self without division. Show brute…","item":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/product-of-array-except-self-without-division-show-brute-force-division/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 6 in Arrays &amp; Hashing</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Product of array except self builds an output where each position holds the product of all other elements. Without division, the optimal solution multiplies a running prefix product from the left and a suffix product from the right, giving O(n) time and O(1) extra space.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Return <code>out[i]</code> = product of every element except <code>nums[i]</code>. <code>[1, 2, 3, 4]</code> → <code>[24, 12, 8, 6]</code>. Constraint: O(n), and usually &quot;without using division&quot;.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Prefix and suffix accumulation.</strong> Whenever an answer for position i depends on &quot;everything to the left&quot; and &quot;everything to the right&quot;, precompute prefix and suffix aggregates.</p>
 <h3 id="approach-1-nested-loops-feasible-o-n">Approach 1: Nested loops (feasible, O(n²))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ProductBrute</span> {

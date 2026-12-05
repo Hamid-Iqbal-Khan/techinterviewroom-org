@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do setTimeout and setInterval work, and why is a 0 ms timeout n… | JavaScript interview guide</title>
+<meta name="description" content="setTimeout schedules a callback to run once after at least a given delay, and setInterval schedules it repeatedly." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/javascript/how-do-settimeout-and-setinterval-work-and-why-is-a-0-ms-timeout-not-imm/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do setTimeout and setInterval work, and why is a 0 ms timeout n… | JavaScript interview guide" />
+<meta property="og:description" content="setTimeout schedules a callback to run once after at least a given delay, and setInterval schedules it repeatedly." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/javascript/how-do-settimeout-and-setinterval-work-and-why-is-a-0-ms-timeout-not-imm/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do setTimeout and setInterval work, and why is a 0 ms timeout not immediate?","description":"setTimeout schedules a callback to run once after at least a given delay, and setInterval schedules it repeatedly.","proficiencyLevel":"Beginner","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/how-do-settimeout-and-setinterval-work-and-why-is-a-0-ms-timeout-not-imm/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"JavaScript","item":"https://techinterviewroom.org/javascript-typescript/javascript/"},{"@type":"ListItem","position":4,"name":"How do setTimeout and setInterval work, and why is a 0 ms…","item":"https://techinterviewroom.org/javascript-typescript/javascript/how-do-settimeout-and-setinterval-work-and-why-is-a-0-ms-timeout-not-imm/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/javascript/">JavaScript</a></li><li aria-current="page">How do setTimeout and setInterval work, and why is a 0 ms…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/javascript/">JavaScript</a></p>
+    <h1>How do setTimeout and setInterval work, and why is a 0 ms timeout not immediate?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 15 of 32 in JavaScript</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p><code>setTimeout</code> schedules a callback to run once after at least a given delay, and <code>setInterval</code> schedules it repeatedly. The callback is placed in the macrotask queue and only runs when the call stack is empty and earlier tasks and all microtasks have finished, so the delay is a minimum, not a guarantee.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Both return an ID used with <code>clearTimeout</code>/<code>clearInterval</code>.</li>
+<li><code>setTimeout(fn, 0)</code> still waits for the current script and all microtasks.</li>
+<li>Browsers clamp nested timers to at least 4 ms and throttle background tabs.</li>
+<li><code>setInterval</code> can drift or pile up if callbacks are slow; recursive <code>setTimeout</code> is safer.</li>
+<li>Always clear timers when a component unmounts to avoid leaks.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Timers are handled by the browser, which queues the callback when the delay expires; the event loop runs it later. Promise callbacks are microtasks and therefore run before any timer, even a 0 ms one. For animation, <code>requestAnimationFrame</code> is better because it aligns with the display refresh.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">const</span> log = [];
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> log.<span class="hljs-title function_">push</span>(<span class="hljs-string">&#x27;timeout&#x27;</span>), <span class="hljs-number">0</span>);
+<span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>().<span class="hljs-title function_">then</span>(<span class="hljs-function">() =&gt;</span> log.<span class="hljs-title function_">push</span>(<span class="hljs-string">&#x27;promise&#x27;</span>));
+log.<span class="hljs-title function_">push</span>(<span class="hljs-string">&#x27;sync&#x27;</span>);
+<span class="hljs-built_in">setTimeout</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(log), <span class="hljs-number">10</span>);   <span class="hljs-comment">// [&#x27;sync&#x27;, &#x27;promise&#x27;, &#x27;timeout&#x27;]</span>
+
+<span class="hljs-keyword">let</span> ticks = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">const</span> id = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =&gt;</span> { <span class="hljs-keyword">if</span> (++ticks === <span class="hljs-number">3</span>) <span class="hljs-built_in">clearInterval</span>(id); }, <span class="hljs-number">1</span>);</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you build a reliable countdown timer?</summary><div><p>Calculate remaining time from a fixed end timestamp (<code>end - Date.now()</code>) on each tick instead of decrementing a counter, because timer callbacks can be delayed or throttled.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/javascript/what-is-strict-mode-and-what-does-it-change/"><small>← Previous</small><span>What is strict mode, and what does it change?</span></a>
+    <a class="next" href="/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/"><small>Next →</small><span>Explain the event loop, the call stack, microtasks and macrotasks.</span></a>
+  </nav>
+  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><span class="li-title">What is a closure? Give a practical use.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><span class="li-title">What is the difference between == and ===? What are truthy and falsy values?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-are-the-primitive-data-types-in-javascript-and-how-do-they-differ-f/"><span class="li-title">What are the primitive data types in JavaScript, and how do they differ from objects?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-hoisting-in-javascript/"><span class="li-title">What is hoisting in JavaScript?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

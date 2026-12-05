@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you compute DAU, MAU, stickiness and rolling 7-day metrics? | Analytics SQL interview guide</title>
-<meta name="description" content="DAU: distinct users active on a day. WAU / MAU: distinct users active in a week / 30-day window." />
+<meta name="description" content="DAU and MAU count distinct active users per day and per 30-day window, and stickiness (DAU/MAU) shows how often monthly users return." />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you compute DAU, MAU, stickiness and rolling 7-day metrics? | Analytics SQL interview guide" />
-<meta property="og:description" content="DAU: distinct users active on a day. WAU / MAU: distinct users active in a week / 30-day window." />
+<meta property="og:description" content="DAU and MAU count distinct active users per day and per 30-day window, and stickiness (DAU/MAU) shows how often monthly users return." />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you compute DAU, MAU, stickiness and rolling 7-day metrics?","description":"DAU: distinct users active on a day. WAU / MAU: distinct users active in a week / 30-day window.","proficiencyLevel":"Beginner","about":"Analytics SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you compute DAU, MAU, stickiness and rolling 7-day metrics?","description":"DAU and MAU count distinct active users per day and per 30-day window, and stickiness (DAU/MAU) shows how often monthly users return.","proficiencyLevel":"Beginner","about":"Analytics SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Analytics SQL","item":"https://techinterviewroom.org/data-analytics/analytics-sql/"},{"@type":"ListItem","position":4,"name":"How do you compute DAU, MAU, stickiness and rolling 7-day…","item":"https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 6 in Analytics SQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>DAU and MAU count distinct active users per day and per 30-day window, and stickiness (DAU/MAU) shows how often monthly users return. Rolling 7-day metrics smooth weekday patterns; in SQL they need distinct counts over date windows, not simply summing daily values.</p>
+</aside>
     <h3 id="definitions">Definitions</h3><ul>
 <li><strong>DAU</strong>: distinct users active on a day. <strong>WAU / MAU</strong>: distinct users active in a week / 30-day window.</li>
 <li><strong>Stickiness</strong> = DAU / MAU: the share of monthly users who come back on a typical day (20% means about 6 days a month).</li>

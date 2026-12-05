@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a metrics monitoring and alerting system like Prometheus or … | System Design interview guide</title>
-<meta name="description" content="Collect metrics (counters, gauges, histograms) from thousands of hosts and services: 10 M+ active time series, 1 M+ samples/s." />
+<meta name="description" content="A metrics monitoring and alerting system collects numeric time series from services, stores them efficiently and alerts when rules are breached." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a metrics monitoring and alerting system like Prometheus or … | System Design interview guide" />
-<meta property="og:description" content="Collect metrics (counters, gauges, histograms) from thousands of hosts and services: 10 M+ active time series, 1 M+ samples/s." />
+<meta property="og:description" content="A metrics monitoring and alerting system collects numeric time series from services, stores them efficiently and alerts when rules are breached." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a metrics monitoring and alerting system like Prometheus or Datadog.","description":"Collect metrics (counters, gauges, histograms) from thousands of hosts and services: 10 M+ active time series, 1 M+ samples/s.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a metrics monitoring and alerting system like Prometheus or Datadog.","description":"A metrics monitoring and alerting system collects numeric time series from services, stores them efficiently and alerts when rules are breached.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a metrics monitoring and alerting system like Prom…","item":"https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 26 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A metrics monitoring and alerting system collects numeric time series from services, stores them efficiently and alerts when rules are breached. It covers collection (pull or push), a time-series database with compression and downsampling, a query engine for dashboards, and an alert manager with deduplication and routing.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">📉</span><div><small>Design at a glance</small><p>Scrape or push samples, buffer them, store compressed by time, and alert on rules.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>10 M+</b><span>active time series</span></div><div class="bp-num"><b>1 M+/s</b><span>samples ingested</span></div><div class="bp-num"><b>15 s</b><span>typical scrape interval</span></div><div class="bp-num"><b>1.4 bytes</b><span>per compressed sample</span></div></div>

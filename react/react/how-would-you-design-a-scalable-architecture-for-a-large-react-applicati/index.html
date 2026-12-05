@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How would you design a scalable architecture for a large React appl… | React interview guide</title>
+<meta name="description" content="A scalable React architecture organises code so many developers can work independently while the app stays fast and consistent." />
+<link rel="canonical" href="https://techinterviewroom.org/react/react/how-would-you-design-a-scalable-architecture-for-a-large-react-applicati/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How would you design a scalable architecture for a large React appl… | React interview guide" />
+<meta property="og:description" content="A scalable React architecture organises code so many developers can work independently while the app stays fast and consistent." />
+<meta property="og:url" content="https://techinterviewroom.org/react/react/how-would-you-design-a-scalable-architecture-for-a-large-react-applicati/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How would you design a scalable architecture for a large React application?","description":"A scalable React architecture organises code so many developers can work independently while the app stays fast and consistent.","proficiencyLevel":"Expert","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/how-would-you-design-a-scalable-architecture-for-a-large-react-applicati/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React","item":"https://techinterviewroom.org/react/react/"},{"@type":"ListItem","position":4,"name":"How would you design a scalable architecture for a large …","item":"https://techinterviewroom.org/react/react/how-would-you-design-a-scalable-architecture-for-a-large-react-applicati/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/react/">React</a></li><li><a href="/react/react/">React</a></li><li aria-current="page">How would you design a scalable architecture for a large …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/react/react/">React</a></p>
+    <h1>How would you design a scalable architecture for a large React application?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 28 of 28 in React</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A scalable React architecture organises code so many developers can work independently while the app stays fast and consistent. It typically uses feature-based folders, clear separation of server state, client state and UI, a shared design system, strict TypeScript, route-level code splitting and enforced module boundaries.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Organise by feature (<code>features/checkout</code>) rather than by file type.</li>
+<li>Server state in TanStack Query or Server Components; minimal global client state.</li>
+<li>A design system package with accessible primitives and tokens.</li>
+<li>Route-based code splitting and performance budgets in CI.</li>
+<li>Lint rules for import boundaries; consider a monorepo or micro-frontends for many teams.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Most large React codebases degrade because state is global by default, components are tightly coupled and every feature imports everything. Clear ownership boundaries, a public API per feature, and automated checks for bundle size, types and accessibility keep the codebase maintainable as teams grow.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">text</span><pre><code class="hljs">src/
+  app/            routes, layouts, providers
+  features/
+    checkout/
+      api/        queries and mutations (TanStack Query)
+      components/ CheckoutForm.tsx, Summary.tsx
+      hooks/      useCheckout.ts
+      index.ts    public API: only what other features may import
+  shared/
+    ui/           design-system components (Button, Dialog)
+    lib/          http client, formatting, analytics</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>When are micro-frontends justified?</summary><div><p>When several independent teams need to deploy separate parts of one product on their own schedules. They add runtime complexity, duplicated dependencies and consistency challenges, so a well-structured monorepo is usually enough.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/react/react/how-does-hydration-work-and-what-causes-hydration-mismatches/"><small>← Previous</small><span>How does hydration work, and what causes hydration mismatches?</span></a>
+    <a class="next" href="/react/"><small>Back to</small><span>React learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/what-is-the-virtual-dom-and-how-does-reconciliation-work/"><span class="li-title">What is the virtual DOM, and how does reconciliation work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-render-lists-and-conditional-content-in-react/"><span class="li-title">How do you render lists and conditional content in React?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-handle-events-in-react/"><span class="li-title">How do you handle events in React?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

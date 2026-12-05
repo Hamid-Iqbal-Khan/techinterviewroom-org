@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is MySQL, what is InnoDB, and how is MySQL different from Post… | MySQL interview guide</title>
-<meta name="description" content="MySQL is the most widely deployed open-source relational database, owned by Oracle, with the MariaDB fork and Percona Server as close relatives." />
+<meta name="description" content="MySQL is a widely used open-source relational database, and InnoDB is its default storage engine, providing transactions, row-level locking, MVCC and crash…" />
 <link rel="canonical" href="https://techinterviewroom.org/databases/mysql/what-is-mysql-what-is-innodb-and-how-is-mysql-different-from-postgresql/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What is MySQL, what is InnoDB, and how is MySQL different from Post… | MySQL interview guide" />
-<meta property="og:description" content="MySQL is the most widely deployed open-source relational database, owned by Oracle, with the MariaDB fork and Percona Server as close relatives." />
+<meta property="og:description" content="MySQL is a widely used open-source relational database, and InnoDB is its default storage engine, providing transactions, row-level locking, MVCC and crash…" />
 <meta property="og:url" content="https://techinterviewroom.org/databases/mysql/what-is-mysql-what-is-innodb-and-how-is-mysql-different-from-postgresql/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is MySQL, what is InnoDB, and how is MySQL different from PostgreSQL?","description":"MySQL is the most widely deployed open-source relational database, owned by Oracle, with the MariaDB fork and Percona Server as close relatives.","proficiencyLevel":"Beginner","about":"MySQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/mysql/what-is-mysql-what-is-innodb-and-how-is-mysql-different-from-postgresql/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is MySQL, what is InnoDB, and how is MySQL different from PostgreSQL?","description":"MySQL is a widely used open-source relational database, and InnoDB is its default storage engine, providing transactions, row-level locking, MVCC and crash…","proficiencyLevel":"Beginner","about":"MySQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/mysql/what-is-mysql-what-is-innodb-and-how-is-mysql-different-from-postgresql/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"MySQL","item":"https://techinterviewroom.org/databases/mysql/"},{"@type":"ListItem","position":4,"name":"What is MySQL, what is InnoDB, and how is MySQL different…","item":"https://techinterviewroom.org/databases/mysql/what-is-mysql-what-is-innodb-and-how-is-mysql-different-from-postgresql/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 5 in MySQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>MySQL is a widely used open-source relational database, and InnoDB is its default storage engine, providing transactions, row-level locking, MVCC and crash recovery. Compared with PostgreSQL, MySQL is simpler and very fast for straightforward OLTP, while PostgreSQL offers richer SQL features, types and extensibility.</p>
+</aside>
     <p><strong>MySQL</strong> is the most widely deployed open-source relational database, owned by Oracle, with the <strong>MariaDB</strong> fork and Percona Server as close relatives. It powers many web stacks and is available as Cloud SQL for MySQL, Amazon RDS and Aurora MySQL, Azure Database for MySQL and PlanetScale (Vitess).</p>
 <h3 id="innodb">InnoDB</h3><p>The default storage engine since MySQL 5.5. It provides ACID transactions, row-level locking, MVCC, foreign keys and crash recovery (redo log, doublewrite buffer). Tables are <strong>clustered by the primary key</strong>: the data rows live in the primary-key B-tree, and secondary indexes store the primary key as their pointer. MyISAM (no transactions) is legacy.</p>
 <h3 id="versions">Versions</h3><p>MySQL now has <strong>LTS</strong> releases (8.4 LTS) and short-lived <strong>Innovation</strong> releases (9.x). 5.7 and 8.0 have reached end of life, so upgrades to 8.4 are common interview context.</p>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Java 8: Find the second highest salary in each department. Show sor… | Java 8 interview guide</title>
-<meta name="description" content="Given employees with department and salary, return each department's second highest distinct salary (absent if the department has fewer than two distinct…" />
+<meta name="description" content="The second-highest salary per department is a grouping problem with a ranking inside each group." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-find-the-second-highest-salary-in-each-department-show-sorting-st/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Java 8: Find the second highest salary in each department. Show sor… | Java 8 interview guide" />
-<meta property="og:description" content="Given employees with department and salary, return each department's second highest distinct salary (absent if the department has fewer than two distinct…" />
+<meta property="og:description" content="The second-highest salary per department is a grouping problem with a ranking inside each group." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-find-the-second-highest-salary-in-each-department-show-sorting-st/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Find the second highest salary in each department. Show sorting, streams and the optimal single pass.","description":"Given employees with department and salary, return each department's second highest distinct salary (absent if the department has fewer than two distinct…","proficiencyLevel":"Expert","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-find-the-second-highest-salary-in-each-department-show-sorting-st/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Find the second highest salary in each department. Show sorting, streams and the optimal single pass.","description":"The second-highest salary per department is a grouping problem with a ranking inside each group.","proficiencyLevel":"Expert","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-find-the-second-highest-salary-in-each-department-show-sorting-st/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: Find the second highest salary in each department…","item":"https://techinterviewroom.org/java/java-8/java-8-find-the-second-highest-salary-in-each-department-show-sorting-st/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 10 of 10 in Java 8</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The second-highest salary per department is a grouping problem with a ranking inside each group. Solutions range from sorting each group and picking the second distinct value, to streams with <code>groupingBy</code> and a sorted downstream, to an optimal single pass that tracks the top two distinct values per department.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Given employees with department and salary, return each department&#39;s second highest <strong>distinct</strong> salary (absent if the department has fewer than two distinct salaries). This is a Java 8 favourite and a SQL favourite.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Staff</span> {
     <span class="hljs-keyword">final</span> String name, dept;

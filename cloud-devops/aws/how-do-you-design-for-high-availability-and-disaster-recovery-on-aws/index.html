@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you design for high availability and disaster recovery on AWS? | AWS interview guide</title>
-<meta name="description" content="RTO (recovery time objective): how long you may be down. RPO (recovery point objective): how much data you may lose." />
+<meta name="description" content="High availability keeps a system running through component or zone failures by running across multiple availability zones with health-checked load balancing…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you design for high availability and disaster recovery on AWS? | AWS interview guide" />
-<meta property="og:description" content="RTO (recovery time objective): how long you may be down. RPO (recovery point objective): how much data you may lose." />
+<meta property="og:description" content="High availability keeps a system running through component or zone failures by running across multiple availability zones with health-checked load balancing…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you design for high availability and disaster recovery on AWS?","description":"RTO (recovery time objective): how long you may be down. RPO (recovery point objective): how much data you may lose.","proficiencyLevel":"Expert","about":"AWS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you design for high availability and disaster recovery on AWS?","description":"High availability keeps a system running through component or zone failures by running across multiple availability zones with health-checked load balancing…","proficiencyLevel":"Expert","about":"AWS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"AWS","item":"https://techinterviewroom.org/cloud-devops/aws/"},{"@type":"ListItem","position":4,"name":"How do you design for high availability and disaster reco…","item":"https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 7 in AWS</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>High availability keeps a system running through component or zone failures by running across multiple availability zones with health-checked load balancing and replicated data. Disaster recovery prepares for regional failures with backups, pilot light, warm standby or active-active setups, chosen by RTO and RPO targets.</p>
+</aside>
     <h3 id="concepts">Concepts</h3><ul>
 <li><strong>RTO</strong> (recovery time objective): how long you may be down. <strong>RPO</strong> (recovery point objective): how much data you may lose.</li>
 <li><strong>High availability</strong> handles component and AZ failures automatically within a region; <strong>disaster recovery</strong> handles losing a region or a catastrophic event (including deletion or ransomware).</li>

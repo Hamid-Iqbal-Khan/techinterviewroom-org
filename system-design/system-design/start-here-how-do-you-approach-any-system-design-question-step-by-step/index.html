@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Start here: how do you approach any system design question, step by… | System Design interview guide</title>
-<meta name="description" content="A system design interview is a 45-minute conversation, not a quiz with one right answer." />
+<meta name="description" content="A system design interview checks whether you can turn a vague product idea into a scalable, reliable architecture and explain the trade-offs." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Start here: how do you approach any system design question, step by… | System Design interview guide" />
-<meta property="og:description" content="A system design interview is a 45-minute conversation, not a quiz with one right answer." />
+<meta property="og:description" content="A system design interview checks whether you can turn a vague product idea into a scalable, reliable architecture and explain the trade-offs." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start here: how do you approach any system design question, step by step?","description":"A system design interview is a 45-minute conversation, not a quiz with one right answer.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start here: how do you approach any system design question, step by step?","description":"A system design interview checks whether you can turn a vague product idea into a scalable, reliable architecture and explain the trade-offs.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Start here: how do you approach any system design questio…","item":"https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read · Lesson 1 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A system design interview checks whether you can turn a vague product idea into a scalable, reliable architecture and explain the trade-offs. A repeatable method is: clarify requirements, estimate scale, define the API and data model, draw a high-level design, deep-dive into bottlenecks, then discuss failure modes and trade-offs.</p>
+</aside>
     <h3 id="why-a-framework-helps">Why a framework helps</h3><p>A system design interview is a 45-minute conversation, not a quiz with one right answer. Interviewers judge how you <strong>reason</strong>: do you clarify the problem, start simple, find bottlenecks, and improve the design one step at a time while explaining trade-offs? Every design in this app follows the same path, so learn it once.</p>
 <h3 id="the-six-steps-about-45-minutes">The six steps (about 45 minutes)</h3><ol>
 <li><strong>Clarify requirements (5 min).</strong> Functional: what must the system do? Non-functional: scale, latency, availability, consistency, durability. Write them down and confirm what is out of scope.</li>

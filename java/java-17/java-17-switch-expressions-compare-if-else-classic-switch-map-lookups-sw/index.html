@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Java 17: Switch expressions. Compare if-else, classic switch, map l… | Java 17 interview guide</title>
-<meta name="description" content="Map an HTTP status code to a retry policy (RETRY, RETRY_AFTER, FAIL, OK), and decide whether a DayOfWeek is a weekend." />
+<meta name="description" content="A switch expression returns a value, uses arrow labels with no fall-through, and must be exhaustive." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Java 17: Switch expressions. Compare if-else, classic switch, map l… | Java 17 interview guide" />
-<meta property="og:description" content="Map an HTTP status code to a retry policy (RETRY, RETRY_AFTER, FAIL, OK), and decide whether a DayOfWeek is a weekend." />
+<meta property="og:description" content="A switch expression returns a value, uses arrow labels with no fall-through, and must be exhaustive." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.","description":"Map an HTTP status code to a retry policy (RETRY, RETRY_AFTER, FAIL, OK), and decide whether a DayOfWeek is a weekend.","proficiencyLevel":"Beginner","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.","description":"A switch expression returns a value, uses arrow labels with no fall-through, and must be exhaustive.","proficiencyLevel":"Beginner","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 17","item":"https://techinterviewroom.org/java/java-17/"},{"@type":"ListItem","position":4,"name":"Java 17: Switch expressions. Compare if-else, classic swi…","item":"https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 8 in Java 17</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A switch expression returns a value, uses arrow labels with no fall-through, and must be exhaustive. It replaces long if-else chains and error-prone classic switch statements, and with enums or sealed types the compiler checks that every case is handled.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Map an HTTP status code to a retry policy (<code>RETRY</code>, <code>RETRY_AFTER</code>, <code>FAIL</code>, <code>OK</code>), and decide whether a <code>DayOfWeek</code> is a weekend. Typical refactoring questions about modern Java control flow.</p>
 <h3 id="approach-1-if-else-chain-feasible">Approach 1: if-else chain (feasible)</h3><p>Readable for a few cases, but long chains hide gaps and overlaps.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">RetryIfElse</span> {

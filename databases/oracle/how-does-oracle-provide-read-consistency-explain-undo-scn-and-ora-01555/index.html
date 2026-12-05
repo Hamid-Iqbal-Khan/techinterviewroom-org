@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How does Oracle provide read consistency? Explain undo, SCN and ORA… | Oracle interview guide</title>
-<meta name="description" content="Oracle uses multi-version read consistency based on undo: Every change records the old values in undo segments (in the UNDO tablespace)." />
+<meta name="description" content="Oracle provides read consistency by giving every query a snapshot as of its starting SCN (System Change Number)." />
 <link rel="canonical" href="https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How does Oracle provide read consistency? Explain undo, SCN and ORA… | Oracle interview guide" />
-<meta property="og:description" content="Oracle uses multi-version read consistency based on undo: Every change records the old values in undo segments (in the UNDO tablespace)." />
+<meta property="og:description" content="Oracle provides read consistency by giving every query a snapshot as of its starting SCN (System Change Number)." />
 <meta property="og:url" content="https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does Oracle provide read consistency? Explain undo, SCN and ORA-01555.","description":"Oracle uses multi-version read consistency based on undo: Every change records the old values in undo segments (in the UNDO tablespace).","proficiencyLevel":"Beginner","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does Oracle provide read consistency? Explain undo, SCN and ORA-01555.","description":"Oracle provides read consistency by giving every query a snapshot as of its starting SCN (System Change Number).","proficiencyLevel":"Beginner","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"Oracle","item":"https://techinterviewroom.org/databases/oracle/"},{"@type":"ListItem","position":4,"name":"How does Oracle provide read consistency? Explain undo, S…","item":"https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 5 in Oracle</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Oracle provides read consistency by giving every query a snapshot as of its starting SCN (System Change Number). When a block has changed since then, Oracle rebuilds the old version from undo data. ORA-01555 &#39;snapshot too old&#39; happens when that undo has already been overwritten during a long query.</p>
+</aside>
     <p>Oracle uses <strong>multi-version read consistency</strong> based on <strong>undo</strong>:</p>
 <ul>
 <li>Every change records the old values in <strong>undo segments</strong> (in the UNDO tablespace).</li>

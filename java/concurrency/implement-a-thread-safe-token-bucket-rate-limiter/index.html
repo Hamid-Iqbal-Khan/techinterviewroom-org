@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Implement a thread-safe token bucket rate limiter. | Concurrency interview guide</title>
-<meta name="description" content="Allow up to capacity requests in a burst and refill at ratePerSecond; tryAcquire() returns true if a request is allowed." />
+<meta name="description" content="A token bucket rate limiter allows bursts up to a bucket capacity while enforcing an average rate: tokens refill at a fixed rate and each request consumes…" />
 <link rel="canonical" href="https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Implement a thread-safe token bucket rate limiter. | Concurrency interview guide" />
-<meta property="og:description" content="Allow up to capacity requests in a burst and refill at ratePerSecond; tryAcquire() returns true if a request is allowed." />
+<meta property="og:description" content="A token bucket rate limiter allows bursts up to a bucket capacity while enforcing an average rate: tokens refill at a fixed rate and each request consumes…" />
 <meta property="og:url" content="https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a thread-safe token bucket rate limiter.","description":"Allow up to capacity requests in a burst and refill at ratePerSecond; tryAcquire() returns true if a request is allowed.","proficiencyLevel":"Expert","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a thread-safe token bucket rate limiter.","description":"A token bucket rate limiter allows bursts up to a bucket capacity while enforcing an average rate: tokens refill at a fixed rate and each request consumes…","proficiencyLevel":"Expert","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Concurrency","item":"https://techinterviewroom.org/java/concurrency/"},{"@type":"ListItem","position":4,"name":"Implement a thread-safe token bucket rate limiter.","item":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 5 in Concurrency</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A token bucket rate limiter allows bursts up to a bucket capacity while enforcing an average rate: tokens refill at a fixed rate and each request consumes one. A thread-safe version refills lazily based on elapsed time and updates the token count under a lock or with CAS.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Allow up to <code>capacity</code> requests in a burst and refill at <code>ratePerSecond</code>; <code>tryAcquire()</code> returns true if a request is allowed. It must be safe under heavy concurrency.</p>
 <h3 id="approach">Approach</h3><p>Keep <code>tokens</code> and <code>lastRefillNanos</code>. On each call, lazily add <code>elapsed × rate</code> tokens (capped at capacity), then take one if available. Make the read-compute-write atomic: here with a CAS loop over an immutable state object (lock-free), which avoids blocking threads. Use <code>System.nanoTime()</code> (monotonic) rather than wall-clock time.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.atomic.AtomicReference;

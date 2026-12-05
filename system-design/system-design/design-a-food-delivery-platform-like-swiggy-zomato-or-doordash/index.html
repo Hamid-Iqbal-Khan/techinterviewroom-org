@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a food delivery platform like Swiggy, Zomato or DoorDash. | System Design interview guide</title>
-<meta name="description" content="Browse nearby restaurants and menus, place an order, pay, restaurant accepts and prepares, a delivery partner is assigned and picks up, live tracking, ETAs,…" />
+<meta name="description" content="A food delivery platform connects customers, restaurants and delivery partners around each order." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a food delivery platform like Swiggy, Zomato or DoorDash. | System Design interview guide" />
-<meta property="og:description" content="Browse nearby restaurants and menus, place an order, pay, restaurant accepts and prepares, a delivery partner is assigned and picks up, live tracking, ETAs,…" />
+<meta property="og:description" content="A food delivery platform connects customers, restaurants and delivery partners around each order." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a food delivery platform like Swiggy, Zomato or DoorDash.","description":"Browse nearby restaurants and menus, place an order, pay, restaurant accepts and prepares, a delivery partner is assigned and picks up, live tracking, ETAs,…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a food delivery platform like Swiggy, Zomato or DoorDash.","description":"A food delivery platform connects customers, restaurants and delivery partners around each order.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a food delivery platform like Swiggy, Zomato or Do…","item":"https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 18 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A food delivery platform connects customers, restaurants and delivery partners around each order. It needs restaurant and menu search, an order workflow with state transitions, real-time partner assignment and location tracking, accurate ETAs, and reliable payments and notifications across all three parties.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">🍔</span><div><small>Design at a glance</small><p>Find restaurants by place, track the order as events, dispatch a rider when the food is nearly ready.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>3</b><span>sides of the marketplace</span></div><div class="bp-num"><b>~30 min</b><span>delivery promise</span></div><div class="bp-num"><b>every 5 s</b><span>partner location</span></div><div class="bp-num"><b>ETA</b><span>drives every decision</span></div></div>

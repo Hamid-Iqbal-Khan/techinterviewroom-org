@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How does Vue 3 reactivity work? ref vs reactive. | Vue.js interview guide</title>
-<meta name="description" content="Vue 3 tracks dependencies at runtime using JavaScript Proxies (for reactive) and getter/setter objects (for ref). 1." />
+<meta name="description" content="Vue 3 reactivity uses JavaScript Proxies to track which reactive data each effect or render reads and to re-run it when that data changes." />
 <link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How does Vue 3 reactivity work? ref vs reactive. | Vue.js interview guide" />
-<meta property="og:description" content="Vue 3 tracks dependencies at runtime using JavaScript Proxies (for reactive) and getter/setter objects (for ref). 1." />
+<meta property="og:description" content="Vue 3 reactivity uses JavaScript Proxies to track which reactive data each effect or render reads and to re-run it when that data changes." />
 <meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does Vue 3 reactivity work? ref vs reactive.","description":"Vue 3 tracks dependencies at runtime using JavaScript Proxies (for reactive) and getter/setter objects (for ref). 1.","proficiencyLevel":"Beginner","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does Vue 3 reactivity work? ref vs reactive.","description":"Vue 3 reactivity uses JavaScript Proxies to track which reactive data each effect or render reads and to re-run it when that data changes.","proficiencyLevel":"Beginner","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"How does Vue 3 reactivity work? ref vs reactive.","item":"https://techinterviewroom.org/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"}]}</script>
 </head>
 <body class="">
@@ -41,9 +41,11 @@
   <header class="a-head">
     <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
     <h1>How does Vue 3 reactivity work? ref vs reactive.</h1>
-    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 12 in Vue.js</p>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 10 of 24 in Vue.js</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Vue 3 reactivity uses JavaScript Proxies to track which reactive data each effect or render reads and to re-run it when that data changes. <code>ref</code> wraps any value, accessed through <code>.value</code>, while <code>reactive</code> makes an object deeply reactive but cannot be reassigned or destructured without losing reactivity.</p>
+</aside>
     <p>Vue 3 tracks dependencies at runtime using JavaScript <strong>Proxies</strong> (for <code>reactive</code>) and getter/setter objects (for <code>ref</code>).</p>
 <h3 id="tracking-and-triggering">Tracking and triggering</h3><ol>
 <li>When an effect runs (a component&#39;s render, a <code>computed</code>, a <code>watchEffect</code>), every reactive property it <strong>reads</strong> is recorded as a dependency (<strong>track</strong>).</li>
@@ -90,10 +92,10 @@ state.<span class="hljs-property">user</span>.<span class="hljs-property">name</
   <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
 </aside>
   <nav class="pager" aria-label="Lessons">
-    <a class="prev" href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><small>← Previous</small><span>How do components communicate? Props, emits, v-model, slots and provide/inject.</span></a>
+    <a class="prev" href="/vue/vue-js/what-are-custom-directives-in-vue-and-when-should-you-write-one/"><small>← Previous</small><span>What are custom directives in Vue, and when should you write one?</span></a>
     <a class="next" href="/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/"><small>Next →</small><span>computed vs watch vs watchEffect: when do you use each?</span></a>
   </nav>
-  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/"><span class="li-title">computed vs watch vs watchEffect: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-component-lifecycle-hooks-in-vue-3/"><span class="li-title">Explain the component lifecycle hooks in Vue 3.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-are-composables-write-one-and-compare-it-with-mixins/"><span class="li-title">What are composables? Write one and compare it with mixins.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-is-the-difference-between-the-options-api-and-the-composition-api/"><span class="li-title">What is the difference between the Options API and the Composition API?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-v-model-work-on-inputs-and-on-custom-components/"><span class="li-title">How does v-model work on inputs and on custom components?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-props-validation-and-default-values-work-in-vue/"><span class="li-title">How do props validation and default values work in Vue?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Implement a simplified HashMap from scratch. | Design &amp; LLD interview guide</title>
-<meta name="description" content="Implement put, get and remove for a generic hash map with separate chaining and resizing, explaining design choices the way java.util.HashMap does." />
+<meta name="description" content="Building a simplified HashMap shows how hashing works: an array of buckets, an index derived from the key's hash, chaining for collisions, equals to find the…" />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Implement a simplified HashMap from scratch. | Design &amp; LLD interview guide" />
-<meta property="og:description" content="Implement put, get and remove for a generic hash map with separate chaining and resizing, explaining design choices the way java.util.HashMap does." />
+<meta property="og:description" content="Building a simplified HashMap shows how hashing works: an array of buckets, an index derived from the key's hash, chaining for collisions, equals to find the…" />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a simplified HashMap from scratch.","description":"Implement put, get and remove for a generic hash map with separate chaining and resizing, explaining design choices the way java.util.HashMap does.","proficiencyLevel":"Expert","about":"Design & LLD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a simplified HashMap from scratch.","description":"Building a simplified HashMap shows how hashing works: an array of buckets, an index derived from the key's hash, chaining for collisions, equals to find the…","proficiencyLevel":"Expert","about":"Design & LLD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"Design & LLD","item":"https://techinterviewroom.org/system-design/design-and-lld/"},{"@type":"ListItem","position":4,"name":"Implement a simplified HashMap from scratch.","item":"https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 2 of 3 in Design &amp; LLD</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Building a simplified HashMap shows how hashing works: an array of buckets, an index derived from the key&#39;s hash, chaining for collisions, <code>equals</code> to find the exact key, and resizing with rehashing when the load factor is exceeded. It demonstrates average O(1) operations.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Implement <code>put</code>, <code>get</code> and <code>remove</code> for a generic hash map with separate chaining and resizing, explaining design choices the way <code>java.util.HashMap</code> does.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Objects;
 

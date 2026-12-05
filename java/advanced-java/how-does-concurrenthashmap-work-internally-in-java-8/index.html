@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How does ConcurrentHashMap work internally in Java 8+? | Advanced Java interview guide</title>
-<meta name="description" content="Like HashMap: a table of bins that can be lists or red-black trees (TreeBin). Java 7's 16 fixed segments were removed; Java 8 locks at the level of…" />
+<meta name="description" content="ConcurrentHashMap is a thread-safe hash map built for high concurrency. Since Java 8 it uses CAS operations to insert into empty buckets and locks only the…" />
 <link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How does ConcurrentHashMap work internally in Java 8+? | Advanced Java interview guide" />
-<meta property="og:description" content="Like HashMap: a table of bins that can be lists or red-black trees (TreeBin). Java 7's 16 fixed segments were removed; Java 8 locks at the level of…" />
+<meta property="og:description" content="ConcurrentHashMap is a thread-safe hash map built for high concurrency. Since Java 8 it uses CAS operations to insert into empty buckets and locks only the…" />
 <meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does ConcurrentHashMap work internally in Java 8+?","description":"Like HashMap: a table of bins that can be lists or red-black trees (TreeBin). Java 7's 16 fixed segments were removed; Java 8 locks at the level of…","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does ConcurrentHashMap work internally in Java 8+?","description":"ConcurrentHashMap is a thread-safe hash map built for high concurrency. Since Java 8 it uses CAS operations to insert into empty buckets and locks only the…","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"How does ConcurrentHashMap work internally in Java 8+?","item":"https://techinterviewroom.org/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 10 in Advanced Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p><code>ConcurrentHashMap</code> is a thread-safe hash map built for high concurrency. Since Java 8 it uses CAS operations to insert into empty buckets and locks only the first node of a bucket when it must, so different buckets are updated in parallel. Reads take no lock at all, and it never allows null keys or values.</p>
+</aside>
     <h3 id="structure">Structure</h3><p>Like <code>HashMap</code>: a table of bins that can be lists or red-black trees (<code>TreeBin</code>). Java 7&#39;s 16 fixed segments were removed; Java 8 locks at the level of <strong>individual bins</strong>.</p>
 <h3 id="writes">Writes</h3><ul>
 <li>If the target bin is empty, the new node is inserted with a <strong>CAS</strong>, with no lock at all.</li>

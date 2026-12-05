@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>ETL vs ELT, and how does dbt fit into a modern data stack? | Data Modeling &amp; ETL interview guide</title>
-<meta name="description" content="ETL: extract from sources, transform on a separate engine (Informatica, SSIS, Spark), then load into the warehouse. Common when warehouses were expensive." />
+<meta name="description" content="ETL transforms data before loading it into the warehouse, while ELT loads raw data first and transforms it inside the warehouse using its compute power." />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/data-modeling-and-etl/etl-vs-elt-and-how-does-dbt-fit-into-a-modern-data-stack/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="ETL vs ELT, and how does dbt fit into a modern data stack? | Data Modeling &amp; ETL interview guide" />
-<meta property="og:description" content="ETL: extract from sources, transform on a separate engine (Informatica, SSIS, Spark), then load into the warehouse. Common when warehouses were expensive." />
+<meta property="og:description" content="ETL transforms data before loading it into the warehouse, while ELT loads raw data first and transforms it inside the warehouse using its compute power." />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/data-modeling-and-etl/etl-vs-elt-and-how-does-dbt-fit-into-a-modern-data-stack/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ETL vs ELT, and how does dbt fit into a modern data stack?","description":"ETL: extract from sources, transform on a separate engine (Informatica, SSIS, Spark), then load into the warehouse. Common when warehouses were expensive.","proficiencyLevel":"Beginner","about":"Data Modeling & ETL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/etl-vs-elt-and-how-does-dbt-fit-into-a-modern-data-stack/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ETL vs ELT, and how does dbt fit into a modern data stack?","description":"ETL transforms data before loading it into the warehouse, while ELT loads raw data first and transforms it inside the warehouse using its compute power.","proficiencyLevel":"Beginner","about":"Data Modeling & ETL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/etl-vs-elt-and-how-does-dbt-fit-into-a-modern-data-stack/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Data Modeling & ETL","item":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/"},{"@type":"ListItem","position":4,"name":"ETL vs ELT, and how does dbt fit into a modern data stack?","item":"https://techinterviewroom.org/data-analytics/data-modeling-and-etl/etl-vs-elt-and-how-does-dbt-fit-into-a-modern-data-stack/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 5 in Data Modeling &amp; ETL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>ETL transforms data before loading it into the warehouse, while ELT loads raw data first and transforms it inside the warehouse using its compute power. dbt is the transformation layer of ELT: SQL models with dependencies, tests, documentation and version control, run on the warehouse.</p>
+</aside>
     <h3 id="etl-vs-elt">ETL vs ELT</h3><ul>
 <li><strong>ETL</strong>: extract from sources, <strong>transform</strong> on a separate engine (Informatica, SSIS, Spark), then load into the warehouse. Common when warehouses were expensive.</li>
 <li><strong>ELT</strong>: extract and <strong>load raw data</strong> first, then transform <strong>inside the warehouse</strong> with SQL. Cheap storage and powerful warehouses made this the default; raw data is preserved, so transformations can be re-run.</li>

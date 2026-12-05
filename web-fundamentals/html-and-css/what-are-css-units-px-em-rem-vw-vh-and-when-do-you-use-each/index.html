@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are CSS units (px, em, rem, %, vw, vh), and when do you use each? | HTML &amp; CSS interview guide</title>
+<meta name="description" content="CSS units fall into absolute units such as px and relative units that scale with something else: em (the element's font size), rem (the root font size), %…" />
+<link rel="canonical" href="https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-css-units-px-em-rem-vw-vh-and-when-do-you-use-each/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are CSS units (px, em, rem, %, vw, vh), and when do you use each? | HTML &amp; CSS interview guide" />
+<meta property="og:description" content="CSS units fall into absolute units such as px and relative units that scale with something else: em (the element's font size), rem (the root font size), %…" />
+<meta property="og:url" content="https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-css-units-px-em-rem-vw-vh-and-when-do-you-use-each/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are CSS units (px, em, rem, %, vw, vh), and when do you use each?","description":"CSS units fall into absolute units such as px and relative units that scale with something else: em (the element's font size), rem (the root font size), %…","proficiencyLevel":"Beginner","about":"HTML & CSS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-css-units-px-em-rem-vw-vh-and-when-do-you-use-each/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"HTML, CSS & Web Performance","item":"https://techinterviewroom.org/web-fundamentals/"},{"@type":"ListItem","position":3,"name":"HTML & CSS","item":"https://techinterviewroom.org/web-fundamentals/html-and-css/"},{"@type":"ListItem","position":4,"name":"What are CSS units (px, em, rem, %, vw, vh), and when do …","item":"https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-css-units-px-em-rem-vw-vh-and-when-do-you-use-each/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a></li><li><a href="/web-fundamentals/html-and-css/">HTML &amp; CSS</a></li><li aria-current="page">What are CSS units (px, em, rem, %, vw, vh), and when do …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/web-fundamentals/html-and-css/">HTML &amp; CSS</a></p>
+    <h1>What are CSS units (px, em, rem, %, vw, vh), and when do you use each?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 7 of 21 in HTML &amp; CSS</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>CSS units fall into absolute units such as <code>px</code> and relative units that scale with something else: <code>em</code> (the element&#39;s font size), <code>rem</code> (the root font size), <code>%</code> (the parent), and viewport units <code>vw</code>/<code>vh</code> (the viewport size). Choosing the right unit makes layouts respect user font settings and adapt to screen sizes.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li><code>rem</code> for font sizes and spacing so the page respects the user&#39;s browser font size.</li>
+<li><code>em</code> for values that should scale with the component&#39;s own text, such as button padding.</li>
+<li><code>%</code> for sizes relative to the parent container.</li>
+<li><code>vw</code>/<code>vh</code> for viewport-relative sizing; <code>dvh</code> handles mobile browser toolbars.</li>
+<li><code>px</code> for borders and fine details that should not scale.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Setting font sizes in <code>px</code> ignores users who increase their default font size for readability. Combining <code>rem</code> with <code>clamp()</code> gives fluid typography that grows with the viewport while staying within limits. The newer <code>dvh</code> unit fixes <code>100vh</code> overflowing on mobile when the address bar shows.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">css</span><pre><code class="hljs"><span class="hljs-selector-tag">html</span> { <span class="hljs-attribute">font-size</span>: <span class="hljs-number">100%</span>; }                       <span class="hljs-comment">/* usually 16px, user-adjustable */</span>
+<span class="hljs-selector-tag">body</span> { <span class="hljs-attribute">font-size</span>: <span class="hljs-number">1rem</span>; <span class="hljs-attribute">line-height</span>: <span class="hljs-number">1.5</span>; }
+<span class="hljs-selector-tag">h1</span> { <span class="hljs-attribute">font-size</span>: <span class="hljs-built_in">clamp</span>(<span class="hljs-number">1.75rem</span>, <span class="hljs-number">1rem</span> + <span class="hljs-number">3vw</span>, <span class="hljs-number">3rem</span>); }
+<span class="hljs-selector-class">.button</span> { <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.875rem</span>; <span class="hljs-attribute">padding</span>: <span class="hljs-number">0.5em</span> <span class="hljs-number">1em</span>; } <span class="hljs-comment">/* padding scales with the button text */</span>
+<span class="hljs-selector-class">.sidebar</span> { <span class="hljs-attribute">width</span>: <span class="hljs-number">30%</span>; <span class="hljs-attribute">border-right</span>: <span class="hljs-number">1px</span> solid <span class="hljs-number">#ddd</span>; }
+<span class="hljs-selector-class">.hero</span> { <span class="hljs-attribute">min-height</span>: <span class="hljs-number">100</span>dvh; }</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why can `em` cause compounding sizes?</summary><div><p>Because <code>em</code> is relative to the parent&#39;s font size, nested elements each multiply it: a list with <code>font-size: 1.2em</code> inside another becomes 1.44 times larger. <code>rem</code> avoids this by always referring to the root.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/web-fundamentals/html-and-css/what-are-css-selectors-combinators-and-pseudo-classes/"><small>← Previous</small><span>What are CSS selectors, combinators and pseudo-classes?</span></a>
+    <a class="next" href="/web-fundamentals/html-and-css/how-do-css-custom-properties-variables-work-and-how-do-you-implement-dar/"><small>Next →</small><span>How do CSS custom properties (variables) work, and how do you implement dark mode with them?</span></a>
+  </nav>
+  <section class="related"><h2>More in HTML &amp; CSS</h2><ul class="lessons"><li><a href="/web-fundamentals/html-and-css/what-is-semantic-html-and-why-does-it-matter/"><span class="li-title">What is semantic HTML and why does it matter?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/"><span class="li-title">Explain the CSS box model and box-sizing.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-is-the-structure-of-an-html-document-and-what-do-doctype-head-and-m/"><span class="li-title">What is the structure of an HTML document, and what do DOCTYPE, head and meta tags do?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-is-the-difference-between-block-inline-and-inline-block-elements/"><span class="li-title">What is the difference between block, inline and inline-block elements?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/how-do-you-build-an-accessible-html-form/"><span class="li-title">How do you build an accessible HTML form?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-are-css-selectors-combinators-and-pseudo-classes/"><span class="li-title">What are CSS selectors, combinators and pseudo-classes?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

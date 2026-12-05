@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What happens when an HTTP request reaches a Spring MVC application? | Spring interview guide</title>
-<meta name="description" content="1. Servlet container (Tomcat) accepts the connection and assigns a worker thread (a virtual thread if enabled). 2." />
+<meta name="description" content="In Spring MVC, a request enters the DispatcherServlet after the servlet filters, which finds the matching handler via HandlerMapping, runs interceptors,…" />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring/what-happens-when-an-http-request-reaches-a-spring-mvc-application/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What happens when an HTTP request reaches a Spring MVC application? | Spring interview guide" />
-<meta property="og:description" content="1. Servlet container (Tomcat) accepts the connection and assigns a worker thread (a virtual thread if enabled). 2." />
+<meta property="og:description" content="In Spring MVC, a request enters the DispatcherServlet after the servlet filters, which finds the matching handler via HandlerMapping, runs interceptors,…" />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring/what-happens-when-an-http-request-reaches-a-spring-mvc-application/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What happens when an HTTP request reaches a Spring MVC application?","description":"1. Servlet container (Tomcat) accepts the connection and assigns a worker thread (a virtual thread if enabled). 2.","proficiencyLevel":"Beginner","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/what-happens-when-an-http-request-reaches-a-spring-mvc-application/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What happens when an HTTP request reaches a Spring MVC application?","description":"In Spring MVC, a request enters the DispatcherServlet after the servlet filters, which finds the matching handler via HandlerMapping, runs interceptors,…","proficiencyLevel":"Beginner","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/what-happens-when-an-http-request-reaches-a-spring-mvc-application/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring","item":"https://techinterviewroom.org/spring-boot/spring/"},{"@type":"ListItem","position":4,"name":"What happens when an HTTP request reaches a Spring MVC ap…","item":"https://techinterviewroom.org/spring-boot/spring/what-happens-when-an-http-request-reaches-a-spring-mvc-application/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 8 in Spring</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>In Spring MVC, a request enters the <code>DispatcherServlet</code> after the servlet filters, which finds the matching handler via <code>HandlerMapping</code>, runs interceptors, binds and validates arguments, calls the controller method, and converts the return value to JSON with <code>HttpMessageConverter</code>s. Exception resolvers handle errors along the way.</p>
+</aside>
     <ol>
 <li><strong>Servlet container</strong> (Tomcat) accepts the connection and assigns a worker thread (a virtual thread if enabled).</li>
 <li><strong>Filter chain</strong> runs: servlet filters such as encoding, CORS, the Spring Security <code>FilterChainProxy</code> (authentication and authorisation), request logging.</li>

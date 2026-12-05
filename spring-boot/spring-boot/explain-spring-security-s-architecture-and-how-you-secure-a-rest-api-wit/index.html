@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain Spring Security's architecture and how you secure a REST AP… | Spring Boot interview guide</title>
-<meta name="description" content="1. A servlet filter, DelegatingFilterProxy, hands requests to FilterChainProxy, which picks the first matching SecurityFilterChain (you can have several, for…" />
+<meta name="description" content="Spring Security protects applications through a chain of servlet filters that authenticate requests and authorise access to URLs and methods." />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain Spring Security's architecture and how you secure a REST AP… | Spring Boot interview guide" />
-<meta property="og:description" content="1. A servlet filter, DelegatingFilterProxy, hands requests to FilterChainProxy, which picks the first matching SecurityFilterChain (you can have several, for…" />
+<meta property="og:description" content="Spring Security protects applications through a chain of servlet filters that authenticate requests and authorise access to URLs and methods." />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Spring Security's architecture and how you secure a REST API with JWT.","description":"1. A servlet filter, DelegatingFilterProxy, hands requests to FilterChainProxy, which picks the first matching SecurityFilterChain (you can have several, for…","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Spring Security's architecture and how you secure a REST API with JWT.","description":"Spring Security protects applications through a chain of servlet filters that authenticate requests and authorise access to URLs and methods.","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"Explain Spring Security's architecture and how you secure…","item":"https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 9 of 10 in Spring Boot</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Spring Security protects applications through a chain of servlet filters that authenticate requests and authorise access to URLs and methods. A REST API typically acts as a stateless OAuth2 resource server: every request carries a JWT that Spring validates (signature, expiry, issuer) and converts into authorities.</p>
+</aside>
     <h3 id="architecture">Architecture</h3><ol>
 <li>A servlet filter, <code>DelegatingFilterProxy</code>, hands requests to <strong><code>FilterChainProxy</code></strong>, which picks the first matching <strong><code>SecurityFilterChain</code></strong> (you can have several, for example <code>/api/**</code> stateless JWT and <code>/admin/**</code> with form login).</li>
 <li>Each chain is an ordered list of filters: CORS, CSRF, authentication filters (<code>BearerTokenAuthenticationFilter</code>, <code>UsernamePasswordAuthenticationFilter</code>), <code>ExceptionTranslationFilter</code>, <code>AuthorizationFilter</code>.</li>

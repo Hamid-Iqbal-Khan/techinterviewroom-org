@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How does Vue's reactivity system track dependencies internally? | Vue.js interview guide</title>
+<meta name="description" content="Vue 3 wraps reactive objects in Proxies. When an effect (a component render, computed or watcher) runs, every property read through a Proxy calls track,…" />
+<link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/how-does-vue-s-reactivity-system-track-dependencies-internally/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How does Vue's reactivity system track dependencies internally? | Vue.js interview guide" />
+<meta property="og:description" content="Vue 3 wraps reactive objects in Proxies. When an effect (a component render, computed or watcher) runs, every property read through a Proxy calls track,…" />
+<meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/how-does-vue-s-reactivity-system-track-dependencies-internally/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does Vue's reactivity system track dependencies internally?","description":"Vue 3 wraps reactive objects in Proxies. When an effect (a component render, computed or watcher) runs, every property read through a Proxy calls track,…","proficiencyLevel":"Expert","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/how-does-vue-s-reactivity-system-track-dependencies-internally/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"How does Vue's reactivity system track dependencies inter…","item":"https://techinterviewroom.org/vue/vue-js/how-does-vue-s-reactivity-system-track-dependencies-internally/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/vue/">Vue.js</a></li><li><a href="/vue/vue-js/">Vue.js</a></li><li aria-current="page">How does Vue's reactivity system track dependencies inter…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
+    <h1>How does Vue's reactivity system track dependencies internally?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 23 of 24 in Vue.js</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Vue 3 wraps reactive objects in Proxies. When an effect (a component render, computed or watcher) runs, every property read through a Proxy calls <code>track</code>, recording the effect as a dependency of that property; every write calls <code>trigger</code>, scheduling all dependent effects to re-run.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Dependencies are stored in a <code>WeakMap</code> of target to a <code>Map</code> of key to a set of effects.</li>
+<li>The currently running effect is held globally during execution so <code>track</code> knows who reads.</li>
+<li>Computed values are lazy and cached until a dependency changes.</li>
+<li>Component updates are batched and flushed asynchronously in a scheduler queue.</li>
+<li>Vue 3.4+ refactored computed tracking to avoid unnecessary re-computation.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Because dependencies are collected at runtime, Vue updates exactly the components that read changed data, without manual memoisation. The model also explains pitfalls: destructuring loses reactivity because it reads values outside a Proxy, and properties read only conditionally are tracked only when that branch runs.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-comment">// Minimal version of the idea</span>
+<span class="hljs-keyword">const</span> targetMap = <span class="hljs-keyword">new</span> <span class="hljs-title class_">WeakMap</span>();
+<span class="hljs-keyword">let</span> activeEffect = <span class="hljs-literal">null</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">track</span>(<span class="hljs-params">target, key</span>) {
+  <span class="hljs-keyword">if</span> (!activeEffect) <span class="hljs-keyword">return</span>;
+  <span class="hljs-keyword">let</span> deps = targetMap.<span class="hljs-title function_">get</span>(target) ?? targetMap.<span class="hljs-title function_">set</span>(target, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>()).<span class="hljs-title function_">get</span>(target);
+  <span class="hljs-keyword">let</span> set = deps.<span class="hljs-title function_">get</span>(key) ?? deps.<span class="hljs-title function_">set</span>(key, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>()).<span class="hljs-title function_">get</span>(key);
+  set.<span class="hljs-title function_">add</span>(activeEffect);
+}
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">trigger</span>(<span class="hljs-params">target, key</span>) {
+  targetMap.<span class="hljs-title function_">get</span>(target)?.<span class="hljs-title function_">get</span>(key)?.<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">effect</span> =&gt;</span> <span class="hljs-title function_">effect</span>());
+}
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">reactive</span>(<span class="hljs-params">obj</span>) {
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Proxy</span>(obj, {
+    <span class="hljs-title function_">get</span>(<span class="hljs-params">t, k, r</span>) { <span class="hljs-title function_">track</span>(t, k); <span class="hljs-keyword">return</span> <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">get</span>(t, k, r); },
+    <span class="hljs-title function_">set</span>(<span class="hljs-params">t, k, v, r</span>) { <span class="hljs-keyword">const</span> ok = <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">set</span>(t, k, v, r); <span class="hljs-title function_">trigger</span>(t, k); <span class="hljs-keyword">return</span> ok; },
+  });
+}
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">effect</span>(<span class="hljs-params">fn</span>) { activeEffect = fn; <span class="hljs-title function_">fn</span>(); activeEffect = <span class="hljs-literal">null</span>; }
+
+<span class="hljs-keyword">const</span> state = <span class="hljs-title function_">reactive</span>({ <span class="hljs-attr">count</span>: <span class="hljs-number">0</span> });
+<span class="hljs-title function_">effect</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;count is&#x27;</span>, state.<span class="hljs-property">count</span>));   <span class="hljs-comment">// count is 0</span>
+state.<span class="hljs-property">count</span>++;                                          <span class="hljs-comment">// count is 1</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why are DOM updates in Vue asynchronous?</summary><div><p>Vue batches all changes made in the same tick and flushes them once, avoiding repeated renders. Use <code>await nextTick()</code> to read the DOM after an update.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/vue/vue-js/what-is-nuxt-and-how-does-server-side-rendering-work-in-vue/"><small>← Previous</small><span>What is Nuxt and how does server-side rendering work in Vue?</span></a>
+    <a class="next" href="/vue/vue-js/how-would-you-structure-a-large-vue-application/"><small>Next →</small><span>How would you structure a large Vue application?</span></a>
+  </nav>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-is-the-difference-between-the-options-api-and-the-composition-api/"><span class="li-title">What is the difference between the Options API and the Composition API?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-v-model-work-on-inputs-and-on-custom-components/"><span class="li-title">How does v-model work on inputs and on custom components?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-props-validation-and-default-values-work-in-vue/"><span class="li-title">How do props validation and default values work in Vue?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

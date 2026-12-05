@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What are bind variables, hard vs soft parsing, and why do they matt… | Oracle interview guide</title>
-<meta name="description" content="When Oracle receives a SQL statement it must parse it: Hard parse: syntax and semantic checks, optimisation and execution plan generation, then caching the…" />
+<meta name="description" content="A bind variable is a placeholder in SQL (WHERE id = :id) whose value is supplied separately." />
 <link rel="canonical" href="https://techinterviewroom.org/databases/oracle/what-are-bind-variables-hard-vs-soft-parsing-and-why-do-they-matter-for/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What are bind variables, hard vs soft parsing, and why do they matt… | Oracle interview guide" />
-<meta property="og:description" content="When Oracle receives a SQL statement it must parse it: Hard parse: syntax and semantic checks, optimisation and execution plan generation, then caching the…" />
+<meta property="og:description" content="A bind variable is a placeholder in SQL (WHERE id = :id) whose value is supplied separately." />
 <meta property="og:url" content="https://techinterviewroom.org/databases/oracle/what-are-bind-variables-hard-vs-soft-parsing-and-why-do-they-matter-for/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are bind variables, hard vs soft parsing, and why do they matter for Java applications?","description":"When Oracle receives a SQL statement it must parse it: Hard parse: syntax and semantic checks, optimisation and execution plan generation, then caching the…","proficiencyLevel":"Beginner","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/what-are-bind-variables-hard-vs-soft-parsing-and-why-do-they-matter-for/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are bind variables, hard vs soft parsing, and why do they matter for Java applications?","description":"A bind variable is a placeholder in SQL (WHERE id = :id) whose value is supplied separately.","proficiencyLevel":"Beginner","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/what-are-bind-variables-hard-vs-soft-parsing-and-why-do-they-matter-for/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"Oracle","item":"https://techinterviewroom.org/databases/oracle/"},{"@type":"ListItem","position":4,"name":"What are bind variables, hard vs soft parsing, and why do…","item":"https://techinterviewroom.org/databases/oracle/what-are-bind-variables-hard-vs-soft-parsing-and-why-do-they-matter-for/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 5 in Oracle</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A bind variable is a placeholder in SQL (<code>WHERE id = :id</code>) whose value is supplied separately. A hard parse builds a new execution plan, while a soft parse reuses one from the shared pool, so binds avoid hard-parse overhead and SQL injection; in Java you use them through <code>PreparedStatement</code>.</p>
+</aside>
     <p>When Oracle receives a SQL statement it must <strong>parse</strong> it:</p>
 <ul>
 <li><strong>Hard parse</strong>: syntax and semantic checks, optimisation and execution plan generation, then caching the cursor in the shared pool. Expensive in CPU and latches.</li>

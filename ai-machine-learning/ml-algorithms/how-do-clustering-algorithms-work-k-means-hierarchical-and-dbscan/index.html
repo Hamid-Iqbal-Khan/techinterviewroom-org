@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do clustering algorithms work? k-means, hierarchical and DBSCAN. | ML Algorithms interview guide</title>
-<meta name="description" content="Clustering groups similar items without labels: customer segmentation, grouping documents, detecting anomalies. 1." />
+<meta name="description" content="Clustering groups similar data points without labels. K-means assigns points to the nearest of K centroids and updates them iteratively, hierarchical…" />
 <link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-do-clustering-algorithms-work-k-means-hierarchical-and-dbscan/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do clustering algorithms work? k-means, hierarchical and DBSCAN. | ML Algorithms interview guide" />
-<meta property="og:description" content="Clustering groups similar items without labels: customer segmentation, grouping documents, detecting anomalies. 1." />
+<meta property="og:description" content="Clustering groups similar data points without labels. K-means assigns points to the nearest of K centroids and updates them iteratively, hierarchical…" />
 <meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-do-clustering-algorithms-work-k-means-hierarchical-and-dbscan/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do clustering algorithms work? k-means, hierarchical and DBSCAN.","description":"Clustering groups similar items without labels: customer segmentation, grouping documents, detecting anomalies. 1.","proficiencyLevel":"Beginner","about":"ML Algorithms","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-do-clustering-algorithms-work-k-means-hierarchical-and-dbscan/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do clustering algorithms work? k-means, hierarchical and DBSCAN.","description":"Clustering groups similar data points without labels. K-means assigns points to the nearest of K centroids and updates them iteratively, hierarchical…","proficiencyLevel":"Beginner","about":"ML Algorithms","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-do-clustering-algorithms-work-k-means-hierarchical-and-dbscan/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"ML Algorithms","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/"},{"@type":"ListItem","position":4,"name":"How do clustering algorithms work? k-means, hierarchical …","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/how-do-clustering-algorithms-work-k-means-hierarchical-and-dbscan/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 6 in ML Algorithms</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Clustering groups similar data points without labels. K-means assigns points to the nearest of K centroids and updates them iteratively, hierarchical clustering builds a tree of merges, and DBSCAN finds dense regions of any shape while marking sparse points as noise.</p>
+</aside>
     <p><strong>Clustering</strong> groups similar items without labels: customer segmentation, grouping documents, detecting anomalies.</p>
 <h3 id="k-means">k-means</h3><ol>
 <li>Choose k; initialise k centroids (k-means++ spreads them out).</li>

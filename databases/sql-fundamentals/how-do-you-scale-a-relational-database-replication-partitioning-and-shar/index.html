@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you scale a relational database? Replication, partitioning a… | SQL Fundamentals interview guide</title>
-<meta name="description" content="A bigger machine, faster disks, more memory for the buffer cache, and connection pooling (HikariCP in the app, PgBouncer for PostgreSQL) go a long way and…" />
+<meta name="description" content="A relational database scales vertically with bigger hardware, then horizontally: read replicas spread reads, partitioning splits a large table into pieces…" />
 <link rel="canonical" href="https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-scale-a-relational-database-replication-partitioning-and-shar/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you scale a relational database? Replication, partitioning a… | SQL Fundamentals interview guide" />
-<meta property="og:description" content="A bigger machine, faster disks, more memory for the buffer cache, and connection pooling (HikariCP in the app, PgBouncer for PostgreSQL) go a long way and…" />
+<meta property="og:description" content="A relational database scales vertically with bigger hardware, then horizontally: read replicas spread reads, partitioning splits a large table into pieces…" />
 <meta property="og:url" content="https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-scale-a-relational-database-replication-partitioning-and-shar/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you scale a relational database? Replication, partitioning and sharding.","description":"A bigger machine, faster disks, more memory for the buffer cache, and connection pooling (HikariCP in the app, PgBouncer for PostgreSQL) go a long way and…","proficiencyLevel":"Expert","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-scale-a-relational-database-replication-partitioning-and-shar/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you scale a relational database? Replication, partitioning and sharding.","description":"A relational database scales vertically with bigger hardware, then horizontally: read replicas spread reads, partitioning splits a large table into pieces…","proficiencyLevel":"Expert","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-scale-a-relational-database-replication-partitioning-and-shar/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"SQL Fundamentals","item":"https://techinterviewroom.org/databases/sql-fundamentals/"},{"@type":"ListItem","position":4,"name":"How do you scale a relational database? Replication, part…","item":"https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-scale-a-relational-database-replication-partitioning-and-shar/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 8 of 8 in SQL Fundamentals</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A relational database scales vertically with bigger hardware, then horizontally: read replicas spread reads, partitioning splits a large table into pieces within one database, and sharding spreads rows across many databases by a shard key. Each step adds consistency and operational trade-offs.</p>
+</aside>
     <h3 id="scale-up-first">Scale up first</h3><p>A bigger machine, faster disks, more memory for the buffer cache, and connection pooling (HikariCP in the app, PgBouncer for PostgreSQL) go a long way and keep everything simple.</p>
 <h3 id="read-replicas">Read replicas</h3><p>The primary streams changes (WAL in PostgreSQL, binlog in MySQL, redo in Oracle Data Guard) to replicas that serve reads. Usually <strong>asynchronous</strong>, so replicas lag: route read-after-write traffic (a user viewing their own update) to the primary, or wait for the replica to catch up.</p>
 <h3 id="high-availability">High availability</h3><p>A synchronous or semi-synchronous standby in another zone with automatic <strong>failover</strong> (Patroni, Cloud SQL HA, Amazon RDS Multi-AZ, Oracle Data Guard). Clients reconnect through a stable endpoint.</p>

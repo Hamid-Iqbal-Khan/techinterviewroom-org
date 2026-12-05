@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Climbing stairs / Fibonacci. Show every approach: recursion, memois… | Dynamic Programming interview guide</title>
-<meta name="description" content="You can climb 1 or 2 steps at a time. How many distinct ways to reach step n? ways(n) = ways(n-1) + ways(n-2), which is Fibonacci." />
+<meta name="description" content="Climbing Stairs counts ways to reach step n taking 1 or 2 steps at a time, which follows the Fibonacci recurrence f(n) = f(n-1) + f(n-2)." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/dynamic-programming/climbing-stairs-fibonacci-show-every-approach-recursion-memoisation-tabu/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Climbing stairs / Fibonacci. Show every approach: recursion, memois… | Dynamic Programming interview guide" />
-<meta property="og:description" content="You can climb 1 or 2 steps at a time. How many distinct ways to reach step n? ways(n) = ways(n-1) + ways(n-2), which is Fibonacci." />
+<meta property="og:description" content="Climbing Stairs counts ways to reach step n taking 1 or 2 steps at a time, which follows the Fibonacci recurrence f(n) = f(n-1) + f(n-2)." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/dynamic-programming/climbing-stairs-fibonacci-show-every-approach-recursion-memoisation-tabu/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Climbing stairs / Fibonacci. Show every approach: recursion, memoisation, tabulation, O(1) space, streams and matrix power.","description":"You can climb 1 or 2 steps at a time. How many distinct ways to reach step n? ways(n) = ways(n-1) + ways(n-2), which is Fibonacci.","proficiencyLevel":"Beginner","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/climbing-stairs-fibonacci-show-every-approach-recursion-memoisation-tabu/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Climbing stairs / Fibonacci. Show every approach: recursion, memoisation, tabulation, O(1) space, streams and matrix power.","description":"Climbing Stairs counts ways to reach step n taking 1 or 2 steps at a time, which follows the Fibonacci recurrence f(n) = f(n-1) + f(n-2).","proficiencyLevel":"Beginner","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/climbing-stairs-fibonacci-show-every-approach-recursion-memoisation-tabu/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/"},{"@type":"ListItem","position":4,"name":"Climbing stairs / Fibonacci. Show every approach: recursi…","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/climbing-stairs-fibonacci-show-every-approach-recursion-memoisation-tabu/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 6 in Dynamic Programming</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Climbing Stairs counts ways to reach step n taking 1 or 2 steps at a time, which follows the Fibonacci recurrence <code>f(n) = f(n-1) + f(n-2)</code>. It is the classic introduction to dynamic programming: plain recursion is exponential, memoisation and tabulation are O(n), and matrix power is O(log n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p>You can climb 1 or 2 steps at a time. How many distinct ways to reach step n? <code>ways(n) = ways(n-1) + ways(n-2)</code>, which is Fibonacci. The best question to show the full DP progression.</p>
 <h3 id="pattern">Pattern</h3><p><strong>DP progression</strong>: recursion (exponential) → memoisation (top-down) → tabulation (bottom-up) → space optimisation (keep only what the recurrence needs).</p>
 <h3 id="approach-1-plain-recursion-feasible-only-for-tiny-n-o-2">Approach 1: Plain recursion (feasible only for tiny n, O(2ⁿ))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">StairsRecursive</span> {

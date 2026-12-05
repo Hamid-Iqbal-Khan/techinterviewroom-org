@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Java 17: Sealed classes and pattern matching for instanceof. Compar… | Java 17 interview guide</title>
-<meta name="description" content="Shipments come in three kinds: Standard(weightKg), Express(weightKg, distanceKm) and Pickup." />
+<meta name="description" content="A sealed class or interface lists exactly which classes may extend or implement it, giving a closed set of subtypes." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Java 17: Sealed classes and pattern matching for instanceof. Compar… | Java 17 interview guide" />
-<meta property="og:description" content="Shipments come in three kinds: Standard(weightKg), Express(weightKg, distanceKm) and Pickup." />
+<meta property="og:description" content="A sealed class or interface lists exactly which classes may extend or implement it, giving a closed set of subtypes." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Sealed classes and pattern matching for instanceof. Compare instanceof casts, polymorphism, the visitor pattern and sealed types.","description":"Shipments come in three kinds: Standard(weightKg), Express(weightKg, distanceKm) and Pickup.","proficiencyLevel":"Expert","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Sealed classes and pattern matching for instanceof. Compare instanceof casts, polymorphism, the visitor pattern and sealed types.","description":"A sealed class or interface lists exactly which classes may extend or implement it, giving a closed set of subtypes.","proficiencyLevel":"Expert","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 17","item":"https://techinterviewroom.org/java/java-17/"},{"@type":"ListItem","position":4,"name":"Java 17: Sealed classes and pattern matching for instance…","item":"https://techinterviewroom.org/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 8 in Java 17</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A sealed class or interface lists exactly which classes may extend or implement it, giving a closed set of subtypes. Combined with pattern matching for <code>instanceof</code>, which tests and casts in one step, it lets the compiler reason about every possible case, a simpler alternative to the visitor pattern.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Shipments come in three kinds: <code>Standard(weightKg)</code>, <code>Express(weightKg, distanceKm)</code> and <code>Pickup</code>. Compute the shipping fee, and later add other operations (label text, estimated days) without breaking anything.</p>
 <h3 id="approach-1-instanceof-and-casts-java-8">Approach 1: instanceof and casts (Java 8)</h3><p>Works, but each branch repeats the type in a cast, the compiler cannot tell you when a new type is not handled, and the <code>else</code> silently swallows mistakes.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">FeeInstanceofJava8</span> {

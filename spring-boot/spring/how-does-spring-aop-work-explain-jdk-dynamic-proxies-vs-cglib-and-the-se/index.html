@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How does Spring AOP work? Explain JDK dynamic proxies vs CGLIB and … | Spring interview guide</title>
-<meta name="description" content="Aspect: a module of cross-cutting behaviour (logging, metrics, transactions, security)." />
+<meta name="description" content="Spring AOP adds cross-cutting behaviour (transactions, security, caching, logging) by wrapping beans in proxies that intercept method calls." />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring/how-does-spring-aop-work-explain-jdk-dynamic-proxies-vs-cglib-and-the-se/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How does Spring AOP work? Explain JDK dynamic proxies vs CGLIB and … | Spring interview guide" />
-<meta property="og:description" content="Aspect: a module of cross-cutting behaviour (logging, metrics, transactions, security)." />
+<meta property="og:description" content="Spring AOP adds cross-cutting behaviour (transactions, security, caching, logging) by wrapping beans in proxies that intercept method calls." />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring/how-does-spring-aop-work-explain-jdk-dynamic-proxies-vs-cglib-and-the-se/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does Spring AOP work? Explain JDK dynamic proxies vs CGLIB and the self-invocation problem.","description":"Aspect: a module of cross-cutting behaviour (logging, metrics, transactions, security).","proficiencyLevel":"Expert","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/how-does-spring-aop-work-explain-jdk-dynamic-proxies-vs-cglib-and-the-se/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does Spring AOP work? Explain JDK dynamic proxies vs CGLIB and the self-invocation problem.","description":"Spring AOP adds cross-cutting behaviour (transactions, security, caching, logging) by wrapping beans in proxies that intercept method calls.","proficiencyLevel":"Expert","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/how-does-spring-aop-work-explain-jdk-dynamic-proxies-vs-cglib-and-the-se/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring","item":"https://techinterviewroom.org/spring-boot/spring/"},{"@type":"ListItem","position":4,"name":"How does Spring AOP work? Explain JDK dynamic proxies vs …","item":"https://techinterviewroom.org/spring-boot/spring/how-does-spring-aop-work-explain-jdk-dynamic-proxies-vs-cglib-and-the-se/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 8 in Spring</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Spring AOP adds cross-cutting behaviour (transactions, security, caching, logging) by wrapping beans in proxies that intercept method calls. It uses JDK dynamic proxies for interfaces or CGLIB subclasses for classes; because only calls through the proxy are intercepted, a method calling another method on <code>this</code> bypasses the advice.</p>
+</aside>
     <h3 id="concepts">Concepts</h3><ul>
 <li><strong>Aspect</strong>: a module of cross-cutting behaviour (logging, metrics, transactions, security).</li>
 <li><strong>Advice</strong>: what runs (<code>@Before</code>, <code>@AfterReturning</code>, <code>@AfterThrowing</code>, <code>@After</code>, <code>@Around</code>).</li>

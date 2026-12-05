@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Rotting oranges (multi-source BFS). Compare repeated simulation wit… | Graphs interview guide</title>
-<meta name="description" content="Grid of 0 (empty), 1 (fresh) and 2 (rotten). Each minute, rotten oranges rot their 4-directional fresh neighbours." />
+<meta name="description" content="Rotting Oranges asks how many minutes until every fresh orange in a grid rots, if rot spreads to neighbours each minute." />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/graphs/rotting-oranges-multi-source-bfs-compare-repeated-simulation-with-level/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Rotting oranges (multi-source BFS). Compare repeated simulation wit… | Graphs interview guide" />
-<meta property="og:description" content="Grid of 0 (empty), 1 (fresh) and 2 (rotten). Each minute, rotten oranges rot their 4-directional fresh neighbours." />
+<meta property="og:description" content="Rotting Oranges asks how many minutes until every fresh orange in a grid rots, if rot spreads to neighbours each minute." />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/graphs/rotting-oranges-multi-source-bfs-compare-repeated-simulation-with-level/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Rotting oranges (multi-source BFS). Compare repeated simulation with level-order BFS.","description":"Grid of 0 (empty), 1 (fresh) and 2 (rotten). Each minute, rotten oranges rot their 4-directional fresh neighbours.","proficiencyLevel":"Beginner","about":"Graphs","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/graphs/rotting-oranges-multi-source-bfs-compare-repeated-simulation-with-level/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Rotting oranges (multi-source BFS). Compare repeated simulation with level-order BFS.","description":"Rotting Oranges asks how many minutes until every fresh orange in a grid rots, if rot spreads to neighbours each minute.","proficiencyLevel":"Beginner","about":"Graphs","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/graphs/rotting-oranges-multi-source-bfs-compare-repeated-simulation-with-level/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Graphs","item":"https://techinterviewroom.org/coding-patterns/graphs/"},{"@type":"ListItem","position":4,"name":"Rotting oranges (multi-source BFS). Compare repeated simu…","item":"https://techinterviewroom.org/coding-patterns/graphs/rotting-oranges-multi-source-bfs-compare-repeated-simulation-with-level/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 4 in Graphs</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Rotting Oranges asks how many minutes until every fresh orange in a grid rots, if rot spreads to neighbours each minute. Multi-source BFS starts from all rotten oranges at once and counts levels, giving the answer in O(rows × cols), or -1 if some orange can never rot.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Grid of 0 (empty), 1 (fresh) and 2 (rotten). Each minute, rotten oranges rot their 4-directional fresh neighbours. Return the minutes until no fresh orange remains, or -1.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Multi-source BFS</strong>: put every starting point in the queue at distance 0 and expand level by level; each level is one unit of time. Same idea for &quot;distance to nearest X&quot; problems.</p>
 <h3 id="approach-1-simulate-minute-by-minute-scanning-the-whole-grid-feasible-o">Approach 1: Simulate minute by minute, scanning the whole grid (feasible, O((m·n)²))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">RottingSimulation</span> {

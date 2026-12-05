@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Merge K sorted linked lists. | Linked List interview guide</title>
-<meta name="description" content="Merge k sorted lists into one sorted list. With N total nodes, aim for better than O(N × k). Put the head of each list into a min-heap ordered by value." />
+<meta name="description" content="Merging K sorted linked lists combines them into one sorted list. A min-heap holding the current head of each list yields the smallest node each time, in O(N…" />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/linked-list/merge-k-sorted-linked-lists/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Merge K sorted linked lists. | Linked List interview guide" />
-<meta property="og:description" content="Merge k sorted lists into one sorted list. With N total nodes, aim for better than O(N × k). Put the head of each list into a min-heap ordered by value." />
+<meta property="og:description" content="Merging K sorted linked lists combines them into one sorted list. A min-heap holding the current head of each list yields the smallest node each time, in O(N…" />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/linked-list/merge-k-sorted-linked-lists/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Merge K sorted linked lists.","description":"Merge k sorted lists into one sorted list. With N total nodes, aim for better than O(N × k). Put the head of each list into a min-heap ordered by value.","proficiencyLevel":"Expert","about":"Linked List","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/linked-list/merge-k-sorted-linked-lists/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Merge K sorted linked lists.","description":"Merging K sorted linked lists combines them into one sorted list. A min-heap holding the current head of each list yields the smallest node each time, in O(N…","proficiencyLevel":"Expert","about":"Linked List","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/linked-list/merge-k-sorted-linked-lists/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Linked List","item":"https://techinterviewroom.org/coding-patterns/linked-list/"},{"@type":"ListItem","position":4,"name":"Merge K sorted linked lists.","item":"https://techinterviewroom.org/coding-patterns/linked-list/merge-k-sorted-linked-lists/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Linked List</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Merging K sorted linked lists combines them into one sorted list. A min-heap holding the current head of each list yields the smallest node each time, in O(N log k) for N total nodes; pairwise divide-and-conquer merging has the same complexity.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Merge k sorted lists into one sorted list. With N total nodes, aim for better than O(N × k).</p>
 <h3 id="approach">Approach</h3><p>Put the head of each list into a <strong>min-heap</strong> ordered by value. Repeatedly poll the smallest node, append it to the result, and push its successor. The heap never holds more than k nodes. (Divide and conquer, merging lists pairwise, has the same O(N log k) complexity.) This is the same k-way merge used to merge sorted files in external sorting and LSM-tree compaction.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Comparator;

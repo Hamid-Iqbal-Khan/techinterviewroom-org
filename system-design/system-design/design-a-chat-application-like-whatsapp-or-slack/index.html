@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a chat application like WhatsApp or Slack. | System Design interview guide</title>
-<meta name="description" content="One-to-one and group chats (up to about 500 members), text and media, delivery and read receipts, online presence, push notifications when offline, message…" />
+<meta name="description" content="A chat application delivers messages between users in real time, in one-to-one and group conversations." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-chat-application-like-whatsapp-or-slack/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a chat application like WhatsApp or Slack. | System Design interview guide" />
-<meta property="og:description" content="One-to-one and group chats (up to about 500 members), text and media, delivery and read receipts, online presence, push notifications when offline, message…" />
+<meta property="og:description" content="A chat application delivers messages between users in real time, in one-to-one and group conversations." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-chat-application-like-whatsapp-or-slack/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a chat application like WhatsApp or Slack.","description":"One-to-one and group chats (up to about 500 members), text and media, delivery and read receipts, online presence, push notifications when offline, message…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-chat-application-like-whatsapp-or-slack/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a chat application like WhatsApp or Slack.","description":"A chat application delivers messages between users in real time, in one-to-one and group conversations.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-chat-application-like-whatsapp-or-slack/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a chat application like WhatsApp or Slack.","item":"https://techinterviewroom.org/system-design/system-design/design-a-chat-application-like-whatsapp-or-slack/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 12 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A chat application delivers messages between users in real time, in one-to-one and group conversations. It keeps persistent connections (WebSockets), routes messages through chat servers, stores history in a write-heavy database, tracks presence, and guarantees ordering and delivery even when users are offline.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">💬</span><div><small>Design at a glance</small><p>Keep a socket open, number every message, store it before you deliver it.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>500 M</b><span>daily users</span></div><div class="bp-num"><b>20 B</b><span>messages per day</span></div><div class="bp-num"><b>1 M/s</b><span>peak messages</span></div><div class="bp-num"><b>100 M</b><span>concurrent connections</span></div></div>

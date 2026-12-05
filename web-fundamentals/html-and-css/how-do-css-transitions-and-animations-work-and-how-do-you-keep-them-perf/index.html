@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do CSS transitions and animations work, and how do you keep the… | HTML &amp; CSS interview guide</title>
+<meta name="description" content="Transitions animate a property smoothly when its value changes, such as on hover, while @keyframes animations run multi-step sequences independently." />
+<link rel="canonical" href="https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-css-transitions-and-animations-work-and-how-do-you-keep-them-perf/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do CSS transitions and animations work, and how do you keep the… | HTML &amp; CSS interview guide" />
+<meta property="og:description" content="Transitions animate a property smoothly when its value changes, such as on hover, while @keyframes animations run multi-step sequences independently." />
+<meta property="og:url" content="https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-css-transitions-and-animations-work-and-how-do-you-keep-them-perf/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do CSS transitions and animations work, and how do you keep them performant?","description":"Transitions animate a property smoothly when its value changes, such as on hover, while @keyframes animations run multi-step sequences independently.","proficiencyLevel":"Beginner","about":"HTML & CSS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-css-transitions-and-animations-work-and-how-do-you-keep-them-perf/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"HTML, CSS & Web Performance","item":"https://techinterviewroom.org/web-fundamentals/"},{"@type":"ListItem","position":3,"name":"HTML & CSS","item":"https://techinterviewroom.org/web-fundamentals/html-and-css/"},{"@type":"ListItem","position":4,"name":"How do CSS transitions and animations work, and how do yo…","item":"https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-css-transitions-and-animations-work-and-how-do-you-keep-them-perf/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a></li><li><a href="/web-fundamentals/html-and-css/">HTML &amp; CSS</a></li><li aria-current="page">How do CSS transitions and animations work, and how do yo…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/web-fundamentals/html-and-css/">HTML &amp; CSS</a></p>
+    <h1>How do CSS transitions and animations work, and how do you keep them performant?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 9 of 21 in HTML &amp; CSS</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Transitions animate a property smoothly when its value changes, such as on hover, while <code>@keyframes</code> animations run multi-step sequences independently. For smooth 60 fps motion, animate only <code>transform</code> and <code>opacity</code>, which the compositor can handle without layout or paint.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li><code>transition: transform 200ms ease-out;</code> animates changes to that property.</li>
+<li><code>@keyframes</code> plus <code>animation</code> for loading spinners and entrances.</li>
+<li>Animating <code>width</code>, <code>height</code>, <code>top</code> or <code>left</code> triggers layout on every frame.</li>
+<li><code>will-change</code> hints at upcoming animation; use it sparingly.</li>
+<li>Respect <code>prefers-reduced-motion</code> for users sensitive to motion.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>The browser can move and fade composited layers on the GPU without recalculating layout, which is why <code>transform: translateX()</code> is smooth where changing <code>left</code> stutters. Accessibility also matters: large motion can cause discomfort, so reduce or remove it when users ask.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">css</span><pre><code class="hljs"><span class="hljs-selector-class">.card</span> { <span class="hljs-attribute">transition</span>: transform <span class="hljs-number">200ms</span> ease-out, box-shadow <span class="hljs-number">200ms</span> ease-out; }
+<span class="hljs-selector-class">.card</span><span class="hljs-selector-pseudo">:hover</span> { <span class="hljs-attribute">transform</span>: <span class="hljs-built_in">translateY</span>(-<span class="hljs-number">4px</span>); <span class="hljs-attribute">box-shadow</span>: <span class="hljs-number">0</span> <span class="hljs-number">8px</span> <span class="hljs-number">24px</span> <span class="hljs-built_in">rgb</span>(<span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> / <span class="hljs-number">0.12</span>); }
+
+<span class="hljs-keyword">@keyframes</span> spin { <span class="hljs-selector-tag">to</span> { <span class="hljs-attribute">transform</span>: <span class="hljs-built_in">rotate</span>(<span class="hljs-number">360deg</span>); } }
+<span class="hljs-selector-class">.spinner</span> { <span class="hljs-attribute">animation</span>: spin <span class="hljs-number">1s</span> linear infinite; }
+
+<span class="hljs-keyword">@media</span> (<span class="hljs-attribute">prefers-reduced-motion</span>: reduce) {
+  *, *<span class="hljs-selector-pseudo">::before</span>, *<span class="hljs-selector-pseudo">::after</span> { <span class="hljs-attribute">animation-duration</span>: <span class="hljs-number">0.01ms</span> <span class="hljs-meta">!important</span>; <span class="hljs-attribute">transition-duration</span>: <span class="hljs-number">0.01ms</span> <span class="hljs-meta">!important</span>; }
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is the View Transitions API?</summary><div><p>A browser API that animates between two DOM states (or pages) by snapshotting them, so you can create smooth page and element transitions with CSS, without manually managing both states.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/web-fundamentals/html-and-css/how-do-css-custom-properties-variables-work-and-how-do-you-implement-dar/"><small>← Previous</small><span>How do CSS custom properties (variables) work, and how do you implement dark mode with them?</span></a>
+    <a class="next" href="/web-fundamentals/html-and-css/how-do-you-center-an-element-horizontally-and-vertically-in-css/"><small>Next →</small><span>How do you center an element horizontally and vertically in CSS?</span></a>
+  </nav>
+  <section class="related"><h2>More in HTML &amp; CSS</h2><ul class="lessons"><li><a href="/web-fundamentals/html-and-css/what-is-semantic-html-and-why-does-it-matter/"><span class="li-title">What is semantic HTML and why does it matter?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/"><span class="li-title">Explain the CSS box model and box-sizing.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-is-the-structure-of-an-html-document-and-what-do-doctype-head-and-m/"><span class="li-title">What is the structure of an HTML document, and what do DOCTYPE, head and meta tags do?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-is-the-difference-between-block-inline-and-inline-block-elements/"><span class="li-title">What is the difference between block, inline and inline-block elements?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/how-do-you-build-an-accessible-html-form/"><span class="li-title">How do you build an accessible HTML form?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-are-css-selectors-combinators-and-pseudo-classes/"><span class="li-title">What are CSS selectors, combinators and pseudo-classes?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What are virtual threads, when should you use them and what are the… | Advanced Java interview guide</title>
-<meta name="description" content="Virtual threads (Java 21, JEP 444) are Thread instances managed by the JVM rather than the OS." />
+<meta name="description" content="Virtual threads (Java 21) are lightweight threads managed by the JVM rather than the OS, so an application can run millions of them." />
 <link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What are virtual threads, when should you use them and what are the… | Advanced Java interview guide" />
-<meta property="og:description" content="Virtual threads (Java 21, JEP 444) are Thread instances managed by the JVM rather than the OS." />
+<meta property="og:description" content="Virtual threads (Java 21) are lightweight threads managed by the JVM rather than the OS, so an application can run millions of them." />
 <meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are virtual threads, when should you use them and what are the pitfalls?","description":"Virtual threads (Java 21, JEP 444) are Thread instances managed by the JVM rather than the OS.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are virtual threads, when should you use them and what are the pitfalls?","description":"Virtual threads (Java 21) are lightweight threads managed by the JVM rather than the OS, so an application can run millions of them.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"What are virtual threads, when should you use them and wh…","item":"https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 10 in Advanced Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Virtual threads (Java 21) are lightweight threads managed by the JVM rather than the OS, so an application can run millions of them. When a virtual thread blocks on I/O it unmounts from its carrier thread, giving thread-per-request code the scalability of asynchronous code. They do not make CPU-bound work faster.</p>
+</aside>
     <h3 id="what-they-are">What they are</h3><p>Virtual threads (Java 21, JEP 444) are <code>Thread</code> instances managed by the JVM rather than the OS. Many virtual threads are multiplexed onto a small pool of <strong>carrier</strong> (platform) threads, a <code>ForkJoinPool</code> sized to the CPU count. When a virtual thread blocks on I/O, <code>sleep</code>, a lock or a <code>BlockingQueue</code>, the JVM <strong>unmounts</strong> it (saving its stack to the heap) and the carrier runs another virtual thread.</p>
 <h3 id="why-it-matters">Why it matters</h3><p>The thread-per-request model stays simple and debuggable (normal stack traces, <code>ThreadLocal</code>, blocking APIs) but scales to hundreds of thousands of concurrent blocked requests, which previously needed reactive programming. Creating one costs about a microsecond and a few hundred bytes to a few KB.</p>
 <h3 id="when-to-use">When to use</h3><ul>

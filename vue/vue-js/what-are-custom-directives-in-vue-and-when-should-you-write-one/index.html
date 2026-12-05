@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are custom directives in Vue, and when should you write one? | Vue.js interview guide</title>
+<meta name="description" content="A custom directive is reusable low-level DOM behaviour attached to an element with v-name, defined by lifecycle hooks such as mounted, updated and unmounted." />
+<link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/what-are-custom-directives-in-vue-and-when-should-you-write-one/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are custom directives in Vue, and when should you write one? | Vue.js interview guide" />
+<meta property="og:description" content="A custom directive is reusable low-level DOM behaviour attached to an element with v-name, defined by lifecycle hooks such as mounted, updated and unmounted." />
+<meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/what-are-custom-directives-in-vue-and-when-should-you-write-one/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are custom directives in Vue, and when should you write one?","description":"A custom directive is reusable low-level DOM behaviour attached to an element with v-name, defined by lifecycle hooks such as mounted, updated and unmounted.","proficiencyLevel":"Beginner","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/what-are-custom-directives-in-vue-and-when-should-you-write-one/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"What are custom directives in Vue, and when should you wr…","item":"https://techinterviewroom.org/vue/vue-js/what-are-custom-directives-in-vue-and-when-should-you-write-one/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/vue/">Vue.js</a></li><li><a href="/vue/vue-js/">Vue.js</a></li><li aria-current="page">What are custom directives in Vue, and when should you wr…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
+    <h1>What are custom directives in Vue, and when should you write one?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 9 of 24 in Vue.js</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A custom directive is reusable low-level DOM behaviour attached to an element with <code>v-name</code>, defined by lifecycle hooks such as <code>mounted</code>, <code>updated</code> and <code>unmounted</code>. Use one when logic needs direct DOM access, such as auto-focus, click-outside or intersection observing, and a component or composable is not a better fit.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>In <code>&lt;script setup&gt;</code>, any <code>vNameOfDirective</code> variable is usable as <code>v-name-of-directive</code>.</li>
+<li>Hooks receive <code>(el, binding)</code>; <code>binding.value</code> is the passed value.</li>
+<li>Clean up listeners and observers in <code>unmounted</code>.</li>
+<li>Register globally with <code>app.directive(&#39;focus&#39;, ...)</code>.</li>
+<li>Prefer components and composables for anything involving state or rendering.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Directives are the right abstraction for behaviour tied to a specific element, independent of what the element is. They keep DOM manipulation out of components and are easy to reuse across the app.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">vue</span><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">const</span> vFocus = { <span class="hljs-attr">mounted</span>: <span class="hljs-function"><span class="hljs-params">el</span> =&gt;</span> el.<span class="hljs-title function_">focus</span>() };
+
+<span class="hljs-keyword">const</span> vClickOutside = {
+  <span class="hljs-title function_">mounted</span>(<span class="hljs-params">el, binding</span>) {
+    el.<span class="hljs-property">_onDocClick</span> = <span class="hljs-function"><span class="hljs-params">e</span> =&gt;</span> { <span class="hljs-keyword">if</span> (!el.<span class="hljs-title function_">contains</span>(e.<span class="hljs-property">target</span>)) binding.<span class="hljs-title function_">value</span>(e); };
+    <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, el.<span class="hljs-property">_onDocClick</span>);
+  },
+  <span class="hljs-title function_">unmounted</span>(<span class="hljs-params">el</span>) { <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">removeEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, el.<span class="hljs-property">_onDocClick</span>); },
+};
+<span class="hljs-keyword">import</span> { ref } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;vue&#x27;</span>;
+<span class="hljs-keyword">const</span> open = <span class="hljs-title function_">ref</span>(<span class="hljs-literal">true</span>);
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">v-focus</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;Autofocused&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;open&quot;</span> <span class="hljs-attr">v-click-outside</span>=<span class="hljs-string">&quot;() =&gt; (open = false)&quot;</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;menu&quot;</span>&gt;</span>Menu<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why not use a directive for fetching data?</summary><div><p>Directives have no reactive state or rendering of their own. Data fetching belongs in a composable or store, where results can drive the template.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/vue/vue-js/what-are-slots-including-named-and-scoped-slots/"><small>← Previous</small><span>What are slots, including named and scoped slots?</span></a>
+    <a class="next" href="/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"><small>Next →</small><span>How does Vue 3 reactivity work? ref vs reactive.</span></a>
+  </nav>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-is-the-difference-between-the-options-api-and-the-composition-api/"><span class="li-title">What is the difference between the Options API and the Composition API?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-v-model-work-on-inputs-and-on-custom-components/"><span class="li-title">How does v-model work on inputs and on custom components?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-props-validation-and-default-values-work-in-vue/"><span class="li-title">How do props validation and default values work in Vue?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

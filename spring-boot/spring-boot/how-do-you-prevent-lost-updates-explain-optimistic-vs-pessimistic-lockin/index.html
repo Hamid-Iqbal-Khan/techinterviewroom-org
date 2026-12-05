@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you prevent lost updates? Explain optimistic vs pessimistic … | Spring Boot interview guide</title>
-<meta name="description" content="Two users read a product with stock 10. Both decrement locally and save 9. The real result should be 8; one update was lost." />
+<meta name="description" content="A lost update occurs when two transactions read the same row and the later write silently overwrites the earlier one." />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you prevent lost updates? Explain optimistic vs pessimistic … | Spring Boot interview guide" />
-<meta property="og:description" content="Two users read a product with stock 10. Both decrement locally and save 9. The real result should be 8; one update was lost." />
+<meta property="og:description" content="A lost update occurs when two transactions read the same row and the later write silently overwrites the earlier one." />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you prevent lost updates? Explain optimistic vs pessimistic locking in JPA.","description":"Two users read a product with stock 10. Both decrement locally and save 9. The real result should be 8; one update was lost.","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you prevent lost updates? Explain optimistic vs pessimistic locking in JPA.","description":"A lost update occurs when two transactions read the same row and the later write silently overwrites the earlier one.","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"How do you prevent lost updates? Explain optimistic vs pe…","item":"https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 8 of 10 in Spring Boot</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A lost update occurs when two transactions read the same row and the later write silently overwrites the earlier one. Optimistic locking (<code>@Version</code>) detects the conflict at write time and fails one transaction; pessimistic locking (<code>SELECT ... FOR UPDATE</code>) blocks other writers while one transaction works.</p>
+</aside>
     <h3 id="the-problem">The problem</h3><p>Two users read a product with stock 10. Both decrement locally and save 9. The real result should be 8; one update was lost. Isolation levels alone (READ COMMITTED) do not prevent this read-modify-write race.</p>
 <h3 id="optimistic-locking">Optimistic locking</h3><ul>
 <li>Add a <code>@Version</code> column. Hibernate issues <code>UPDATE ... SET stock = ?, version = version + 1 WHERE id = ? AND version = ?</code>.</li>

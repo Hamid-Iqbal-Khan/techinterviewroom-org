@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a collaborative document editor like Google Docs. | System Design interview guide</title>
-<meta name="description" content="Multiple users edit the same document concurrently and see each other's changes and cursors in real time (under 100–200 ms); offline edits that sync later;…" />
+<meta name="description" content="A collaborative editor lets many users edit the same document at the same time and see each other's changes live." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a collaborative document editor like Google Docs. | System Design interview guide" />
-<meta property="og:description" content="Multiple users edit the same document concurrently and see each other's changes and cursors in real time (under 100–200 ms); offline edits that sync later;…" />
+<meta property="og:description" content="A collaborative editor lets many users edit the same document at the same time and see each other's changes live." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a collaborative document editor like Google Docs.","description":"Multiple users edit the same document concurrently and see each other's changes and cursors in real time (under 100–200 ms); offline edits that sync later;…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a collaborative document editor like Google Docs.","description":"A collaborative editor lets many users edit the same document at the same time and see each other's changes live.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a collaborative document editor like Google Docs.","item":"https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 29 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A collaborative editor lets many users edit the same document at the same time and see each other&#39;s changes live. It needs a conflict-resolution model, operational transformation (OT) or CRDTs, a real-time sync channel per document, persistent operation history and presence features such as cursors.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">📝</span><div><small>Design at a glance</small><p>Send small operations, not documents; one session per document orders them and transforms conflicts.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>&lt; 200 ms</b><span>to see others' edits</span></div><div class="bp-num"><b>1</b><span>authoritative session per document</span></div><div class="bp-num"><b>ops</b><span>what travels, not files</span></div><div class="bp-num"><b>snapshots</b><span>every N ops</span></div></div>

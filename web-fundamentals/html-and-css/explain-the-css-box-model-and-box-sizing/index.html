@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain the CSS box model and box-sizing. | HTML &amp; CSS interview guide</title>
-<meta name="description" content="Every element is a rectangular box made of four layers, from inside out: 1. Content: the text or image, sized by width and height. 2." />
+<meta name="description" content="In the CSS box model every element is a box of content, padding, border and margin." />
 <link rel="canonical" href="https://techinterviewroom.org/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain the CSS box model and box-sizing. | HTML &amp; CSS interview guide" />
-<meta property="og:description" content="Every element is a rectangular box made of four layers, from inside out: 1. Content: the text or image, sized by width and height. 2." />
+<meta property="og:description" content="In the CSS box model every element is a box of content, padding, border and margin." />
 <meta property="og:url" content="https://techinterviewroom.org/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain the CSS box model and box-sizing.","description":"Every element is a rectangular box made of four layers, from inside out: 1. Content: the text or image, sized by width and height. 2.","proficiencyLevel":"Beginner","about":"HTML & CSS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain the CSS box model and box-sizing.","description":"In the CSS box model every element is a box of content, padding, border and margin.","proficiencyLevel":"Beginner","about":"HTML & CSS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"HTML, CSS & Web Performance","item":"https://techinterviewroom.org/web-fundamentals/"},{"@type":"ListItem","position":3,"name":"HTML & CSS","item":"https://techinterviewroom.org/web-fundamentals/html-and-css/"},{"@type":"ListItem","position":4,"name":"Explain the CSS box model and box-sizing.","item":"https://techinterviewroom.org/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/"}]}</script>
 </head>
 <body class="">
@@ -41,9 +41,11 @@
   <header class="a-head">
     <p class="kicker"><a href="/web-fundamentals/html-and-css/">HTML &amp; CSS</a></p>
     <h1>Explain the CSS box model and box-sizing.</h1>
-    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 2 of 7 in HTML &amp; CSS</p>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 2 of 21 in HTML &amp; CSS</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>In the CSS box model every element is a box of content, padding, border and margin. With the default <code>box-sizing: content-box</code>, width applies only to the content, so padding and border add to it; <code>border-box</code> includes them in the width, which makes layouts predictable.</p>
+</aside>
     <p>Every element is a rectangular box made of four layers, from inside out:</p>
 <ol>
 <li><strong>Content</strong>: the text or image, sized by <code>width</code> and <code>height</code>.</li>
@@ -78,9 +80,9 @@
 </aside>
   <nav class="pager" aria-label="Lessons">
     <a class="prev" href="/web-fundamentals/html-and-css/what-is-semantic-html-and-why-does-it-matter/"><small>← Previous</small><span>What is semantic HTML and why does it matter?</span></a>
-    <a class="next" href="/web-fundamentals/html-and-css/flexbox-vs-grid-when-do-you-use-each/"><small>Next →</small><span>Flexbox vs Grid: when do you use each?</span></a>
+    <a class="next" href="/web-fundamentals/html-and-css/what-is-the-structure-of-an-html-document-and-what-do-doctype-head-and-m/"><small>Next →</small><span>What is the structure of an HTML document, and what do DOCTYPE, head and meta tags do?</span></a>
   </nav>
-  <section class="related"><h2>More in HTML &amp; CSS</h2><ul class="lessons"><li><a href="/web-fundamentals/html-and-css/what-is-semantic-html-and-why-does-it-matter/"><span class="li-title">What is semantic HTML and why does it matter?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/flexbox-vs-grid-when-do-you-use-each/"><span class="li-title">Flexbox vs Grid: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/how-does-specificity-work-explain-the-cascade-layers-and-important/"><span class="li-title">How does specificity work? Explain the cascade, layers and !important.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/explain-css-positioning-and-stacking-contexts-why-does-z-index-sometimes/"><span class="li-title">Explain CSS positioning and stacking contexts. Why does z-index sometimes not work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/how-do-you-build-a-responsive-layout-explain-media-queries-container-que/"><span class="li-title">How do you build a responsive layout? Explain media queries, container queries and fluid units.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-are-web-components-how-do-custom-elements-shadow-dom-and-slots-work/"><span class="li-title">What are Web Components? How do custom elements, Shadow DOM and slots work?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+  <section class="related"><h2>More in HTML &amp; CSS</h2><ul class="lessons"><li><a href="/web-fundamentals/html-and-css/what-is-semantic-html-and-why-does-it-matter/"><span class="li-title">What is semantic HTML and why does it matter?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-is-the-structure-of-an-html-document-and-what-do-doctype-head-and-m/"><span class="li-title">What is the structure of an HTML document, and what do DOCTYPE, head and meta tags do?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-is-the-difference-between-block-inline-and-inline-block-elements/"><span class="li-title">What is the difference between block, inline and inline-block elements?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/how-do-you-build-an-accessible-html-form/"><span class="li-title">How do you build an accessible HTML form?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-are-css-selectors-combinators-and-pseudo-classes/"><span class="li-title">What are CSS selectors, combinators and pseudo-classes?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/html-and-css/what-are-css-units-px-em-rem-vw-vh-and-when-do-you-use-each/"><span class="li-title">What are CSS units (px, em, rem, %, vw, vh), and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

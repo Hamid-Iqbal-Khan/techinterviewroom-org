@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you design global exception handling and validation in a Spr… | Spring Boot interview guide</title>
-<meta name="description" content="Annotate DTOs with Bean Validation constraints (@NotBlank, @Email, @Size, @Positive, @Pattern, @Future) and controller parameters with @Valid (or @Validated…" />
+<meta name="description" content="Global exception handling maps every error to a consistent HTTP response in one place, usually a @RestControllerAdvice returning RFC 7807 ProblemDetail…" />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you design global exception handling and validation in a Spr… | Spring Boot interview guide" />
-<meta property="og:description" content="Annotate DTOs with Bean Validation constraints (@NotBlank, @Email, @Size, @Positive, @Pattern, @Future) and controller parameters with @Valid (or @Validated…" />
+<meta property="og:description" content="Global exception handling maps every error to a consistent HTTP response in one place, usually a @RestControllerAdvice returning RFC 7807 ProblemDetail…" />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you design global exception handling and validation in a Spring Boot REST API?","description":"Annotate DTOs with Bean Validation constraints (@NotBlank, @Email, @Size, @Positive, @Pattern, @Future) and controller parameters with @Valid (or @Validated…","proficiencyLevel":"Beginner","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you design global exception handling and validation in a Spring Boot REST API?","description":"Global exception handling maps every error to a consistent HTTP response in one place, usually a @RestControllerAdvice returning RFC 7807 ProblemDetail…","proficiencyLevel":"Beginner","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"How do you design global exception handling and validatio…","item":"https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 10 in Spring Boot</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Global exception handling maps every error to a consistent HTTP response in one place, usually a <code>@RestControllerAdvice</code> returning RFC 7807 <code>ProblemDetail</code> objects. Combined with Bean Validation (<code>@Valid</code>), it turns invalid input into clear 400 responses and unexpected errors into safe 500s without leaking internals.</p>
+</aside>
     <h3 id="validation">Validation</h3><ul>
 <li>Annotate DTOs with Bean Validation constraints (<code>@NotBlank</code>, <code>@Email</code>, <code>@Size</code>, <code>@Positive</code>, <code>@Pattern</code>, <code>@Future</code>) and controller parameters with <code>@Valid</code> (or <code>@Validated</code> for groups). Nested objects need <code>@Valid</code> on the field.</li>
 <li>Path and query parameters: annotate the controller with <code>@Validated</code> and constrain the parameters (Boot 3.2+ validates them natively).</li>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What are generators and iterators? Where are they used? | JavaScript interview guide</title>
-<meta name="description" content="An iterable has a [Symbol.iterator]() method that returns an iterator. An iterator has next() returning { value, done }." />
+<meta name="description" content="An iterator is an object with a next() method returning {value, done}, and any object with [Symbol.iterator] works with for...of and spread." />
 <link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What are generators and iterators? Where are they used? | JavaScript interview guide" />
-<meta property="og:description" content="An iterable has a [Symbol.iterator]() method that returns an iterator. An iterator has next() returning { value, done }." />
+<meta property="og:description" content="An iterator is an object with a next() method returning {value, done}, and any object with [Symbol.iterator] works with for...of and spread." />
 <meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are generators and iterators? Where are they used?","description":"An iterable has a [Symbol.iterator]() method that returns an iterator. An iterator has next() returning { value, done }.","proficiencyLevel":"Expert","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are generators and iterators? Where are they used?","description":"An iterator is an object with a next() method returning {value, done}, and any object with [Symbol.iterator] works with for...of and spread.","proficiencyLevel":"Expert","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"JavaScript","item":"https://techinterviewroom.org/javascript-typescript/javascript/"},{"@type":"ListItem","position":4,"name":"What are generators and iterators? Where are they used?","item":"https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/"}]}</script>
 </head>
 <body class="">
@@ -41,9 +41,11 @@
   <header class="a-head">
     <p class="kicker"><a href="/javascript-typescript/javascript/">JavaScript</a></p>
     <h1>What are generators and iterators? Where are they used?</h1>
-    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 11 of 12 in JavaScript</p>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 29 of 32 in JavaScript</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>An iterator is an object with a <code>next()</code> method returning <code>{value, done}</code>, and any object with <code>[Symbol.iterator]</code> works with <code>for...of</code> and spread. A generator (<code>function*</code>) is a function that can pause at <code>yield</code> and resume later, which makes lazy sequences and custom iterators easy to write.</p>
+</aside>
     <h3 id="the-iteration-protocol">The iteration protocol</h3><ul>
 <li>An <strong>iterable</strong> has a <code>[Symbol.iterator]()</code> method that returns an iterator.</li>
 <li>An <strong>iterator</strong> has <code>next()</code> returning <code>{ value, done }</code>.</li>
@@ -86,10 +88,10 @@
   <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
 </aside>
   <nav class="pager" aria-label="Lessons">
-    <a class="prev" href="/javascript-typescript/javascript/what-are-es-modules-compare-them-with-commonjs-and-explain-tree-shaking/"><small>← Previous</small><span>What are ES modules? Compare them with CommonJS, and explain tree shaking.</span></a>
+    <a class="prev" href="/javascript-typescript/javascript/what-are-web-workers-and-when-should-you-use-them/"><small>← Previous</small><span>What are Web Workers, and when should you use them?</span></a>
     <a class="next" href="/javascript-typescript/javascript/how-does-garbage-collection-work-in-javascript-and-what-causes-memory-le/"><small>Next →</small><span>How does garbage collection work in JavaScript and what causes memory leaks in web apps?</span></a>
   </nav>
-  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><span class="li-title">What is a closure? Give a practical use.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><span class="li-title">What is the difference between == and ===? What are truthy and falsy values?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/"><span class="li-title">Explain the event loop, the call stack, microtasks and macrotasks.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/how-does-this-work-in-javascript/"><span class="li-title">How does `this` work in JavaScript?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><span class="li-title">What is a closure? Give a practical use.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><span class="li-title">What is the difference between == and ===? What are truthy and falsy values?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-are-the-primitive-data-types-in-javascript-and-how-do-they-differ-f/"><span class="li-title">What are the primitive data types in JavaScript, and how do they differ from objects?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-hoisting-in-javascript/"><span class="li-title">What is hoisting in JavaScript?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

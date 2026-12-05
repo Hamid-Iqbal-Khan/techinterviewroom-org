@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you handle a transaction that spans several microservices? E… | Microservices interview guide</title>
-<meta name="description" content="Two-phase commit needs every participant to support XA and hold locks until a coordinator decides; it is blocking (a coordinator failure leaves locks held),…" />
+<meta name="description" content="A saga is a sequence of local transactions, one per service, where each step publishes an event or command that triggers the next, and failures are undone by…" />
 <link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you handle a transaction that spans several microservices? E… | Microservices interview guide" />
-<meta property="og:description" content="Two-phase commit needs every participant to support XA and hold locks until a coordinator decides; it is blocking (a coordinator failure leaves locks held),…" />
+<meta property="og:description" content="A saga is a sequence of local transactions, one per service, where each step publishes an event or command that triggers the next, and failures are undone by…" />
 <meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you handle a transaction that spans several microservices? Explain the Saga pattern.","description":"Two-phase commit needs every participant to support XA and hold locks until a coordinator decides; it is blocking (a coordinator failure leaves locks held),…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you handle a transaction that spans several microservices? Explain the Saga pattern.","description":"A saga is a sequence of local transactions, one per service, where each step publishes an event or command that triggers the next, and failures are undone by…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"How do you handle a transaction that spans several micros…","item":"https://techinterviewroom.org/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 10 in Microservices</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A saga is a sequence of local transactions, one per service, where each step publishes an event or command that triggers the next, and failures are undone by compensating transactions. It replaces distributed two-phase commit, accepting eventual consistency in exchange for availability.</p>
+</aside>
     <h3 id="why-not-a-distributed-transaction-2pc">Why not a distributed transaction (2PC)?</h3><p>Two-phase commit needs every participant to support XA and hold locks until a coordinator decides; it is blocking (a coordinator failure leaves locks held), reduces availability, does not work across HTTP APIs and most NoSQL stores or brokers, and couples services tightly. Microservices therefore use <strong>sagas</strong>.</p>
 <h3 id="saga">Saga</h3><p>A saga is a sequence of <strong>local transactions</strong>, one per service. Each step commits locally and triggers the next. If a step fails, previously completed steps are undone by <strong>compensating transactions</strong> (semantic undo: refund a payment, release reserved stock), not by a database rollback.</p>
 <h3 id="example-place-an-order">Example: place an order</h3><ol>

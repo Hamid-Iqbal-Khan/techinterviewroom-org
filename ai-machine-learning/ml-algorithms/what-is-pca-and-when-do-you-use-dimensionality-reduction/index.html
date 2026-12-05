@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is PCA and when do you use dimensionality reduction? | ML Algorithms interview guide</title>
-<meta name="description" content="Principal Component Analysis (PCA) finds new orthogonal axes (principal components) along which the data varies most." />
+<meta name="description" content="Principal Component Analysis (PCA) finds new axes, principal components, that capture the most variance in the data, letting you keep a few components…" />
 <link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-pca-and-when-do-you-use-dimensionality-reduction/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What is PCA and when do you use dimensionality reduction? | ML Algorithms interview guide" />
-<meta property="og:description" content="Principal Component Analysis (PCA) finds new orthogonal axes (principal components) along which the data varies most." />
+<meta property="og:description" content="Principal Component Analysis (PCA) finds new axes, principal components, that capture the most variance in the data, letting you keep a few components…" />
 <meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-pca-and-when-do-you-use-dimensionality-reduction/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is PCA and when do you use dimensionality reduction?","description":"Principal Component Analysis (PCA) finds new orthogonal axes (principal components) along which the data varies most.","proficiencyLevel":"Expert","about":"ML Algorithms","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-pca-and-when-do-you-use-dimensionality-reduction/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is PCA and when do you use dimensionality reduction?","description":"Principal Component Analysis (PCA) finds new axes, principal components, that capture the most variance in the data, letting you keep a few components…","proficiencyLevel":"Expert","about":"ML Algorithms","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-pca-and-when-do-you-use-dimensionality-reduction/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"ML Algorithms","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/"},{"@type":"ListItem","position":4,"name":"What is PCA and when do you use dimensionality reduction?","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-pca-and-when-do-you-use-dimensionality-reduction/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 6 in ML Algorithms</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Principal Component Analysis (PCA) finds new axes, principal components, that capture the most variance in the data, letting you keep a few components instead of many correlated features. Dimensionality reduction speeds up models, reduces noise and enables 2D visualisation (also with t-SNE or UMAP).</p>
+</aside>
     <p><strong>Principal Component Analysis (PCA)</strong> finds new orthogonal axes (<strong>principal components</strong>) along which the data varies most. The first component captures the most variance, the second the most remaining variance, and so on. Projecting onto the top k components compresses the data while keeping most of its information.</p>
 <h3 id="how-it-works">How it works</h3><p>Centre (and usually standardise) the data, then compute the eigenvectors of the covariance matrix, or equivalently the <strong>SVD</strong> of the data matrix. The <strong>explained variance ratio</strong> of each component guides how many to keep (for example enough for 95%).</p>
 <h3 id="uses">Uses</h3><ul>

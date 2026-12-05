@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What are embeddings and how does vector search work? | LLMs &amp; Generative AI interview guide</title>
-<meta name="description" content="An embedding is a dense vector (for example 768 or 1,536 numbers) representing the meaning of text (or an image, product, user)." />
+<meta name="description" content="An embedding is a vector of numbers representing the meaning of text (or images), so similar meanings are close together in vector space." />
 <link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What are embeddings and how does vector search work? | LLMs &amp; Generative AI interview guide" />
-<meta property="og:description" content="An embedding is a dense vector (for example 768 or 1,536 numbers) representing the meaning of text (or an image, product, user)." />
+<meta property="og:description" content="An embedding is a vector of numbers representing the meaning of text (or images), so similar meanings are close together in vector space." />
 <meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are embeddings and how does vector search work?","description":"An embedding is a dense vector (for example 768 or 1,536 numbers) representing the meaning of text (or an image, product, user).","proficiencyLevel":"Beginner","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are embeddings and how does vector search work?","description":"An embedding is a vector of numbers representing the meaning of text (or images), so similar meanings are close together in vector space.","proficiencyLevel":"Beginner","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"What are embeddings and how does vector search work?","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-are-embeddings-and-how-does-vector-search-work/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 7 in LLMs &amp; Generative AI</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>An embedding is a vector of numbers representing the meaning of text (or images), so similar meanings are close together in vector space. Vector search finds the nearest embeddings to a query embedding by cosine similarity, using approximate nearest neighbour indexes such as HNSW to stay fast at scale.</p>
+</aside>
     <p>An <strong>embedding</strong> is a dense vector (for example 768 or 1,536 numbers) representing the meaning of text (or an image, product, user). Similar meanings produce nearby vectors, so &quot;refund my order&quot; is close to &quot;I want my money back&quot; even with no words in common.</p>
 <h3 id="similarity">Similarity</h3><p><strong>Cosine similarity</strong> (angle between vectors) is the usual measure; for normalised vectors it equals the dot product. Euclidean distance is also used.</p>
 <h3 id="vector-search">Vector search</h3><ul>

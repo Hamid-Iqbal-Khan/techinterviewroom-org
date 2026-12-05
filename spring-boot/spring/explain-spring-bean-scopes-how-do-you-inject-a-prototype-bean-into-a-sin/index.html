@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain Spring bean scopes. How do you inject a prototype bean into… | Spring interview guide</title>
-<meta name="description" content="singleton (default): one instance per container. prototype: a new instance every time it is requested from the container." />
+<meta name="description" content="A bean scope controls how many instances Spring creates and how long they live: singleton (the default, one per container), prototype (new on every request…" />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring/explain-spring-bean-scopes-how-do-you-inject-a-prototype-bean-into-a-sin/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain Spring bean scopes. How do you inject a prototype bean into… | Spring interview guide" />
-<meta property="og:description" content="singleton (default): one instance per container. prototype: a new instance every time it is requested from the container." />
+<meta property="og:description" content="A bean scope controls how many instances Spring creates and how long they live: singleton (the default, one per container), prototype (new on every request…" />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring/explain-spring-bean-scopes-how-do-you-inject-a-prototype-bean-into-a-sin/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Spring bean scopes. How do you inject a prototype bean into a singleton? Are singletons thread-safe?","description":"singleton (default): one instance per container. prototype: a new instance every time it is requested from the container.","proficiencyLevel":"Beginner","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/explain-spring-bean-scopes-how-do-you-inject-a-prototype-bean-into-a-sin/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Spring bean scopes. How do you inject a prototype bean into a singleton? Are singletons thread-safe?","description":"A bean scope controls how many instances Spring creates and how long they live: singleton (the default, one per container), prototype (new on every request…","proficiencyLevel":"Beginner","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/explain-spring-bean-scopes-how-do-you-inject-a-prototype-bean-into-a-sin/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring","item":"https://techinterviewroom.org/spring-boot/spring/"},{"@type":"ListItem","position":4,"name":"Explain Spring bean scopes. How do you inject a prototype…","item":"https://techinterviewroom.org/spring-boot/spring/explain-spring-bean-scopes-how-do-you-inject-a-prototype-bean-into-a-sin/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 8 in Spring</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A bean scope controls how many instances Spring creates and how long they live: singleton (the default, one per container), prototype (new on every request for the bean), and web scopes (request, session, application). Singletons are not thread-safe automatically, so keep them stateless.</p>
+</aside>
     <h3 id="scopes">Scopes</h3><ul>
 <li><strong>singleton</strong> (default): one instance per container.</li>
 <li><strong>prototype</strong>: a new instance every time it is requested from the container.</li>

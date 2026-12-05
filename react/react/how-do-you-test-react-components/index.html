@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you test React components? | React interview guide</title>
-<meta name="description" content="Unit tests for pure functions, reducers and hooks. Component / integration tests with React Testing Library (RTL) on Vitest or Jest with jsdom: render a…" />
+<meta name="description" content="React components are tested the way users use them: render, interact and assert on what appears, with React Testing Library and Vitest or Jest." />
 <link rel="canonical" href="https://techinterviewroom.org/react/react/how-do-you-test-react-components/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you test React components? | React interview guide" />
-<meta property="og:description" content="Unit tests for pure functions, reducers and hooks. Component / integration tests with React Testing Library (RTL) on Vitest or Jest with jsdom: render a…" />
+<meta property="og:description" content="React components are tested the way users use them: render, interact and assert on what appears, with React Testing Library and Vitest or Jest." />
 <meta property="og:url" content="https://techinterviewroom.org/react/react/how-do-you-test-react-components/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you test React components?","description":"Unit tests for pure functions, reducers and hooks. Component / integration tests with React Testing Library (RTL) on Vitest or Jest with jsdom: render a…","proficiencyLevel":"Beginner","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/how-do-you-test-react-components/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you test React components?","description":"React components are tested the way users use them: render, interact and assert on what appears, with React Testing Library and Vitest or Jest.","proficiencyLevel":"Beginner","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/how-do-you-test-react-components/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React","item":"https://techinterviewroom.org/react/react/"},{"@type":"ListItem","position":4,"name":"How do you test React components?","item":"https://techinterviewroom.org/react/react/how-do-you-test-react-components/"}]}</script>
 </head>
 <body class="">
@@ -41,9 +41,11 @@
   <header class="a-head">
     <p class="kicker"><a href="/react/react/">React</a></p>
     <h1>How do you test React components?</h1>
-    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 10 of 14 in React</p>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 18 of 28 in React</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>React components are tested the way users use them: render, interact and assert on what appears, with React Testing Library and Vitest or Jest. Network calls are mocked at the boundary (MSW), hooks are tested through components, and critical flows get end-to-end tests with Playwright or Cypress.</p>
+</aside>
     <h3 id="the-testing-pyramid-for-frontend">The testing pyramid for frontend</h3><ul>
 <li><strong>Unit tests</strong> for pure functions, reducers and hooks.</li>
 <li><strong>Component / integration tests</strong> with React Testing Library (RTL) on Vitest or Jest with jsdom: render a component and interact with it <strong>the way a user does</strong>.</li>
@@ -87,9 +89,9 @@
 </aside>
   <nav class="pager" aria-label="Lessons">
     <a class="prev" href="/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/"><small>← Previous</small><span>What are refs? When do you use useRef, and how do you expose a DOM node from a child?</span></a>
-    <a class="next" href="/react/react/explain-the-rendering-process-render-phase-commit-phase-fiber-and-concur/"><small>Next →</small><span>Explain the rendering process: render phase, commit phase, Fiber and concurrent rendering.</span></a>
+    <a class="next" href="/react/react/when-should-you-use-usereducer-instead-of-usestate/"><small>Next →</small><span>When should you use useReducer instead of useState?</span></a>
   </nav>
-  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/explain-useeffect-dependencies-cleanup-and-when-you-should-not-use-it/"><span class="li-title">Explain useEffect: dependencies, cleanup, and when you should not use it.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/when-do-usememo-usecallback-and-react-memo-actually-help-what-does-the-r/"><span class="li-title">When do useMemo, useCallback and React.memo actually help? What does the React Compiler change?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/"><span class="li-title">How do you share state across components? Lifting state, Context, and when to use a store.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/what-is-the-virtual-dom-and-how-does-reconciliation-work/"><span class="li-title">What is the virtual DOM, and how does reconciliation work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-render-lists-and-conditional-content-in-react/"><span class="li-title">How do you render lists and conditional content in React?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-handle-events-in-react/"><span class="li-title">How do you handle events in React?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

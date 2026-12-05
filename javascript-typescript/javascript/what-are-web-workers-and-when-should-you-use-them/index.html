@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are Web Workers, and when should you use them? | JavaScript interview guide</title>
+<meta name="description" content="Web Workers run JavaScript on a background thread separate from the main UI thread, communicating with it through postMessage." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/javascript/what-are-web-workers-and-when-should-you-use-them/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are Web Workers, and when should you use them? | JavaScript interview guide" />
+<meta property="og:description" content="Web Workers run JavaScript on a background thread separate from the main UI thread, communicating with it through postMessage." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/javascript/what-are-web-workers-and-when-should-you-use-them/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are Web Workers, and when should you use them?","description":"Web Workers run JavaScript on a background thread separate from the main UI thread, communicating with it through postMessage.","proficiencyLevel":"Beginner","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/what-are-web-workers-and-when-should-you-use-them/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"JavaScript","item":"https://techinterviewroom.org/javascript-typescript/javascript/"},{"@type":"ListItem","position":4,"name":"What are Web Workers, and when should you use them?","item":"https://techinterviewroom.org/javascript-typescript/javascript/what-are-web-workers-and-when-should-you-use-them/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/javascript/">JavaScript</a></li><li aria-current="page">What are Web Workers, and when should you use them?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/javascript/">JavaScript</a></p>
+    <h1>What are Web Workers, and when should you use them?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 28 of 32 in JavaScript</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Web Workers run JavaScript on a background thread separate from the main UI thread, communicating with it through <code>postMessage</code>. They keep the page responsive during CPU-heavy work such as parsing large files, image processing or complex calculations, but they cannot access the DOM.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Dedicated workers serve one page; shared workers serve several tabs; service workers proxy network requests.</li>
+<li>Data is copied with the structured clone algorithm; <code>Transferable</code> objects (ArrayBuffer) move without copying.</li>
+<li>No DOM access; use <code>OffscreenCanvas</code> for rendering work.</li>
+<li>Libraries such as Comlink make workers feel like async function calls.</li>
+<li>Worth it only when tasks are long enough to block the main thread (more than about 50 ms).</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Long tasks on the main thread delay input handling and hurt INP. Moving heavy computation into a worker keeps clicks and scrolling smooth. The cost is serialisation and a more complex architecture, so workers suit clearly separable heavy jobs, not small calculations.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-comment">// illustrative: main.js</span>
+<span class="hljs-comment">// const worker = new Worker(new URL(&#x27;./primes.worker.js&#x27;, import.meta.url), { type: &#x27;module&#x27; });</span>
+<span class="hljs-comment">// worker.onmessage = e =&gt; render(e.data);</span>
+<span class="hljs-comment">// worker.postMessage({ limit: 5_000_000 });</span>
+<span class="hljs-comment">// primes.worker.js</span>
+<span class="hljs-comment">// self.onmessage = e =&gt; self.postMessage(countPrimes(e.data.limit));</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">countPrimes</span>(<span class="hljs-params">limit</span>) {
+  <span class="hljs-keyword">const</span> sieve = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Uint8Array</span>(limit + <span class="hljs-number">1</span>); <span class="hljs-keyword">let</span> count = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">2</span>; i &lt;= limit; i++) {
+    <span class="hljs-keyword">if</span> (!sieve[i]) { count++; <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> j = i * i; j &lt;= limit; j += i) sieve[j] = <span class="hljs-number">1</span>; }
+  }
+  <span class="hljs-keyword">return</span> count;
+}
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title function_">countPrimes</span>(<span class="hljs-number">100</span>));   <span class="hljs-comment">// 25</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How is a service worker different from a Web Worker?</summary><div><p>A service worker sits between the page and the network, intercepting requests to enable offline caching, background sync and push notifications. It has a lifecycle independent of any page, whereas a dedicated worker lives and dies with its page.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/javascript/what-are-abortcontroller-and-fetch-cancellation-and-why-do-they-matter/"><small>← Previous</small><span>What are AbortController and fetch cancellation, and why do they matter?</span></a>
+    <a class="next" href="/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/"><small>Next →</small><span>What are generators and iterators? Where are they used?</span></a>
+  </nav>
+  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><span class="li-title">What is a closure? Give a practical use.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><span class="li-title">What is the difference between == and ===? What are truthy and falsy values?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-are-the-primitive-data-types-in-javascript-and-how-do-they-differ-f/"><span class="li-title">What are the primitive data types in JavaScript, and how do they differ from objects?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-hoisting-in-javascript/"><span class="li-title">What is hoisting in JavaScript?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

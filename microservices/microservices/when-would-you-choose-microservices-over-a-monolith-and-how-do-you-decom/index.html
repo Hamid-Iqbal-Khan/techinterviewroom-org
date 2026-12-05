@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>When would you choose microservices over a monolith, and how do you… | Microservices interview guide</title>
-<meta name="description" content="Benefits: independent deployment per team, independent scaling, fault isolation, freedom to choose technology per service, smaller codebases." />
+<meta name="description" content="Microservices split a system into small, independently deployable services, each owning one business capability and its own data." />
 <link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="When would you choose microservices over a monolith, and how do you… | Microservices interview guide" />
-<meta property="og:description" content="Benefits: independent deployment per team, independent scaling, fault isolation, freedom to choose technology per service, smaller codebases." />
+<meta property="og:description" content="Microservices split a system into small, independently deployable services, each owning one business capability and its own data." />
 <meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"When would you choose microservices over a monolith, and how do you decompose a system?","description":"Benefits: independent deployment per team, independent scaling, fault isolation, freedom to choose technology per service, smaller codebases.","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"When would you choose microservices over a monolith, and how do you decompose a system?","description":"Microservices split a system into small, independently deployable services, each owning one business capability and its own data.","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"When would you choose microservices over a monolith, and …","item":"https://techinterviewroom.org/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 10 in Microservices</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Microservices split a system into small, independently deployable services, each owning one business capability and its own data. They suit large teams and parts that need independent scaling or release cadence, but add distributed-system complexity, so a well-structured modular monolith is often the better start.</p>
+</aside>
     <h3 id="microservices-are-a-trade-off-not-an-upgrade">Microservices are a trade-off, not an upgrade</h3><p>Benefits: independent deployment per team, independent scaling, fault isolation, freedom to choose technology per service, smaller codebases.
 Costs: network latency and failures, distributed transactions and eventual consistency, many more deployables to operate, observability and testing complexity, data duplication.</p>
 <p>Choose microservices when <strong>organisational scale</strong> demands it (several teams blocking each other on one release train), when parts of the system have very different scaling or availability needs, or when domains are well understood. For a new product or a small team, a <strong>modular monolith</strong> with strict module boundaries is usually faster and can be split later.</p>

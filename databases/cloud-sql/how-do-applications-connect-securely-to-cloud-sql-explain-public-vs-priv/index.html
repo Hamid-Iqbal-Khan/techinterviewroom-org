@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do applications connect securely to Cloud SQL? Explain public v… | Cloud SQL interview guide</title>
-<meta name="description" content="Private IP: the instance gets an address inside your VPC (via Private Service Access or Private Service Connect). Traffic never crosses the internet." />
+<meta name="description" content="Applications should reach Cloud SQL over a private IP inside a VPC, or through the Cloud SQL Auth Proxy or language connectors, which provide IAM-based…" />
 <link rel="canonical" href="https://techinterviewroom.org/databases/cloud-sql/how-do-applications-connect-securely-to-cloud-sql-explain-public-vs-priv/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do applications connect securely to Cloud SQL? Explain public v… | Cloud SQL interview guide" />
-<meta property="og:description" content="Private IP: the instance gets an address inside your VPC (via Private Service Access or Private Service Connect). Traffic never crosses the internet." />
+<meta property="og:description" content="Applications should reach Cloud SQL over a private IP inside a VPC, or through the Cloud SQL Auth Proxy or language connectors, which provide IAM-based…" />
 <meta property="og:url" content="https://techinterviewroom.org/databases/cloud-sql/how-do-applications-connect-securely-to-cloud-sql-explain-public-vs-priv/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do applications connect securely to Cloud SQL? Explain public vs private IP, the Auth Proxy and connectors.","description":"Private IP: the instance gets an address inside your VPC (via Private Service Access or Private Service Connect). Traffic never crosses the internet.","proficiencyLevel":"Beginner","about":"Cloud SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/cloud-sql/how-do-applications-connect-securely-to-cloud-sql-explain-public-vs-priv/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do applications connect securely to Cloud SQL? Explain public vs private IP, the Auth Proxy and connectors.","description":"Applications should reach Cloud SQL over a private IP inside a VPC, or through the Cloud SQL Auth Proxy or language connectors, which provide IAM-based…","proficiencyLevel":"Beginner","about":"Cloud SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/cloud-sql/how-do-applications-connect-securely-to-cloud-sql-explain-public-vs-priv/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"Cloud SQL","item":"https://techinterviewroom.org/databases/cloud-sql/"},{"@type":"ListItem","position":4,"name":"How do applications connect securely to Cloud SQL? Explai…","item":"https://techinterviewroom.org/databases/cloud-sql/how-do-applications-connect-securely-to-cloud-sql-explain-public-vs-priv/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 5 in Cloud SQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Applications should reach Cloud SQL over a private IP inside a VPC, or through the Cloud SQL Auth Proxy or language connectors, which provide IAM-based authorisation and automatic TLS without managing certificates or IP allow-lists. Public IP with authorised networks is the least secure option.</p>
+</aside>
     <h3 id="network-paths">Network paths</h3><ul>
 <li><strong>Private IP</strong>: the instance gets an address inside your VPC (via Private Service Access or <strong>Private Service Connect</strong>). Traffic never crosses the internet. Preferred for production apps on GKE, Compute Engine and Cloud Run (with Direct VPC egress or a Serverless VPC connector).</li>
 <li><strong>Public IP</strong>: reachable from the internet, but only from <strong>authorised networks</strong> you list, or through the Auth Proxy/connectors. Avoid opening it widely.</li>

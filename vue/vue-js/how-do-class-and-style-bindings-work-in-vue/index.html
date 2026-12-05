@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do class and style bindings work in Vue? | Vue.js interview guide</title>
+<meta name="description" content="Vue lets you bind class and style dynamically with :class and :style, accepting strings, objects and arrays." />
+<link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/how-do-class-and-style-bindings-work-in-vue/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do class and style bindings work in Vue? | Vue.js interview guide" />
+<meta property="og:description" content="Vue lets you bind class and style dynamically with :class and :style, accepting strings, objects and arrays." />
+<meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/how-do-class-and-style-bindings-work-in-vue/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do class and style bindings work in Vue?","description":"Vue lets you bind class and style dynamically with :class and :style, accepting strings, objects and arrays.","proficiencyLevel":"Beginner","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/how-do-class-and-style-bindings-work-in-vue/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"How do class and style bindings work in Vue?","item":"https://techinterviewroom.org/vue/vue-js/how-do-class-and-style-bindings-work-in-vue/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/vue/">Vue.js</a></li><li><a href="/vue/vue-js/">Vue.js</a></li><li aria-current="page">How do class and style bindings work in Vue?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
+    <h1>How do class and style bindings work in Vue?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 7 of 24 in Vue.js</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Vue lets you bind <code>class</code> and <code>style</code> dynamically with <code>:class</code> and <code>:style</code>, accepting strings, objects and arrays. Object syntax toggles classes based on truthy values, and Vue merges dynamic bindings with static <code>class</code> attributes.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Object syntax: <code>:class=&quot;{ active: isActive, disabled: !enabled }&quot;</code>.</li>
+<li>Array syntax: <code>:class=&quot;[base, isError ? &#39;error&#39; : &#39;&#39;]&quot;</code>.</li>
+<li>Style binding with camelCase or kebab-case keys and auto-prefixing.</li>
+<li>Classes on a single-root component fall through to its root element.</li>
+<li>Use computed properties for complex class logic.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Binding classes from state keeps visual state in sync without manual DOM manipulation. Prefer toggling classes over inline styles so styling stays in CSS, and use <code>:style</code> mainly for truly dynamic values such as positions or progress widths.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">vue</span><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">import</span> { ref, computed } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;vue&#x27;</span>;
+<span class="hljs-keyword">const</span> progress = <span class="hljs-title function_">ref</span>(<span class="hljs-number">65</span>);
+<span class="hljs-keyword">const</span> status = <span class="hljs-title function_">ref</span>(<span class="hljs-string">&#x27;warning&#x27;</span>);
+<span class="hljs-keyword">const</span> classes = <span class="hljs-title function_">computed</span>(<span class="hljs-function">() =&gt;</span> ({
+  <span class="hljs-attr">bar</span>: <span class="hljs-literal">true</span>,
+  <span class="hljs-string">&#x27;bar--warning&#x27;</span>: status.<span class="hljs-property">value</span> === <span class="hljs-string">&#x27;warning&#x27;</span>,
+  <span class="hljs-string">&#x27;bar--done&#x27;</span>: progress.<span class="hljs-property">value</span> &gt;= <span class="hljs-number">100</span>,
+}));
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">:class</span>=<span class="hljs-string">&quot;classes&quot;</span> <span class="hljs-attr">:style</span>=<span class="hljs-string">&quot;{ width: progress + &#x27;%&#x27; }&quot;</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;progressbar&quot;</span>
+       <span class="hljs-attr">:aria-valuenow</span>=<span class="hljs-string">&quot;progress&quot;</span> <span class="hljs-attr">aria-valuemin</span>=<span class="hljs-string">&quot;0&quot;</span> <span class="hljs-attr">aria-valuemax</span>=<span class="hljs-string">&quot;100&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you style a child component's root from a parent with scoped styles?</summary><div><p>Scoped styles apply to the child&#39;s root element automatically. For deeper elements use the <code>:deep()</code> selector, sparingly.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/vue/vue-js/how-do-props-validation-and-default-values-work-in-vue/"><small>← Previous</small><span>How do props validation and default values work in Vue?</span></a>
+    <a class="next" href="/vue/vue-js/what-are-slots-including-named-and-scoped-slots/"><small>Next →</small><span>What are slots, including named and scoped slots?</span></a>
+  </nav>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-is-the-difference-between-the-options-api-and-the-composition-api/"><span class="li-title">What is the difference between the Options API and the Composition API?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-v-model-work-on-inputs-and-on-custom-components/"><span class="li-title">How does v-model work on inputs and on custom components?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-props-validation-and-default-values-work-in-vue/"><span class="li-title">How do props validation and default values work in Vue?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Java 21: Keep a &quot;recently viewed&quot; list and access first and last el… | Java 21 interview guide</title>
-<meta name="description" content="Track the last N distinct products a user viewed, most recent first; re-viewing a product moves it to the front; show the newest and oldest." />
+<meta name="description" content="Sequenced collections (Java 21) give ordered collections a uniform API: getFirst, getLast, addFirst, addLast, removeFirst, removeLast and reversed." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Java 21: Keep a &quot;recently viewed&quot; list and access first and last el… | Java 21 interview guide" />
-<meta property="og:description" content="Track the last N distinct products a user viewed, most recent first; re-viewing a product moves it to the front; show the newest and oldest." />
+<meta property="og:description" content="Sequenced collections (Java 21) give ordered collections a uniform API: getFirst, getLast, addFirst, addLast, removeFirst, removeLast and reversed." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Keep a \"recently viewed\" list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.","description":"Track the last N distinct products a user viewed, most recent first; re-viewing a product moves it to the front; show the newest and oldest.","proficiencyLevel":"Beginner","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Keep a \"recently viewed\" list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.","description":"Sequenced collections (Java 21) give ordered collections a uniform API: getFirst, getLast, addFirst, addLast, removeFirst, removeLast and reversed.","proficiencyLevel":"Beginner","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 21","item":"https://techinterviewroom.org/java/java-21/"},{"@type":"ListItem","position":4,"name":"Java 21: Keep a \"recently viewed\" list and access first a…","item":"https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 8 in Java 21</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Sequenced collections (Java 21) give ordered collections a uniform API: <code>getFirst</code>, <code>getLast</code>, <code>addFirst</code>, <code>addLast</code>, <code>removeFirst</code>, <code>removeLast</code> and <code>reversed</code>. They make tasks like a &#39;recently viewed&#39; list simple, replacing awkward index arithmetic and iterator tricks.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Track the last N distinct products a user viewed, most recent first; re-viewing a product moves it to the front; show the newest and oldest. Java 21&#39;s <strong>Sequenced Collections</strong> (JEP 431) add one API for &quot;first, last and reversed&quot; across lists, deques, ordered sets and ordered maps.</p>
 <h3 id="approach-1-arraylist-java-8-o-n-per-view">Approach 1: ArrayList (Java 8, O(n) per view)</h3><p><code>remove(Object)</code> and <code>add(0, x)</code> shift elements: fine for N = 10, poor for large N.</p>
 <div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;

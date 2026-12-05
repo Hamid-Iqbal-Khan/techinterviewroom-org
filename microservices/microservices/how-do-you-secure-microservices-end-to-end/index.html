@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you secure microservices end to end? | Microservices interview guide</title>
-<meta name="description" content="TLS everywhere; WAF and DDoS protection at the CDN or load balancer. Users authenticate with an OIDC provider (Keycloak, Okta, Cognito, Entra ID) using…" />
+<meta name="description" content="End-to-end security protects every hop: TLS everywhere (mutual TLS between services), authentication at the edge with OAuth2/OIDC, JWT validation and…" />
 <link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you secure microservices end to end? | Microservices interview guide" />
-<meta property="og:description" content="TLS everywhere; WAF and DDoS protection at the CDN or load balancer. Users authenticate with an OIDC provider (Keycloak, Okta, Cognito, Entra ID) using…" />
+<meta property="og:description" content="End-to-end security protects every hop: TLS everywhere (mutual TLS between services), authentication at the edge with OAuth2/OIDC, JWT validation and…" />
 <meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you secure microservices end to end?","description":"TLS everywhere; WAF and DDoS protection at the CDN or load balancer. Users authenticate with an OIDC provider (Keycloak, Okta, Cognito, Entra ID) using…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you secure microservices end to end?","description":"End-to-end security protects every hop: TLS everywhere (mutual TLS between services), authentication at the edge with OAuth2/OIDC, JWT validation and…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"How do you secure microservices end to end?","item":"https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 10 of 10 in Microservices</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>End-to-end security protects every hop: TLS everywhere (mutual TLS between services), authentication at the edge with OAuth2/OIDC, JWT validation and authorisation in every service, least-privilege service identities, secrets kept in a vault, and audit logging.</p>
+</aside>
     <h3 id="edge-north-south">Edge (north-south)</h3><ul>
 <li>TLS everywhere; WAF and DDoS protection at the CDN or load balancer.</li>
 <li>Users authenticate with an <strong>OIDC</strong> provider (Keycloak, Okta, Cognito, Entra ID) using Authorization Code + <strong>PKCE</strong>; the gateway or each service validates <strong>JWT access tokens</strong> (signature against JWKS, <code>exp</code>, <code>iss</code>, <code>aud</code>).</li>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain generics, type erasure, wildcards and the PECS rule. | Java interview guide</title>
-<meta name="description" content="Generics are a compile-time feature. The compiler checks types, inserts casts, and then erases type parameters to their bounds (T becomes Object, T extends…" />
+<meta name="description" content="Generics let classes and methods work with a type parameter, so the compiler checks types and inserts casts for you." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java/explain-generics-type-erasure-wildcards-and-the-pecs-rule/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain generics, type erasure, wildcards and the PECS rule. | Java interview guide" />
-<meta property="og:description" content="Generics are a compile-time feature. The compiler checks types, inserts casts, and then erases type parameters to their bounds (T becomes Object, T extends…" />
+<meta property="og:description" content="Generics let classes and methods work with a type parameter, so the compiler checks types and inserts casts for you." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java/explain-generics-type-erasure-wildcards-and-the-pecs-rule/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain generics, type erasure, wildcards and the PECS rule.","description":"Generics are a compile-time feature. The compiler checks types, inserts casts, and then erases type parameters to their bounds (T becomes Object, T extends…","proficiencyLevel":"Expert","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/explain-generics-type-erasure-wildcards-and-the-pecs-rule/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain generics, type erasure, wildcards and the PECS rule.","description":"Generics let classes and methods work with a type parameter, so the compiler checks types and inserts casts for you.","proficiencyLevel":"Expert","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/explain-generics-type-erasure-wildcards-and-the-pecs-rule/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java","item":"https://techinterviewroom.org/java/java/"},{"@type":"ListItem","position":4,"name":"Explain generics, type erasure, wildcards and the PECS rule.","item":"https://techinterviewroom.org/java/java/explain-generics-type-erasure-wildcards-and-the-pecs-rule/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 11 of 12 in Java</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Generics let classes and methods work with a type parameter, so the compiler checks types and inserts casts for you. Type information is erased at runtime (type erasure). Wildcards (<code>? extends T</code>, <code>? super T</code>) make APIs flexible, following PECS: Producer Extends, Consumer Super.</p>
+</aside>
     <h3 id="type-erasure">Type erasure</h3><p>Generics are a compile-time feature. The compiler checks types, inserts casts, and then erases type parameters to their bounds (<code>T</code> becomes <code>Object</code>, <code>T extends Number</code> becomes <code>Number</code>). Consequences:</p>
 <ul>
 <li>No <code>new T()</code>, <code>new T[]</code>, <code>instanceof List&lt;String&gt;</code> or overloading by type argument (<code>m(List&lt;String&gt;)</code> and <code>m(List&lt;Integer&gt;)</code> clash).</li>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What are refs? When do you use useRef, and how do you expose a DOM … | React interview guide</title>
-<meta name="description" content="useRef(initial) returns a mutable object { current } that stays the same across renders. Changing ref.current does not trigger a re-render. 1." />
+<meta name="description" content="A ref is a mutable container (useRef) whose .current value survives re-renders without causing them." />
 <link rel="canonical" href="https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What are refs? When do you use useRef, and how do you expose a DOM … | React interview guide" />
-<meta property="og:description" content="useRef(initial) returns a mutable object { current } that stays the same across renders. Changing ref.current does not trigger a re-render. 1." />
+<meta property="og:description" content="A ref is a mutable container (useRef) whose .current value survives re-renders without causing them." />
 <meta property="og:url" content="https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are refs? When do you use useRef, and how do you expose a DOM node from a child?","description":"useRef(initial) returns a mutable object { current } that stays the same across renders. Changing ref.current does not trigger a re-render. 1.","proficiencyLevel":"Beginner","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are refs? When do you use useRef, and how do you expose a DOM node from a child?","description":"A ref is a mutable container (useRef) whose .current value survives re-renders without causing them.","proficiencyLevel":"Beginner","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React","item":"https://techinterviewroom.org/react/react/"},{"@type":"ListItem","position":4,"name":"What are refs? When do you use useRef, and how do you exp…","item":"https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/"}]}</script>
 </head>
 <body class="">
@@ -41,9 +41,11 @@
   <header class="a-head">
     <p class="kicker"><a href="/react/react/">React</a></p>
     <h1>What are refs? When do you use useRef, and how do you expose a DOM node from a child?</h1>
-    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 9 of 14 in React</p>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 17 of 28 in React</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A ref is a mutable container (<code>useRef</code>) whose <code>.current</code> value survives re-renders without causing them. It is used to access DOM nodes, for focus or measuring, and to hold timers or previous values; in React 19 a child can receive <code>ref</code> as a regular prop to expose its DOM node.</p>
+</aside>
     <p><code>useRef(initial)</code> returns a mutable object <code>{ current }</code> that stays the same across renders. Changing <code>ref.current</code> <strong>does not trigger a re-render</strong>.</p>
 <h3 id="two-uses">Two uses</h3><ol>
 <li><strong>DOM access</strong>: <code>&lt;input ref={inputRef} /&gt;</code>, then <code>inputRef.current.focus()</code>. Use it for focus, scroll position, measuring size, media playback, and integrating non-React libraries (maps, charts).</li>
@@ -93,7 +95,7 @@
     <a class="prev" href="/react/react/controlled-vs-uncontrolled-components-how-do-you-handle-forms-in-react-1/"><small>← Previous</small><span>Controlled vs uncontrolled components. How do you handle forms in React 19?</span></a>
     <a class="next" href="/react/react/how-do-you-test-react-components/"><small>Next →</small><span>How do you test React components?</span></a>
   </nav>
-  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/explain-useeffect-dependencies-cleanup-and-when-you-should-not-use-it/"><span class="li-title">Explain useEffect: dependencies, cleanup, and when you should not use it.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/when-do-usememo-usecallback-and-react-memo-actually-help-what-does-the-r/"><span class="li-title">When do useMemo, useCallback and React.memo actually help? What does the React Compiler change?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/"><span class="li-title">How do you share state across components? Lifting state, Context, and when to use a store.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/what-is-the-virtual-dom-and-how-does-reconciliation-work/"><span class="li-title">What is the virtual DOM, and how does reconciliation work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-render-lists-and-conditional-content-in-react/"><span class="li-title">How do you render lists and conditional content in React?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-handle-events-in-react/"><span class="li-title">How do you handle events in React?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

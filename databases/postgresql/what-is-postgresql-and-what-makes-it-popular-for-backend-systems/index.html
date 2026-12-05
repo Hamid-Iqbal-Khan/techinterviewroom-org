@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is PostgreSQL and what makes it popular for backend systems? | PostgreSQL interview guide</title>
-<meta name="description" content="PostgreSQL is an open-source object-relational database known for standards compliance, reliability and extensibility." />
+<meta name="description" content="PostgreSQL is an open-source, ACID-compliant object-relational database known for standards compliance, reliability and extensibility." />
 <link rel="canonical" href="https://techinterviewroom.org/databases/postgresql/what-is-postgresql-and-what-makes-it-popular-for-backend-systems/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What is PostgreSQL and what makes it popular for backend systems? | PostgreSQL interview guide" />
-<meta property="og:description" content="PostgreSQL is an open-source object-relational database known for standards compliance, reliability and extensibility." />
+<meta property="og:description" content="PostgreSQL is an open-source, ACID-compliant object-relational database known for standards compliance, reliability and extensibility." />
 <meta property="og:url" content="https://techinterviewroom.org/databases/postgresql/what-is-postgresql-and-what-makes-it-popular-for-backend-systems/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is PostgreSQL and what makes it popular for backend systems?","description":"PostgreSQL is an open-source object-relational database known for standards compliance, reliability and extensibility.","proficiencyLevel":"Beginner","about":"PostgreSQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/postgresql/what-is-postgresql-and-what-makes-it-popular-for-backend-systems/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is PostgreSQL and what makes it popular for backend systems?","description":"PostgreSQL is an open-source, ACID-compliant object-relational database known for standards compliance, reliability and extensibility.","proficiencyLevel":"Beginner","about":"PostgreSQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/postgresql/what-is-postgresql-and-what-makes-it-popular-for-backend-systems/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"PostgreSQL","item":"https://techinterviewroom.org/databases/postgresql/"},{"@type":"ListItem","position":4,"name":"What is PostgreSQL and what makes it popular for backend …","item":"https://techinterviewroom.org/databases/postgresql/what-is-postgresql-and-what-makes-it-popular-for-backend-systems/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 6 in PostgreSQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>PostgreSQL is an open-source, ACID-compliant object-relational database known for standards compliance, reliability and extensibility. It is popular for backends because of rich types (JSONB, arrays, ranges), powerful indexes, MVCC concurrency, extensions such as PostGIS and pgvector, and a strong ecosystem.</p>
+</aside>
     <p><strong>PostgreSQL</strong> is an open-source object-relational database known for standards compliance, reliability and extensibility. It is a common default for new Java and Spring Boot services and is offered as a managed service everywhere (Cloud SQL, Amazon RDS and Aurora, Azure Database, AlloyDB, Neon, Supabase).</p>
 <h3 id="strengths">Strengths</h3><ul>
 <li><strong>Rich data types</strong>: <code>JSONB</code> (binary JSON with indexing), arrays, <code>UUID</code>, ranges, <code>INTERVAL</code>, network types, enums, full-text search (<code>tsvector</code>), geospatial via <strong>PostGIS</strong>, vectors via <strong>pgvector</strong> for AI similarity search.</li>

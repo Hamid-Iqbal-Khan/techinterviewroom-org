@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain Kafka partitions, consumer groups, ordering and delivery gu… | Microservices interview guide</title>
-<meta name="description" content="A topic is split into partitions, each an ordered, append-only log replicated across brokers (replication factor 3; one leader, followers in the ISR, the…" />
+<meta name="description" content="A Kafka topic is split into partitions, ordered append-only logs spread across brokers." />
 <link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain Kafka partitions, consumer groups, ordering and delivery gu… | Microservices interview guide" />
-<meta property="og:description" content="A topic is split into partitions, each an ordered, append-only log replicated across brokers (replication factor 3; one leader, followers in the ISR, the…" />
+<meta property="og:description" content="A Kafka topic is split into partitions, ordered append-only logs spread across brokers." />
 <meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Kafka partitions, consumer groups, ordering and delivery guarantees.","description":"A topic is split into partitions, each an ordered, append-only log replicated across brokers (replication factor 3; one leader, followers in the ISR, the…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Kafka partitions, consumer groups, ordering and delivery guarantees.","description":"A Kafka topic is split into partitions, ordered append-only logs spread across brokers.","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"Explain Kafka partitions, consumer groups, ordering and d…","item":"https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 9 of 10 in Microservices</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A Kafka topic is split into partitions, ordered append-only logs spread across brokers. Each partition is read by one consumer in a consumer group, so ordering is guaranteed only within a partition (messages with the same key). Delivery can be at-most-once, at-least-once or exactly-once with idempotent producers and transactions.</p>
+</aside>
     <h3 id="core-concepts">Core concepts</h3><ul>
 <li>A <strong>topic</strong> is split into <strong>partitions</strong>, each an ordered, append-only log replicated across brokers (replication factor 3; one leader, followers in the ISR, the in-sync replica set).</li>
 <li>Producers choose the partition by <strong>key</strong> (hash of key mod partitions); no key means spread across partitions. <strong>Ordering is guaranteed only within a partition</strong>, so use the entity id (order id, account id) as the key when order matters.</li>

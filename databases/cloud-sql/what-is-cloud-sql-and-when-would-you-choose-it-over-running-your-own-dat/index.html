@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is Cloud SQL and when would you choose it over running your ow… | Cloud SQL interview guide</title>
-<meta name="description" content="Cloud SQL is Google Cloud's fully managed relational database service for MySQL, PostgreSQL and SQL Server." />
+<meta name="description" content="Cloud SQL is Google Cloud's fully managed service for MySQL, PostgreSQL and SQL Server, handling backups, patching, replication and failover." />
 <link rel="canonical" href="https://techinterviewroom.org/databases/cloud-sql/what-is-cloud-sql-and-when-would-you-choose-it-over-running-your-own-dat/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What is Cloud SQL and when would you choose it over running your ow… | Cloud SQL interview guide" />
-<meta property="og:description" content="Cloud SQL is Google Cloud's fully managed relational database service for MySQL, PostgreSQL and SQL Server." />
+<meta property="og:description" content="Cloud SQL is Google Cloud's fully managed service for MySQL, PostgreSQL and SQL Server, handling backups, patching, replication and failover." />
 <meta property="og:url" content="https://techinterviewroom.org/databases/cloud-sql/what-is-cloud-sql-and-when-would-you-choose-it-over-running-your-own-dat/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is Cloud SQL and when would you choose it over running your own database or other Google Cloud databases?","description":"Cloud SQL is Google Cloud's fully managed relational database service for MySQL, PostgreSQL and SQL Server.","proficiencyLevel":"Beginner","about":"Cloud SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/cloud-sql/what-is-cloud-sql-and-when-would-you-choose-it-over-running-your-own-dat/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is Cloud SQL and when would you choose it over running your own database or other Google Cloud databases?","description":"Cloud SQL is Google Cloud's fully managed service for MySQL, PostgreSQL and SQL Server, handling backups, patching, replication and failover.","proficiencyLevel":"Beginner","about":"Cloud SQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/cloud-sql/what-is-cloud-sql-and-when-would-you-choose-it-over-running-your-own-dat/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"Cloud SQL","item":"https://techinterviewroom.org/databases/cloud-sql/"},{"@type":"ListItem","position":4,"name":"What is Cloud SQL and when would you choose it over runni…","item":"https://techinterviewroom.org/databases/cloud-sql/what-is-cloud-sql-and-when-would-you-choose-it-over-running-your-own-dat/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 5 in Cloud SQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Cloud SQL is Google Cloud&#39;s fully managed service for MySQL, PostgreSQL and SQL Server, handling backups, patching, replication and failover. Choose it for standard relational workloads up to a single primary&#39;s limits; choose AlloyDB for demanding PostgreSQL, Spanner for global scale, or self-managed databases for full control.</p>
+</aside>
     <p><strong>Cloud SQL</strong> is Google Cloud&#39;s fully managed relational database service for <strong>MySQL, PostgreSQL and SQL Server</strong>. Google runs the servers, operating system, database installation, patching, backups, replication and failover; you manage schemas, queries, users and sizing.</p>
 <h3 id="what-you-get">What you get</h3><ul>
 <li>Automated daily backups and <strong>point-in-time recovery</strong> (from transaction logs).</li>

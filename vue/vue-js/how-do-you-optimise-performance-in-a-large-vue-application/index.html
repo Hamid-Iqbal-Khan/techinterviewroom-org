@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you optimise performance in a large Vue application? | Vue.js interview guide</title>
-<meta name="description" content="Keep reactive state small and shaped right: use shallowRef for large lists of immutable objects (API responses) and replace the array instead of mutating…" />
+<meta name="description" content="Optimising a large Vue app means loading less and rendering less: lazy routes and async components, v-memo and v-once for static parts, shallowRef for large…" />
 <link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/how-do-you-optimise-performance-in-a-large-vue-application/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you optimise performance in a large Vue application? | Vue.js interview guide" />
-<meta property="og:description" content="Keep reactive state small and shaped right: use shallowRef for large lists of immutable objects (API responses) and replace the array instead of mutating…" />
+<meta property="og:description" content="Optimising a large Vue app means loading less and rendering less: lazy routes and async components, v-memo and v-once for static parts, shallowRef for large…" />
 <meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/how-do-you-optimise-performance-in-a-large-vue-application/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you optimise performance in a large Vue application?","description":"Keep reactive state small and shaped right: use shallowRef for large lists of immutable objects (API responses) and replace the array instead of mutating…","proficiencyLevel":"Expert","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/how-do-you-optimise-performance-in-a-large-vue-application/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you optimise performance in a large Vue application?","description":"Optimising a large Vue app means loading less and rendering less: lazy routes and async components, v-memo and v-once for static parts, shallowRef for large…","proficiencyLevel":"Expert","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/how-do-you-optimise-performance-in-a-large-vue-application/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"How do you optimise performance in a large Vue application?","item":"https://techinterviewroom.org/vue/vue-js/how-do-you-optimise-performance-in-a-large-vue-application/"}]}</script>
 </head>
 <body class="">
@@ -41,9 +41,11 @@
   <header class="a-head">
     <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
     <h1>How do you optimise performance in a large Vue application?</h1>
-    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 11 of 12 in Vue.js</p>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 21 of 24 in Vue.js</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Optimising a large Vue app means loading less and rendering less: lazy routes and async components, <code>v-memo</code> and <code>v-once</code> for static parts, <code>shallowRef</code> for large data, virtual scrolling for long lists, stable keys, and computed values instead of methods in templates.</p>
+</aside>
     <h3 id="rendering">Rendering</h3><ul>
 <li>Keep reactive state <strong>small and shaped right</strong>: use <code>shallowRef</code> for large lists of immutable objects (API responses) and replace the array instead of mutating deep fields; <code>markRaw</code> third-party instances (maps, charts, editors).</li>
 <li>Prefer <code>computed</code> over methods in templates: computeds are cached.</li>
@@ -92,7 +94,7 @@
     <a class="prev" href="/vue/vue-js/how-does-vue-compile-templates-and-what-makes-its-rendering-fast-what-is/"><small>← Previous</small><span>How does Vue compile templates, and what makes its rendering fast? What is Vapor mode?</span></a>
     <a class="next" href="/vue/vue-js/what-is-nuxt-and-how-does-server-side-rendering-work-in-vue/"><small>Next →</small><span>What is Nuxt and how does server-side rendering work in Vue?</span></a>
   </nav>
-  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"><span class="li-title">How does Vue 3 reactivity work? ref vs reactive.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/"><span class="li-title">computed vs watch vs watchEffect: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-component-lifecycle-hooks-in-vue-3/"><span class="li-title">Explain the component lifecycle hooks in Vue 3.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-is-the-difference-between-the-options-api-and-the-composition-api/"><span class="li-title">What is the difference between the Options API and the Composition API?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-v-model-work-on-inputs-and-on-custom-components/"><span class="li-title">How does v-model work on inputs and on custom components?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-props-validation-and-default-values-work-in-vue/"><span class="li-title">How do props validation and default values work in Vue?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

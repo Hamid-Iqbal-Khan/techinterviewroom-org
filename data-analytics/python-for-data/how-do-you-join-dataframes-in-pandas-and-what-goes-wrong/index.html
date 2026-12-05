@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you join DataFrames in pandas, and what goes wrong? | Python for Data interview guide</title>
-<meta name="description" content="pd.merge(left, right, on=..., how=...) is the SQL JOIN of pandas: how='inner' (default), 'left', 'right', 'outer', 'cross'." />
+<meta name="description" content="pandas joins DataFrames with merge, which works like SQL joins (inner, left, right, outer) on key columns, and concat, which stacks frames." />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you join DataFrames in pandas, and what goes wrong? | Python for Data interview guide" />
-<meta property="og:description" content="pd.merge(left, right, on=..., how=...) is the SQL JOIN of pandas: how='inner' (default), 'left', 'right', 'outer', 'cross'." />
+<meta property="og:description" content="pandas joins DataFrames with merge, which works like SQL joins (inner, left, right, outer) on key columns, and concat, which stacks frames." />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you join DataFrames in pandas, and what goes wrong?","description":"pd.merge(left, right, on=..., how=...) is the SQL JOIN of pandas: how='inner' (default), 'left', 'right', 'outer', 'cross'.","proficiencyLevel":"Beginner","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you join DataFrames in pandas, and what goes wrong?","description":"pandas joins DataFrames with merge, which works like SQL joins (inner, left, right, outer) on key columns, and concat, which stacks frames.","proficiencyLevel":"Beginner","about":"Python for Data","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Python for Data","item":"https://techinterviewroom.org/data-analytics/python-for-data/"},{"@type":"ListItem","position":4,"name":"How do you join DataFrames in pandas, and what goes wrong?","item":"https://techinterviewroom.org/data-analytics/python-for-data/how-do-you-join-dataframes-in-pandas-and-what-goes-wrong/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 2 of 6 in Python for Data</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>pandas joins DataFrames with <code>merge</code>, which works like SQL joins (inner, left, right, outer) on key columns, and <code>concat</code>, which stacks frames. Common mistakes are duplicate keys multiplying rows, mismatched key types, and silent unmatched rows; <code>validate=</code> and <code>indicator=True</code> catch them.</p>
+</aside>
     <p><code>pd.merge(left, right, on=..., how=...)</code> is the SQL JOIN of pandas:</p>
 <ul>
 <li><code>how=&#39;inner&#39;</code> (default), <code>&#39;left&#39;</code>, <code>&#39;right&#39;</code>, <code>&#39;outer&#39;</code>, <code>&#39;cross&#39;</code>.</li>

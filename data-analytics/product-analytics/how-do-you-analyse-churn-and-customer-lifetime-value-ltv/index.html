@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you analyse churn and customer lifetime value (LTV)? | Product Analytics interview guide</title>
-<meta name="description" content="Define it precisely: subscription products have explicit cancellations; non-subscription products need an inactivity rule (no order in 60 days), chosen by…" />
+<meta name="description" content="Churn is the share of customers who stop using or paying for a product in a period, and lifetime value (LTV) estimates the total profit a customer brings." />
 <link rel="canonical" href="https://techinterviewroom.org/data-analytics/product-analytics/how-do-you-analyse-churn-and-customer-lifetime-value-ltv/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you analyse churn and customer lifetime value (LTV)? | Product Analytics interview guide" />
-<meta property="og:description" content="Define it precisely: subscription products have explicit cancellations; non-subscription products need an inactivity rule (no order in 60 days), chosen by…" />
+<meta property="og:description" content="Churn is the share of customers who stop using or paying for a product in a period, and lifetime value (LTV) estimates the total profit a customer brings." />
 <meta property="og:url" content="https://techinterviewroom.org/data-analytics/product-analytics/how-do-you-analyse-churn-and-customer-lifetime-value-ltv/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you analyse churn and customer lifetime value (LTV)?","description":"Define it precisely: subscription products have explicit cancellations; non-subscription products need an inactivity rule (no order in 60 days), chosen by…","proficiencyLevel":"Expert","about":"Product Analytics","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/product-analytics/how-do-you-analyse-churn-and-customer-lifetime-value-ltv/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you analyse churn and customer lifetime value (LTV)?","description":"Churn is the share of customers who stop using or paying for a product in a period, and lifetime value (LTV) estimates the total profit a customer brings.","proficiencyLevel":"Expert","about":"Product Analytics","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/product-analytics/how-do-you-analyse-churn-and-customer-lifetime-value-ltv/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Product Analytics","item":"https://techinterviewroom.org/data-analytics/product-analytics/"},{"@type":"ListItem","position":4,"name":"How do you analyse churn and customer lifetime value (LTV)?","item":"https://techinterviewroom.org/data-analytics/product-analytics/how-do-you-analyse-churn-and-customer-lifetime-value-ltv/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Product Analytics</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Churn is the share of customers who stop using or paying for a product in a period, and lifetime value (LTV) estimates the total profit a customer brings. Churn analysis looks at cohorts, leading indicators and reasons; a simple LTV is average margin per period divided by the churn rate.</p>
+</aside>
     <h3 id="churn">Churn</h3><ul>
 <li>Define it precisely: <strong>subscription</strong> products have explicit cancellations; <strong>non-subscription</strong> products need an inactivity rule (no order in 60 days), chosen by looking at the return-time distribution.</li>
 <li><strong>Churn rate</strong> = customers lost in the period / customers at the start. Monthly churn of 5% means about 46% are lost in a year (1 − 0.95¹²).</li>

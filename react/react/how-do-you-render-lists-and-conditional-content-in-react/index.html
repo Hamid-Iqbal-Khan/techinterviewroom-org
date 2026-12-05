@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you render lists and conditional content in React? | React interview guide</title>
+<meta name="description" content="React renders lists by mapping arrays to elements, each with a stable key, and renders content conditionally with JavaScript expressions such as &amp;&amp;, the…" />
+<link rel="canonical" href="https://techinterviewroom.org/react/react/how-do-you-render-lists-and-conditional-content-in-react/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you render lists and conditional content in React? | React interview guide" />
+<meta property="og:description" content="React renders lists by mapping arrays to elements, each with a stable key, and renders content conditionally with JavaScript expressions such as &amp;&amp;, the…" />
+<meta property="og:url" content="https://techinterviewroom.org/react/react/how-do-you-render-lists-and-conditional-content-in-react/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you render lists and conditional content in React?","description":"React renders lists by mapping arrays to elements, each with a stable key, and renders content conditionally with JavaScript expressions such as &&, the…","proficiencyLevel":"Beginner","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/how-do-you-render-lists-and-conditional-content-in-react/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React","item":"https://techinterviewroom.org/react/react/"},{"@type":"ListItem","position":4,"name":"How do you render lists and conditional content in React?","item":"https://techinterviewroom.org/react/react/how-do-you-render-lists-and-conditional-content-in-react/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/react/">React</a></li><li><a href="/react/react/">React</a></li><li aria-current="page">How do you render lists and conditional content in React?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/react/react/">React</a></p>
+    <h1>How do you render lists and conditional content in React?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 5 of 28 in React</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>React renders lists by mapping arrays to elements, each with a stable <code>key</code>, and renders content conditionally with JavaScript expressions such as <code>&amp;&amp;</code>, the ternary operator or early returns. There is no special template syntax; it is all plain JavaScript inside JSX.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li><code>items.map(item =&gt; &lt;Row key={item.id} item={item} /&gt;)</code>.</li>
+<li><code>{isLoading &amp;&amp; &lt;Spinner /&gt;}</code> for &quot;show or nothing&quot;.</li>
+<li><code>{user ? &lt;Welcome /&gt; : &lt;Login /&gt;}</code> for either/or.</li>
+<li>Return early for loading, error and empty states.</li>
+<li>Beware <code>{count &amp;&amp; &lt;Badge /&gt;}</code>: when <code>count</code> is <code>0</code> it renders the number 0.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Because JSX is JavaScript, conditions and loops use language features rather than directives. Keep complex conditions out of JSX by computing values first or extracting small components, which keeps the markup readable.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">jsx</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">OrderList</span>(<span class="hljs-params">{ orders, loading, error }</span>) {
+  <span class="hljs-keyword">if</span> (loading) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Loading…<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+  <span class="hljs-keyword">if</span> (error) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;alert&quot;</span>&gt;</span>Could not load orders.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+  <span class="hljs-keyword">if</span> (orders.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>No orders yet.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+      {orders.map(order =&gt; (
+        <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{order.id}</span>&gt;</span>
+          {order.item} {order.delivered ? &#x27;✅&#x27; : &#x27;🚚&#x27;}
+          {order.notes.length &gt; 0 &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">small</span>&gt;</span> ({order.notes.length} notes)<span class="hljs-tag">&lt;/<span class="hljs-name">small</span>&gt;</span>}
+        <span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+      ))}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span></span>
+  );
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why use `order.notes.length &gt; 0 &amp;&amp;` instead of `order.notes.length &amp;&amp;`?</summary><div><p>When the length is 0 the second form evaluates to <code>0</code>, and React renders <code>0</code> as text. A boolean comparison renders nothing.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/react/react/what-is-the-virtual-dom-and-how-does-reconciliation-work/"><small>← Previous</small><span>What is the virtual DOM, and how does reconciliation work?</span></a>
+    <a class="next" href="/react/react/how-do-you-handle-events-in-react/"><small>Next →</small><span>How do you handle events in React?</span></a>
+  </nav>
+  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/what-is-the-virtual-dom-and-how-does-reconciliation-work/"><span class="li-title">What is the virtual DOM, and how does reconciliation work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-handle-events-in-react/"><span class="li-title">How do you handle events in React?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/what-are-props-children-and-component-composition/"><span class="li-title">What are props.children and component composition?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

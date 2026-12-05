@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to… | SQL Fundamentals interview guide</title>
-<meta name="description" content="Normalisation organises tables to remove redundancy so each fact is stored once, which prevents update anomalies (changing a customer's address in one row…" />
+<meta name="description" content="Normalisation organises tables to remove redundancy: 1NF needs atomic values, 2NF removes dependencies on part of a composite key, and 3NF removes…" />
 <link rel="canonical" href="https://techinterviewroom.org/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to… | SQL Fundamentals interview guide" />
-<meta property="og:description" content="Normalisation organises tables to remove redundancy so each fact is stored once, which prevents update anomalies (changing a customer's address in one row…" />
+<meta property="og:description" content="Normalisation organises tables to remove redundancy: 1NF needs atomic values, 2NF removes dependencies on part of a composite key, and 3NF removes…" />
 <meta property="og:url" content="https://techinterviewroom.org/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to break the rules.","description":"Normalisation organises tables to remove redundancy so each fact is stored once, which prevents update anomalies (changing a customer's address in one row…","proficiencyLevel":"Beginner","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to break the rules.","description":"Normalisation organises tables to remove redundancy: 1NF needs atomic values, 2NF removes dependencies on part of a composite key, and 3NF removes…","proficiencyLevel":"Beginner","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"SQL Fundamentals","item":"https://techinterviewroom.org/databases/sql-fundamentals/"},{"@type":"ListItem","position":4,"name":"Normalisation vs denormalisation: explain 1NF, 2NF, 3NF a…","item":"https://techinterviewroom.org/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 6 of 8 in SQL Fundamentals</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Normalisation organises tables to remove redundancy: 1NF needs atomic values, 2NF removes dependencies on part of a composite key, and 3NF removes dependencies between non-key columns. Denormalisation deliberately duplicates data to speed up reads, accepting extra work to keep the copies consistent.</p>
+</aside>
     <p><strong>Normalisation</strong> organises tables to remove redundancy so each fact is stored once, which prevents update anomalies (changing a customer&#39;s address in one row but not another).</p>
 <h3 id="normal-forms">Normal forms</h3><ul>
 <li><strong>1NF</strong>: atomic values, no repeating groups (no <code>phone1, phone2, phone3</code> columns or comma-separated lists); each row is unique.</li>

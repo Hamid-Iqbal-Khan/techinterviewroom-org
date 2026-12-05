@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design the checkout and order system for an e-commerce site like Am… | System Design interview guide</title>
-<meta name="description" content="Cart, checkout, inventory reservation, payment, order creation, order tracking, cancellations and returns." />
+<meta name="description" content="An e-commerce checkout turns a cart into a paid, confirmed order without overselling stock or charging twice." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design the checkout and order system for an e-commerce site like Am… | System Design interview guide" />
-<meta property="og:description" content="Cart, checkout, inventory reservation, payment, order creation, order tracking, cancellations and returns." />
+<meta property="og:description" content="An e-commerce checkout turns a cart into a paid, confirmed order without overselling stock or charging twice." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design the checkout and order system for an e-commerce site like Amazon or Flipkart.","description":"Cart, checkout, inventory reservation, payment, order creation, order tracking, cancellations and returns.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design the checkout and order system for an e-commerce site like Amazon or Flipkart.","description":"An e-commerce checkout turns a cart into a paid, confirmed order without overselling stock or charging twice.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design the checkout and order system for an e-commerce si…","item":"https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 19 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>An e-commerce checkout turns a cart into a paid, confirmed order without overselling stock or charging twice. It coordinates cart, inventory reservation, pricing, payment and order services, typically with a saga, idempotency keys and an outbox, so each step can fail and recover safely.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">🛒</span><div><small>Design at a glance</small><p>Reserve stock, take payment, confirm the order: a saga with a compensation for every step.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>3</b><span>steps: reserve, pay, confirm</span></div><div class="bp-num"><b>10–15 min</b><span>reservation expiry</span></div><div class="bp-num"><b>1</b><span>order per idempotency key</span></div><div class="bp-num"><b>0</b><span>oversold units</span></div></div>

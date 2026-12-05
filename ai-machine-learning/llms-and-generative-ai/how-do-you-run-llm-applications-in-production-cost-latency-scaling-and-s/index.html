@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you run LLM applications in production? Cost, latency, scali… | LLMs &amp; Generative AI interview guide</title>
-<meta name="description" content="Cost ≈ (input tokens × input price + output tokens × output price) per request. Reduce it with shorter prompts, prompt caching (reusing a long fixed prefix…" />
+<meta name="description" content="Running LLM apps in production means managing cost, latency, reliability and safety." />
 <link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-run-llm-applications-in-production-cost-latency-scaling-and-s/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you run LLM applications in production? Cost, latency, scali… | LLMs &amp; Generative AI interview guide" />
-<meta property="og:description" content="Cost ≈ (input tokens × input price + output tokens × output price) per request. Reduce it with shorter prompts, prompt caching (reusing a long fixed prefix…" />
+<meta property="og:description" content="Running LLM apps in production means managing cost, latency, reliability and safety." />
 <meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-run-llm-applications-in-production-cost-latency-scaling-and-s/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you run LLM applications in production? Cost, latency, scaling and safety.","description":"Cost ≈ (input tokens × input price + output tokens × output price) per request. Reduce it with shorter prompts, prompt caching (reusing a long fixed prefix…","proficiencyLevel":"Expert","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-run-llm-applications-in-production-cost-latency-scaling-and-s/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you run LLM applications in production? Cost, latency, scaling and safety.","description":"Running LLM apps in production means managing cost, latency, reliability and safety.","proficiencyLevel":"Expert","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-run-llm-applications-in-production-cost-latency-scaling-and-s/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"How do you run LLM applications in production? Cost, late…","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-run-llm-applications-in-production-cost-latency-scaling-and-s/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 7 in LLMs &amp; Generative AI</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Running LLM apps in production means managing cost, latency, reliability and safety. Techniques include choosing the smallest adequate model, prompt caching, streaming responses, batching, rate limits and fallbacks, observability of prompts and tokens, and guardrails for harmful input and output.</p>
+</aside>
     <h3 id="cost">Cost</h3><p>Cost ≈ (input tokens × input price + output tokens × output price) per request. Reduce it with shorter prompts, <strong>prompt caching</strong> (reusing a long fixed prefix such as system instructions or documents), smaller models for simple steps (<strong>model routing / cascades</strong>), batch APIs for offline work, caching answers to repeated questions, and limiting retrieved context.</p>
 <h3 id="latency">Latency</h3><p><strong>Streaming</strong> responses (show tokens as they arrive) improves perceived latency; measure <strong>time to first token</strong> and total time. Use smaller or faster models, parallel calls, fewer sequential LLM steps, and shorter outputs.</p>
 <h3 id="self-hosting-open-weight-models">Self-hosting open-weight models</h3><p>Serving engines such as <strong>vLLM</strong>, TGI or TensorRT-LLM use continuous batching, paged KV cache and <strong>quantisation</strong> (8-bit, 4-bit) to raise throughput. GPU memory for weights ≈ parameters × bytes per parameter (a 7B model in 16-bit ≈ 14 GB) plus KV cache.</p>

@@ -247,49 +247,123 @@
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-the-primitive-data-types-in-javascript-and-how-do-they-differ-f/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-is-hoisting-in-javascript/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-arrow-functions-and-how-are-they-different-from-regular-functio/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/explain-destructuring-spread-and-rest-syntax/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-the-most-important-array-methods-map-filter-reduce-find-some-ev/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-is-the-difference-between-null-and-undefined-explain-optional-chain/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/how-do-template-literals-and-tagged-templates-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-is-the-difference-between-map-set-and-plain-objects-arrays/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/how-does-json-work-in-javascript-and-what-are-the-pitfalls-of-json-parse/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-is-strict-mode-and-what-does-it-change/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/how-do-settimeout-and-setinterval-work-and-why-is-a-0-ms-timeout-not-imm/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/how-does-this-work-in-javascript/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/explain-prototypes-and-prototypal-inheritance-how-do-es6-classes-relate/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/promises-vs-async-await-how-do-you-handle-errors-and-run-work-in-paralle/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/explain-shallow-copy-vs-deep-copy-how-do-you-clone-an-object-correctly/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-es-modules-compare-them-with-commonjs-and-explain-tree-shaking/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-getters-setters-and-property-descriptors-how-do-object-freeze-a/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-is-a-proxy-and-reflect-and-where-are-they-used/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-symbols-and-well-known-symbols-such-as-symbol-iterator/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/how-do-classes-work-in-modern-javascript-including-private-fields-static/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/how-do-you-handle-errors-in-javascript-including-custom-errors-and-async/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-abortcontroller-and-fetch-cancellation-and-why-do-they-matter/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-web-workers-and-when-should-you-use-them/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/how-does-garbage-collection-work-in-javascript-and-what-causes-memory-le/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/how-does-the-javascript-engine-optimise-code-jit-hidden-classes-inline-c/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/javascript/what-are-the-event-loop-differences-between-the-browser-and-node-js/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/what-is-typescript-and-why-do-teams-use-it-for-frontend-code/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/interface-vs-type-alias-when-do-you-use-each/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/what-are-the-basic-types-in-typescript-primitives-arrays-tuples-enums-an/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/what-is-type-inference-and-when-should-you-write-explicit-type-annotatio/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/how-do-optional-properties-readonly-and-index-signatures-work-in-object/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/what-is-the-difference-between-unknown-any-and-never-and-type-assertions/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/how-do-you-type-functions-in-typescript-including-optional-parameters-ov/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/how-do-you-configure-tsconfig-json-and-which-strict-options-matter/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/explain-union-types-narrowing-and-discriminated-unions/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/how-do-generics-work-show-a-generic-function-a-constraint-and-a-generic/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/which-built-in-utility-types-do-you-use-most/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/how-do-you-type-react-components-hooks-and-events-in-typescript/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/what-are-keyof-typeof-and-indexed-access-types/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/what-are-template-literal-types-and-how-are-they-used/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/how-do-declaration-files-d-ts-and-module-augmentation-work/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/explain-mapped-types-conditional-types-and-the-infer-keyword/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/typescript/what-is-variance-in-typescript-and-why-are-method-parameters-bivariant/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-an-eventemitter-pub-sub-with-on-off-once-and-emit/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-classnames-utility-that-builds-a-class-string-from-strings-a/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-groupby-and-countby-for-an-array/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-get-and-set-for-nested-object-paths-like-lodash-get-set/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-sleep-a-promise-timeout-wrapper-and-retry-with-a-fixed-delay/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-debounce-and-throttle-when-do-you-use-each/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-promise-all-promise-allsettled-and-promise-any-from-scratch/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-curry-compose-and-pipe/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/flatten-a-nested-array-to-a-given-depth-and-flatten-a-nested-object-into/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-memoize-and-an-lru-cache/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-small-observable-store-with-subscribe-selectors-and-batched/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-undo-redo-history-for-an-editor-state/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-request-deduplication-and-caching-for-api-calls-a-mini-swr/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-client-side-router-that-matches-paths-with-parameters/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/run-async-tasks-with-a-concurrency-limit-retries-and-exponential-backoff/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/machine-coding-build-an-accessible-autocomplete-typeahead-in-react/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-minimal-virtual-dom-create-elements-diff-two-trees-and-produ/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-a-simplified-promise-class-with-then-catch-resolve-and-reject/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-is-semantic-html-and-why-does-it-matter/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/explain-the-css-box-model-and-box-sizing/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-is-the-structure-of-an-html-document-and-what-do-doctype-head-and-m/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-is-the-difference-between-block-inline-and-inline-block-elements/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-you-build-an-accessible-html-form/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-css-selectors-combinators-and-pseudo-classes/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-css-units-px-em-rem-vw-vh-and-when-do-you-use-each/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-css-custom-properties-variables-work-and-how-do-you-implement-dar/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-css-transitions-and-animations-work-and-how-do-you-keep-them-perf/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-you-center-an-element-horizontally-and-vertically-in-css/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-images-work-responsively-in-html-srcset-sizes-picture-lazy-loadin/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/flexbox-vs-grid-when-do-you-use-each/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-does-specificity-work-explain-the-cascade-layers-and-important/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/explain-css-positioning-and-stacking-contexts-why-does-z-index-sometimes/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-do-you-build-a-responsive-layout-explain-media-queries-container-que/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-is-bem-and-how-do-you-organise-css-in-a-large-project/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-does-css-grid-auto-placement-work-and-how-do-you-build-a-responsive/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-aria-roles-and-attributes-and-when-should-you-use-them/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-modern-css-features-such-as-nesting-has-container-queries-and-l/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/what-are-web-components-how-do-custom-elements-shadow-dom-and-slots-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/html-and-css/how-does-the-browser-s-css-rendering-pipeline-work-and-how-does-contain/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-is-the-dom-and-how-do-you-select-and-update-elements-with-javascrip/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-is-cors-and-how-do-you-fix-a-cors-error/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-is-the-difference-between-async-and-defer-on-script-tags/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-are-the-main-http-methods-and-status-codes-a-frontend-developer-sho/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-cookies-sessions-and-jwt-based-authentication-work-in-the-browser/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-are-progressive-web-apps-pwas-and-service-workers/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-use-browser-devtools-to-debug-frontend-problems/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-happens-when-you-type-a-url-and-press-enter/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/explain-reflow-layout-repaint-and-compositing-what-is-layout-thrashing/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/what-are-core-web-vitals-and-how-do-you-improve-each/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/compare-browser-storage-options-cookies-localstorage-sessionstorage-inde/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-make-a-web-app-accessible-which-wcag-rules-come-up-most-in-in/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-does-http-caching-work-for-frontend-assets-explain-cache-control-eta/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-reduce-javascript-bundle-size/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-render-very-long-lists-efficiently/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-load-fonts-and-third-party-scripts-without-hurting-performanc/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-protect-a-frontend-from-xss-and-csrf-explain-csp-and-cookie-f/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/explain-csr-ssr-ssg-isr-streaming-and-islands-how-do-you-choose-a-render/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-design-frontend-observability-and-real-user-monitoring-rum/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-micro-frontends-work-and-what-are-their-trade-offs/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/what-is-react-and-what-are-jsx-components-and-props/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/what-is-the-virtual-dom-and-how-does-reconciliation-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/how-do-you-render-lists-and-conditional-content-in-react/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/how-do-you-handle-events-in-react/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/what-are-props-children-and-component-composition/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/what-is-the-difference-between-state-and-props/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/what-are-fragments-and-portals-in-react/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/how-do-you-fetch-data-in-a-react-component/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/what-is-strictmode-and-why-do-effects-run-twice-in-development/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/explain-useeffect-dependencies-cleanup-and-when-you-should-not-use-it/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/when-do-usememo-usecallback-and-react-memo-actually-help-what-does-the-r/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/</loc><lastmod>2026-12-05</lastmod></url>
@@ -297,37 +371,78 @@
   <url><loc>https://techinterviewroom.org/react/react/controlled-vs-uncontrolled-components-how-do-you-handle-forms-in-react-1/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/how-do-you-test-react-components/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/when-should-you-use-usereducer-instead-of-usestate/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/what-are-usetransition-and-usedeferredvalue/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/what-are-uselayouteffect-useid-and-usesyncexternalstore-used-for/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/what-are-higher-order-components-and-why-have-hooks-replaced-most-of-the/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/explain-the-rendering-process-render-phase-commit-phase-fiber-and-concur/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/what-are-react-server-components-and-server-actions-how-do-they-differ-f/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/how-do-suspense-lazy-loading-and-error-boundaries-work-together/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react/how-do-you-find-and-fix-performance-problems-in-a-large-react-app/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/how-does-hydration-work-and-what-causes-hydration-mismatches/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react/how-would-you-design-a-scalable-architecture-for-a-large-react-applicati/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-set-up-a-modern-react-project-and-what-does-each-common-libra/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/what-is-vite-and-why-has-it-replaced-create-react-app/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-use-context-in-react-and-what-are-its-limitations/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-handle-environment-configuration-and-api-clients-in-a-react-a/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-handle-internationalisation-i18n-in-react/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-set-up-linting-formatting-and-type-checking-in-a-react-projec/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-fetch-and-cache-server-data-with-tanstack-query/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react-ecosystem/redux-toolkit-vs-zustand-vs-context-how-do-you-manage-client-state/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-build-forms-in-react-with-react-hook-form-and-zod/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-does-routing-work-with-react-router-and-data-loaders/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-implement-authentication-and-protected-routes-in-a-react-appl/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-optimistic-updates-work-with-tanstack-query/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-test-a-react-app-end-to-end-with-playwright-and-how-do-you-mo/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/what-is-storybook-and-how-does-it-help-build-a-component-library/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react-ecosystem/what-does-next-js-add-on-top-of-react-explain-the-app-router-rendering-a/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-do-you-choose-a-styling-approach-and-a-component-library-for-a-react/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-does-caching-work-in-the-next-js-app-router/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/react/react-ecosystem/how-would-you-build-and-publish-a-reusable-react-component-library/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/what-is-the-difference-between-the-options-api-and-the-composition-api/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/how-does-v-model-work-on-inputs-and-on-custom-components/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/how-do-props-validation-and-default-values-work-in-vue/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/how-do-class-and-style-bindings-work-in-vue/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/what-are-slots-including-named-and-scoped-slots/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/what-are-custom-directives-in-vue-and-when-should-you-write-one/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/explain-the-component-lifecycle-hooks-in-vue-3/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/what-are-composables-write-one-and-compare-it-with-mixins/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/how-does-state-management-work-with-pinia/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/how-does-routing-work-with-vue-router-explain-navigation-guards-and-lazy/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/what-are-teleport-keepalive-transition-and-suspense-in-vue/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/how-do-async-components-and-code-splitting-work-in-vue/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/how-do-you-test-vue-components/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/what-are-shallowref-markraw-and-readonly-used-for/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/how-does-vue-compile-templates-and-what-makes-its-rendering-fast-what-is/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/how-do-you-optimise-performance-in-a-large-vue-application/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/vue/vue-js/what-is-nuxt-and-how-does-server-side-rendering-work-in-vue/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/how-does-vue-s-reactivity-system-track-dependencies-internally/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/vue/vue-js/how-would-you-structure-a-large-vue-application/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/what-is-angular-and-what-are-its-building-blocks/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/how-do-components-communicate-in-angular-inputs-outputs-model-and-servic/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/what-are-standalone-components-and-how-do-they-replace-ngmodules/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/what-is-data-binding-in-angular-interpolation-property-event-and-two-way/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/what-is-the-new-control-flow-syntax-if-for-switch-in-angular/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/what-are-pipes-in-angular-and-what-is-the-difference-between-pure-and-im/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/what-are-signals-in-angular-and-how-do-signal-computed-and-effect-work/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/what-are-angular-component-lifecycle-hooks/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/how-does-change-detection-work-in-angular-zone-js-onpush-signals-and-zon/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/explain-rxjs-in-angular-observables-common-operators-and-avoiding-memory/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/how-does-dependency-injection-work-in-angular/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/how-do-routing-lazy-loading-and-guards-work-in-angular/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/template-driven-vs-reactive-forms-in-angular-and-how-do-you-validate-the/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/how-does-httpclient-work-and-what-are-interceptors/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/what-are-content-projection-ng-content-and-ng-template/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/how-do-you-manage-state-in-angular-services-with-signals-ngrx-signal-sto/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/how-do-you-test-angular-components-and-services/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/angular/angular/how-do-you-make-a-large-angular-application-fast-ssr-hydration-defer-and/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/what-are-resource-linkedsignal-and-zoneless-change-detection-and-how-do/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://techinterviewroom.org/angular/angular/how-do-you-structure-a-large-enterprise-angular-application-or-monorepo/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-calculate-a-conversion-funnel-in-sql/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-build-a-retention-cohort-analysis-in-sql/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://techinterviewroom.org/data-analytics/analytics-sql/how-do-you-compute-dau-mau-stickiness-and-rolling-7-day-metrics/</loc><lastmod>2026-12-05</lastmod></url>

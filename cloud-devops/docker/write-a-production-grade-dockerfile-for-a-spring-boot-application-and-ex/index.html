@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Write a production-grade Dockerfile for a Spring Boot application a… | Docker interview guide</title>
-<meta name="description" content="Multi-stage build: the final image contains only the JRE and the application, not Maven, sources or the JDK, so it is smaller and has a smaller attack…" />
+<meta name="description" content="A production Dockerfile builds a small, secure and reproducible image. For Spring Boot that means a multi-stage build, a minimal JRE base image pinned by…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Write a production-grade Dockerfile for a Spring Boot application a… | Docker interview guide" />
-<meta property="og:description" content="Multi-stage build: the final image contains only the JRE and the application, not Maven, sources or the JDK, so it is smaller and has a smaller attack…" />
+<meta property="og:description" content="A production Dockerfile builds a small, secure and reproducible image. For Spring Boot that means a multi-stage build, a minimal JRE base image pinned by…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Write a production-grade Dockerfile for a Spring Boot application and explain each choice.","description":"Multi-stage build: the final image contains only the JRE and the application, not Maven, sources or the JDK, so it is smaller and has a smaller attack…","proficiencyLevel":"Expert","about":"Docker","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Write a production-grade Dockerfile for a Spring Boot application and explain each choice.","description":"A production Dockerfile builds a small, secure and reproducible image. For Spring Boot that means a multi-stage build, a minimal JRE base image pinned by…","proficiencyLevel":"Expert","about":"Docker","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"https://techinterviewroom.org/cloud-devops/docker/"},{"@type":"ListItem","position":4,"name":"Write a production-grade Dockerfile for a Spring Boot app…","item":"https://techinterviewroom.org/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 6 in Docker</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A production Dockerfile builds a small, secure and reproducible image. For Spring Boot that means a multi-stage build, a minimal JRE base image pinned by version or digest, layered jars for cache-friendly rebuilds, a non-root user, container-aware JVM flags and a health check.</p>
+</aside>
     <div class="code"><span class="code-lang">dockerfile</span><pre><code class="hljs"><span class="hljs-comment"># syntax=docker/dockerfile:1.7</span>
 <span class="hljs-comment"># ---- Build stage: full JDK and Maven, discarded afterwards ----</span>
 <span class="hljs-keyword">FROM</span> eclipse-temurin:<span class="hljs-number">21</span>-jdk AS build

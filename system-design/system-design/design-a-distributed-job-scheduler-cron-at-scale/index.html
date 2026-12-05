@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Design a distributed job scheduler (cron at scale). | System Design interview guide</title>
-<meta name="description" content="Users schedule jobs: one-off at a time, recurring (cron expressions), or delayed; millions of jobs; each run executes exactly once (or at least once with…" />
+<meta name="description" content="A distributed job scheduler runs jobs at scheduled times or intervals across many workers, reliably and exactly when expected." />
 <link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Design a distributed job scheduler (cron at scale). | System Design interview guide" />
-<meta property="og:description" content="Users schedule jobs: one-off at a time, recurring (cron expressions), or delayed; millions of jobs; each run executes exactly once (or at least once with…" />
+<meta property="og:description" content="A distributed job scheduler runs jobs at scheduled times or intervals across many workers, reliably and exactly when expected." />
 <meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a distributed job scheduler (cron at scale).","description":"Users schedule jobs: one-off at a time, recurring (cron expressions), or delayed; millions of jobs; each run executes exactly once (or at least once with…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a distributed job scheduler (cron at scale).","description":"A distributed job scheduler runs jobs at scheduled times or intervals across many workers, reliably and exactly when expected.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a distributed job scheduler (cron at scale).","item":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 25 of 36 in System Design</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A distributed job scheduler runs jobs at scheduled times or intervals across many workers, reliably and exactly when expected. It stores job definitions and next-run times, has schedulers that claim due jobs with leases or locks, dispatches them to workers through queues, and handles retries, timeouts and missed runs.</p>
+</aside>
     <section class="blueprint" aria-label="Design at a glance">
   <div class="bp-head"><span class="bp-icon">⏰</span><div><small>Design at a glance</small><p>Store every job's next run time, let many schedulers claim due jobs safely, run them on workers.</p></div></div>
   <div class="bp-nums"><div class="bp-num"><b>1</b><span>run per scheduled time</span></div><div class="bp-num"><b>1–5 s</b><span>polling interval</span></div><div class="bp-num"><b>SKIP LOCKED</b><span>claim without double firing</span></div><div class="bp-num"><b>1,024</b><span>time-bucket shards</span></div></div>

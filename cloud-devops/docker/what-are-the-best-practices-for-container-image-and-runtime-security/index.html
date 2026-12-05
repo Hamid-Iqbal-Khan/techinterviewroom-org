@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What are the best practices for container image and runtime security? | Docker interview guide</title>
-<meta name="description" content="Minimal, maintained base images (distroless, Alpine, Chainguard, UBI-micro), pinned by version or digest and rebuilt regularly to pick up patches." />
+<meta name="description" content="Container security covers the image (minimal, trusted, scanned and signed base images with no secrets inside) and the runtime (a non-root user, read-only…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/docker/what-are-the-best-practices-for-container-image-and-runtime-security/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What are the best practices for container image and runtime security? | Docker interview guide" />
-<meta property="og:description" content="Minimal, maintained base images (distroless, Alpine, Chainguard, UBI-micro), pinned by version or digest and rebuilt regularly to pick up patches." />
+<meta property="og:description" content="Container security covers the image (minimal, trusted, scanned and signed base images with no secrets inside) and the runtime (a non-root user, read-only…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/docker/what-are-the-best-practices-for-container-image-and-runtime-security/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are the best practices for container image and runtime security?","description":"Minimal, maintained base images (distroless, Alpine, Chainguard, UBI-micro), pinned by version or digest and rebuilt regularly to pick up patches.","proficiencyLevel":"Expert","about":"Docker","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/docker/what-are-the-best-practices-for-container-image-and-runtime-security/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are the best practices for container image and runtime security?","description":"Container security covers the image (minimal, trusted, scanned and signed base images with no secrets inside) and the runtime (a non-root user, read-only…","proficiencyLevel":"Expert","about":"Docker","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/docker/what-are-the-best-practices-for-container-image-and-runtime-security/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"https://techinterviewroom.org/cloud-devops/docker/"},{"@type":"ListItem","position":4,"name":"What are the best practices for container image and runti…","item":"https://techinterviewroom.org/cloud-devops/docker/what-are-the-best-practices-for-container-image-and-runtime-security/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 6 in Docker</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Container security covers the image (minimal, trusted, scanned and signed base images with no secrets inside) and the runtime (a non-root user, read-only filesystem, dropped capabilities, resource limits, and no privileged mode). Regular rebuilds pick up patches.</p>
+</aside>
     <h3 id="build-time">Build time</h3><ul>
 <li>Minimal, maintained base images (distroless, Alpine, Chainguard, UBI-micro), pinned by version or digest and rebuilt regularly to pick up patches.</li>
 <li>Multi-stage builds so compilers, package managers and sources never reach the runtime image.</li>

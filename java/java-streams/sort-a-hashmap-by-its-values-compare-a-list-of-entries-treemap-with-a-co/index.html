@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Sort a HashMap by its values. Compare a list of entries, TreeMap wi… | Java Streams interview guide</title>
-<meta name="description" content="Given word counts {apple=3, banana=1, cherry=3, date=2}, produce them ordered by count descending, ties alphabetical." />
+<meta name="description" content="Sorting a HashMap by value means producing its entries in the order of their values, since a HashMap itself has no order." />
 <link rel="canonical" href="https://techinterviewroom.org/java/java-streams/sort-a-hashmap-by-its-values-compare-a-list-of-entries-treemap-with-a-co/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Sort a HashMap by its values. Compare a list of entries, TreeMap wi… | Java Streams interview guide" />
-<meta property="og:description" content="Given word counts {apple=3, banana=1, cherry=3, date=2}, produce them ordered by count descending, ties alphabetical." />
+<meta property="og:description" content="Sorting a HashMap by value means producing its entries in the order of their values, since a HashMap itself has no order." />
 <meta property="og:url" content="https://techinterviewroom.org/java/java-streams/sort-a-hashmap-by-its-values-compare-a-list-of-entries-treemap-with-a-co/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sort a HashMap by its values. Compare a list of entries, TreeMap with a comparator, streams into a LinkedHashMap and Java 21 sequenced maps.","description":"Given word counts {apple=3, banana=1, cherry=3, date=2}, produce them ordered by count descending, ties alphabetical.","proficiencyLevel":"Beginner","about":"Java Streams","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-streams/sort-a-hashmap-by-its-values-compare-a-list-of-entries-treemap-with-a-co/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sort a HashMap by its values. Compare a list of entries, TreeMap with a comparator, streams into a LinkedHashMap and Java 21 sequenced maps.","description":"Sorting a HashMap by value means producing its entries in the order of their values, since a HashMap itself has no order.","proficiencyLevel":"Beginner","about":"Java Streams","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-streams/sort-a-hashmap-by-its-values-compare-a-list-of-entries-treemap-with-a-co/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java Streams","item":"https://techinterviewroom.org/java/java-streams/"},{"@type":"ListItem","position":4,"name":"Sort a HashMap by its values. Compare a list of entries, …","item":"https://techinterviewroom.org/java/java-streams/sort-a-hashmap-by-its-values-compare-a-list-of-entries-treemap-with-a-co/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 4 in Java Streams</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Sorting a HashMap by value means producing its entries in the order of their values, since a HashMap itself has no order. Options are sorting a list of <code>Map.Entry</code> with <code>comparingByValue</code>, or streaming entries sorted and collecting into a <code>LinkedHashMap</code> that keeps that order.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Given word counts <code>{apple=3, banana=1, cherry=3, date=2}</code>, produce them ordered by count descending, ties alphabetical. A top-5 most asked Java collections question.</p>
 <h3 id="pattern">Pattern</h3><p>A <code>HashMap</code> has no order, so you must <strong>copy entries into an ordered structure</strong>: a sorted list, or a <code>LinkedHashMap</code> filled in sorted order.</p>
 <h3 id="approach-1-sort-a-list-of-entries-with-a-comparator-java-7-8">Approach 1: Sort a list of entries with a Comparator (Java 7/8)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;

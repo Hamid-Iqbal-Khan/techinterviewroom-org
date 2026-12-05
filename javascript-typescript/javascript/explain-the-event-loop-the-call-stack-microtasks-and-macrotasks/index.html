@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Explain the event loop, the call stack, microtasks and macrotasks. | JavaScript interview guide</title>
-<meta name="description" content="JavaScript runs on one thread with one call stack. Asynchronous work is handed to the host (the browser or Node.js), and the event loop decides when…" />
+<meta name="description" content="JavaScript runs on one thread with a call stack, and the event loop decides what runs next once the stack is empty." />
 <link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Explain the event loop, the call stack, microtasks and macrotasks. | JavaScript interview guide" />
-<meta property="og:description" content="JavaScript runs on one thread with one call stack. Asynchronous work is handed to the host (the browser or Node.js), and the event loop decides when…" />
+<meta property="og:description" content="JavaScript runs on one thread with a call stack, and the event loop decides what runs next once the stack is empty." />
 <meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain the event loop, the call stack, microtasks and macrotasks.","description":"JavaScript runs on one thread with one call stack. Asynchronous work is handed to the host (the browser or Node.js), and the event loop decides when…","proficiencyLevel":"Beginner","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain the event loop, the call stack, microtasks and macrotasks.","description":"JavaScript runs on one thread with a call stack, and the event loop decides what runs next once the stack is empty.","proficiencyLevel":"Beginner","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"JavaScript","item":"https://techinterviewroom.org/javascript-typescript/javascript/"},{"@type":"ListItem","position":4,"name":"Explain the event loop, the call stack, microtasks and ma…","item":"https://techinterviewroom.org/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/"}]}</script>
 </head>
 <body class="">
@@ -41,9 +41,11 @@
   <header class="a-head">
     <p class="kicker"><a href="/javascript-typescript/javascript/">JavaScript</a></p>
     <h1>Explain the event loop, the call stack, microtasks and macrotasks.</h1>
-    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 12 in JavaScript</p>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 16 of 32 in JavaScript</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>JavaScript runs on one thread with a call stack, and the event loop decides what runs next once the stack is empty. It first drains all microtasks (Promise callbacks, <code>queueMicrotask</code>), then takes one macrotask (timers, I/O, events), letting the browser render between tasks.</p>
+</aside>
     <p>JavaScript runs on <strong>one thread</strong> with one <strong>call stack</strong>. Asynchronous work is handed to the host (the browser or Node.js), and the <strong>event loop</strong> decides when callbacks come back.</p>
 <h3 id="the-pieces">The pieces</h3><ul>
 <li><strong>Call stack</strong>: the functions currently executing.</li>
@@ -76,10 +78,10 @@
   <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
 </aside>
   <nav class="pager" aria-label="Lessons">
-    <a class="prev" href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><small>← Previous</small><span>What is event delegation and how do bubbling and capturing work?</span></a>
+    <a class="prev" href="/javascript-typescript/javascript/how-do-settimeout-and-setinterval-work-and-why-is-a-0-ms-timeout-not-imm/"><small>← Previous</small><span>How do setTimeout and setInterval work, and why is a 0 ms timeout not immediate?</span></a>
     <a class="next" href="/javascript-typescript/javascript/how-does-this-work-in-javascript/"><small>Next →</small><span>How does `this` work in JavaScript?</span></a>
   </nav>
-  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><span class="li-title">What is a closure? Give a practical use.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><span class="li-title">What is the difference between == and ===? What are truthy and falsy values?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/how-does-this-work-in-javascript/"><span class="li-title">How does `this` work in JavaScript?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/explain-prototypes-and-prototypal-inheritance-how-do-es6-classes-relate/"><span class="li-title">Explain prototypes and prototypal inheritance. How do ES6 classes relate?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><span class="li-title">What is a closure? Give a practical use.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><span class="li-title">What is the difference between == and ===? What are truthy and falsy values?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-are-the-primitive-data-types-in-javascript-and-how-do-they-differ-f/"><span class="li-title">What are the primitive data types in JavaScript, and how do they differ from objects?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-hoisting-in-javascript/"><span class="li-title">What is hoisting in JavaScript?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

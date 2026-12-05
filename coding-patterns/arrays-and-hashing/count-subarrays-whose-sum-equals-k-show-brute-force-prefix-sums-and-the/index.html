@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Count subarrays whose sum equals K. Show brute force, prefix sums a… | Arrays &amp; Hashing interview guide</title>
-<meta name="description" content="nums = [1, 1, 1], k = 2 → 2. nums = [3, 4, 7, 2, -3, 1, 4, 2], k = 7 → 4. Negative numbers are allowed, which rules out a simple sliding window." />
+<meta name="description" content="Subarray sum equals K counts contiguous subarrays whose elements add up to K. Brute force checks every subarray in O(n^2); the optimal solution keeps running…" />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/arrays-and-hashing/count-subarrays-whose-sum-equals-k-show-brute-force-prefix-sums-and-the/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Count subarrays whose sum equals K. Show brute force, prefix sums a… | Arrays &amp; Hashing interview guide" />
-<meta property="og:description" content="nums = [1, 1, 1], k = 2 → 2. nums = [3, 4, 7, 2, -3, 1, 4, 2], k = 7 → 4. Negative numbers are allowed, which rules out a simple sliding window." />
+<meta property="og:description" content="Subarray sum equals K counts contiguous subarrays whose elements add up to K. Brute force checks every subarray in O(n^2); the optimal solution keeps running…" />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/arrays-and-hashing/count-subarrays-whose-sum-equals-k-show-brute-force-prefix-sums-and-the/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Count subarrays whose sum equals K. Show brute force, prefix sums and the HashMap of prefix sums.","description":"nums = [1, 1, 1], k = 2 → 2. nums = [3, 4, 7, 2, -3, 1, 4, 2], k = 7 → 4. Negative numbers are allowed, which rules out a simple sliding window.","proficiencyLevel":"Beginner","about":"Arrays & Hashing","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/count-subarrays-whose-sum-equals-k-show-brute-force-prefix-sums-and-the/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Count subarrays whose sum equals K. Show brute force, prefix sums and the HashMap of prefix sums.","description":"Subarray sum equals K counts contiguous subarrays whose elements add up to K. Brute force checks every subarray in O(n^2); the optimal solution keeps running…","proficiencyLevel":"Beginner","about":"Arrays & Hashing","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/count-subarrays-whose-sum-equals-k-show-brute-force-prefix-sums-and-the/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Arrays & Hashing","item":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/"},{"@type":"ListItem","position":4,"name":"Count subarrays whose sum equals K. Show brute force, pre…","item":"https://techinterviewroom.org/coding-patterns/arrays-and-hashing/count-subarrays-whose-sum-equals-k-show-brute-force-prefix-sums-and-the/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 6 of 6 in Arrays &amp; Hashing</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Subarray sum equals K counts contiguous subarrays whose elements add up to K. Brute force checks every subarray in O(n^2); the optimal solution keeps running prefix sums in a HashMap of counts and, at each index, adds how many earlier prefixes equal <code>sum - K</code>, giving O(n).</p>
+</aside>
     <h3 id="problem">Problem</h3><p><code>nums = [1, 1, 1], k = 2</code> → 2. <code>nums = [3, 4, 7, 2, -3, 1, 4, 2], k = 7</code> → 4. Negative numbers are allowed, which rules out a simple sliding window.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Prefix sum + HashMap.</strong> <code>sum(i..j) = prefix[j] - prefix[i - 1]</code>, so a subarray ending at j sums to k exactly when an earlier prefix equals <code>prefix[j] - k</code>. Count how many times each prefix has occurred.</p>
 <h3 id="approach-1-all-subarrays-with-a-running-sum-feasible-o-n">Approach 1: All subarrays with a running sum (feasible, O(n²))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">SubarraySumBrute</span> {

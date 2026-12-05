@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you tune Oracle performance and keep it highly available? AW… | Oracle interview guide</title>
-<meta name="description" content="AWR (Automatic Workload Repository) snapshots database statistics; an AWR report for a time window shows top SQL by elapsed time, CPU and I/O, and the top…" />
+<meta name="description" content="Oracle performance tuning uses AWR and ASH reports to find top wait events and SQL, then execution plans, statistics, indexes and partitioning to fix them." />
 <link rel="canonical" href="https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you tune Oracle performance and keep it highly available? AW… | Oracle interview guide" />
-<meta property="og:description" content="AWR (Automatic Workload Repository) snapshots database statistics; an AWR report for a time window shows top SQL by elapsed time, CPU and I/O, and the top…" />
+<meta property="og:description" content="Oracle performance tuning uses AWR and ASH reports to find top wait events and SQL, then execution plans, statistics, indexes and partitioning to fix them." />
 <meta property="og:url" content="https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you tune Oracle performance and keep it highly available? AWR, execution plans, partitioning, RAC and Data Guard.","description":"AWR (Automatic Workload Repository) snapshots database statistics; an AWR report for a time window shows top SQL by elapsed time, CPU and I/O, and the top…","proficiencyLevel":"Expert","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you tune Oracle performance and keep it highly available? AWR, execution plans, partitioning, RAC and Data Guard.","description":"Oracle performance tuning uses AWR and ASH reports to find top wait events and SQL, then execution plans, statistics, indexes and partitioning to fix them.","proficiencyLevel":"Expert","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"Oracle","item":"https://techinterviewroom.org/databases/oracle/"},{"@type":"ListItem","position":4,"name":"How do you tune Oracle performance and keep it highly ava…","item":"https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Oracle</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Oracle performance tuning uses AWR and ASH reports to find top wait events and SQL, then execution plans, statistics, indexes and partitioning to fix them. High availability comes from RAC (several instances on one database) and Data Guard (standby databases for disaster recovery), with RMAN for backups.</p>
+</aside>
     <h3 id="finding-problems">Finding problems</h3><ul>
 <li><strong>AWR</strong> (Automatic Workload Repository) snapshots database statistics; an <strong>AWR report</strong> for a time window shows top SQL by elapsed time, CPU and I/O, and the top <strong>wait events</strong> (what sessions spent time waiting on). Requires the Diagnostics Pack licence.</li>
 <li><strong>ASH</strong> (Active Session History) samples active sessions every second for drilling into short spikes.</li>

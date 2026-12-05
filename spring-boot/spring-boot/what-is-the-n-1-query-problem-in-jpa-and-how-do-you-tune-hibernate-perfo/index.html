@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is the N+1 query problem in JPA, and how do you tune Hibernate… | Spring Boot interview guide</title>
-<meta name="description" content="Loading N parent entities with one query, then touching a lazy association on each, triggers one extra query per parent: 1 + N round trips." />
+<meta name="description" content="The N+1 problem happens when loading N entities triggers one extra query per entity to fetch a lazy association, so one page view becomes N+1 database round…" />
 <link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What is the N+1 query problem in JPA, and how do you tune Hibernate… | Spring Boot interview guide" />
-<meta property="og:description" content="Loading N parent entities with one query, then touching a lazy association on each, triggers one extra query per parent: 1 + N round trips." />
+<meta property="og:description" content="The N+1 problem happens when loading N entities triggers one extra query per entity to fetch a lazy association, so one page view becomes N+1 database round…" />
 <meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is the N+1 query problem in JPA, and how do you tune Hibernate performance?","description":"Loading N parent entities with one query, then touching a lazy association on each, triggers one extra query per parent: 1 + N round trips.","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is the N+1 query problem in JPA, and how do you tune Hibernate performance?","description":"The N+1 problem happens when loading N entities triggers one extra query per entity to fetch a lazy association, so one page view becomes N+1 database round…","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"What is the N+1 query problem in JPA, and how do you tune…","item":"https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 10 in Spring Boot</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>The N+1 problem happens when loading N entities triggers one extra query per entity to fetch a lazy association, so one page view becomes N+1 database round trips. It is fixed with fetch joins, <code>@EntityGraph</code>, batch fetching or DTO projections, and spotted by logging SQL statement counts.</p>
+</aside>
     <h3 id="n-1">N+1</h3><p>Loading N parent entities with one query, then touching a lazy association on each, triggers one extra query per parent: 1 + N round trips. With 500 orders and their items, that is 501 queries. It is usually invisible in development and devastating in production.</p>
 <h3 id="detection">Detection</h3><p>Enable SQL logging in tests (<code>spring.jpa.show-sql</code>, or better <code>datasource-proxy</code>/p6spy), Hibernate statistics (<code>hibernate.generate_statistics</code>), and assert query counts in integration tests.</p>
 <h3 id="fixes">Fixes</h3><ul>

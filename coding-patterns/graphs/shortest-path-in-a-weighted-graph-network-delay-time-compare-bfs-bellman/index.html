@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Shortest path in a weighted graph (network delay time). Compare BFS… | Graphs interview guide</title>
-<meta name="description" content="Directed edges (u, v, w) with non-negative travel times. A signal starts at node k: how long until all n nodes receive it (or -1 if some never do)? times =…" />
+<meta name="description" content="Network delay time asks how long a signal takes to reach all nodes in a graph with weighted edges, which is the maximum of the shortest path distances from…" />
 <link rel="canonical" href="https://techinterviewroom.org/coding-patterns/graphs/shortest-path-in-a-weighted-graph-network-delay-time-compare-bfs-bellman/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Shortest path in a weighted graph (network delay time). Compare BFS… | Graphs interview guide" />
-<meta property="og:description" content="Directed edges (u, v, w) with non-negative travel times. A signal starts at node k: how long until all n nodes receive it (or -1 if some never do)? times =…" />
+<meta property="og:description" content="Network delay time asks how long a signal takes to reach all nodes in a graph with weighted edges, which is the maximum of the shortest path distances from…" />
 <meta property="og:url" content="https://techinterviewroom.org/coding-patterns/graphs/shortest-path-in-a-weighted-graph-network-delay-time-compare-bfs-bellman/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Shortest path in a weighted graph (network delay time). Compare BFS, Bellman-Ford and Dijkstra.","description":"Directed edges (u, v, w) with non-negative travel times. A signal starts at node k: how long until all n nodes receive it (or -1 if some never do)? times =…","proficiencyLevel":"Expert","about":"Graphs","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/graphs/shortest-path-in-a-weighted-graph-network-delay-time-compare-bfs-bellman/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Shortest path in a weighted graph (network delay time). Compare BFS, Bellman-Ford and Dijkstra.","description":"Network delay time asks how long a signal takes to reach all nodes in a graph with weighted edges, which is the maximum of the shortest path distances from…","proficiencyLevel":"Expert","about":"Graphs","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/graphs/shortest-path-in-a-weighted-graph-network-delay-time-compare-bfs-bellman/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Graphs","item":"https://techinterviewroom.org/coding-patterns/graphs/"},{"@type":"ListItem","position":4,"name":"Shortest path in a weighted graph (network delay time). C…","item":"https://techinterviewroom.org/coding-patterns/graphs/shortest-path-in-a-weighted-graph-network-delay-time-compare-bfs-bellman/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 4 in Graphs</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Network delay time asks how long a signal takes to reach all nodes in a graph with weighted edges, which is the maximum of the shortest path distances from the source. Dijkstra&#39;s algorithm with a min-heap solves it in O(E log V) for non-negative weights; Bellman-Ford handles negative weights more slowly.</p>
+</aside>
     <h3 id="problem">Problem</h3><p>Directed edges <code>(u, v, w)</code> with non-negative travel times. A signal starts at node k: how long until all n nodes receive it (or -1 if some never do)?
 <code>times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2</code> → 2.</p>
 <h3 id="pattern">Pattern</h3><p><strong>Single-source shortest paths.</strong> Unweighted → BFS. Non-negative weights → <strong>Dijkstra</strong> with a priority queue. Negative weights → Bellman-Ford.</p>

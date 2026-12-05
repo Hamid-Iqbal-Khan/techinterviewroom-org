@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Jenkins vs GitHub Actions vs GitLab CI: how do you structure reusab… | CI/CD interview guide</title>
-<meta name="description" content="Self-hosted, extremely flexible, huge plugin ecosystem; pipelines as code in a Jenkinsfile (declarative or scripted Groovy)." />
+<meta name="description" content="Jenkins, GitHub Actions and GitLab CI all run pipelines defined as code but differ in hosting and ecosystem: Jenkins is self-hosted and plugin-driven, while…" />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="Jenkins vs GitHub Actions vs GitLab CI: how do you structure reusab… | CI/CD interview guide" />
-<meta property="og:description" content="Self-hosted, extremely flexible, huge plugin ecosystem; pipelines as code in a Jenkinsfile (declarative or scripted Groovy)." />
+<meta property="og:description" content="Jenkins, GitHub Actions and GitLab CI all run pipelines defined as code but differ in hosting and ecosystem: Jenkins is self-hosted and plugin-driven, while…" />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Jenkins vs GitHub Actions vs GitLab CI: how do you structure reusable pipelines?","description":"Self-hosted, extremely flexible, huge plugin ecosystem; pipelines as code in a Jenkinsfile (declarative or scripted Groovy).","proficiencyLevel":"Beginner","about":"CI/CD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Jenkins vs GitHub Actions vs GitLab CI: how do you structure reusable pipelines?","description":"Jenkins, GitHub Actions and GitLab CI all run pipelines defined as code but differ in hosting and ecosystem: Jenkins is self-hosted and plugin-driven, while…","proficiencyLevel":"Beginner","about":"CI/CD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"CI/CD","item":"https://techinterviewroom.org/cloud-devops/ci-cd/"},{"@type":"ListItem","position":4,"name":"Jenkins vs GitHub Actions vs GitLab CI: how do you struct…","item":"https://techinterviewroom.org/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 6 in CI/CD</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Jenkins, GitHub Actions and GitLab CI all run pipelines defined as code but differ in hosting and ecosystem: Jenkins is self-hosted and plugin-driven, while GitHub Actions and GitLab CI are integrated with their platforms. Reusable pipelines come from shared libraries, reusable workflows or included templates.</p>
+</aside>
     <h3 id="jenkins">Jenkins</h3><ul>
 <li>Self-hosted, extremely flexible, huge plugin ecosystem; pipelines as code in a <code>Jenkinsfile</code> (declarative or scripted Groovy).</li>
 <li>Reuse with <strong>shared libraries</strong> (versioned Groovy code imported with <code>@Library</code>).</li>

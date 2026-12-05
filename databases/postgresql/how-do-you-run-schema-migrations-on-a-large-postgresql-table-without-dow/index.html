@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>How do you run schema migrations on a large PostgreSQL table withou… | PostgreSQL interview guide</title>
-<meta name="description" content="Some DDL takes an ACCESS EXCLUSIVE lock. Even a fast change can cause an outage if it waits behind a long query, because every new query then queues behind…" />
+<meta name="description" content="Zero-downtime migrations change a large table without blocking reads and writes for long." />
 <link rel="canonical" href="https://techinterviewroom.org/databases/postgresql/how-do-you-run-schema-migrations-on-a-large-postgresql-table-without-dow/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="How do you run schema migrations on a large PostgreSQL table withou… | PostgreSQL interview guide" />
-<meta property="og:description" content="Some DDL takes an ACCESS EXCLUSIVE lock. Even a fast change can cause an outage if it waits behind a long query, because every new query then queues behind…" />
+<meta property="og:description" content="Zero-downtime migrations change a large table without blocking reads and writes for long." />
 <meta property="og:url" content="https://techinterviewroom.org/databases/postgresql/how-do-you-run-schema-migrations-on-a-large-postgresql-table-without-dow/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you run schema migrations on a large PostgreSQL table without downtime?","description":"Some DDL takes an ACCESS EXCLUSIVE lock. Even a fast change can cause an outage if it waits behind a long query, because every new query then queues behind…","proficiencyLevel":"Expert","about":"PostgreSQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/postgresql/how-do-you-run-schema-migrations-on-a-large-postgresql-table-without-dow/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you run schema migrations on a large PostgreSQL table without downtime?","description":"Zero-downtime migrations change a large table without blocking reads and writes for long.","proficiencyLevel":"Expert","about":"PostgreSQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/postgresql/how-do-you-run-schema-migrations-on-a-large-postgresql-table-without-dow/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"PostgreSQL","item":"https://techinterviewroom.org/databases/postgresql/"},{"@type":"ListItem","position":4,"name":"How do you run schema migrations on a large PostgreSQL ta…","item":"https://techinterviewroom.org/databases/postgresql/how-do-you-run-schema-migrations-on-a-large-postgresql-table-without-dow/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 6 in PostgreSQL</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Zero-downtime migrations change a large table without blocking reads and writes for long. Techniques include adding nullable columns, <code>CREATE INDEX CONCURRENTLY</code>, adding constraints as NOT VALID then validating them, backfilling in batches, short lock timeouts, and the expand-and-contract pattern for renames.</p>
+</aside>
     <p>Some DDL takes an <code>ACCESS EXCLUSIVE</code> lock. Even a fast change can cause an outage if it waits behind a long query, because every new query then queues behind the waiting DDL.</p>
 <h3 id="safe-patterns">Safe patterns</h3><ul>
 <li>Always set <code>lock_timeout</code> (for example 3 s) for migrations and retry, so a blocked DDL fails fast instead of stalling traffic.</li>

@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful … | Docker interview guide</title>
-<meta name="description" content="ENTRYPOINT defines the executable that always runs; CMD provides default arguments (or a default command if there is no entrypoint)." />
+<meta name="description" content="ENTRYPOINT defines the executable a container always runs and CMD provides default arguments." />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful … | Docker interview guide" />
-<meta property="og:description" content="ENTRYPOINT defines the executable that always runs; CMD provides default arguments (or a default command if there is no entrypoint)." />
+<meta property="og:description" content="ENTRYPOINT defines the executable a container always runs and CMD provides default arguments." />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful shutdown in containers?","description":"ENTRYPOINT defines the executable that always runs; CMD provides default arguments (or a default command if there is no entrypoint).","proficiencyLevel":"Beginner","about":"Docker","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful shutdown in containers?","description":"ENTRYPOINT defines the executable a container always runs and CMD provides default arguments.","proficiencyLevel":"Beginner","about":"Docker","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"https://techinterviewroom.org/cloud-devops/docker/"},{"@type":"ListItem","position":4,"name":"CMD vs ENTRYPOINT, exec vs shell form, and how do you get…","item":"https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 6 in Docker</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p><code>ENTRYPOINT</code> defines the executable a container always runs and <code>CMD</code> provides default arguments. The exec form runs your process as PID 1 so it receives SIGTERM directly, which graceful shutdown requires; the shell form wraps it in a shell that may not forward signals.</p>
+</aside>
     <h3 id="cmd-vs-entrypoint">CMD vs ENTRYPOINT</h3><ul>
 <li><code>ENTRYPOINT</code> defines the executable that always runs; <code>CMD</code> provides default arguments (or a default command if there is no entrypoint).</li>
 <li><code>docker run image args</code> <strong>replaces CMD</strong> but appends to ENTRYPOINT; <code>--entrypoint</code> overrides the entrypoint.</li>

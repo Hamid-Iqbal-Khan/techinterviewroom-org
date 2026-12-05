@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is GitOps, and how do Argo CD or Flux work? | CI/CD interview guide</title>
-<meta name="description" content="1. The desired state of the system is declarative (Kubernetes manifests, Helm charts, Kustomize). 2." />
+<meta name="description" content="GitOps uses a Git repository as the single source of truth for the desired state of the infrastructure and applications." />
 <link rel="canonical" href="https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Tech Interview Room" />
 <meta property="og:title" content="What is GitOps, and how do Argo CD or Flux work? | CI/CD interview guide" />
-<meta property="og:description" content="1. The desired state of the system is declarative (Kubernetes manifests, Helm charts, Kustomize). 2." />
+<meta property="og:description" content="GitOps uses a Git repository as the single source of truth for the desired state of the infrastructure and applications." />
 <meta property="og:url" content="https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#4F46E5" />
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 <link rel="stylesheet" href="/assets/site.css" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is GitOps, and how do Argo CD or Flux work?","description":"1. The desired state of the system is declarative (Kubernetes manifests, Helm charts, Kustomize). 2.","proficiencyLevel":"Expert","about":"CI/CD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is GitOps, and how do Argo CD or Flux work?","description":"GitOps uses a Git repository as the single source of truth for the desired state of the infrastructure and applications.","proficiencyLevel":"Expert","about":"CI/CD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"CI/CD","item":"https://techinterviewroom.org/cloud-devops/ci-cd/"},{"@type":"ListItem","position":4,"name":"What is GitOps, and how do Argo CD or Flux work?","item":"https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/"}]}</script>
 </head>
 <body class="">
@@ -44,6 +44,8 @@
     <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 6 in CI/CD</p>
   </header>
   <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>GitOps uses a Git repository as the single source of truth for the desired state of the infrastructure and applications. Agents such as Argo CD or Flux continuously compare the cluster with Git and apply differences, so deployments are pull requests and rollbacks are reverts.</p>
+</aside>
     <h3 id="gitops-principles">GitOps principles</h3><ol>
 <li>The desired state of the system is <strong>declarative</strong> (Kubernetes manifests, Helm charts, Kustomize).</li>
 <li>It is <strong>versioned in Git</strong>: every change is a commit or pull request with review and history.</li>
