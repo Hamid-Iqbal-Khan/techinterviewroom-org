@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 8: How do default and static interface methods let you evolve … | Java 8 interview guide</title>
+<meta name="description" content="PaymentGateway has 30 implementations across teams. You must add a refund operation (most gateways can reuse a generic implementation) and a shared…" />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 8: How do default and static interface methods let you evolve … | Java 8 interview guide" />
+<meta property="og:description" content="PaymentGateway has 30 implementations across teams. You must add a refund operation (most gateways can reuse a generic implementation) and a shared…" />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.","description":"PaymentGateway has 30 implementations across teams. You must add a refund operation (most gateways can reuse a generic implementation) and a shared…","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: How do default and static interface methods let y…","item":"https://techinterviewroom.org/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-8/">Java 8</a></li><li aria-current="page">Java 8: How do default and static interface methods let y…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-8/">Java 8</a></p>
+    <h1>Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 6 of 10 in Java 8</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p><code>PaymentGateway</code> has 30 implementations across teams. You must add a <code>refund</code> operation (most gateways can reuse a generic implementation) and a shared validation helper, without breaking any implementation.</p>
+<h3 id="approach-1-add-an-abstract-method-breaks-everyone">Approach 1: Add an abstract method (breaks everyone)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">PaymentGatewayV1</span> {
+    <span class="hljs-type">String</span> <span class="hljs-title function_">charge</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span>;
+    <span class="hljs-comment">// String refund(String chargeId);   // adding this abstract method breaks all 30 implementations at compile time</span>
+}</code></pre></div><h3 id="approach-2-abstract-adapter-class-the-pre-java-8-workaround">Approach 2: Abstract adapter class (the pre-Java 8 workaround)</h3><p>Add the method to an abstract base class with a default body. It only helps classes that extend the adapter, and Java has single inheritance, so classes already extending something else cannot use it.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">AbstractPaymentGateway</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PaymentGatewayV1</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">refund</span><span class="hljs-params">(String chargeId)</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;refund-requested:&quot;</span> + chargeId; }
+}</code></pre></div><h3 id="approach-3-default-method-java-8">Approach 3: default method (Java 8)</h3><p>Existing implementations compile unchanged and inherit the default; any gateway can override it with a native refund.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">PaymentGateway</span> {
+    <span class="hljs-type">String</span> <span class="hljs-title function_">charge</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span>;
+
+    <span class="hljs-keyword">default</span> <span class="hljs-type">String</span> <span class="hljs-title function_">refund</span><span class="hljs-params">(String chargeId)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;manual-refund-ticket:&quot;</span> + chargeId;     <span class="hljs-comment">// generic fallback</span>
+    }
+
+    <span class="hljs-comment">// Java 8 static helper: lives with the interface instead of a separate *Utils class</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">validateAmount</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span> {
+        <span class="hljs-keyword">if</span> (amountPaise &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;Amount must be positive: &quot;</span> + amountPaise);
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CardGateway</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PaymentGateway</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">charge</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span> {
+        PaymentGateway.validateAmount(amountPaise);
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;card-charge-&quot;</span> + amountPaise;
+    }
+    <span class="hljs-meta">@Override</span> <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">refund</span><span class="hljs-params">(String chargeId)</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;card-refund:&quot;</span> + chargeId; }   <span class="hljs-comment">// native refund</span>
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">UpiGateway</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PaymentGateway</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">charge</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span> {
+        PaymentGateway.validateAmount(amountPaise);
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;upi-charge-&quot;</span> + amountPaise;
+    }
+    <span class="hljs-comment">// no refund override: inherits the default</span>
+}</code></pre></div><h3 id="approach-4-private-interface-methods-java-9-for-sharing-code-between-def">Approach 4: private interface methods (Java 9) for sharing code between defaults</h3><p>Defaults often share logic; Java 9 lets you keep it private inside the interface.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">AuditedGateway</span> {
+    <span class="hljs-type">String</span> <span class="hljs-title function_">charge</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span>;
+
+    <span class="hljs-keyword">default</span> <span class="hljs-type">String</span> <span class="hljs-title function_">chargeWithAudit</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span> { <span class="hljs-keyword">return</span> log(<span class="hljs-string">&quot;charge&quot;</span>, charge(amountPaise)); }
+    <span class="hljs-keyword">default</span> <span class="hljs-type">String</span> <span class="hljs-title function_">refundWithAudit</span><span class="hljs-params">(String id)</span> { <span class="hljs-keyword">return</span> log(<span class="hljs-string">&quot;refund&quot;</span>, id); }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-title function_">log</span><span class="hljs-params">(String op, String result)</span> {          <span class="hljs-comment">// Java 9+</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;[audit] &quot;</span> + op + <span class="hljs-string">&quot; -&gt; &quot;</span> + result;
+    }
+}</code></pre></div><h3 id="diamond-conflicts">Diamond conflicts</h3><p>If a class inherits the same default from two interfaces, it must override and choose explicitly.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">Greeter</span> { <span class="hljs-keyword">default</span> <span class="hljs-type">String</span> <span class="hljs-title function_">hello</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hello from Greeter&quot;</span>; } }
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">Welcomer</span> { <span class="hljs-keyword">default</span> <span class="hljs-type">String</span> <span class="hljs-title function_">hello</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hello from Welcomer&quot;</span>; } }
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Concierge</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Greeter</span>, Welcomer {
+    <span class="hljs-meta">@Override</span> <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">hello</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> Greeter.<span class="hljs-built_in">super</span>.hello() + <span class="hljs-string">&quot; &amp; &quot;</span> + Welcomer.<span class="hljs-built_in">super</span>.hello(); }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">GatewayDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">PaymentGateway</span> <span class="hljs-variable">card</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">CardGateway</span>(), upi = <span class="hljs-keyword">new</span> <span class="hljs-title class_">UpiGateway</span>();
+        System.out.println(card.charge(<span class="hljs-number">5000</span>) + <span class="hljs-string">&quot; &quot;</span> + card.refund(<span class="hljs-string">&quot;c1&quot;</span>));   <span class="hljs-comment">// card-charge-5000 card-refund:c1</span>
+        System.out.println(upi.charge(<span class="hljs-number">2500</span>) + <span class="hljs-string">&quot; &quot;</span> + upi.refund(<span class="hljs-string">&quot;u1&quot;</span>));     <span class="hljs-comment">// upi-charge-2500 manual-refund-ticket:u1</span>
+        System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Concierge</span>().hello());
+        <span class="hljs-type">AuditedGateway</span> <span class="hljs-variable">audited</span> <span class="hljs-operator">=</span> amount -&gt; <span class="hljs-string">&quot;ok-&quot;</span> + amount;                  <span class="hljs-comment">// still a functional interface</span>
+        System.out.println(audited.chargeWithAudit(<span class="hljs-number">100</span>));
+        <span class="hljs-keyword">try</span> { card.charge(<span class="hljs-number">0</span>); } <span class="hljs-keyword">catch</span> (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+    }
+}</code></pre></div><h3 id="rules-to-remember">Rules to remember</h3><ol>
+<li>A class method always wins over an interface default.</li>
+<li>A more specific interface (sub-interface) wins over a more general one.</li>
+<li>Otherwise the class must override and may call <code>X.super.method()</code>.
+An interface with one abstract method plus any number of defaults is still a functional interface (that is how <code>Comparator</code> gained <code>reversed()</code> and <code>thenComparing</code>).</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is the difference between an interface with default methods and an abstract class now?</summary><div><p>Interfaces still cannot hold instance state or constructors, and all their members are public (apart from Java 9 private methods). Abstract classes can keep state, enforce invariants in constructors and use protected members, but a class can extend only one. Use interfaces for contracts and capabilities; use abstract classes for partial implementations that share state.</p>
+</div></details><details class="fu"><summary>Can a default method override a method from Object such as equals or toString?</summary><div><p>No. It is a compile error. A class always inherits <code>equals</code>, <code>hashCode</code> and <code>toString</code> from <code>Object</code> (a class method), which would always win over an interface default anyway, so allowing it would only be misleading.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"><small>← Previous</small><span>Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.</span></a>
+    <a class="next" href="/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/"><small>Next →</small><span>Java 8: Date and time problems with java.time (age, business days, time zones). Compare legacy and modern solutions.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 8</h2><ul class="lessons"><li><a href="/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/"><span class="li-title">Java 8: Count word frequencies in a text. How many ways can you solve it, from feasible to optimal?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><span class="li-title">Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/"><span class="li-title">Java 8: Find the first non-repeating character in a string. Compare all approaches.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><span class="li-title">Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"><span class="li-title">Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/"><span class="li-title">Java 8: Date and time problems with java.time (age, business days, time zones). Compare legacy and modern solutions.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

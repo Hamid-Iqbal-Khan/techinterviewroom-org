@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Publish and consume events asynchronously with Kafka. Compare @Asyn… | Spring Microservices interview guide</title>
+<meta name="description" content="When an order is placed, the Inventory and Notification services must react. The order must never be lost, the event must never be published for an order…" />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Publish and consume events asynchronously with Kafka. Compare @Asyn… | Spring Microservices interview guide" />
+<meta property="og:description" content="When an order is placed, the Inventory and Notification services must react. The order must never be lost, the event must never be published for an order…" />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Publish and consume events asynchronously with Kafka. Compare @Async, publishing directly after the database write, and the transactional outbox with an idempotent consumer.","description":"When an order is placed, the Inventory and Notification services must react. The order must never be lost, the event must never be published for an order…","proficiencyLevel":"Expert","about":"Spring Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Spring Microservices","item":"https://techinterviewroom.org/microservices/spring-microservices/"},{"@type":"ListItem","position":4,"name":"Publish and consume events asynchronously with Kafka. Com…","item":"https://techinterviewroom.org/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/spring-microservices/">Spring Microservices</a></li><li aria-current="page">Publish and consume events asynchronously with Kafka. Com…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/spring-microservices/">Spring Microservices</a></p>
+    <h1>Publish and consume events asynchronously with Kafka. Compare @Async, publishing directly after the database write, and the transactional outbox with an idempotent consumer.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 5 in Spring Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>When an order is placed, the Inventory and Notification services must react. The order must never be lost, the event must never be published for an order that was rolled back, and consumers must cope with duplicates and poison messages.</p>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">Producer</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span></div></div><div class="dg-edge"><span>↓</span><em>1. one DB transaction: order row + outbox row</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ orders</span><span class="dg-node k-db">🗄️ outbox</span></div></div><div class="dg-edge dashed"><span>↓</span><em>2. relay publishes unsent rows</em></div><div class="dg-tier"><span class="dg-label">Broker</span><div class="dg-nodes"><span class="dg-node k-box">Kafka order-events (key = orderId)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. consume, dedupe by event id</em></div><div class="dg-tier"><span class="dg-label">Consumers</span><div class="dg-nodes"><span class="dg-node k-box">Inventory Service</span><span class="dg-node k-box">Notification Service</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. after retries</em></div><div class="dg-tier"><span class="dg-label">DLT</span><div class="dg-nodes"><span class="dg-node k-queue">📨 order-events.DLT</span></div></div></figure><h3 id="approach-1-in-process-async-event-feasible-lossy">Approach 1: In-process @Async event (feasible, lossy)</h3><p>Fast and simple, but the work lives only in memory: a crash or deployment loses it, and other services never see it.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> org.springframework.context.ApplicationEventPublisher;
+<span class="hljs-keyword">import</span> org.springframework.context.event.EventListener;
+<span class="hljs-keyword">import</span> org.springframework.scheduling.annotation.Async;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Component;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Service;
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">OrderPlacedEvent</span><span class="hljs-params">(String eventId, String orderId, <span class="hljs-type">long</span> totalPaise)</span> {}
+
+<span class="hljs-meta">@Service</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InMemoryOrderService</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ApplicationEventPublisher events;
+    InMemoryOrderService(ApplicationEventPublisher events) { <span class="hljs-built_in">this</span>.events = events; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">place</span><span class="hljs-params">(String orderId, <span class="hljs-type">long</span> total)</span> {
+        <span class="hljs-comment">// ... save order ...</span>
+        events.publishEvent(<span class="hljs-keyword">new</span> <span class="hljs-title class_">OrderPlacedEvent</span>(java.util.UUID.randomUUID().toString(), orderId, total));
+    }
+}
+
+<span class="hljs-meta">@Component</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InMemoryNotifier</span> {
+    <span class="hljs-meta">@Async</span>
+    <span class="hljs-meta">@EventListener</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">on</span><span class="hljs-params">(OrderPlacedEvent event)</span> { <span class="hljs-comment">/* send email: lost if the JVM dies first */</span> }
+}</code></pre></div><h3 id="approach-2-save-then-kafkatemplate-send-the-dual-write-problem">Approach 2: Save, then KafkaTemplate.send (the dual-write problem)</h3><p>Durable and cross-service, but the DB commit and the Kafka send are two separate operations: a crash between them loses the event, and sending inside the transaction can publish an event for an order that then rolls back.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> org.springframework.kafka.core.KafkaTemplate;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Service;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="hljs-meta">@Service</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">DualWriteOrderService</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> KafkaTemplate&lt;String, OrderPlacedEvent&gt; kafka;
+    DualWriteOrderService(KafkaTemplate&lt;String, OrderPlacedEvent&gt; kafka) { <span class="hljs-built_in">this</span>.kafka = kafka; }
+
+    <span class="hljs-meta">@Transactional</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">place</span><span class="hljs-params">(String orderId, <span class="hljs-type">long</span> total)</span> {
+        <span class="hljs-comment">// ordersRepository.save(...);</span>
+        kafka.send(<span class="hljs-string">&quot;order-events&quot;</span>, orderId, <span class="hljs-keyword">new</span> <span class="hljs-title class_">OrderPlacedEvent</span>(java.util.UUID.randomUUID().toString(), orderId, total));
+        <span class="hljs-comment">// if the transaction rolls back after this line, consumers still see the event</span>
+    }
+}</code></pre></div><h3 id="approach-3-transactional-outbox-idempotent-consumer-dead-letter-topic-op">Approach 3: Transactional outbox + idempotent consumer + dead-letter topic (optimal)</h3><p>The order and an outbox row commit <strong>atomically</strong>; a relay publishes unsent rows (or Debezium CDC reads the database log). Delivery is at least once, so the consumer records processed event ids in the same transaction as its own changes. Failing messages are retried with backoff, then sent to a DLT.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> jakarta.persistence.Column;
+<span class="hljs-keyword">import</span> jakarta.persistence.Entity;
+<span class="hljs-keyword">import</span> jakarta.persistence.Id;
+<span class="hljs-keyword">import</span> java.time.Instant;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.UUID;
+<span class="hljs-keyword">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="hljs-meta">@Entity</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">OutboxEvent</span> {
+    <span class="hljs-meta">@Id</span> String id;
+    String aggregateId;
+    String type;
+    <span class="hljs-meta">@Column(length = 4000)</span> String payload;
+    Instant createdAt;
+    Instant publishedAt;
+
+    <span class="hljs-type">protected</span> <span class="hljs-title function_">OutboxEvent</span><span class="hljs-params">()</span> {}
+    OutboxEvent(String aggregateId, String type, String payload) {
+        <span class="hljs-built_in">this</span>.id = UUID.randomUUID().toString();
+        <span class="hljs-built_in">this</span>.aggregateId = aggregateId;
+        <span class="hljs-built_in">this</span>.type = type;
+        <span class="hljs-built_in">this</span>.payload = payload;
+        <span class="hljs-built_in">this</span>.createdAt = Instant.now();
+    }
+}
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">OutboxRepository</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">JpaRepository</span>&lt;OutboxEvent, String&gt; {
+    <span class="hljs-type">List</span>&lt;OutboxEvent&gt; <span class="hljs-title function_">findTop100ByPublishedAtIsNullOrderByCreatedAt</span><span class="hljs-params">()</span>;
+}
+
+<span class="hljs-meta">@Entity</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ProcessedMessage</span> {
+    <span class="hljs-meta">@Id</span> String eventId;
+    <span class="hljs-type">Instant</span> <span class="hljs-variable">processedAt</span> <span class="hljs-operator">=</span> Instant.now();
+    <span class="hljs-type">protected</span> <span class="hljs-title function_">ProcessedMessage</span><span class="hljs-params">()</span> {}
+    ProcessedMessage(String eventId) { <span class="hljs-built_in">this</span>.eventId = eventId; }
+}
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">ProcessedMessageRepository</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">JpaRepository</span>&lt;ProcessedMessage, String&gt; {}</code></pre></div><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.Instant;
+<span class="hljs-keyword">import</span> org.apache.kafka.clients.consumer.ConsumerRecord;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Configuration;
+<span class="hljs-keyword">import</span> org.springframework.kafka.annotation.KafkaListener;
+<span class="hljs-keyword">import</span> org.springframework.kafka.core.KafkaTemplate;
+<span class="hljs-keyword">import</span> org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
+<span class="hljs-keyword">import</span> org.springframework.kafka.listener.DefaultErrorHandler;
+<span class="hljs-keyword">import</span> org.springframework.scheduling.annotation.Scheduled;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Component;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Service;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+<span class="hljs-keyword">import</span> org.springframework.util.backoff.ExponentialBackOff;
+
+<span class="hljs-meta">@Service</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">OutboxOrderService</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> OutboxRepository outbox;
+    OutboxOrderService(OutboxRepository outbox) { <span class="hljs-built_in">this</span>.outbox = outbox; }
+
+    <span class="hljs-meta">@Transactional</span>                                                <span class="hljs-comment">// order + outbox row commit together, or neither</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">place</span><span class="hljs-params">(String orderId, <span class="hljs-type">long</span> totalPaise)</span> {
+        <span class="hljs-comment">// ordersRepository.save(new Order(orderId, totalPaise));</span>
+        outbox.save(<span class="hljs-keyword">new</span> <span class="hljs-title class_">OutboxEvent</span>(orderId, <span class="hljs-string">&quot;OrderPlaced&quot;</span>, <span class="hljs-string">&quot;{\&quot;orderId\&quot;:\&quot;&quot;</span> + orderId + <span class="hljs-string">&quot;\&quot;,\&quot;totalPaise\&quot;:&quot;</span> + totalPaise + <span class="hljs-string">&quot;}&quot;</span>));
+    }
+}
+
+<span class="hljs-meta">@Component</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">OutboxRelay</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> OutboxRepository outbox;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> KafkaTemplate&lt;String, String&gt; kafka;
+    OutboxRelay(OutboxRepository outbox, KafkaTemplate&lt;String, String&gt; kafka) { <span class="hljs-built_in">this</span>.outbox = outbox; <span class="hljs-built_in">this</span>.kafka = kafka; }
+
+    <span class="hljs-meta">@Scheduled(fixedDelay = 500)</span>
+    <span class="hljs-meta">@Transactional</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">publish</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">for</span> (OutboxEvent e : outbox.findTop100ByPublishedAtIsNullOrderByCreatedAt()) {
+            kafka.send(<span class="hljs-string">&quot;order-events&quot;</span>, e.aggregateId, e.payload).join();   <span class="hljs-comment">// key keeps per-order ordering</span>
+            e.publishedAt = Instant.now();                                  <span class="hljs-comment">// a crash here means a re-send: consumers dedupe</span>
+        }
+    }
+}
+
+<span class="hljs-meta">@Component</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InventoryOrderListener</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ProcessedMessageRepository processed;
+    InventoryOrderListener(ProcessedMessageRepository processed) { <span class="hljs-built_in">this</span>.processed = processed; }
+
+    <span class="hljs-meta">@KafkaListener(topics = &quot;order-events&quot;, groupId = &quot;inventory&quot;)</span>
+    <span class="hljs-meta">@Transactional</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">on</span><span class="hljs-params">(ConsumerRecord&lt;String, String&gt; record)</span> {
+        <span class="hljs-type">String</span> <span class="hljs-variable">eventId</span> <span class="hljs-operator">=</span> record.topic() + <span class="hljs-string">&quot;-&quot;</span> + record.partition() + <span class="hljs-string">&quot;-&quot;</span> + record.offset();   <span class="hljs-comment">// or an id header from the producer</span>
+        <span class="hljs-keyword">if</span> (processed.existsById(eventId)) <span class="hljs-keyword">return</span>;                   <span class="hljs-comment">// duplicate delivery: already handled</span>
+        <span class="hljs-comment">// reserve stock for record.key() ...</span>
+        processed.save(<span class="hljs-keyword">new</span> <span class="hljs-title class_">ProcessedMessage</span>(eventId));               <span class="hljs-comment">// same transaction as the side effect</span>
+    }
+}
+
+<span class="hljs-meta">@Configuration</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">KafkaErrorHandlingConfig</span> {
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">DefaultErrorHandler</span> <span class="hljs-title function_">kafkaErrorHandler</span><span class="hljs-params">(KafkaTemplate&lt;Object, Object&gt; template)</span> {
+        <span class="hljs-type">ExponentialBackOff</span> <span class="hljs-variable">backOff</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ExponentialBackOff</span>(<span class="hljs-number">500</span>, <span class="hljs-number">2.0</span>);
+        backOff.setMaxElapsedTime(<span class="hljs-number">10_000</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">DefaultErrorHandler</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">DeadLetterPublishingRecoverer</span>(template), backOff);   <span class="hljs-comment">// then order-events.DLT</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ul>
+<li><code>@Async</code> events: in-memory only; fine for non-critical, same-service side effects.</li>
+<li>Save then <code>send</code>: durable but inconsistent (dual write).</li>
+<li>Outbox + idempotent consumer + DLT: no lost or phantom events, safe duplicates, poison messages isolated: the production pattern. Debezium CDC can replace the polling relay for lower latency.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related: how do you keep events for one order in sequence while scaling consumers?</summary><div><p>Use the order id as the message key so all its events go to one partition (ordered), and scale consumers up to the partition count. Inside a consumer, process each partition&#39;s records sequentially; for more parallelism, a key-ordered parallel consumer can process different keys concurrently.</p>
+</div></details><details class="fu"><summary>Related: request/reply over Kafka, or synchronous REST?</summary><div><p>Prefer REST/gRPC when the caller needs an answer now. If you must do request/reply over Kafka (for example to cross a network boundary), Spring Kafka&#39;s <code>ReplyingKafkaTemplate</code> correlates replies by a header, but you take on timeouts and reply-topic management; usually the better design is fire-and-forget events plus a read model the caller can query.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/"><small>← Previous</small><span>Call another microservice reliably. Compare RestTemplate, WebClient, RestClient and declarative HTTP interfaces with Resilience4j.</span></a>
+    <a class="next" href="/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/"><small>Next →</small><span>Make a payment or order POST endpoint idempotent. Compare no protection, a unique business key, and an Idempotency-Key store.</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Microservices</h2><ul class="lessons"><li><a href="/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/"><span class="li-title">Propagate a correlation id across HTTP calls, async work and Kafka. Compare manual logging, a filter with MDC, and Micrometer Tracing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/"><span class="li-title">Secure a microservice with the Spring Security filter chain and JWT. Compare an interceptor, a custom JWT filter and the built-in resource server.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/"><span class="li-title">Call another microservice reliably. Compare RestTemplate, WebClient, RestClient and declarative HTTP interfaces with Resilience4j.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/"><span class="li-title">Make a payment or order POST endpoint idempotent. Compare no protection, a unique business key, and an Idempotency-Key store.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

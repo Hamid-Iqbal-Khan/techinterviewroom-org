@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Which resilience patterns do you apply to service-to-service calls,… | Microservices interview guide</title>
+<meta name="description" content="Every remote call can be slow, fail, or fail partially. Without protection, a slow dependency exhausts the caller's threads and connections and the failure…" />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/which-resilience-patterns-do-you-apply-to-service-to-service-calls-and-h/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Which resilience patterns do you apply to service-to-service calls,… | Microservices interview guide" />
+<meta property="og:description" content="Every remote call can be slow, fail, or fail partially. Without protection, a slow dependency exhausts the caller's threads and connections and the failure…" />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/which-resilience-patterns-do-you-apply-to-service-to-service-calls-and-h/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Which resilience patterns do you apply to service-to-service calls, and how do you configure them?","description":"Every remote call can be slow, fail, or fail partially. Without protection, a slow dependency exhausts the caller's threads and connections and the failure…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/which-resilience-patterns-do-you-apply-to-service-to-service-calls-and-h/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"Which resilience patterns do you apply to service-to-serv…","item":"https://techinterviewroom.org/microservices/microservices/which-resilience-patterns-do-you-apply-to-service-to-service-calls-and-h/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/microservices/">Microservices</a></li><li aria-current="page">Which resilience patterns do you apply to service-to-serv…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/microservices/">Microservices</a></p>
+    <h1>Which resilience patterns do you apply to service-to-service calls, and how do you configure them?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 10 in Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="failure-is-normal">Failure is normal</h3><p>Every remote call can be slow, fail, or fail partially. Without protection, a slow dependency exhausts the caller&#39;s threads and connections and the failure cascades.</p>
+<h3 id="the-patterns-resilience4j-in-spring-boot">The patterns (Resilience4j in Spring Boot)</h3><ol>
+<li><strong>Timeouts</strong> on every call: connect timeout (about 1 s) and a read/response timeout derived from the dependency&#39;s p99 plus margin and your own SLO budget. Missing timeouts are the most common cause of cascading failures.</li>
+<li><strong>Retries</strong> only for transient errors (connection resets, 503, 429 with <code>Retry-After</code>), only for <strong>idempotent</strong> operations (or with idempotency keys), a small number of attempts (2–3), <strong>exponential backoff with jitter</strong> so clients do not retry in lockstep.</li>
+<li><strong>Circuit breaker</strong>: tracks the failure and slow-call rate over a sliding window. <strong>CLOSED</strong> (normal) → <strong>OPEN</strong> when, for example, 50% of the last 50 calls failed: calls fail fast without touching the dependency → after a wait (30 s) <strong>HALF_OPEN</strong>: a few trial calls decide whether to close or reopen. Protects both sides and gives the dependency time to recover.</li>
+<li><strong>Bulkhead</strong>: limit concurrent calls per dependency (semaphore or thread-pool bulkhead) so one slow dependency cannot consume all request threads.</li>
+<li><strong>Rate limiter</strong>: protect a dependency&#39;s quota.</li>
+<li><strong>Fallbacks</strong>: cached data, default values, degraded responses (&quot;recommendations unavailable&quot;), or a queued request. Never a silent wrong answer for critical data such as prices or balances.</li>
+</ol>
+<p>Order of decorators (outermost first) in Resilience4j: Retry → CircuitBreaker → RateLimiter → TimeLimiter → Bulkhead.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">yaml</span><pre><code class="hljs"><span class="hljs-attr">resilience4j:</span>
+  <span class="hljs-attr">circuitbreaker:</span>
+    <span class="hljs-attr">instances:</span>
+      <span class="hljs-attr">inventory:</span>
+        <span class="hljs-attr">sliding-window-size:</span> <span class="hljs-number">50</span>
+        <span class="hljs-attr">failure-rate-threshold:</span> <span class="hljs-number">50</span>
+        <span class="hljs-attr">slow-call-duration-threshold:</span> <span class="hljs-string">800ms</span>
+        <span class="hljs-attr">slow-call-rate-threshold:</span> <span class="hljs-number">60</span>
+        <span class="hljs-attr">wait-duration-in-open-state:</span> <span class="hljs-string">30s</span>
+        <span class="hljs-attr">permitted-number-of-calls-in-half-open-state:</span> <span class="hljs-number">5</span>
+  <span class="hljs-attr">retry:</span>
+    <span class="hljs-attr">instances:</span>
+      <span class="hljs-attr">inventory:</span>
+        <span class="hljs-attr">max-attempts:</span> <span class="hljs-number">3</span>
+        <span class="hljs-attr">wait-duration:</span> <span class="hljs-string">200ms</span>
+        <span class="hljs-attr">enable-exponential-backoff:</span> <span class="hljs-literal">true</span>
+        <span class="hljs-attr">enable-randomized-wait:</span> <span class="hljs-literal">true</span>
+        <span class="hljs-attr">retry-exceptions:</span> [<span class="hljs-string">java.io.IOException</span>, <span class="hljs-string">org.springframework.web.client.HttpServerErrorException$ServiceUnavailable</span>]</code></pre></div><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-meta">@CircuitBreaker(name = &quot;inventory&quot;, fallbackMethod = &quot;cachedAvailability&quot;)</span>
+<span class="hljs-meta">@Retry(name = &quot;inventory&quot;)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">Availability</span> <span class="hljs-title function_">availability</span><span class="hljs-params">(String sku)</span> { <span class="hljs-keyword">return</span> inventoryClient.get(sku); }
+
+<span class="hljs-type">Availability</span> <span class="hljs-title function_">cachedAvailability</span><span class="hljs-params">(String sku, Throwable t)</span> { <span class="hljs-keyword">return</span> cache.lastKnown(sku).orElse(Availability.unknown()); }</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is a retry storm and how do you prevent it?</summary><div><p>When a dependency degrades, every layer retries: three layers with three attempts each multiply traffic 27-fold, overloading the struggling service so it cannot recover. Prevent it by retrying at only one layer (usually closest to the failure, or at the edge), using retry budgets (cap retries at, say, 10% of traffic), backoff with jitter, circuit breakers that stop retries when the dependency is down, and honouring <code>Retry-After</code>.</p>
+</div></details><details class="fu"><summary>How do you choose timeout values?</summary><div><p>Start from the user-facing SLO and work down the call chain as a <strong>deadline budget</strong>: if the API must answer in 1 s and calls two services sequentially, each gets well under 500 ms, minus retries. Use the dependency&#39;s measured p99 (plus margin) as a floor. Propagate deadlines (gRPC does this natively) so downstream services stop work the caller has already abandoned.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/"><small>← Previous</small><span>What is the transactional outbox pattern, and how do you build idempotent consumers?</span></a>
+    <a class="next" href="/microservices/microservices/with-a-database-per-service-how-do-you-query-across-services-explain-cqr/"><small>Next →</small><span>With a database per service, how do you query across services? Explain CQRS and event sourcing.</span></a>
+  </nav>
+  <section class="related"><h2>More in Microservices</h2><ul class="lessons"><li><a href="/microservices/microservices/how-should-microservices-communicate-rest-grpc-or-messaging-choreography/"><span class="li-title">How should microservices communicate: REST, gRPC or messaging? Choreography or orchestration?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/what-does-an-api-gateway-do-and-how-does-service-discovery-work/"><span class="li-title">What does an API gateway do, and how does service discovery work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/how-do-you-implement-observability-across-microservices/"><span class="li-title">How do you implement observability across microservices?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/"><span class="li-title">When would you choose microservices over a monolith, and how do you decompose a system?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/"><span class="li-title">How do you handle a transaction that spans several microservices? Explain the Saga pattern.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/"><span class="li-title">What is the transactional outbox pattern, and how do you build idempotent consumers?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

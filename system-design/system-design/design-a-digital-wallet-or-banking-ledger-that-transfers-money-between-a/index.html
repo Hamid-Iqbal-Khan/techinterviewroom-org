@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a digital wallet or banking ledger that transfers money betw… | System Design interview guide</title>
+<meta name="description" content="Accounts with balances; transfers between accounts (P2P, merchant payments), top-ups and withdrawals; statement history." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-digital-wallet-or-banking-ledger-that-transfers-money-between-a/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a digital wallet or banking ledger that transfers money betw… | System Design interview guide" />
+<meta property="og:description" content="Accounts with balances; transfers between accounts (P2P, merchant payments), top-ups and withdrawals; statement history." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-digital-wallet-or-banking-ledger-that-transfers-money-between-a/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a digital wallet or banking ledger that transfers money between accounts.","description":"Accounts with balances; transfers between accounts (P2P, merchant payments), top-ups and withdrawals; statement history.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-digital-wallet-or-banking-ledger-that-transfers-money-between-a/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a digital wallet or banking ledger that transfers …","item":"https://techinterviewroom.org/system-design/system-design/design-a-digital-wallet-or-banking-ledger-that-transfers-money-between-a/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a digital wallet or banking ledger that transfers …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a digital wallet or banking ledger that transfers money between accounts.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 21 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🏦</span><div><small>Design at a glance</small><p>Money only moves: every transfer is a debit and a credit that add up to zero.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>0</b><span>sum of every transaction's entries</span></div><div class="bp-num"><b>10K+/s</b><span>transfers to absorb</span></div><div class="bp-num"><b>1</b><span>transaction per idempotency key</span></div><div class="bp-num"><b>2</b><span>entries per simple transfer</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Wallet API</span><i>→</i><span>Transfer Service</span><i>→</i><span>Ledger Service (double entry)</span><i>→</i><span>Ledger DB shards by account</span><i>→</i><span>Reconciliation</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Balances are derived from immutable ledger entries written in one ACID transaction, never edited in place.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Same-shard transfer: one local ACID transaction</div><span>vs</span><div>Cross-shard transfer: saga or 2PC with a pending state</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Double entry, append-only</li><li>Idempotency key on every transfer</li><li>Hot accounts: split into sub-accounts and batch</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Accounts with balances; transfers between accounts (P2P, merchant payments), top-ups and withdrawals; statement history.</li>
+<li>Strict correctness: money is never created or destroyed; no negative balances unless allowed; every change is auditable and immutable; exactly-once transfers despite retries. High throughput (10K+ transfers/s) and strong consistency for balances.</li>
+</ul>
+<h3 id="2-data-model-double-entry-bookkeeping">2. Data model: double-entry bookkeeping</h3><ul>
+<li><code>accounts(id, currency, status, version)</code>.</li>
+<li><code>ledger_transactions(id, idempotency_key UNIQUE, type, created_at)</code>.</li>
+<li><code>ledger_entries(id, txn_id, account_id, amount, direction DEBIT|CREDIT)</code>. For each transaction, the sum of debits equals the sum of credits. Entries are <strong>append-only</strong>; corrections are new reversing transactions.</li>
+<li>Balance = sum of entries, maintained as a <strong>materialised balance</strong> on the account row, updated in the same database transaction for fast reads.</li>
+</ul>
+<h3 id="3-build-it-step-by-step">3. Build it step by step</h3><h3 id="stage-1-a-balance-column">Stage 1: a balance column</h3><figure class="diagram"><figcaption>Stage 1: update balances directly</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Wallet app</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /transfers</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Wallet API</span></div></div><div class="dg-edge"><span>↓</span><em>2. UPDATE balance - x, UPDATE balance + x</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Accounts table (balance)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The user sends money.</li>
+<li>The API subtracts from one row and adds to another.</li>
+</ol>
+<p><strong>Problem:</strong> without locking, concurrent transfers lose updates or overdraw; there is no history of why a balance changed; a retried request moves money twice.</p>
+<h3 id="stage-2-double-entry-ledger-in-one-acid-transaction">Stage 2: double-entry ledger in one ACID transaction</h3><figure class="diagram"><figcaption>Stage 2: ledger entries + idempotency</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Wallet app</span><span class="dg-node k-box">Merchant API</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /transfers with idempotency key</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">Transfer Service (validation</span><span class="dg-node k-box">limits)</span></div></div><div class="dg-edge"><span>↓</span><em>2. one transaction: lock both accounts in id order, insert entries, update balances</em></div><div class="dg-tier"><span class="dg-label">Ledger</span><div class="dg-nodes"><span class="dg-node k-box">+[db] ledger_transactions (unique idempotency key)</span><span class="dg-node k-box">+[db] ledger_entries (debits = credits)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The request carries an idempotency key.</li>
+<li>In one database transaction the service locks both accounts in a consistent order (no deadlocks), checks funds, inserts a transaction with balanced debit and credit entries, and updates the materialised balances. A retry hits the unique key and returns the original result.</li>
+</ol>
+<p><strong>Problem:</strong> one database cannot hold every account or absorb 10K+ transfers per second; very busy merchant accounts become lock hot spots.</p>
+<h3 id="final-architecture-sharded-ledger-events-and-reconciliation">Final architecture: sharded ledger, events and reconciliation</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Wallet app</span><span class="dg-node k-box">Merchant API</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /transfers with idempotency key</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">Transfer Service (validation</span><span class="dg-node k-box">limits)</span><span class="dg-node k-box">+Fraud check service</span></div></div><div class="dg-edge"><span>↓</span><em>2. single ACID transaction per transfer (or saga across shards)</em></div><div class="dg-tier"><span class="dg-label">Ledger</span><div class="dg-nodes"><span class="dg-node k-box">Ledger Service (double entry)</span><span class="dg-node k-box">+[db] Ledger DB shards (PostgreSQL</span><span class="dg-node k-box">by account)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. committed transactions via outbox</em></div><div class="dg-tier"><span class="dg-label">Events</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka</span></div></div><div class="dg-edge"><span>↓</span><em>4. consumers</em></div><div class="dg-tier"><span class="dg-label">Downstream</span><div class="dg-nodes"><span class="dg-node k-box">+Notifications</span><span class="dg-node k-box">+Statements + analytics</span><span class="dg-node k-box">+Reconciliation with banks</span></div></div></figure><p><strong>End-to-end:</strong></p>
+<ol>
+<li>Fraud and limit checks run first.</li>
+<li>Transfers between accounts on the same shard are one ACID transaction; across shards they use a saga through a pending/holding account (or a distributed SQL database). Hot merchant accounts are split into sub-accounts.</li>
+<li>Committed transactions are published via the outbox.</li>
+<li>Notifications, statements and daily reconciliation (sum of entries equals balances; ledger equals bank statements) consume them.</li>
+</ol>
+<h3 id="4-deep-dives">4. Deep dives</h3><ul>
+<li><strong>Atomic transfer on one database</strong>: in a single transaction, lock both account rows <strong>in a consistent order</strong> (by account id, to avoid deadlocks) with <code>SELECT ... FOR UPDATE</code>, check the balance, insert the transaction and two entries, update both balances. Or use conditional updates: <code>UPDATE account SET balance = balance - :x WHERE id = :from AND balance &gt;= :x</code>.</li>
+<li><strong>Idempotency</strong>: the unique <code>idempotency_key</code> makes a retried transfer return the original result.</li>
+<li><strong>Sharding</strong>: when accounts live on different shards, a single ACID transaction is no longer possible. Options: a <strong>saga</strong> with a holding account (debit A into a &quot;pending transfers&quot; account on shard 1, then credit B on shard 2, with compensation), or a distributed SQL database (Spanner, CockroachDB, YugabyteDB) that provides cross-shard transactions.</li>
+<li><strong>Hot accounts</strong> (a merchant receiving thousands of payments per second): row lock contention. Split into sub-accounts and aggregate, batch credits, or record credits as entries without locking and compute balance from entries for accounts that never go negative.</li>
+<li><strong>Event sourcing fits well</strong>: the ledger is literally an event log; balances are projections. Systems like TigerBeetle are purpose-built for this.</li>
+<li><strong>Audit and reconciliation</strong>: daily checks that the sum of all balances equals the sum of entries and that external bank balances match.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-keyword">BEGIN</span>;
+<span class="hljs-comment">-- lock in id order to avoid deadlocks</span>
+<span class="hljs-keyword">SELECT</span> id, balance <span class="hljs-keyword">FROM</span> account <span class="hljs-keyword">WHERE</span> id <span class="hljs-keyword">IN</span> (:a, :b) <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> id <span class="hljs-keyword">FOR</span> <span class="hljs-keyword">UPDATE</span>;
+<span class="hljs-keyword">INSERT INTO</span> ledger_transaction(id, idempotency_key, type) <span class="hljs-keyword">VALUES</span> (:txn, :key, <span class="hljs-string">&#x27;P2P&#x27;</span>);
+<span class="hljs-keyword">INSERT INTO</span> ledger_entry(txn_id, account_id, amount, direction) <span class="hljs-keyword">VALUES</span> (:txn, :<span class="hljs-keyword">from</span>, :amt, <span class="hljs-string">&#x27;DEBIT&#x27;</span>), (:txn, :<span class="hljs-keyword">to</span>, :amt, <span class="hljs-string">&#x27;CREDIT&#x27;</span>);
+<span class="hljs-keyword">UPDATE</span> account <span class="hljs-keyword">SET</span> balance <span class="hljs-operator">=</span> balance <span class="hljs-operator">-</span> :amt, version <span class="hljs-operator">=</span> version <span class="hljs-operator">+</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> :<span class="hljs-keyword">from</span> <span class="hljs-keyword">AND</span> balance <span class="hljs-operator">&gt;=</span> :amt;  <span class="hljs-comment">-- 0 rows → rollback</span>
+<span class="hljs-keyword">UPDATE</span> account <span class="hljs-keyword">SET</span> balance <span class="hljs-operator">=</span> balance <span class="hljs-operator">+</span> :amt, version <span class="hljs-operator">=</span> version <span class="hljs-operator">+</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> :<span class="hljs-keyword">to</span>;
+<span class="hljs-keyword">COMMIT</span>;</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why store money as integers in minor units rather than floating point?</summary><div><p>Binary floating point cannot represent most decimal fractions exactly (<code>0.1 + 0.2 != 0.3</code>), so rounding errors accumulate. Store amounts as integer minor units (paise, cents) in a <code>BIGINT</code>, or use <code>BigDecimal</code>/<code>NUMERIC</code> with explicit scale and rounding mode, and always store the currency alongside the amount.</p>
+</div></details><details class="fu"><summary>How do you produce an account statement efficiently for an account with millions of entries?</summary><div><p>Index entries by <code>(account_id, created_at)</code> and page with keyset pagination; keep running balances or periodic balance snapshots (daily closing balance per account) so a statement for a date range starts from a snapshot instead of summing all history. Generate large statements asynchronously into a file.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-payment-system-or-gateway-like-stripe-or-razorpay/"><small>← Previous</small><span>Design a payment system or gateway like Stripe or Razorpay.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/"><small>Next →</small><span>Design a ticket booking system like BookMyShow or Ticketmaster.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

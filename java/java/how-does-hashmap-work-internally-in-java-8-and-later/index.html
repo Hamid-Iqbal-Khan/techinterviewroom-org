@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How does HashMap work internally in Java 8 and later? | Java interview guide</title>
+<meta name="description" content="A HashMap is an array of buckets (Node&lt;K,V&gt;[] table). Every operation starts by turning the key into a bucket index. 1." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java/how-does-hashmap-work-internally-in-java-8-and-later/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How does HashMap work internally in Java 8 and later? | Java interview guide" />
+<meta property="og:description" content="A HashMap is an array of buckets (Node&lt;K,V&gt;[] table). Every operation starts by turning the key into a bucket index. 1." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java/how-does-hashmap-work-internally-in-java-8-and-later/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does HashMap work internally in Java 8 and later?","description":"A HashMap is an array of buckets (Node<K,V>[] table). Every operation starts by turning the key into a bucket index. 1.","proficiencyLevel":"Expert","about":"Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java/how-does-hashmap-work-internally-in-java-8-and-later/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java","item":"https://techinterviewroom.org/java/java/"},{"@type":"ListItem","position":4,"name":"How does HashMap work internally in Java 8 and later?","item":"https://techinterviewroom.org/java/java/how-does-hashmap-work-internally-in-java-8-and-later/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java/">Java</a></li><li aria-current="page">How does HashMap work internally in Java 8 and later?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java/">Java</a></p>
+    <h1>How does HashMap work internally in Java 8 and later?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 10 of 12 in Java</p>
+  </header>
+  <div class="prose">
+    <p>A <code>HashMap</code> is an array of buckets (<code>Node&lt;K,V&gt;[] table</code>). Every operation starts by turning the key into a bucket index.</p>
+<h3 id="hashing-and-indexing">Hashing and indexing</h3><ol>
+<li><code>hash(key)</code> takes <code>key.hashCode()</code> and XORs the high 16 bits into the low 16 bits: <code>h ^ (h &gt;&gt;&gt; 16)</code>. This &quot;spread&quot; matters because the index uses only the low bits.</li>
+<li>The index is <code>(n - 1) &amp; hash</code>, where <code>n</code> is the table length. Because <code>n</code> is always a power of two, this bitmask is equivalent to <code>hash % n</code> but much cheaper.</li>
+<li>A <code>null</code> key is allowed and always lands in bucket 0.</li>
+</ol>
+<h3 id="put-key-value">put(key, value)</h3><ul>
+<li>If the bucket is empty, a new node is placed there.</li>
+<li>Otherwise the bucket is walked, comparing <code>hash</code> first and then <code>==</code> or <code>equals()</code>. A match replaces the value; no match appends a node.</li>
+<li>When a bucket&#39;s chain reaches <strong>8 nodes</strong> (<code>TREEIFY_THRESHOLD</code>) and the table has at least <strong>64 buckets</strong>, the chain is converted to a red-black tree (<code>TreeNode</code>), so worst-case lookup in that bucket becomes O(log n) instead of O(n). If the table is smaller than 64, it resizes instead. A tree shrinks back to a list at 6 nodes.</li>
+</ul>
+<h3 id="resizing">Resizing</h3><ul>
+<li>Default capacity is 16 and the load factor 0.75, so the threshold is 12 entries.</li>
+<li>When <code>size &gt; threshold</code>, the table doubles. Java 8 avoids rehashing every key: each node either stays at index <code>i</code> or moves to <code>i + oldCapacity</code>, decided by one bit (<code>hash &amp; oldCap</code>). Order within a bucket is preserved, which fixed the infinite-loop bug that concurrent resizes could cause in Java 7.</li>
+</ul>
+<h3 id="complexity-and-guarantees">Complexity and guarantees</h3><ul>
+<li>Average O(1) for <code>get</code>/<code>put</code>; worst case O(log n) per bucket thanks to treeification.</li>
+<li>Not thread-safe: concurrent <code>put</code> calls can lose updates or corrupt the structure. Use <code>ConcurrentHashMap</code>.</li>
+<li>Iteration order is undefined; use <code>LinkedHashMap</code> for insertion or access order.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-type">Map</span>&lt;String, Integer&gt; <span class="hljs-variable">stock</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;(<span class="hljs-number">64</span>); <span class="hljs-comment">// pre-size: expected 40 entries / 0.75</span>
+stock.merge(<span class="hljs-string">&quot;apple&quot;</span>, <span class="hljs-number">5</span>, Integer::sum);          <span class="hljs-comment">// put-or-combine in one hash lookup</span>
+stock.computeIfAbsent(<span class="hljs-string">&quot;pear&quot;</span>, k -&gt; loadFromDb(k));</code></pre></div><p>Pre-sizing to <code>expected / 0.75</code> avoids several resizes when you know the size up front.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why is the table length always a power of two?</summary><div><p>So the index can be computed with a bitmask, <code>(n - 1) &amp; hash</code>, instead of a modulo, and so resizing can split each bucket using one bit (<code>hash &amp; oldCap</code>). The trade-off is that only the low bits of the hash are used, which is why <code>HashMap</code> spreads the high bits down with <code>h ^ (h &gt;&gt;&gt; 16)</code>; otherwise keys whose hash codes differ only in high bits would all collide.</p>
+</div></details><details class="fu"><summary>What happens if you mutate a key after putting it in the map?</summary><div><p>Its <code>hashCode()</code> changes, but the entry stays in the bucket computed from the old hash. <code>get()</code> with the same object now looks in a different bucket and returns <code>null</code>, and <code>containsKey</code> is false even though the entry is still there, effectively leaking memory. That is why map keys should be immutable (String, Integer, records), or at least the fields used in <code>equals</code>/<code>hashCode</code> must never change while the object is a key.</p>
+</div></details><details class="fu"><summary>Why does treeification need the keys to be Comparable?</summary><div><p>The red-black tree orders nodes by hash first. When hashes are equal it uses <code>compareTo</code> if the keys implement <code>Comparable</code> of the same class; otherwise it falls back to a tie-breaker (<code>System.identityHashCode</code>) and lookups may have to search both subtrees. Treeification still protects against long chains, but <code>Comparable</code> keys give the best worst-case performance, which matters if attackers can choose keys (hash-flooding attacks on request parameters).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java/which-features-from-java-8-to-java-21-have-you-used-in-production-and-wh/"><small>← Previous</small><span>Which features from Java 8 to Java 21 have you used in production, and why do they matter?</span></a>
+    <a class="next" href="/java/java/explain-generics-type-erasure-wildcards-and-the-pecs-rule/"><small>Next →</small><span>Explain generics, type erasure, wildcards and the PECS rule.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java</h2><ul class="lessons"><li><a href="/java/java/explain-the-equals-and-hashcode-contract-what-breaks-if-you-get-it-wrong/"><span class="li-title">Explain the equals() and hashCode() contract. What breaks if you get it wrong?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java/why-is-string-immutable-in-java-and-how-does-the-string-pool-work/"><span class="li-title">Why is String immutable in Java, and how does the String pool work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java/how-do-you-design-an-immutable-class-what-about-one-that-contains-a-muta/"><span class="li-title">How do you design an immutable class? What about one that contains a mutable object?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java/how-do-you-choose-between-arraylist-linkedlist-hashmap-linkedhashmap-and/"><span class="li-title">How do you choose between ArrayList, LinkedList, HashMap, LinkedHashMap and TreeMap?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java/abstract-class-vs-interface-in-modern-java-when-do-you-use-each/"><span class="li-title">Abstract class vs interface in modern Java: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java/how-do-you-design-exception-handling-in-a-layered-java-application/"><span class="li-title">How do you design exception handling in a layered Java application?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are generators and iterators? Where are they used? | JavaScript interview guide</title>
+<meta name="description" content="An iterable has a [Symbol.iterator]() method that returns an iterator. An iterator has next() returning { value, done }." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are generators and iterators? Where are they used? | JavaScript interview guide" />
+<meta property="og:description" content="An iterable has a [Symbol.iterator]() method that returns an iterator. An iterator has next() returning { value, done }." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are generators and iterators? Where are they used?","description":"An iterable has a [Symbol.iterator]() method that returns an iterator. An iterator has next() returning { value, done }.","proficiencyLevel":"Expert","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"JavaScript","item":"https://techinterviewroom.org/javascript-typescript/javascript/"},{"@type":"ListItem","position":4,"name":"What are generators and iterators? Where are they used?","item":"https://techinterviewroom.org/javascript-typescript/javascript/what-are-generators-and-iterators-where-are-they-used/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/javascript/">JavaScript</a></li><li aria-current="page">What are generators and iterators? Where are they used?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/javascript/">JavaScript</a></p>
+    <h1>What are generators and iterators? Where are they used?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 11 of 12 in JavaScript</p>
+  </header>
+  <div class="prose">
+    <h3 id="the-iteration-protocol">The iteration protocol</h3><ul>
+<li>An <strong>iterable</strong> has a <code>[Symbol.iterator]()</code> method that returns an iterator.</li>
+<li>An <strong>iterator</strong> has <code>next()</code> returning <code>{ value, done }</code>.</li>
+<li><code>for...of</code>, spread <code>[...x]</code>, destructuring, <code>Array.from</code>, <code>Promise.all</code> and <code>new Map(x)</code> all consume iterables. Arrays, strings, <code>Map</code>, <code>Set</code> and <code>NodeList</code> are iterable; plain objects are not.</li>
+</ul>
+<h3 id="generators">Generators</h3><p>A <code>function*</code> returns a generator, which is both an iterator and an iterable. Each <code>yield</code> pauses the function and hands out a value; <code>next(v)</code> resumes it and makes <code>yield</code> evaluate to <code>v</code>. Generators are <strong>lazy</strong>: values are produced only when asked for, so infinite sequences are fine.</p>
+<h3 id="async-iteration">Async iteration</h3><p><code>async function*</code> yields promises and is consumed with <code>for await...of</code>. It suits paginated APIs and streams (a <code>ReadableStream</code> is async-iterable in modern runtimes).</p>
+<h3 id="real-uses">Real uses</h3><p>Lazy pipelines, custom data structures that work with <code>for...of</code>, paginated fetching, and Redux-Saga, which is built on generators.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">function</span>* <span class="hljs-title function_">ids</span>(<span class="hljs-params">start = <span class="hljs-number">1</span></span>) {
+  <span class="hljs-keyword">let</span> id = start;
+  <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) <span class="hljs-keyword">yield</span> id++;               <span class="hljs-comment">// infinite, but lazy</span>
+}
+<span class="hljs-keyword">function</span>* <span class="hljs-title function_">take</span>(<span class="hljs-params">iter, n</span>) {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> x <span class="hljs-keyword">of</span> iter) {
+    <span class="hljs-keyword">if</span> (n-- &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+    <span class="hljs-keyword">yield</span> x;
+  }
+}
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>([...<span class="hljs-title function_">take</span>(<span class="hljs-title function_">ids</span>(<span class="hljs-number">100</span>), <span class="hljs-number">3</span>)]);     <span class="hljs-comment">// [ 100, 101, 102 ]</span>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Range</span> {
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-keyword">from</span>, to</span>) { <span class="hljs-variable language_">this</span>.<span class="hljs-property">from</span> = <span class="hljs-keyword">from</span>; <span class="hljs-variable language_">this</span>.<span class="hljs-property">to</span> = to; }
+  *[<span class="hljs-title class_">Symbol</span>.<span class="hljs-property">iterator</span>]() { <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-variable language_">this</span>.<span class="hljs-property">from</span>; i &lt;= <span class="hljs-variable language_">this</span>.<span class="hljs-property">to</span>; i++) <span class="hljs-keyword">yield</span> i; }
+}
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>([...<span class="hljs-keyword">new</span> <span class="hljs-title class_">Range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">4</span>)]);       <span class="hljs-comment">// [ 1, 2, 3, 4 ]</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you fetch all pages of an API lazily?</summary><div><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span>* <span class="hljs-title function_">allItems</span>(<span class="hljs-params">url</span>) {
+  <span class="hljs-keyword">while</span> (url) {
+    <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(url);
+    <span class="hljs-keyword">const</span> { items, next } = <span class="hljs-keyword">await</span> res.<span class="hljs-title function_">json</span>();
+    <span class="hljs-keyword">yield</span>* items;
+    url = next;
+  }
+}
+<span class="hljs-comment">// for await (const item of allItems(&#x27;/api/items&#x27;)) render(item);</span></code></pre></div><p>The consumer can <code>break</code> early and no further pages are requested.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/javascript/what-are-es-modules-compare-them-with-commonjs-and-explain-tree-shaking/"><small>← Previous</small><span>What are ES modules? Compare them with CommonJS, and explain tree shaking.</span></a>
+    <a class="next" href="/javascript-typescript/javascript/how-does-garbage-collection-work-in-javascript-and-what-causes-memory-le/"><small>Next →</small><span>How does garbage collection work in JavaScript and what causes memory leaks in web apps?</span></a>
+  </nav>
+  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><span class="li-title">What is a closure? Give a practical use.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><span class="li-title">What is the difference between == and ===? What are truthy and falsy values?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/"><span class="li-title">Explain the event loop, the call stack, microtasks and macrotasks.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/how-does-this-work-in-javascript/"><span class="li-title">How does `this` work in JavaScript?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

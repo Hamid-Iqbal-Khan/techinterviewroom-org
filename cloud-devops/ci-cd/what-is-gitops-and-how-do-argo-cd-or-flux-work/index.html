@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is GitOps, and how do Argo CD or Flux work? | CI/CD interview guide</title>
+<meta name="description" content="1. The desired state of the system is declarative (Kubernetes manifests, Helm charts, Kustomize). 2." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is GitOps, and how do Argo CD or Flux work? | CI/CD interview guide" />
+<meta property="og:description" content="1. The desired state of the system is declarative (Kubernetes manifests, Helm charts, Kustomize). 2." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is GitOps, and how do Argo CD or Flux work?","description":"1. The desired state of the system is declarative (Kubernetes manifests, Helm charts, Kustomize). 2.","proficiencyLevel":"Expert","about":"CI/CD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"CI/CD","item":"https://techinterviewroom.org/cloud-devops/ci-cd/"},{"@type":"ListItem","position":4,"name":"What is GitOps, and how do Argo CD or Flux work?","item":"https://techinterviewroom.org/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/ci-cd/">CI/CD</a></li><li aria-current="page">What is GitOps, and how do Argo CD or Flux work?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/ci-cd/">CI/CD</a></p>
+    <h1>What is GitOps, and how do Argo CD or Flux work?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 6 in CI/CD</p>
+  </header>
+  <div class="prose">
+    <h3 id="gitops-principles">GitOps principles</h3><ol>
+<li>The desired state of the system is <strong>declarative</strong> (Kubernetes manifests, Helm charts, Kustomize).</li>
+<li>It is <strong>versioned in Git</strong>: every change is a commit or pull request with review and history.</li>
+<li>Changes are <strong>pulled</strong> automatically by an agent in the cluster.</li>
+<li>The agent <strong>continuously reconciles</strong>: it compares the live state with Git and corrects drift.</li>
+</ol>
+<h3 id="how-argo-cd-works">How Argo CD works</h3><ul>
+<li>An <code>Application</code> resource points to a repository path and a target cluster or namespace.</li>
+<li>The application controller renders the manifests, diffs them against the cluster and shows the app as Synced or OutOfSync, Healthy or Degraded.</li>
+<li>With auto-sync it applies changes; with self-heal it reverts manual <code>kubectl</code> changes; prune removes resources deleted from Git.</li>
+<li>Sync waves and hooks order resources (for example, run a migration Job before the Deployment).</li>
+<li>ApplicationSets generate applications for many clusters or environments; Argo Rollouts adds canary and blue-green.</li>
+</ul>
+<h3 id="push-vs-pull">Push vs pull</h3><ul>
+<li><strong>Push</strong> (CI runs <code>kubectl apply</code> or <code>helm upgrade</code>): simple, but CI needs cluster admin credentials and nothing corrects drift.</li>
+<li><strong>Pull</strong> (GitOps): credentials stay inside the cluster, Git is the audit log, drift is detected and corrected, and disaster recovery is &quot;point a new cluster at the repo&quot;.</li>
+</ul>
+<h3 id="typical-flow">Typical flow</h3><p>CI builds and pushes an image, then opens or commits a change to the <strong>config repository</strong> (bumping the image tag, often automated with Argo CD Image Updater or Renovate). Argo CD syncs it. Promotion to production is a reviewed pull request.</p>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">CI</span><div class="dg-nodes"><span class="dg-node k-box">GitHub Actions or Jenkins</span></div></div><div class="dg-edge"><span>↓</span><em>push image</em></div><div class="dg-tier"><span class="dg-label">Registry</span><div class="dg-nodes"><span class="dg-node k-storage">Container registry</span></div></div><div class="dg-edge"><span>↓</span><em>PR bumps image tag</em></div><div class="dg-tier"><span class="dg-label">Git</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Config repo (Helm and Kustomize per env)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>Argo CD pulls and reconciles</em></div><div class="dg-tier"><span class="dg-label">Cluster</span><div class="dg-nodes"><span class="dg-node k-box">Argo CD controller</span><span class="dg-node k-box">Kubernetes workloads</span></div></div></figure>
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you manage secrets with GitOps if everything lives in Git?</summary><div><p>Never commit plain secrets. Options: <strong>External Secrets Operator</strong> (Git holds a reference; the operator fetches the value from Vault, AWS Secrets Manager or GCP Secret Manager), <strong>Sealed Secrets</strong> (encrypted with a cluster public key; only the in-cluster controller can decrypt), or <strong>SOPS</strong> with KMS-encrypted values decrypted by Flux or an Argo CD plugin. External Secrets is the most common choice because rotation stays in the secrets manager.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/cloud-devops/ci-cd/compare-rolling-blue-green-and-canary-deployments-how-do-you-handle-data/"><small>← Previous</small><span>Compare rolling, blue-green and canary deployments. How do you handle database migrations safely?</span></a>
+    <a class="next" href="/cloud-devops/"><small>Back to</small><span>Cloud &amp; DevOps learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in CI/CD</h2><ul class="lessons"><li><a href="/cloud-devops/ci-cd/design-a-ci-cd-pipeline-for-a-spring-boot-microservice-what-stages-does/"><span class="li-title">Design a CI/CD pipeline for a Spring Boot microservice. What stages does it have and why?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/how-do-you-version-store-and-promote-build-artifacts-across-environments/"><span class="li-title">How do you version, store and promote build artifacts across environments?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/what-quality-and-security-gates-belong-in-a-pipeline/"><span class="li-title">What quality and security gates belong in a pipeline?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/"><span class="li-title">Jenkins vs GitHub Actions vs GitLab CI: how do you structure reusable pipelines?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/compare-rolling-blue-green-and-canary-deployments-how-do-you-handle-data/"><span class="li-title">Compare rolling, blue-green and canary deployments. How do you handle database migrations safely?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

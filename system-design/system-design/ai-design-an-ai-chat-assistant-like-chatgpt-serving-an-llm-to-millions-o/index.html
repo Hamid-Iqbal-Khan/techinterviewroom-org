@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI: Design an AI chat assistant like ChatGPT (serving an LLM to mil… | System Design interview guide</title>
+<meta name="description" content="Functional: multi-turn chat with history, streamed answers, regenerate and stop, file uploads, per-plan model choice (fast small model vs large model)." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/ai-design-an-ai-chat-assistant-like-chatgpt-serving-an-llm-to-millions-o/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="AI: Design an AI chat assistant like ChatGPT (serving an LLM to mil… | System Design interview guide" />
+<meta property="og:description" content="Functional: multi-turn chat with history, streamed answers, regenerate and stop, file uploads, per-plan model choice (fast small model vs large model)." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/ai-design-an-ai-chat-assistant-like-chatgpt-serving-an-llm-to-millions-o/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI: Design an AI chat assistant like ChatGPT (serving an LLM to millions of users).","description":"Functional: multi-turn chat with history, streamed answers, regenerate and stop, file uploads, per-plan model choice (fast small model vs large model).","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/ai-design-an-ai-chat-assistant-like-chatgpt-serving-an-llm-to-millions-o/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"AI: Design an AI chat assistant like ChatGPT (serving an …","item":"https://techinterviewroom.org/system-design/system-design/ai-design-an-ai-chat-assistant-like-chatgpt-serving-an-llm-to-millions-o/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">AI: Design an AI chat assistant like ChatGPT (serving an …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>AI: Design an AI chat assistant like ChatGPT (serving an LLM to millions of users).</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 4 min read · Lesson 33 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🤖</span><div><small>Design at a glance</small><p>Meter tokens at the door, batch prompts onto GPUs, stream every token back as it is born.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>10 M</b><span>daily users</span></div><div class="bp-num"><b>100K</b><span>concurrent streams at peak</span></div><div class="bp-num"><b>&lt; 1 s</b><span>time to first token</span></div><div class="bp-num"><b>30–100</b><span>tokens per second per stream</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Chat API + streaming gateway</span><i>→</i><span>Token-aware rate limiter</span><i>→</i><span>Inference router</span><i>→</i><span>GPU pool with continuous batching</span><i>→</i><span>Prompt cache</span><i>→</i><span>Conversation store</span><i>→</i><span>Guardrails</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Scale and schedule on tokens, not requests: a router sends prompts to GPU replicas that batch continuously and stream tokens over SSE.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Bigger batches: more tokens per GPU, cheaper</div><span>vs</span><div>Smaller batches: lower latency for each user</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>GPU time is the scarce resource: batch, cache, cap tokens</li><li>Stream tokens (SSE) so users see progress in under a second</li><li>Guardrails before and after the model, quotas per user and tier</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Functional: multi-turn chat with history, streamed answers, regenerate and stop, file uploads, per-plan model choice (fast small model vs large model).</li>
+<li>Non-functional: time to first token under 1 second at p95, smooth streaming, high availability, fair use per user and per plan, safety filtering, cost control (GPUs are the main cost).</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><ul>
+<li>10 M daily users × 20 messages ≈ 200 M messages/day ≈ 2,300/s average, about 10 K/s at peak.</li>
+<li>Average 1,500 input tokens (history + prompt) and 400 output tokens per message → peak ≈ 4 M output tokens/s to generate.</li>
+<li>If one GPU replica produces about 2,500 output tokens/s with continuous batching, peak needs roughly 1,600 replicas; this is why caching, smaller models and quotas matter.</li>
+<li>Conversation storage: 200 M messages × 2 KB ≈ 400 GB/day.</li>
+</ul>
+<h3 id="3-api">3. API</h3><ul>
+<li><code>POST /v1/conversations/{id}/messages {content, model}</code> → <code>200 text/event-stream</code> with <code>data: {token}</code> events and a final <code>{usage}</code> event.</li>
+<li><code>POST /v1/conversations/{id}/messages/{mid}/stop</code></li>
+<li><code>GET /v1/conversations/{id}</code> → messages.</li>
+</ul>
+<h3 id="4-data-model">4. Data model</h3><p><code>conversations(id, user_id, title, model, created_at)</code>, <code>messages(conversation_id, seq, role, content, tokens_in, tokens_out, created_at)</code> in a wide-column store partitioned by conversation id; <code>usage(user_id, day, tokens)</code> counters in Redis, flushed to a billing store.</p>
+<h3 id="5-build-it-step-by-step">5. Build it step by step</h3><h3 id="stage-1-one-api-server-calling-one-gpu-server">Stage 1: one API server calling one GPU server</h3><figure class="diagram"><figcaption>Stage 1: one service in front of one model server</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST message, wait for the full answer</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Chat API</span></div></div><div class="dg-edge"><span>↓</span><em>2. full prompt with history</em></div><div class="dg-tier"><span class="dg-label">Model</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ LLM inference server (one GPU)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The client sends the message and waits.</li>
+<li>The Chat API loads the history, builds the prompt and calls the model server, which generates the whole answer before returning it.</li>
+</ol>
+<p><strong>Problem:</strong> users stare at a spinner for 10–30 seconds, one GPU handles only a few requests at a time, and one heavy user can starve everyone else.</p>
+<h3 id="stage-2-stream-tokens-and-batch-requests-on-a-gpu-pool">Stage 2: stream tokens and batch requests on a GPU pool</h3><figure class="diagram"><figcaption>Stage 2: streaming responses and a GPU pool</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST message, receive tokens over SSE</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+Streaming gateway (SSE / WebSocket)</span></div></div><div class="dg-edge"><span>↓</span><em>2. prompt</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Chat API</span></div></div><div class="dg-edge"><span>↓</span><em>3. route by model and load</em></div><div class="dg-tier"><span class="dg-label">Inference</span><div class="dg-nodes"><span class="dg-node k-box">+Inference router</span><span class="dg-node k-box">+[svc] GPU pool (continuous batching)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The client opens a server-sent events stream.</li>
+<li>The streaming gateway holds the connection; the Chat API assembles the prompt.</li>
+<li>The router picks a GPU replica with free batch capacity for the requested model; the replica adds the request to its running batch (continuous batching) and emits each token as soon as it is decoded, which flows straight back to the client.</li>
+</ol>
+<p><strong>Problem:</strong> without quotas a few users can consume the whole pool; repeated system prompts and long histories waste GPU time; and nothing checks unsafe inputs or outputs.</p>
+<h3 id="stage-3-token-quotas-prompt-caching-history-and-guardrails">Stage 3: token quotas, prompt caching, history and guardrails</h3><figure class="diagram"><figcaption>Stage 3: protect the GPUs and the users</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. message</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">Streaming gateway</span><span class="dg-node k-box">+Token-aware rate limiter (Redis)</span></div></div><div class="dg-edge"><span>↓</span><em>2. within quota</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Chat API</span><span class="dg-node k-box">+Guardrails (input and output checks)</span></div></div><div class="dg-edge"><span>↓</span><em>3. history and summaries</em></div><div class="dg-tier"><span class="dg-label">Data</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Conversation store (Cassandra)</span><span class="dg-node k-box">+Prompt prefix cache</span></div></div><div class="dg-edge"><span>↓</span><em>4. prompt</em></div><div class="dg-tier"><span class="dg-label">Inference</span><div class="dg-nodes"><span class="dg-node k-box">Inference router</span><span class="dg-node k-svc">⚙️ GPU pool (continuous batching)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The gateway checks the user&#39;s token bucket (tokens per minute by plan) and concurrent stream limit.</li>
+<li>Guardrails screen the input (abuse, prompt injection, PII) before it reaches the model.</li>
+<li>The Chat API loads recent messages plus a running summary of older ones, keeping the prompt within the context window.</li>
+<li>Replicas reuse the KV cache for shared prefixes (system prompt, earlier turns), so only new tokens are prefilled; output tokens are checked by guardrails as they stream.</li>
+</ol>
+<p><strong>Problem:</strong> one region and one model size serve everyone, the cost per answer is high, and there is no way to measure whether a new model version is better.</p>
+<h3 id="final-architecture-multi-region-tiered-models-usage-and-evaluation">Final architecture: multi-region, tiered models, usage and evaluation</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span><span class="dg-node k-box">Mobile app</span><span class="dg-node k-box">API customers</span></div></div><div class="dg-edge"><span>↓</span><em>1. nearest region</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+Global load balancer</span><span class="dg-node k-box">Streaming gateway</span><span class="dg-node k-box">Token-aware rate limiter (Redis)</span></div></div><div class="dg-edge"><span>↓</span><em>2. prompt</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Chat API</span><span class="dg-node k-box">Guardrails</span><span class="dg-node k-box">+Model selector (small vs large)</span></div></div><div class="dg-edge"><span>↓</span><em>3. route</em></div><div class="dg-tier"><span class="dg-label">Inference</span><div class="dg-nodes"><span class="dg-node k-box">Inference router</span><span class="dg-node k-svc">⚙️ GPU pool small model</span><span class="dg-node k-box">+[svc] GPU pool large model</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. usage and feedback events</em></div><div class="dg-tier"><span class="dg-label">Async</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka usage events</span><span class="dg-node k-box">+[db] Billing and analytics</span><span class="dg-node k-box">+Evaluation pipeline</span></div></div></figure><p><strong>End-to-end message:</strong></p>
+<ol>
+<li>The user reaches the nearest region; the gateway authenticates, enforces quotas and opens the stream.</li>
+<li>The Chat API builds the prompt from history; guardrails check it; a model selector sends simple requests to a cheaper small model and hard ones to the large model.</li>
+<li>The router places the request on a GPU replica that already holds the model and has batch capacity; tokens stream back through the gateway.</li>
+<li>Token usage, latency and thumbs-up/down feedback go to Kafka for billing, dashboards and an evaluation pipeline that compares model versions before they are rolled out.</li>
+</ol>
+<h3 id="6-deep-dives">6. Deep dives</h3><ul>
+<li><strong>Latency budget</strong>: time to first token = queueing + prefill (proportional to prompt length) + first decode step. Long histories hurt, hence summarisation and prefix caching. Total time = TTFT + output tokens × time per token.</li>
+<li><strong>Continuous batching</strong>: new requests join the running batch at every decode step instead of waiting for the batch to finish, which raises GPU utilisation several times over static batching. The KV cache (attention state) lives in GPU memory and is paged (vLLM&#39;s PagedAttention) to fit more concurrent streams.</li>
+<li><strong>Routing</strong>: route by model, by free KV-cache memory and by prefix (sending a conversation back to the replica that already caches its prefix).</li>
+<li><strong>Autoscaling</strong>: scale on queue depth and tokens per second, not CPU. GPUs take minutes to start and load weights, so keep warm capacity and shed load (degrade to the small model) during spikes.</li>
+<li><strong>Quotas</strong>: token buckets per user and per organisation, counted on input + output tokens; return <code>429</code> with <code>Retry-After</code>.</li>
+<li><strong>Safety</strong>: input and output classifiers, PII redaction, refusal policies; tool or plugin calls run with the user&#39;s permissions, never the model&#39;s say-so.</li>
+<li><strong>Streaming</strong>: SSE over HTTP/2 is simple and proxy-friendly; on disconnect the generation is cancelled to free the GPU.</li>
+</ul>
+<h3 id="7-trade-offs">7. Trade-offs</h3><p>Large models answer better but cost more and are slower; a model selector (or cascading: try small, escalate if confidence is low) balances cost and quality. Aggressive batching lowers cost per token but raises latency per user. Storing full history improves answers but makes prompts longer; summaries trade fidelity for speed.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you keep costs under control as usage grows?</summary><div><p>Route most requests to a smaller or distilled model and reserve the large model for hard prompts; cache identical prompts (and shared prefixes in the KV cache); cap max output tokens per plan; quantise models (8-bit or 4-bit) to fit more streams per GPU; use spot or reserved GPU capacity for batch work; and track cost per conversation from the usage events so product teams see what features cost.</p>
+</div></details><details class="fu"><summary>The user closes the tab mid-answer. What happens?</summary><div><p>The gateway notices the closed connection and sends a cancel to the replica, which drops the request from its batch and frees its KV cache, so no GPU time is wasted. The partial answer is saved with a <code>stopped</code> status so the conversation stays consistent, and only the tokens actually generated are billed.</p>
+</div></details><details class="fu"><summary>How would you add tools, like web search or running code?</summary><div><p>The model outputs a structured tool call (function name + JSON arguments). The Chat API, not the model, validates it, executes the tool in a sandbox with the user&#39;s permissions and timeouts, appends the result to the prompt and calls the model again. Limit the number of tool steps, log every call, and treat tool output as untrusted text that guardrails check for prompt injection.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-flash-sale-system-for-example-10-000-phones-sold-at-noon-to-mil/"><small>← Previous</small><span>Design a flash sale system (for example 10,000 phones sold at noon to millions of users).</span></a>
+    <a class="next" href="/system-design/system-design/ai-design-a-rag-assistant-that-answers-questions-from-a-company-s-docume/"><small>Next →</small><span>AI: Design a RAG assistant that answers questions from a company's documents with citations.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

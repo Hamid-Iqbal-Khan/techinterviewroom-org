@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is Vue.js and how does a Single File Component work? | Vue.js interview guide</title>
+<meta name="description" content="Vue is a progressive JavaScript framework for building user interfaces. &quot;Progressive&quot; means you can drop it into one part of a page or build a full…" />
+<link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is Vue.js and how does a Single File Component work? | Vue.js interview guide" />
+<meta property="og:description" content="Vue is a progressive JavaScript framework for building user interfaces. &quot;Progressive&quot; means you can drop it into one part of a page or build a full…" />
+<meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is Vue.js and how does a Single File Component work?","description":"Vue is a progressive JavaScript framework for building user interfaces. \"Progressive\" means you can drop it into one part of a page or build a full…","proficiencyLevel":"Beginner","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"What is Vue.js and how does a Single File Component work?","item":"https://techinterviewroom.org/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/vue/">Vue.js</a></li><li><a href="/vue/vue-js/">Vue.js</a></li><li aria-current="page">What is Vue.js and how does a Single File Component work?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
+    <h1>What is Vue.js and how does a Single File Component work?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 12 in Vue.js</p>
+  </header>
+  <div class="prose">
+    <p><strong>Vue</strong> is a progressive JavaScript framework for building user interfaces. &quot;Progressive&quot; means you can drop it into one part of a page or build a full single-page app with routing, state and SSR (through Nuxt). Its core ideas are <strong>declarative templates</strong> and a <strong>reactivity system</strong> that updates the DOM automatically when data changes.</p>
+<h3 id="single-file-components-vue">Single File Components (.vue)</h3><p>One file holds the three parts of a component:</p>
+<ul>
+<li><code>&lt;script setup&gt;</code>: the logic, using the <strong>Composition API</strong>. Every top-level variable, function and import is available in the template.</li>
+<li><code>&lt;template&gt;</code>: HTML-based markup with directives (<code>v-if</code>, <code>v-for</code>, <code>v-bind</code>, <code>v-on</code>, <code>v-model</code>). The compiler turns it into an optimised render function.</li>
+<li><code>&lt;style scoped&gt;</code>: CSS that applies only to this component.</li>
+</ul>
+<p>Tooling: <strong>Vite</strong> with <code>create-vue</code> for new projects, <strong>Vue DevTools</strong>, and the <strong>Vue - Official</strong> VS Code extension (Volar) for TypeScript support in templates.</p>
+<h3 id="options-api-vs-composition-api">Options API vs Composition API</h3><p>The Options API (<code>data</code>, <code>methods</code>, <code>computed</code>, <code>watch</code>) groups code by option type; the Composition API (<code>ref</code>, <code>computed</code>, <code>watch</code> inside <code>setup</code>) groups code by <strong>feature</strong> and makes logic reusable through composables. Both are supported in Vue 3; new code usually uses <code>&lt;script setup&gt;</code>.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">vue</span><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">import</span> { ref, computed } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;vue&#x27;</span>;
+
+<span class="hljs-keyword">const</span> name = <span class="hljs-title function_">ref</span>(<span class="hljs-string">&#x27;Asha&#x27;</span>);
+<span class="hljs-keyword">const</span> clicks = <span class="hljs-title function_">ref</span>(<span class="hljs-number">0</span>);
+<span class="hljs-keyword">const</span> greeting = <span class="hljs-title function_">computed</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-string">`Hello, <span class="hljs-subst">${name.value}</span>!`</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">increment</span>(<span class="hljs-params"></span>) {
+  clicks.<span class="hljs-property">value</span>++;
+}
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>{{ greeting }}<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">v-model</span>=<span class="hljs-string">&quot;name&quot;</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;Your name&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">button</span> @<span class="hljs-attr">click</span>=<span class="hljs-string">&quot;increment&quot;</span>&gt;</span>Clicked {{ clicks }} times<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">style</span> <span class="hljs-attr">scoped</span>&gt;</span><span class="language-css">
+<span class="hljs-selector-tag">h1</span> { <span class="hljs-attribute">color</span>: <span class="hljs-number">#42b883</span>; }
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">style</span>&gt;</span></code></pre></div><p>In <code>&lt;script&gt;</code> a ref is read with <code>.value</code>; in the template it is unwrapped automatically.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How is Vue different from React at a high level?</summary><div><p>Vue uses templates compiled to optimised render functions and <strong>fine-grained reactivity</strong>: it tracks exactly which component reads which value, so only those components re-render, without manual memoisation. React uses JSX and re-runs components top-down when state changes, relying on memoisation or the React Compiler to skip work. Vue also ships official routing (Vue Router) and state (Pinia); React leaves those to the ecosystem.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><small>Next →</small><span>Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span></a>
+  </nav>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"><span class="li-title">How does Vue 3 reactivity work? ref vs reactive.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/"><span class="li-title">computed vs watch vs watchEffect: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-component-lifecycle-hooks-in-vue-3/"><span class="li-title">Explain the component lifecycle hooks in Vue 3.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-are-composables-write-one-and-compare-it-with-mixins/"><span class="li-title">What are composables? Write one and compare it with mixins.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

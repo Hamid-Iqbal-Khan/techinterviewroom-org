@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a payment system or gateway like Stripe or Razorpay. | System Design interview guide</title>
+<meta name="description" content="Merchants create payments; the system routes them to card networks, UPI, wallets or banks through acquirers/PSPs; handles authorisation, capture, refunds,…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-payment-system-or-gateway-like-stripe-or-razorpay/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a payment system or gateway like Stripe or Razorpay. | System Design interview guide" />
+<meta property="og:description" content="Merchants create payments; the system routes them to card networks, UPI, wallets or banks through acquirers/PSPs; handles authorisation, capture, refunds,…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-payment-system-or-gateway-like-stripe-or-razorpay/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a payment system or gateway like Stripe or Razorpay.","description":"Merchants create payments; the system routes them to card networks, UPI, wallets or banks through acquirers/PSPs; handles authorisation, capture, refunds,…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-payment-system-or-gateway-like-stripe-or-razorpay/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a payment system or gateway like Stripe or Razorpay.","item":"https://techinterviewroom.org/system-design/system-design/design-a-payment-system-or-gateway-like-stripe-or-razorpay/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a payment system or gateway like Stripe or Razorpay.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a payment system or gateway like Stripe or Razorpay.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 20 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">💳</span><div><small>Design at a glance</small><p>Never charge twice: idempotency keys, a payment state machine, and a ledger that always balances.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>1</b><span>charge per idempotency key</span></div><div class="bp-num"><b>PCI</b><span>card data only in the vault</span></div><div class="bp-num"><b>T+1</b><span>settlement and reconciliation</span></div><div class="bp-num"><b>0</b><span>unbalanced ledger entries</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Payment API</span><i>→</i><span>Tokenization vault</span><i>→</i><span>Payment state machine</span><i>→</i><span>Routing to acquirers</span><i>→</i><span>Risk/Fraud</span><i>→</i><span>Double-entry ledger</span><i>→</i><span>Webhooks</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Every payment is a state machine keyed by an idempotency key; unknown outcomes are resolved by querying the acquirer, never by retrying blindly.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Retry on timeout: may double-charge without idempotency</div><span>vs</span><div>Fail on timeout: may lose a successful charge without reconciliation</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Idempotency keys end to end</li><li>Card data stays in a PCI-isolated vault, everything else sees tokens</li><li>Reconcile daily against acquirer and bank files</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Merchants create payments; the system routes them to card networks, UPI, wallets or banks through acquirers/PSPs; handles authorisation, capture, refunds, webhooks, settlement and reconciliation.</li>
+<li><strong>Correctness above all</strong>: no double charges, no lost money, a full audit trail; exactly-once business effects despite retries; PCI DSS compliance; high availability.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-call-the-card-network-directly">Stage 1: call the card network directly</h3><figure class="diagram"><figcaption>Stage 1: payment API calls one acquirer</figcaption><div class="dg-tier"><span class="dg-label">Merchants</span><div class="dg-nodes"><span class="dg-node k-box">Merchant backend</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /payments</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Payment API</span></div></div><div class="dg-edge"><span>↓</span><em>2. authorise</em></div><div class="dg-tier"><span class="dg-label">External</span><div class="dg-nodes"><span class="dg-node k-ext">🌐 Acquirer</span></div></div><div class="dg-edge"><span>↓</span><em>3. store status</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Payments DB</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The merchant creates a payment.</li>
+<li>The API calls the acquirer.</li>
+<li>It stores the result.</li>
+</ol>
+<p><strong>Problem:</strong> a network timeout leaves you not knowing whether the card was charged; a merchant retry charges again; card numbers are everywhere (huge PCI scope).</p>
+<h3 id="stage-2-idempotency-a-state-machine-and-tokenisation">Stage 2: idempotency, a state machine and tokenisation</h3><figure class="diagram"><figcaption>Stage 2: safe retries and a PCI-isolated vault</figcaption><div class="dg-tier"><span class="dg-label">Merchants</span><div class="dg-nodes"><span class="dg-node k-box">Merchant backend</span><span class="dg-node k-box">Checkout page or SDK</span></div></div><div class="dg-edge"><span>↓</span><em>1. Idempotency-Key header, card captured by SDK</em></div><div class="dg-tier"><span class="dg-label">Core</span><div class="dg-nodes"><span class="dg-node k-box">Payment Service (state machine)</span><span class="dg-node k-box">+[svc] Tokenization vault (PCI zone)</span></div></div><div class="dg-edge"><span>↓</span><em>2. persist state before and after each external call</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Payments DB</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The checkout SDK sends card data straight to the vault, which returns a token; the merchant calls the API with the token and an idempotency key.</li>
+<li>The Payment Service records the request (a retry with the same key returns the stored result) and moves through <code>CREATED → AUTHORIZED → CAPTURED</code>, persisting each transition.</li>
+</ol>
+<p><strong>Problem:</strong> you still depend on one acquirer, merchants need asynchronous updates, and money movements need an auditable source of truth.</p>
+<h3 id="stage-3-routing-risk-and-a-ledger">Stage 3: routing, risk and a ledger</h3><figure class="diagram"><figcaption>Stage 3: connectors, fraud checks and double-entry ledger</figcaption><div class="dg-tier"><span class="dg-label">Core</span><div class="dg-nodes"><span class="dg-node k-box">Payment Service</span><span class="dg-node k-box">+Risk/Fraud Service</span><span class="dg-node k-box">+Routing Service</span></div></div><div class="dg-edge"><span>↓</span><em>1. choose rail and acquirer</em></div><div class="dg-tier"><span class="dg-label">Connectors</span><div class="dg-nodes"><span class="dg-node k-ext">🌐 Card networks via acquirers</span><span class="dg-node k-box">+[ext] UPI and bank rails</span><span class="dg-node k-box">+[ext] Wallets</span></div></div><div class="dg-edge dashed"><span>↓</span><em>2. payment events via outbox</em></div><div class="dg-tier"><span class="dg-label">Async</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka</span><span class="dg-node k-box">+Ledger Service</span></div></div><div class="dg-edge"><span>↓</span><em>3. immutable entries</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Double-entry ledger</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Risk scores the payment; Routing picks the connector by cost, success rate and health (failover if one degrades).</li>
+<li>Each state change is published via an outbox.</li>
+<li>The Ledger Service records balanced debit/credit entries, which drive merchant balances and payouts.</li>
+</ol>
+<p><strong>Problem:</strong> merchants must be told reliably, and internal records must match what banks actually settled.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Merchants</span><div class="dg-nodes"><span class="dg-node k-box">Merchant backend</span><span class="dg-node k-box">Checkout page or SDK</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /payments with Idempotency-Key</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+API Gateway (auth</span><span class="dg-node k-box">rate limits)</span></div></div><div class="dg-edge"><span>↓</span><em>2. create and confirm</em></div><div class="dg-tier"><span class="dg-label">Core</span><div class="dg-nodes"><span class="dg-node k-box">Payment Service (state machine)</span><span class="dg-node k-box">Risk/Fraud Service</span><span class="dg-node k-box">Routing Service</span><span class="dg-node k-svc">⚙️ Tokenization vault (PCI zone)</span></div></div><div class="dg-edge"><span>↓</span><em>3. connector adapters</em></div><div class="dg-tier"><span class="dg-label">Connectors</span><div class="dg-nodes"><span class="dg-node k-ext">🌐 Card networks via acquirers</span><span class="dg-node k-ext">🌐 UPI and bank rails</span><span class="dg-node k-ext">🌐 Wallets</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. payment events via outbox</em></div><div class="dg-tier"><span class="dg-label">Async</span><div class="dg-nodes"><span class="dg-node k-box">Kafka</span><span class="dg-node k-box">+Webhook Dispatcher</span><span class="dg-node k-box">Ledger Service</span><span class="dg-node k-box">+Reconciliation jobs</span></div></div><div class="dg-edge"><span>↓</span><em>5. durable records</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Payments DB (PostgreSQL)</span><span class="dg-node k-db">🗄️ Double-entry ledger</span><span class="dg-node k-box">+[storage] Settlement files</span></div></div></figure><p><strong>End-to-end:</strong>
+1–3. An idempotent request is risk-checked, routed and authorised; on a timeout the payment becomes <code>PENDING_CONFIRMATION</code> and is resolved by status inquiries, never by a blind retry.
+4. Events drive signed webhooks to merchants (retried for days) and ledger postings.
+5. Daily reconciliation matches settlement files from banks against the ledger and flags any mismatch before payouts.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Idempotency</strong>: every mutating API requires an <code>Idempotency-Key</code>. Store <code>(merchant, key) → request hash, status, response</code>; a retry with the same key returns the stored response; a different body with the same key is rejected. This is what makes client retries safe.</li>
+<li><strong>Payment state machine</strong>: <code>CREATED → REQUIRES_ACTION (3DS) → AUTHORIZED → CAPTURED → (PARTIALLY_)REFUNDED</code>, or <code>FAILED</code>/<code>CANCELED</code>. Transitions are persisted with optimistic locking and each emits an event through an outbox.</li>
+<li><strong>External calls are the dangerous part</strong>: on timeout you do not know whether the acquirer charged the card. Never blindly retry with a new request; retry with the <strong>same</strong> idempotency or reference id, or query the acquirer&#39;s status API, and mark the payment <code>UNKNOWN</code> until resolved.</li>
+<li><strong>Ledger</strong>: every money movement is recorded as an immutable <strong>double-entry</strong> ledger transaction (debits equal credits), the source of truth for balances and settlement (see the wallet design).</li>
+<li><strong>Reconciliation</strong>: daily settlement files from acquirers and banks are matched against internal records; mismatches (missing, duplicate, amount differences) create cases for automatic or manual resolution.</li>
+<li><strong>Webhooks</strong>: signed (HMAC) and delivered at least once with exponential backoff and retries for days; merchants must deduplicate by event id.</li>
+<li><strong>Security</strong>: card numbers never touch most services: they are tokenised in a small PCI-scoped vault (encryption with HSM-managed keys); everything else handles tokens.</li>
+<li><strong>Routing</strong>: choose acquirers by cost, success rates and health; fail over when one degrades.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>The call to the acquirer timed out. What does your system do?</summary><div><p>Mark the attempt <code>PENDING_CONFIRMATION</code>, do not tell the merchant it failed, and start a status-inquiry loop with backoff against the acquirer using the same transaction reference. If the acquirer confirms success, complete the payment; if it confirms failure, mark it failed; if still unknown after a cut-off, reverse or void the transaction where supported, and leave it to reconciliation against the settlement file. Charging again with a new reference is how double charges happen.</p>
+</div></details><details class="fu"><summary>How do you guarantee a merchant is never paid twice for one payment?</summary><div><p>Settlement and payouts are derived from the ledger, where each payment&#39;s capture creates exactly one ledger transaction with a unique reference (a unique constraint on the payment id and entry type). Consumers that post to the ledger are idempotent by that key, and reconciliation compares ledger totals against bank statements before payouts are released.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/"><small>← Previous</small><span>Design the checkout and order system for an e-commerce site like Amazon or Flipkart.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-digital-wallet-or-banking-ledger-that-transfers-money-between-a/"><small>Next →</small><span>Design a digital wallet or banking ledger that transfers money between accounts.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

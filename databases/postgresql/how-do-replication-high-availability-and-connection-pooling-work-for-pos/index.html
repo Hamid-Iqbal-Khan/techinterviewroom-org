@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do replication, high availability and connection pooling work f… | PostgreSQL interview guide</title>
+<meta name="description" content="Standbys replay the primary's write-ahead log (WAL) byte for byte. They are read-only and can serve queries (hot standby)." />
+<link rel="canonical" href="https://techinterviewroom.org/databases/postgresql/how-do-replication-high-availability-and-connection-pooling-work-for-pos/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do replication, high availability and connection pooling work f… | PostgreSQL interview guide" />
+<meta property="og:description" content="Standbys replay the primary's write-ahead log (WAL) byte for byte. They are read-only and can serve queries (hot standby)." />
+<meta property="og:url" content="https://techinterviewroom.org/databases/postgresql/how-do-replication-high-availability-and-connection-pooling-work-for-pos/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do replication, high availability and connection pooling work for PostgreSQL in production?","description":"Standbys replay the primary's write-ahead log (WAL) byte for byte. They are read-only and can serve queries (hot standby).","proficiencyLevel":"Expert","about":"PostgreSQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/postgresql/how-do-replication-high-availability-and-connection-pooling-work-for-pos/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"PostgreSQL","item":"https://techinterviewroom.org/databases/postgresql/"},{"@type":"ListItem","position":4,"name":"How do replication, high availability and connection pool…","item":"https://techinterviewroom.org/databases/postgresql/how-do-replication-high-availability-and-connection-pooling-work-for-pos/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/databases/">SQL &amp; Databases</a></li><li><a href="/databases/postgresql/">PostgreSQL</a></li><li aria-current="page">How do replication, high availability and connection pool…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/databases/postgresql/">PostgreSQL</a></p>
+    <h1>How do replication, high availability and connection pooling work for PostgreSQL in production?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 6 in PostgreSQL</p>
+  </header>
+  <div class="prose">
+    <h3 id="physical-streaming-replication">Physical (streaming) replication</h3><p>Standbys replay the primary&#39;s <strong>write-ahead log (WAL)</strong> byte for byte. They are read-only and can serve queries (hot standby). Asynchronous by default; <code>synchronous_commit</code> with <code>synchronous_standby_names</code> waits for a standby to confirm, trading latency for zero data loss.</p>
+<h3 id="logical-replication">Logical replication</h3><p>Publishes row changes per table (<code>CREATE PUBLICATION</code> / <code>CREATE SUBSCRIPTION</code>). Works across major versions, which enables near-zero-downtime <strong>upgrades</strong>, and feeds <strong>change data capture</strong> (Debezium → Kafka) through replication slots.</p>
+<h3 id="failover-and-ha">Failover and HA</h3><p>PostgreSQL itself does not elect a new primary. Tools do: <strong>Patroni</strong> (with etcd or Consul), repmgr, Kubernetes operators (CloudNativePG, Crunchy), or managed services (Cloud SQL HA, RDS Multi-AZ, Aurora). Applications connect through a virtual IP, DNS name or proxy that follows the primary.</p>
+<h3 id="connection-pooling">Connection pooling</h3><p>Each PostgreSQL connection is a separate <strong>process</strong> with its own memory, so thousands of connections hurt. Use a pool in the app (HikariCP: size it near <code>cores * 2</code> per instance, not hundreds) and, with many app instances or serverless, <strong>PgBouncer</strong> in transaction mode in front of the database. In transaction mode, session state (session-level prepared statements, <code>SET</code>, advisory locks) does not carry across transactions.</p>
+<h3 id="backups-and-recovery">Backups and recovery</h3><p>Base backups plus archived WAL enable <strong>point-in-time recovery</strong> (pgBackRest, Barman, WAL-G, or managed PITR). Test restores regularly.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">yaml</span><pre><code class="hljs"><span class="hljs-comment"># Spring Boot: primary for writes, replica for read-only transactions (via a routing DataSource)</span>
+<span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">datasource:</span>
+    <span class="hljs-attr">url:</span> <span class="hljs-string">jdbc:postgresql://pg-primary:5432/shop</span>
+    <span class="hljs-attr">hikari:</span>
+      <span class="hljs-attr">maximum-pool-size:</span> <span class="hljs-number">10</span>        <span class="hljs-comment"># per app instance; total across instances must fit max_connections</span>
+      <span class="hljs-attr">connection-timeout:</span> <span class="hljs-number">3000</span>
+      <span class="hljs-attr">max-lifetime:</span> <span class="hljs-number">1500000</span>
+<span class="hljs-attr">app:</span>
+  <span class="hljs-attr">replica-url:</span> <span class="hljs-string">jdbc:postgresql://pg-replica:5432/shop</span></code></pre></div><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-comment">-- Replication lag as seen from the primary</span>
+<span class="hljs-keyword">SELECT</span> client_addr, state, sync_state,
+       pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn) <span class="hljs-keyword">AS</span> bytes_behind
+<span class="hljs-keyword">FROM</span> pg_stat_replication;</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why can an abandoned replication slot take down the primary?</summary><div><p>A slot makes the primary keep all WAL the consumer has not confirmed. If a CDC consumer stops, WAL accumulates until the disk fills and the database stops. Monitor <code>pg_replication_slots</code> (retained WAL) and set <code>max_slot_wal_keep_size</code> to cap it.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/databases/postgresql/explain-ctes-recursive-queries-and-lateral-joins-in-postgresql/"><small>← Previous</small><span>Explain CTEs, recursive queries and LATERAL joins in PostgreSQL.</span></a>
+    <a class="next" href="/databases/postgresql/how-do-you-run-schema-migrations-on-a-large-postgresql-table-without-dow/"><small>Next →</small><span>How do you run schema migrations on a large PostgreSQL table without downtime?</span></a>
+  </nav>
+  <section class="related"><h2>More in PostgreSQL</h2><ul class="lessons"><li><a href="/databases/postgresql/what-is-postgresql-and-what-makes-it-popular-for-backend-systems/"><span class="li-title">What is PostgreSQL and what makes it popular for backend systems?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/postgresql/how-does-mvcc-work-in-postgresql-and-why-do-vacuum-and-autovacuum-matter/"><span class="li-title">How does MVCC work in PostgreSQL, and why do VACUUM and autovacuum matter?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/postgresql/which-postgresql-index-types-exist-and-when-do-you-use-each/"><span class="li-title">Which PostgreSQL index types exist and when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/postgresql/explain-ctes-recursive-queries-and-lateral-joins-in-postgresql/"><span class="li-title">Explain CTEs, recursive queries and LATERAL joins in PostgreSQL.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/postgresql/how-do-you-run-schema-migrations-on-a-large-postgresql-table-without-dow/"><span class="li-title">How do you run schema migrations on a large PostgreSQL table without downtime?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

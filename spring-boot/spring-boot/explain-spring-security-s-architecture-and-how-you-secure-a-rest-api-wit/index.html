@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explain Spring Security's architecture and how you secure a REST AP… | Spring Boot interview guide</title>
+<meta name="description" content="1. A servlet filter, DelegatingFilterProxy, hands requests to FilterChainProxy, which picks the first matching SecurityFilterChain (you can have several, for…" />
+<link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Explain Spring Security's architecture and how you secure a REST AP… | Spring Boot interview guide" />
+<meta property="og:description" content="1. A servlet filter, DelegatingFilterProxy, hands requests to FilterChainProxy, which picks the first matching SecurityFilterChain (you can have several, for…" />
+<meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Spring Security's architecture and how you secure a REST API with JWT.","description":"1. A servlet filter, DelegatingFilterProxy, hands requests to FilterChainProxy, which picks the first matching SecurityFilterChain (you can have several, for…","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"Explain Spring Security's architecture and how you secure…","item":"https://techinterviewroom.org/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/spring-boot/">Spring &amp; Spring Boot</a></li><li><a href="/spring-boot/spring-boot/">Spring Boot</a></li><li aria-current="page">Explain Spring Security's architecture and how you secure…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/spring-boot/spring-boot/">Spring Boot</a></p>
+    <h1>Explain Spring Security's architecture and how you secure a REST API with JWT.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 9 of 10 in Spring Boot</p>
+  </header>
+  <div class="prose">
+    <h3 id="architecture">Architecture</h3><ol>
+<li>A servlet filter, <code>DelegatingFilterProxy</code>, hands requests to <strong><code>FilterChainProxy</code></strong>, which picks the first matching <strong><code>SecurityFilterChain</code></strong> (you can have several, for example <code>/api/**</code> stateless JWT and <code>/admin/**</code> with form login).</li>
+<li>Each chain is an ordered list of filters: CORS, CSRF, authentication filters (<code>BearerTokenAuthenticationFilter</code>, <code>UsernamePasswordAuthenticationFilter</code>), <code>ExceptionTranslationFilter</code>, <code>AuthorizationFilter</code>.</li>
+<li>An authentication filter extracts credentials and calls the <strong><code>AuthenticationManager</code></strong> (<code>ProviderManager</code>), which delegates to **<code>AuthenticationProvider</code>**s (DAO with <code>UserDetailsService</code> and <code>PasswordEncoder</code>, JWT, LDAP).</li>
+<li>A successful <code>Authentication</code> (principal plus authorities) is stored in the <strong><code>SecurityContextHolder</code></strong> (thread-local) for the request.</li>
+<li><code>AuthorizationFilter</code> and method security (<code>@PreAuthorize</code>) check authorities. Failures become 401 (not authenticated) or 403 (not authorised).</li>
+</ol>
+<h3 id="jwt-resource-server">JWT resource server</h3><ul>
+<li>The service is a <strong>resource server</strong>: it does not issue tokens; an authorisation server (Keycloak, Okta, Auth0, Cognito) does.</li>
+<li>Configure <code>spring.security.oauth2.resourceserver.jwt.issuer-uri</code>. Spring fetches the issuer&#39;s <strong>JWKS</strong> public keys and validates the signature, <code>exp</code>/<code>nbf</code>, issuer and (configure it) audience on every request, without calling the auth server.</li>
+<li>Map scopes or role claims to authorities with a <code>JwtAuthenticationConverter</code>.</li>
+<li>Stateless: <code>SessionCreationPolicy.STATELESS</code>; CSRF can be disabled for pure bearer-token APIs because browsers do not attach bearer tokens automatically.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-meta">@Bean</span>
+<span class="hljs-type">SecurityFilterChain</span> <span class="hljs-title function_">api</span><span class="hljs-params">(HttpSecurity http)</span> <span class="hljs-keyword">throws</span> Exception {
+    <span class="hljs-keyword">return</span> http
+        .securityMatcher(<span class="hljs-string">&quot;/api/**&quot;</span>)
+        .csrf(csrf -&gt; csrf.disable())
+        .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -&gt; auth
+            .requestMatchers(HttpMethod.GET, <span class="hljs-string">&quot;/api/products/**&quot;</span>).permitAll()
+            .requestMatchers(<span class="hljs-string">&quot;/api/admin/**&quot;</span>).hasRole(<span class="hljs-string">&quot;ADMIN&quot;</span>)
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -&gt; o.jwt(Customizer.withDefaults()))
+        .build();
+}
+
+<span class="hljs-meta">@PreAuthorize(&quot;hasAuthority(&#x27;SCOPE_orders:read&#x27;) and #customerId == authentication.name&quot;)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;Order&gt; <span class="hljs-title function_">ordersFor</span><span class="hljs-params">(String customerId)</span> { ... }</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you revoke a JWT before it expires?</summary><div><p>JWTs are self-contained, so a resource server accepts them until expiry. Strategies: keep access tokens <strong>short-lived</strong> (5–15 minutes) and revoke the <strong>refresh token</strong> at the auth server; maintain a deny-list of revoked token ids (<code>jti</code>) in Redis checked by a filter (reintroduces state, but only for revoked tokens); or use <strong>opaque tokens with introspection</strong> for high-risk operations, at the cost of a call per request (cache it briefly).</p>
+</div></details><details class="fu"><summary>Should you build your own login and token issuing?</summary><div><p>Generally no. Use an OAuth 2.1 / OpenID Connect provider (Keycloak, Okta, Cognito, or Spring Authorization Server if you must host it). Hand-rolled token issuing tends to get key rotation, refresh token handling, MFA and brute-force protection wrong. Services should only validate tokens.</p>
+</div></details><details class="fu"><summary>How do you store passwords if you must?</summary><div><p>Never encrypt passwords reversibly. Hash them with an adaptive, salted algorithm: <code>BCryptPasswordEncoder</code>, or Argon2/scrypt, via <code>DelegatingPasswordEncoder</code> so hashes carry an <code>{id}</code> prefix and you can upgrade algorithms over time. Add rate limiting and lockout against brute force.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/"><small>← Previous</small><span>How do you prevent lost updates? Explain optimistic vs pessimistic locking in JPA.</span></a>
+    <a class="next" href="/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/"><small>Next →</small><span>How would you make a Spring Boot service handle high throughput and low latency?</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Boot</h2><ul class="lessons"><li><a href="/spring-boot/spring-boot/how-does-externalised-configuration-work-in-spring-boot-configurationpro/"><span class="li-title">How does externalised configuration work in Spring Boot? @ConfigurationProperties vs @Value?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/"><span class="li-title">How do you design global exception handling and validation in a Spring Boot REST API?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-make-a-spring-boot-service-production-ready-with-actuator-and/"><span class="li-title">How do you make a Spring Boot service production-ready with Actuator and observability?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-test-a-spring-boot-application-effectively/"><span class="li-title">How do you test a Spring Boot application effectively?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-does-spring-boot-auto-configuration-work-how-would-you-write-a-custo/"><span class="li-title">How does Spring Boot auto-configuration work? How would you write a custom starter?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/what-happens-when-springapplication-run-executes-and-how-do-you-speed-up/"><span class="li-title">What happens when SpringApplication.run() executes, and how do you speed up startup?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

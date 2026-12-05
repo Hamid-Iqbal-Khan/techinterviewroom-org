@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a unique ID generator for a distributed system (like Twitter… | System Design interview guide</title>
+<meta name="description" content="64-bit numeric ids, globally unique without coordination per id. Roughly time-ordered (sortable by creation time, good for B-tree index locality)." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a unique ID generator for a distributed system (like Twitter… | System Design interview guide" />
+<meta property="og:description" content="64-bit numeric ids, globally unique without coordination per id. Roughly time-ordered (sortable by creation time, good for B-tree index locality)." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a unique ID generator for a distributed system (like Twitter Snowflake).","description":"64-bit numeric ids, globally unique without coordination per id. Roughly time-ordered (sortable by creation time, good for B-tree index locality).","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a unique ID generator for a distributed system (li…","item":"https://techinterviewroom.org/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a unique ID generator for a distributed system (li…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a unique ID generator for a distributed system (like Twitter Snowflake).</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🔢</span><div><small>Design at a glance</small><p>Time + machine + counter = an id that is never the same twice.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>64</b><span>bits per id</span></div><div class="bp-num"><b>41 bits</b><span>milliseconds (about 69 years)</span></div><div class="bp-num"><b>10 bits</b><span>worker id (1,024 nodes)</span></div><div class="bp-num"><b>4,096</b><span>ids per ms per worker</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Service instances</span><i>→</i><span>Embedded Snowflake generator</span><i>→</i><span>Worker-id leases in etcd or ZooKeeper</span><i>→</i><span>NTP-synced clocks</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Generate ids locally with the Snowflake layout; only worker ids need coordination, leased once at startup.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Snowflake: sortable, no coordination per id, needs a sane clock</div><span>vs</span><div>UUID v4: zero coordination, random and index-unfriendly</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Never call a central service per id</li><li>Lease unique worker ids</li><li>If the clock goes backwards, wait or refuse</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>64-bit numeric ids, globally unique without coordination per id.</li>
+<li>Roughly <strong>time-ordered</strong> (sortable by creation time, good for B-tree index locality).</li>
+<li>10,000+ ids per second per node, low latency, highly available.</li>
+</ul>
+<h3 id="2-options">2. Options</h3><ul>
+<li><strong>UUID v4</strong>: 128-bit random; no coordination; not sortable, larger indexes and poor insert locality in B-trees. <strong>UUID v7</strong> (RFC 9562) adds a millisecond timestamp prefix, so it is time-ordered and a good choice when 128 bits are acceptable.</li>
+<li><strong>Database auto-increment</strong> or ticket servers (Flickr used two MySQL servers with odd/even offsets): simple but a bottleneck and a single point of failure.</li>
+<li><strong>Range allocation</strong>: nodes lease blocks of ids from a central counter.</li>
+<li><strong>Snowflake</strong>: a 64-bit layout generated locally on each node.</li>
+</ul>
+<h3 id="3-build-it-step-by-step">3. Build it step by step</h3><h3 id="the-snowflake-layout-64-bits">The Snowflake layout (64 bits)</h3><ul>
+<li>1 bit sign (always 0).</li>
+<li><strong>41 bits</strong> milliseconds since a custom epoch (about 69 years).</li>
+<li><strong>10 bits</strong> machine id (1,024 workers), often split into datacenter and worker.</li>
+<li><strong>12 bits</strong> sequence within the same millisecond (4,096 ids per ms per worker).</li>
+</ul>
+<h3 id="stage-1-database-auto-increment">Stage 1: database auto-increment</h3><figure class="diagram"><figcaption>Stage 1: one database sequence</figcaption><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">Payment Service</span></div></div><div class="dg-edge"><span>↓</span><em>1. INSERT returns next id</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Single database with AUTO_INCREMENT</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Every service inserts into the database and receives the next sequence value.</li>
+</ol>
+<p><strong>Problem:</strong> a network round trip per id, one database caps throughput, and it is a single point of failure.</p>
+<h3 id="stage-2-ticket-servers-handing-out-ranges">Stage 2: ticket servers handing out ranges</h3><figure class="diagram"><figcaption>Stage 2: range allocation</figcaption><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">Payment Service</span></div></div><div class="dg-edge"><span>↓</span><em>1. lease a block of 1,000 ids</em></div><div class="dg-tier"><span class="dg-label">Allocator</span><div class="dg-nodes"><span class="dg-node k-box">+Ticket server A (odd)</span><span class="dg-node k-box">+Ticket server B (even)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Each service instance leases a block (or uses two servers with odd/even sequences, as Flickr did) and hands out ids from memory until the block is used up.</li>
+</ol>
+<p><strong>Problem:</strong> ids are no longer ordered by creation time across instances, and the allocator is still a dependency at startup and for every block.</p>
+<h3 id="final-architecture-snowflake-generators-inside-each-service">Final architecture: Snowflake generators inside each service</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">Payment Service</span><span class="dg-node k-box">Chat Service</span></div></div><div class="dg-edge"><span>↓</span><em>1. in-process library call (no network)</em></div><div class="dg-tier"><span class="dg-label">Generators</span><div class="dg-nodes"><span class="dg-node k-box">+Snowflake generator (worker 17)</span><span class="dg-node k-box">+Snowflake generator (worker 18)</span></div></div><div class="dg-edge"><span>↓</span><em>2. lease worker id at startup only</em></div><div class="dg-tier"><span class="dg-label">Coordination</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ etcd or ZooKeeper (worker id leases)</span></div></div></figure><p><strong>End-to-end:</strong>
+2. At startup each instance leases a unique worker id (or uses its StatefulSet ordinal).</p>
+<ol>
+<li>For every id, the generator combines the current millisecond, its worker id and a per-millisecond sequence, entirely in memory: millions of roughly time-ordered ids per second with no coordination per id. If the clock moves backwards, the generator waits or fails rather than risk duplicates.</li>
+</ol>
+<h3 id="4-deep-dives">4. Deep dives</h3><ul>
+<li><strong>Worker id assignment</strong>: must be unique among running nodes. Lease it from ZooKeeper/etcd (ephemeral node) or a database at startup; in Kubernetes, derive it from a StatefulSet ordinal.</li>
+<li><strong>Clock going backwards</strong> (NTP adjustment): if the current time is less than the last timestamp, wait until it catches up for small drifts, or refuse and alert for large ones; never generate an id with an older timestamp, or duplicates become possible.</li>
+<li><strong>Sequence overflow</strong>: if 4,096 ids are used within one millisecond, spin until the next millisecond.</li>
+<li>Ids are k-sorted (ordered across workers only to within clock skew), which is usually enough.</li>
+<li>Embed as a library (no network hop) or run as a small service.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">public</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Snowflake</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">long</span> <span class="hljs-variable">EPOCH</span> <span class="hljs-operator">=</span> <span class="hljs-number">1704067200000L</span>; <span class="hljs-comment">// 2024-01-01T00:00:00Z</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">long</span> workerId;
+    <span class="hljs-keyword">private</span> <span class="hljs-type">long</span> <span class="hljs-variable">lastTs</span> <span class="hljs-operator">=</span> -<span class="hljs-number">1</span>, seq = <span class="hljs-number">0</span>;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">Snowflake</span><span class="hljs-params">(<span class="hljs-type">long</span> workerId)</span> {
+        <span class="hljs-keyword">if</span> (workerId &lt; <span class="hljs-number">0</span> || workerId &gt; <span class="hljs-number">1023</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;workerId&quot;</span>);
+        <span class="hljs-built_in">this</span>.workerId = workerId;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">synchronized</span> <span class="hljs-type">long</span> <span class="hljs-title function_">nextId</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">long</span> <span class="hljs-variable">ts</span> <span class="hljs-operator">=</span> System.currentTimeMillis();
+        <span class="hljs-keyword">if</span> (ts &lt; lastTs) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalStateException</span>(<span class="hljs-string">&quot;Clock moved backwards by &quot;</span> + (lastTs - ts) + <span class="hljs-string">&quot; ms&quot;</span>);
+        <span class="hljs-keyword">if</span> (ts == lastTs) {
+            seq = (seq + <span class="hljs-number">1</span>) &amp; <span class="hljs-number">0xFFF</span>;
+            <span class="hljs-keyword">if</span> (seq == <span class="hljs-number">0</span>) <span class="hljs-keyword">while</span> ((ts = System.currentTimeMillis()) &lt;= lastTs) Thread.onSpinWait();
+        } <span class="hljs-keyword">else</span> {
+            seq = <span class="hljs-number">0</span>;
+        }
+        lastTs = ts;
+        <span class="hljs-keyword">return</span> ((ts - EPOCH) &lt;&lt; <span class="hljs-number">22</span>) | (workerId &lt;&lt; <span class="hljs-number">12</span>) | seq;
+    }
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why are random UUIDs bad as primary keys in MySQL or PostgreSQL?</summary><div><p>B-tree indexes stay efficient when new keys are appended at the right edge. Random UUIDs insert at random positions, causing page splits, poor cache locality, write amplification and larger indexes (16 bytes vs 8). With InnoDB, the primary key is the clustered index, so the whole table suffers. Time-ordered ids (Snowflake, UUID v7, ULID) avoid this.</p>
+</div></details><details class="fu"><summary>Can you extract the creation time from a Snowflake id, and is that a problem?</summary><div><p>Yes: <code>(id &gt;&gt; 22) + EPOCH</code> gives the millisecond timestamp, which is handy for debugging and time-range sharding. It also leaks creation time and approximate volumes to anyone who sees ids. If that matters for public ids, expose a separate opaque identifier or encrypt the id.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><small>← Previous</small><span>Design a distributed rate limiter for an API platform.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><small>Next →</small><span>Design a notification system that sends push, SMS and email.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"><span class="li-title">Design search autocomplete (typeahead) for a search box.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

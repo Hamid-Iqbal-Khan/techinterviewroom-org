@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 17: Sum all numbers in a nested, mixed-type structure. Compare… | Java 17 interview guide</title>
+<meta name="description" content="Given List&lt;Object&gt; containing Integer, Double, numeric Strings, nested Lists and Maps (sum their values), return the total." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 17: Sum all numbers in a nested, mixed-type structure. Compare… | Java 17 interview guide" />
+<meta property="og:description" content="Given List&lt;Object&gt; containing Integer, Double, numeric Strings, nested Lists and Maps (sum their values), return the total." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Sum all numbers in a nested, mixed-type structure. Compare casts, pattern matching, streams and an iterative stack.","description":"Given List<Object> containing Integer, Double, numeric Strings, nested Lists and Maps (sum their values), return the total.","proficiencyLevel":"Expert","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 17","item":"https://techinterviewroom.org/java/java-17/"},{"@type":"ListItem","position":4,"name":"Java 17: Sum all numbers in a nested, mixed-type structur…","item":"https://techinterviewroom.org/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-17/">Java 17</a></li><li aria-current="page">Java 17: Sum all numbers in a nested, mixed-type structur…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-17/">Java 17</a></p>
+    <h1>Java 17: Sum all numbers in a nested, mixed-type structure. Compare casts, pattern matching, streams and an iterative stack.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 8 in Java 17</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Given <code>List&lt;Object&gt;</code> containing <code>Integer</code>, <code>Double</code>, numeric <code>String</code>s, nested <code>List</code>s and <code>Map</code>s (sum their values), return the total. It tests type checks, recursion, and pattern matching for <code>instanceof</code> (Java 16+).</p>
+<h3 id="approach-1-java-8-instanceof-with-casts-recursive">Approach 1: Java 8 instanceof with casts (recursive)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Collection;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">NestedSumJava8</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">double</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(Object node)</span> {
+        <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Number) {
+            <span class="hljs-keyword">return</span> ((Number) node).doubleValue();
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> String) {
+            <span class="hljs-type">String</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> (String) node;
+            <span class="hljs-keyword">return</span> s.matches(<span class="hljs-string">&quot;-?\\d+(\\.\\d+)?&quot;</span>) ? Double.parseDouble(s) : <span class="hljs-number">0</span>;
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Collection) {
+            <span class="hljs-type">double</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span> (Object child : (Collection&lt;?&gt;) node) total += sum(child);
+            <span class="hljs-keyword">return</span> total;
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Map) {
+            <span class="hljs-keyword">return</span> sum(((Map&lt;?, ?&gt;) node).values());
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+    }
+}</code></pre></div><h3 id="approach-2-pattern-matching-for-instanceof-java-16">Approach 2: Pattern matching for instanceof (Java 16+)</h3><p>Test and bind in one expression; conditions can use the bound variable in the same <code>&amp;&amp;</code> chain.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Collection;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">NestedSumPatterns</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">double</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(Object node)</span> {
+        <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Number n) <span class="hljs-keyword">return</span> n.doubleValue();
+        <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> String s &amp;&amp; s.matches(<span class="hljs-string">&quot;-?\\d+(\\.\\d+)?&quot;</span>)) <span class="hljs-keyword">return</span> Double.parseDouble(s);
+        <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Collection&lt;?&gt; c) {
+            <span class="hljs-type">double</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span> (Object child : c) total += sum(child);
+            <span class="hljs-keyword">return</span> total;
+        }
+        <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Map&lt;?, ?&gt; m) <span class="hljs-keyword">return</span> sum(m.values());
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;   <span class="hljs-comment">// non-numeric strings, nulls, other types</span>
+    }
+}</code></pre></div><h3 id="approach-3-recursive-stream-flattening-functional-style">Approach 3: Recursive stream flattening (functional style)</h3><p>Flatten the tree into a stream of leaves with <code>flatMap</code>, then sum. Elegant; allocates a stream per container.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Collection;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.stream.Stream;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">NestedSumStreams</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Stream</span>&lt;Object&gt; <span class="hljs-title function_">leaves</span><span class="hljs-params">(Object node)</span> {
+        <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Collection&lt;?&gt; c) <span class="hljs-keyword">return</span> c.stream().flatMap(NestedSumStreams::leaves);
+        <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Map&lt;?, ?&gt; m) <span class="hljs-keyword">return</span> m.values().stream().flatMap(NestedSumStreams::leaves);
+        <span class="hljs-keyword">return</span> Stream.of(node);
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">double</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(Object root)</span> {
+        <span class="hljs-keyword">return</span> leaves(root).mapToDouble(NestedSumPatterns::sum).sum();   <span class="hljs-comment">// reuse the leaf rules</span>
+    }
+}</code></pre></div><h3 id="approach-4-iterative-with-an-explicit-stack-optimal-robustness">Approach 4: Iterative with an explicit stack (optimal robustness)</h3><p>Recursion depth equals nesting depth, so a deeply nested input (malicious JSON, for example) can cause <code>StackOverflowError</code>. An <code>ArrayDeque</code> moves the stack to the heap. Same O(total elements) time.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayDeque;
+<span class="hljs-keyword">import</span> java.util.Collection;
+<span class="hljs-keyword">import</span> java.util.Deque;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">NestedSumIterative</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">double</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(Object root)</span> {
+        <span class="hljs-type">Deque</span>&lt;Object&gt; <span class="hljs-variable">stack</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();
+        <span class="hljs-keyword">if</span> (root != <span class="hljs-literal">null</span>) stack.push(root);
+        <span class="hljs-type">double</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">while</span> (!stack.isEmpty()) {
+            <span class="hljs-type">Object</span> <span class="hljs-variable">node</span> <span class="hljs-operator">=</span> stack.pop();
+            <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Collection&lt;?&gt; c) { <span class="hljs-keyword">for</span> (Object child : c) <span class="hljs-keyword">if</span> (child != <span class="hljs-literal">null</span>) stack.push(child); }
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (node <span class="hljs-keyword">instanceof</span> Map&lt;?, ?&gt; m) { <span class="hljs-keyword">for</span> (Object v : m.values()) <span class="hljs-keyword">if</span> (v != <span class="hljs-literal">null</span>) stack.push(v); }
+            <span class="hljs-keyword">else</span> total += NestedSumPatterns.sum(node);
+        }
+        <span class="hljs-keyword">return</span> total;
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">NestedSumDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">Object</span> <span class="hljs-variable">data</span> <span class="hljs-operator">=</span> java.util.List.of(<span class="hljs-number">1</span>, <span class="hljs-number">2.5</span>, <span class="hljs-string">&quot;3&quot;</span>, <span class="hljs-string">&quot;abc&quot;</span>, java.util.List.of(<span class="hljs-number">4</span>, java.util.List.of(<span class="hljs-string">&quot;5.5&quot;</span>, <span class="hljs-number">6</span>)),
+                                        java.util.Map.of(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-number">7</span>, <span class="hljs-string">&quot;b&quot;</span>, java.util.List.of(<span class="hljs-number">8</span>)));
+        System.out.println(NestedSumJava8.sum(data) + <span class="hljs-string">&quot; &quot;</span> + NestedSumPatterns.sum(data) + <span class="hljs-string">&quot; &quot;</span>
+            + NestedSumStreams.sum(data) + <span class="hljs-string">&quot; &quot;</span> + NestedSumIterative.sum(data));     <span class="hljs-comment">// 37.0 x4</span>
+
+        <span class="hljs-type">Object</span> <span class="hljs-variable">deep</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">100_000</span>; i++) deep = java.util.List.of(deep);           <span class="hljs-comment">// 100k levels deep</span>
+        System.out.println(NestedSumIterative.sum(deep));                            <span class="hljs-comment">// 1.0</span>
+        <span class="hljs-keyword">try</span> { NestedSumPatterns.sum(deep); } <span class="hljs-keyword">catch</span> (StackOverflowError e) { System.out.println(<span class="hljs-string">&quot;recursive version: StackOverflowError&quot;</span>); }
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>All are O(n) in the number of elements. Pattern matching makes the type checks concise and cast-free; the iterative stack is the most robust for untrusted or very deep input. In <strong>Java 21</strong>, a pattern <code>switch</code> (<code>case Number n -&gt;</code>, <code>case String s when ... -&gt;</code>) expresses the same dispatch even more compactly.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is the scope of a pattern variable like `s` in `node instanceof String s &amp;&amp; s.isEmpty()`?</summary><div><p>It is in scope wherever the compiler can prove the match succeeded (&quot;flow scoping&quot;): in the rest of an <code>&amp;&amp;</code> chain and in the <code>if</code> body, but not after <code>||</code>. With a negated test, <code>if (!(o instanceof String s)) return;</code>, <code>s</code> is in scope after the <code>if</code>, which is handy for guard clauses.</p>
+</div></details><details class="fu"><summary>Why use `Collection&lt;?&gt;` rather than `Collection&lt;Object&gt;` in the pattern?</summary><div><p>Generic type arguments are erased at runtime, so the JVM can only check the raw type. <code>instanceof Collection&lt;?&gt;</code> is always safe; <code>instanceof Collection&lt;Object&gt;</code> would be rejected (unchecked) unless the static type already guarantees it.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"><small>← Previous</small><span>Java 17: Sealed classes and pattern matching for instanceof. Compare instanceof casts, polymorphism, the visitor pattern and sealed types.</span></a>
+    <a class="next" href="/java/java-17/java-17-parse-a-log-section-with-the-java-9-to-17-stream-and-string-apis/"><small>Next →</small><span>Java 17: Parse a log section with the Java 9 to 17 Stream and String APIs. Compare loops, Java 8 streams and modern streams.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 17</h2><ul class="lessons"><li><a href="/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/"><span class="li-title">Java 17: Use records for value objects and composite keys. Compare POJO, string keys, nested maps and records.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"><span class="li-title">Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/"><span class="li-title">Java 17: Build multi-line SQL and JSON with text blocks. Compare concatenation, StringBuilder and text blocks safely.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/"><span class="li-title">Java 17: Immutable and unmodifiable collections. Compare Arrays.asList, unmodifiableList, List.of, List.copyOf and Stream.toList.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-call-a-rest-api-with-the-java-11-httpclient-compare-httpurlconne/"><span class="li-title">Java 17: Call a REST API with the Java 11 HttpClient. Compare HttpURLConnection, sync, async and retrying clients.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"><span class="li-title">Java 17: Sealed classes and pattern matching for instanceof. Compare instanceof casts, polymorphism, the visitor pattern and sealed types.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

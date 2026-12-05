@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you protect a frontend from XSS and CSRF? Explain CSP and co… | Browser &amp; Performance interview guide</title>
+<meta name="description" content="An attacker gets their script to run on your page, where it can steal tokens, act as the user or change the page." />
+<link rel="canonical" href="https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-protect-a-frontend-from-xss-and-csrf-explain-csp-and-cookie-f/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you protect a frontend from XSS and CSRF? Explain CSP and co… | Browser &amp; Performance interview guide" />
+<meta property="og:description" content="An attacker gets their script to run on your page, where it can steal tokens, act as the user or change the page." />
+<meta property="og:url" content="https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-protect-a-frontend-from-xss-and-csrf-explain-csp-and-cookie-f/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you protect a frontend from XSS and CSRF? Explain CSP and cookie flags.","description":"An attacker gets their script to run on your page, where it can steal tokens, act as the user or change the page.","proficiencyLevel":"Expert","about":"Browser & Performance","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-protect-a-frontend-from-xss-and-csrf-explain-csp-and-cookie-f/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"HTML, CSS & Web Performance","item":"https://techinterviewroom.org/web-fundamentals/"},{"@type":"ListItem","position":3,"name":"Browser & Performance","item":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/"},{"@type":"ListItem","position":4,"name":"How do you protect a frontend from XSS and CSRF? Explain …","item":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-do-you-protect-a-frontend-from-xss-and-csrf-explain-csp-and-cookie-f/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a></li><li><a href="/web-fundamentals/browser-and-performance/">Browser &amp; Performance</a></li><li aria-current="page">How do you protect a frontend from XSS and CSRF? Explain …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/web-fundamentals/browser-and-performance/">Browser &amp; Performance</a></p>
+    <h1>How do you protect a frontend from XSS and CSRF? Explain CSP and cookie flags.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 8 in Browser &amp; Performance</p>
+  </header>
+  <div class="prose">
+    <h3 id="xss-cross-site-scripting">XSS (Cross-Site Scripting)</h3><p>An attacker gets their script to run on your page, where it can steal tokens, act as the user or change the page.</p>
+<ul>
+<li><strong>Stored</strong> (saved in the database), <strong>reflected</strong> (from the URL), <strong>DOM-based</strong> (client code writes untrusted data into the DOM).</li>
+<li>React and Vue <strong>escape</strong> text in <code>{}</code> and <code>{{ }}</code> automatically. Danger points: <code>dangerouslySetInnerHTML</code>, <code>v-html</code>, <code>innerHTML</code>, <code>href={userUrl}</code> with <code>javascript:</code> URLs, <code>eval</code>, and building HTML strings.</li>
+<li>Sanitise any HTML you must render with <strong>DOMPurify</strong>. Validate URLs against <code>http(s):</code>.</li>
+<li>Defence in depth: a strict <strong>Content Security Policy</strong> and <strong>Trusted Types</strong> (<code>require-trusted-types-for &#39;script&#39;</code>), which make dangerous DOM sinks reject plain strings.</li>
+</ul>
+<h3 id="content-security-policy">Content Security Policy</h3><p>A response header listing what may load and run. A strict, nonce-based policy (<code>script-src &#39;nonce-r4nd0m&#39; &#39;strict-dynamic&#39;; object-src &#39;none&#39;; base-uri &#39;none&#39;</code>) blocks injected inline scripts even when an XSS bug exists. <code>frame-ancestors &#39;none&#39;</code> prevents clickjacking. Start with <code>Content-Security-Policy-Report-Only</code> to find breakages.</p>
+<h3 id="csrf-cross-site-request-forgery">CSRF (Cross-Site Request Forgery)</h3><p>Another site makes the user&#39;s browser send a request that automatically includes your cookies.</p>
+<ul>
+<li><code>SameSite=Lax</code> (the default in modern browsers) or <code>Strict</code> cookies block most cross-site sends.</li>
+<li>Anti-CSRF tokens (synchroniser or double-submit) for state-changing requests.</li>
+<li>Check <code>Origin</code> / <code>Sec-Fetch-Site</code> headers on the server; never change state with GET.</li>
+</ul>
+<h3 id="token-storage">Token storage</h3><p>Tokens in <code>localStorage</code> are readable by any XSS. Session cookies with <code>HttpOnly; Secure; SameSite=Lax</code> cannot be read by JavaScript. A common pattern: a short-lived access token in memory plus a refresh token in an HttpOnly cookie, or a backend-for-frontend (BFF) that keeps tokens on the server.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">jsx</span><pre><code class="hljs"><span class="hljs-keyword">import</span> <span class="hljs-title class_">DOMPurify</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;dompurify&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Comment</span>(<span class="hljs-params">{ html, website }</span>) {
+  <span class="hljs-keyword">const</span> safeHtml = <span class="hljs-title class_">DOMPurify</span>.<span class="hljs-title function_">sanitize</span>(html);                       <span class="hljs-comment">// strips &lt;script&gt;, onerror=, etc.</span>
+  <span class="hljs-keyword">const</span> safeUrl = <span class="hljs-regexp">/^https?:\/\//i</span>.<span class="hljs-title function_">test</span>(website) ? website : <span class="hljs-string">&#x27;#&#x27;</span>;    <span class="hljs-comment">// blocks javascript: URLs</span>
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">dangerouslySetInnerHTML</span>=<span class="hljs-string">{{</span> <span class="hljs-attr">__html:</span> <span class="hljs-attr">safeHtml</span> }} /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">{safeUrl}</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;noopener noreferrer&quot;</span> <span class="hljs-attr">target</span>=<span class="hljs-string">&quot;_blank&quot;</span>&gt;</span>Website<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+  );
+}</code></pre></div><div class="code"><span class="code-lang">text</span><pre><code class="hljs">Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax; Path=/
+Content-Security-Policy: default-src &#x27;self&#x27;; script-src &#x27;nonce-r4nd0m&#x27; &#x27;strict-dynamic&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; frame-ancestors &#x27;none&#x27;</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What does CORS protect, and why is it not a security feature for your API?</summary><div><p>CORS relaxes the browser&#39;s <strong>same-origin policy</strong>: it lets a page from one origin read responses from another origin if the server allows it (<code>Access-Control-Allow-Origin</code>). It protects users&#39; browsers from other sites reading data with their credentials. It does not stop non-browser clients (curl, scripts) from calling your API, so the API still needs authentication and authorisation. Preflight <code>OPTIONS</code> requests happen for non-simple methods or headers.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/web-fundamentals/browser-and-performance/how-does-http-caching-work-for-frontend-assets-explain-cache-control-eta/"><small>← Previous</small><span>How does HTTP caching work for frontend assets? Explain Cache-Control, ETags and cache busting.</span></a>
+    <a class="next" href="/web-fundamentals/browser-and-performance/explain-csr-ssr-ssg-isr-streaming-and-islands-how-do-you-choose-a-render/"><small>Next →</small><span>Explain CSR, SSR, SSG, ISR, streaming and islands. How do you choose a rendering strategy?</span></a>
+  </nav>
+  <section class="related"><h2>More in Browser &amp; Performance</h2><ul class="lessons"><li><a href="/web-fundamentals/browser-and-performance/what-happens-when-you-type-a-url-and-press-enter/"><span class="li-title">What happens when you type a URL and press Enter?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/explain-reflow-layout-repaint-and-compositing-what-is-layout-thrashing/"><span class="li-title">Explain reflow (layout), repaint and compositing. What is layout thrashing?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/what-are-core-web-vitals-and-how-do-you-improve-each/"><span class="li-title">What are Core Web Vitals and how do you improve each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/compare-browser-storage-options-cookies-localstorage-sessionstorage-inde/"><span class="li-title">Compare browser storage options: cookies, localStorage, sessionStorage, IndexedDB and the Cache API.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/how-do-you-make-a-web-app-accessible-which-wcag-rules-come-up-most-in-in/"><span class="li-title">How do you make a web app accessible? Which WCAG rules come up most in interviews?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/how-does-http-caching-work-for-frontend-assets-explain-cache-control-eta/"><span class="li-title">How does HTTP caching work for frontend assets? Explain Cache-Control, ETags and cache busting.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

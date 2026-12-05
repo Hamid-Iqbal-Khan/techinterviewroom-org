@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Convert a list of objects to a Map, handling duplicate keys. Compar… | Java Streams interview guide</title>
+<meta name="description" content="Convert List&lt;Employee&gt; to a map keyed by department. Interviewers ask what happens with duplicate keys and how to choose what to keep." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Convert a list of objects to a Map, handling duplicate keys. Compar… | Java Streams interview guide" />
+<meta property="og:description" content="Convert List&lt;Employee&gt; to a map keyed by department. Interviewers ask what happens with duplicate keys and how to choose what to keep." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Convert a list of objects to a Map, handling duplicate keys. Compare loops, toMap, toMap with merge, and groupingBy.","description":"Convert List<Employee> to a map keyed by department. Interviewers ask what happens with duplicate keys and how to choose what to keep.","proficiencyLevel":"Beginner","about":"Java Streams","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java Streams","item":"https://techinterviewroom.org/java/java-streams/"},{"@type":"ListItem","position":4,"name":"Convert a list of objects to a Map, handling duplicate ke…","item":"https://techinterviewroom.org/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-streams/">Java Streams</a></li><li aria-current="page">Convert a list of objects to a Map, handling duplicate ke…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-streams/">Java Streams</a></p>
+    <h1>Convert a list of objects to a Map, handling duplicate keys. Compare loops, toMap, toMap with merge, and groupingBy.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 4 in Java Streams</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Convert <code>List&lt;Employee&gt;</code> to a map keyed by department. Interviewers ask what happens with duplicate keys and how to choose what to keep.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">record</span> <span class="hljs-title class_">Emp</span><span class="hljs-params">(String name, String dept, <span class="hljs-type">int</span> salary)</span> {}</code></pre></div><h3 id="approach-1-plain-loop-java-7-style">Approach 1: Plain loop (Java 7 style)</h3><p>Last write silently wins.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ToMapLoop</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Emp&gt; <span class="hljs-title function_">byDept</span><span class="hljs-params">(List&lt;Emp&gt; emps)</span> {
+        <span class="hljs-type">Map</span>&lt;String, Emp&gt; <span class="hljs-variable">map</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (Emp e : emps) map.put(e.dept(), e);
+        <span class="hljs-keyword">return</span> map;
+    }
+}</code></pre></div><h3 id="approach-2-collectors-tomap-without-a-merge-function-throws-on-duplicate">Approach 2: Collectors.toMap without a merge function (throws on duplicates)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.function.Function;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ToMapStrict</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Emp&gt; <span class="hljs-title function_">byName</span><span class="hljs-params">(List&lt;Emp&gt; emps)</span> {
+        <span class="hljs-keyword">return</span> emps.stream().collect(Collectors.toMap(Emp::name, Function.identity()));   <span class="hljs-comment">// fine: names are unique</span>
+    }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">byDeptFails</span><span class="hljs-params">(List&lt;Emp&gt; emps)</span> {
+        <span class="hljs-keyword">try</span> {
+            emps.stream().collect(Collectors.toMap(Emp::dept, Function.identity()));
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;no error&quot;</span>;
+        } <span class="hljs-keyword">catch</span> (IllegalStateException e) {
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;IllegalStateException: &quot;</span> + e.getMessage();
+        }
+    }
+}</code></pre></div><h3 id="approach-3-tomap-with-a-merge-function-decide-explicitly">Approach 3: toMap with a merge function (decide explicitly)</h3><p>Keep the highest-paid employee per department, in a sorted map.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+<span class="hljs-keyword">import</span> java.util.function.BinaryOperator;
+<span class="hljs-keyword">import</span> java.util.function.Function;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+<span class="hljs-keyword">import</span> java.util.Comparator;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ToMapMerge</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Emp&gt; <span class="hljs-title function_">topPaidPerDept</span><span class="hljs-params">(List&lt;Emp&gt; emps)</span> {
+        <span class="hljs-keyword">return</span> emps.stream().collect(Collectors.toMap(Emp::dept, Function.identity(),
+            BinaryOperator.maxBy(Comparator.comparingInt(Emp::salary)), TreeMap::<span class="hljs-keyword">new</span>));
+    }
+}</code></pre></div><h3 id="approach-4-groupingby-when-you-want-every-value-map-and-lt-k-list-and-gt">Approach 4: groupingBy when you want every value (Map&lt;K, List<V>&gt;)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ToMapGrouping</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, List&lt;String&gt;&gt; <span class="hljs-title function_">namesByDept</span><span class="hljs-params">(List&lt;Emp&gt; emps)</span> {
+        <span class="hljs-keyword">return</span> emps.stream().collect(Collectors.groupingBy(Emp::dept, TreeMap::<span class="hljs-keyword">new</span>,
+            Collectors.mapping(Emp::name, Collectors.toList())));
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ToMapDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">List</span>&lt;Emp&gt; <span class="hljs-variable">emps</span> <span class="hljs-operator">=</span> List.of(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Emp</span>(<span class="hljs-string">&quot;Asha&quot;</span>, <span class="hljs-string">&quot;Eng&quot;</span>, <span class="hljs-number">200</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Emp</span>(<span class="hljs-string">&quot;Ravi&quot;</span>, <span class="hljs-string">&quot;Eng&quot;</span>, <span class="hljs-number">180</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Emp</span>(<span class="hljs-string">&quot;Meera&quot;</span>, <span class="hljs-string">&quot;HR&quot;</span>, <span class="hljs-number">90</span>));
+        System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.TreeMap&lt;&gt;(ToMapLoop.byDept(emps)).get(<span class="hljs-string">&quot;Eng&quot;</span>).name());   <span class="hljs-comment">// Ravi (last wins)</span>
+        System.out.println(ToMapStrict.byName(emps).keySet().size());                           <span class="hljs-comment">// 3</span>
+        System.out.println(ToMapStrict.byDeptFails(emps));                                      <span class="hljs-comment">// IllegalStateException: Duplicate key Eng ...</span>
+        System.out.println(ToMapMerge.topPaidPerDept(emps));                                    <span class="hljs-comment">// {Eng=Emp[name=Asha...], HR=Emp[name=Meera...]}</span>
+        System.out.println(ToMapGrouping.namesByDept(emps));                                    <span class="hljs-comment">// {Eng=[Asha, Ravi], HR=[Meera]}</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>All O(n). The loop hides data loss; <code>toMap</code> without a merge function fails fast on duplicates (good for keys that must be unique); <code>toMap</code> with a merge function makes the business rule explicit; <code>groupingBy</code> keeps all values. Also remember <code>toMap</code> throws <code>NullPointerException</code> on null values.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related (same pattern): count employees per department and average salary per department.</summary><div><p><code>groupingBy(Emp::dept, counting())</code> and <code>groupingBy(Emp::dept, averagingInt(Emp::salary))</code>; both at once with <code>teeing</code> (Java 12) or <code>summarizingInt</code> (count, sum, min, average, max in one pass).</p>
+</div></details><details class="fu"><summary>Related (same pattern): partition employees into high and low earners.</summary><div><p><code>partitioningBy(e -&gt; e.salary() &gt; 150, mapping(Emp::name, toList()))</code> returns a <code>Map&lt;Boolean, List&lt;String&gt;&gt;</code> with both keys always present, unlike <code>groupingBy</code>.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-streams/sort-a-hashmap-by-its-values-compare-a-list-of-entries-treemap-with-a-co/"><small>← Previous</small><span>Sort a HashMap by its values. Compare a list of entries, TreeMap with a comparator, streams into a LinkedHashMap and Java 21 sequenced maps.</span></a>
+    <a class="next" href="/java/"><small>Back to</small><span>Java learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Java Streams</h2><ul class="lessons"><li><a href="/java/java-streams/java-8-streams-interview-problems-on-an-employee-list/"><span class="li-title">Java 8 Streams interview problems on an Employee list.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-streams/java-8-streams-interview-problems-on-strings-and-numbers/"><span class="li-title">Java 8 Streams interview problems on strings and numbers.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-streams/sort-a-hashmap-by-its-values-compare-a-list-of-entries-treemap-with-a-co/"><span class="li-title">Sort a HashMap by its values. Compare a list of entries, TreeMap with a comparator, streams into a LinkedHashMap and Java 21 sequenced maps.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

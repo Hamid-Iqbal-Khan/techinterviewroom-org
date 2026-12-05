@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do Spring application events and @Async work, and what are the … | Spring interview guide</title>
+<meta name="description" content="Publish with ApplicationEventPublisher.publishEvent(new OrderPlaced(id)); any object can be an event. Listen with @EventListener methods." />
+<link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring/how-do-spring-application-events-and-async-work-and-what-are-the-pitfall/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do Spring application events and @Async work, and what are the … | Spring interview guide" />
+<meta property="og:description" content="Publish with ApplicationEventPublisher.publishEvent(new OrderPlaced(id)); any object can be an event. Listen with @EventListener methods." />
+<meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring/how-do-spring-application-events-and-async-work-and-what-are-the-pitfall/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do Spring application events and @Async work, and what are the pitfalls?","description":"Publish with ApplicationEventPublisher.publishEvent(new OrderPlaced(id)); any object can be an event. Listen with @EventListener methods.","proficiencyLevel":"Beginner","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/how-do-spring-application-events-and-async-work-and-what-are-the-pitfall/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring","item":"https://techinterviewroom.org/spring-boot/spring/"},{"@type":"ListItem","position":4,"name":"How do Spring application events and @Async work, and wha…","item":"https://techinterviewroom.org/spring-boot/spring/how-do-spring-application-events-and-async-work-and-what-are-the-pitfall/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/spring-boot/">Spring &amp; Spring Boot</a></li><li><a href="/spring-boot/spring/">Spring</a></li><li aria-current="page">How do Spring application events and @Async work, and wha…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/spring-boot/spring/">Spring</a></p>
+    <h1>How do Spring application events and @Async work, and what are the pitfalls?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 8 in Spring</p>
+  </header>
+  <div class="prose">
+    <h3 id="application-events">Application events</h3><ul>
+<li>Publish with <code>ApplicationEventPublisher.publishEvent(new OrderPlaced(id))</code>; any object can be an event.</li>
+<li>Listen with <code>@EventListener</code> methods. By default listeners run <strong>synchronously, in the publisher&#39;s thread and transaction</strong>, so an exception in a listener propagates to the publisher.</li>
+<li><code>@TransactionalEventListener(phase = AFTER_COMMIT)</code> runs only if, and after, the surrounding transaction commits. Good for side effects such as cache eviction or notifications.</li>
+<li>Events decouple modules inside one application (a modular monolith). Spring Modulith adds an event publication registry that persists events so they survive crashes.</li>
+</ul>
+<h3 id="async">@Async</h3><ul>
+<li>Enable with <code>@EnableAsync</code>; the proxy submits the method call to a <code>TaskExecutor</code> and returns immediately (<code>void</code> or <code>CompletableFuture&lt;T&gt;</code>).</li>
+<li>Configure the executor explicitly (bounded queue, thread names), or in Boot 3.2+ use virtual threads.</li>
+</ul>
+<h3 id="pitfalls">Pitfalls</h3><ol>
+<li>Self-invocation bypasses the proxy, so the method runs synchronously.</li>
+<li>Exceptions from <code>void</code> async methods are lost unless an <code>AsyncUncaughtExceptionHandler</code> is configured.</li>
+<li>The async method runs <strong>outside the caller&#39;s transaction</strong> and without its <code>ThreadLocal</code> context (security context, MDC, request scope) unless a <code>TaskDecorator</code> propagates it.</li>
+<li>Data committed by the caller may not be visible yet if the async work starts before the commit; combine <code>@TransactionalEventListener(AFTER_COMMIT)</code> with <code>@Async</code>.</li>
+<li>In-memory async work is lost on crash or restart. Use a message broker or outbox for anything that must happen.</li>
+</ol>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-meta">@Component</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">OrderNotifications</span> {
+    <span class="hljs-meta">@Async</span>
+    <span class="hljs-meta">@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">on</span><span class="hljs-params">(OrderPlaced event)</span> {
+        emailClient.sendConfirmation(event.orderId());   <span class="hljs-comment">// runs after commit, off the request thread</span>
+    }
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you propagate MDC and security context to async threads?</summary><div><p>Register a <code>TaskDecorator</code> on the executor that captures the context in the calling thread and restores it in the worker:</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs">executor.setTaskDecorator(task -&gt; {
+    <span class="hljs-type">Map</span>&lt;String, String&gt; <span class="hljs-variable">mdc</span> <span class="hljs-operator">=</span> MDC.getCopyOfContextMap();
+    <span class="hljs-type">SecurityContext</span> <span class="hljs-variable">sec</span> <span class="hljs-operator">=</span> SecurityContextHolder.getContext();
+    <span class="hljs-keyword">return</span> () -&gt; {
+        <span class="hljs-keyword">try</span> { <span class="hljs-keyword">if</span> (mdc != <span class="hljs-literal">null</span>) MDC.setContextMap(mdc); SecurityContextHolder.setContext(sec); task.run(); }
+        <span class="hljs-keyword">finally</span> { MDC.clear(); SecurityContextHolder.clearContext(); }
+    };
+});</code></pre></div><p>With Micrometer Tracing, <code>ContextPropagatingTaskDecorator</code> handles trace context automatically.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/spring-boot/spring/what-happens-when-an-http-request-reaches-a-spring-mvc-application/"><small>← Previous</small><span>What happens when an HTTP request reaches a Spring MVC application?</span></a>
+    <a class="next" href="/spring-boot/spring/how-do-you-implement-caching-with-spring-and-how-do-you-keep-the-cache-c/"><small>Next →</small><span>How do you implement caching with Spring, and how do you keep the cache consistent?</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring</h2><ul class="lessons"><li><a href="/spring-boot/spring/explain-ioc-and-dependency-injection-in-spring-how-does-spring-decide-wh/"><span class="li-title">Explain IoC and dependency injection in Spring. How does Spring decide which bean to inject?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/explain-spring-bean-scopes-how-do-you-inject-a-prototype-bean-into-a-sin/"><span class="li-title">Explain Spring bean scopes. How do you inject a prototype bean into a singleton? Are singletons thread-safe?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/what-happens-when-an-http-request-reaches-a-spring-mvc-application/"><span class="li-title">What happens when an HTTP request reaches a Spring MVC application?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/how-do-you-implement-caching-with-spring-and-how-do-you-keep-the-cache-c/"><span class="li-title">How do you implement caching with Spring, and how do you keep the cache consistent?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/walk-through-the-spring-bean-lifecycle/"><span class="li-title">Walk through the Spring bean lifecycle.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/how-does-spring-aop-work-explain-jdk-dynamic-proxies-vs-cglib-and-the-se/"><span class="li-title">How does Spring AOP work? Explain JDK dynamic proxies vs CGLIB and the self-invocation problem.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

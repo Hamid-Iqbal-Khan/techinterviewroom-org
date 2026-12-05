@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a food delivery platform like Swiggy, Zomato or DoorDash. | System Design interview guide</title>
+<meta name="description" content="Browse nearby restaurants and menus, place an order, pay, restaurant accepts and prepares, a delivery partner is assigned and picks up, live tracking, ETAs,…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a food delivery platform like Swiggy, Zomato or DoorDash. | System Design interview guide" />
+<meta property="og:description" content="Browse nearby restaurants and menus, place an order, pay, restaurant accepts and prepares, a delivery partner is assigned and picks up, live tracking, ETAs,…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a food delivery platform like Swiggy, Zomato or DoorDash.","description":"Browse nearby restaurants and menus, place an order, pay, restaurant accepts and prepares, a delivery partner is assigned and picks up, live tracking, ETAs,…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a food delivery platform like Swiggy, Zomato or Do…","item":"https://techinterviewroom.org/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a food delivery platform like Swiggy, Zomato or Do…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a food delivery platform like Swiggy, Zomato or DoorDash.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 18 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🍔</span><div><small>Design at a glance</small><p>Find restaurants by place, track the order as events, dispatch a rider when the food is nearly ready.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>3</b><span>sides of the marketplace</span></div><div class="bp-num"><b>~30 min</b><span>delivery promise</span></div><div class="bp-num"><b>every 5 s</b><span>partner location</span></div><div class="bp-num"><b>ETA</b><span>drives every decision</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Discovery + Elasticsearch (geo)</span><i>→</i><span>Order Service</span><i>→</i><span>Kafka order events</span><i>→</i><span>Dispatch Service</span><i>→</i><span>ETA Service</span><i>→</i><span>Partner locations in Redis</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>The order is a state machine whose events drive restaurant, partner and customer updates through Kafka.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Assign rider early: rider waits at the restaurant</div><span>vs</span><div>Assign rider late: food waits, needs good prep-time ETAs</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Geo search over restaurants that are open and in range</li><li>Order state machine + events to everyone</li><li>Dispatch on predicted food-ready time</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Browse nearby restaurants and menus, place an order, pay, restaurant accepts and prepares, a delivery partner is assigned and picks up, live tracking, ETAs, ratings.</li>
+<li>Peak loads at lunch and dinner (10× baseline); menus and availability change constantly; payments must be correct.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-a-monolith-that-takes-orders">Stage 1: a monolith that takes orders</h3><figure class="diagram"><figcaption>Stage 1: one application</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Customer app</span></div></div><div class="dg-edge"><span>↓</span><em>1. browse and order</em></div><div class="dg-tier"><span class="dg-label">App</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Food app monolith</span></div></div><div class="dg-edge"><span>↓</span><em>2. read and write</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ PostgreSQL (restaurants</span><span class="dg-node k-box">menus</span><span class="dg-node k-box">orders)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Customers browse restaurants and place an order.</li>
+<li>Everything runs in one app against one database; restaurants are notified by phone.</li>
+</ol>
+<p><strong>Problem:</strong> lunch peaks are 10× normal traffic, searching restaurants by location and text is slow in SQL, and restaurants and riders need live updates.</p>
+<h3 id="stage-2-discovery-search-and-an-order-workflow">Stage 2: discovery search and an order workflow</h3><figure class="diagram"><figcaption>Stage 2: search + order service with events</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Customer app</span><span class="dg-node k-box">+Restaurant app</span></div></div><div class="dg-edge"><span>↓</span><em>1. search nearby, place order</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">+Discovery Service</span><span class="dg-node k-box">+Order Service</span><span class="dg-node k-box">+Restaurant Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. geo + text search</em></div><div class="dg-tier"><span class="dg-label">Search</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Elasticsearch (restaurants and dishes with geo)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. order events</em></div><div class="dg-tier"><span class="dg-label">Messaging</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Discovery queries Elasticsearch with a geo-distance filter and ranking (distance, rating, ETA).</li>
+<li>The Order Service creates the order and authorises payment.</li>
+<li>An <code>OrderPlaced</code> event reaches the restaurant&#39;s tablet app, which accepts or rejects.</li>
+</ol>
+<p><strong>Problem:</strong> someone must pick up and deliver the food, with accurate ETAs.</p>
+<h3 id="stage-3-dispatch-and-eta">Stage 3: dispatch and ETA</h3><figure class="diagram"><figcaption>Stage 3: delivery partner dispatch</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">+Delivery partner app</span></div></div><div class="dg-edge"><span>↓</span><em>1. location stream</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">+Dispatch Service</span><span class="dg-node k-box">+ETA Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. partner locations and availability</em></div><div class="dg-tier"><span class="dg-label">Realtime</span><div class="dg-nodes"><span class="dg-node k-box">+Redis (partner locations)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. assignment events</em></div><div class="dg-tier"><span class="dg-label">Messaging</span><div class="dg-nodes"><span class="dg-node k-box">Kafka</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Partners stream their location.</li>
+<li>When an order is accepted, Dispatch picks a partner using predicted food-ready time, distance and current load (possibly batching two orders on one route).</li>
+<li>The assignment is published; the ETA Service keeps updating the customer&#39;s estimate.</li>
+</ol>
+<p><strong>Problem:</strong> money must be correct, failures (restaurant rejects, partner cancels) must be compensated, and peaks must not take the platform down.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Customer app</span><span class="dg-node k-box">Restaurant app</span><span class="dg-node k-box">Delivery partner app</span></div></div><div class="dg-edge"><span>↓</span><em>1. REST and WebSocket</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">API Gateway</span><span class="dg-node k-box">Realtime gateway</span></div></div><div class="dg-edge"><span>↓</span><em>2. domain services</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Discovery Service</span><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">Restaurant Service</span><span class="dg-node k-box">Dispatch Service</span><span class="dg-node k-box">ETA Service</span><span class="dg-node k-box">+Payment Service</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. order lifecycle events</em></div><div class="dg-tier"><span class="dg-label">Messaging</span><div class="dg-nodes"><span class="dg-node k-box">Kafka</span></div></div><div class="dg-edge"><span>↓</span><em>4. state and search</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Elasticsearch (restaurants and dishes with geo)</span><span class="dg-node k-db">🗄️ Orders DB (PostgreSQL sharded)</span><span class="dg-node k-box">Redis (partner locations</span><span class="dg-node k-box">menu cache)</span><span class="dg-node k-box">+[db] Analytics warehouse</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. The customer searches and orders.
+3. The order saga runs over events: authorise payment → restaurant accepts → dispatch assigns a partner → pickup → delivery → capture payment; any failure triggers compensation (void authorisation, reassign partner).
+4. Orders live in a sharded relational DB (ACID for money), menus are cached, and events feed analytics. Live status reaches all three apps through the realtime gateway.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Discovery</strong>: Elasticsearch with geo-distance filtering and ranking (distance, rating, delivery time, promotions, personalisation); restaurant open/closed status and serviceability (can a partner reach this address in time?) are applied as filters. Menus cached in Redis and CDN.</li>
+<li><strong>Order service</strong>: an order <strong>saga</strong>: create order (PENDING_PAYMENT) → authorise payment → send to restaurant → restaurant accepts (or rejects → refund) → dispatch → pickup → deliver → capture payment. Each step is an event; compensations for failures; idempotency keys on every external call.</li>
+<li><strong>Dispatch</strong>: assign partners by predicted food-ready time, partner location, current load (batching two orders on the same route) and ETA; uses the same geospatial index ideas as ride-hailing. Re-assign if a partner rejects or goes offline.</li>
+<li><strong>ETA</strong>: machine-learned models combining prep time per restaurant and dish, partner travel time from routing, and live traffic; continuously updated.</li>
+<li><strong>Peak handling</strong>: autoscaling, queue-based load levelling for non-critical work, graceful degradation (turn off expensive personalisation, widen cache TTLs), and per-restaurant throttling when a kitchen is overloaded.</li>
+<li><strong>Data consistency</strong>: the order is the source of truth in a relational DB (money and state transitions need ACID), with events feeding read models (customer order tracking, restaurant dashboard).</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you handle a restaurant that does not respond to an order?</summary><div><p>The saga sets a timer when the order is sent (for example 3 minutes). If there is no acceptance, it escalates (automated call to the restaurant, ops alert), and on final timeout it cancels the order, voids the payment authorisation and notifies the customer. Timers are durable (a workflow engine or scheduled job table), so a service restart does not lose them.</p>
+</div></details><details class="fu"><summary>How would you design the restaurant menu data for fast reads and frequent updates?</summary><div><p>Store the canonical menu in a relational database owned by the Restaurant Service; publish <code>MenuChanged</code> events; maintain a denormalised menu document per restaurant in a cache and the search index. Item availability (out of stock) changes often, so keep it as a small separate key with its own short-lived cache that the app merges, rather than re-publishing the whole menu.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/"><small>← Previous</small><span>Design a ride-hailing service like Uber or Ola.</span></a>
+    <a class="next" href="/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/"><small>Next →</small><span>Design the checkout and order system for an e-commerce site like Amazon or Flipkart.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

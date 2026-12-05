@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a distributed cache like Redis Cluster or Memcached at scale. | System Design interview guide</title>
+<meta name="description" content="get, set with TTL, delete; sub-millisecond latency; millions of operations per second; terabytes of data in memory." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-distributed-cache-like-redis-cluster-or-memcached-at-scale/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a distributed cache like Redis Cluster or Memcached at scale. | System Design interview guide" />
+<meta property="og:description" content="get, set with TTL, delete; sub-millisecond latency; millions of operations per second; terabytes of data in memory." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-distributed-cache-like-redis-cluster-or-memcached-at-scale/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a distributed cache like Redis Cluster or Memcached at scale.","description":"get, set with TTL, delete; sub-millisecond latency; millions of operations per second; terabytes of data in memory.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-cache-like-redis-cluster-or-memcached-at-scale/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a distributed cache like Redis Cluster or Memcache…","item":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-cache-like-redis-cluster-or-memcached-at-scale/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a distributed cache like Redis Cluster or Memcache…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a distributed cache like Redis Cluster or Memcached at scale.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 10 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">⚡</span><div><small>Design at a glance</small><p>Hash every key onto a ring of memory, and keep a hot spare for every shard.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>&lt; 1 ms</b><span>per get or set</span></div><div class="bp-num"><b>100K ops/s</b><span>per node</span></div><div class="bp-num"><b>64 GB</b><span>memory per node</span></div><div class="bp-num"><b>16,384</b><span>hash slots in Redis Cluster</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Smart clients</span><i>→</i><span>Consistent hashing / hash slots</span><i>→</i><span>Shard primaries</span><i>→</i><span>Replicas with failover</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Consistent hashing (or fixed hash slots) so adding a node moves only about 1/N of the keys.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Async replication: fast writes, may lose the last writes on failover</div><span>vs</span><div>Sync replication: no loss, slower writes</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Partition with consistent hashing</li><li>Replicate each shard and fail over automatically</li><li>Protect the DB: TTL jitter, request coalescing, hot-key copies</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li><code>get</code>, <code>set</code> with TTL, <code>delete</code>; sub-millisecond latency; millions of operations per second; terabytes of data in memory.</li>
+<li>Horizontal scaling by adding nodes with minimal data movement; tolerate node failures.</li>
+<li>Consistency: cache semantics (stale reads acceptable within TTL), but replicas should converge.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-a-single-cache-node">Stage 1: a single cache node</h3><figure class="diagram"><figcaption>Stage 1: one cache server</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Application instances</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET / SET key</em></div><div class="dg-tier"><span class="dg-label">Cache</span><div class="dg-nodes"><span class="dg-node k-box">Redis cache (single node)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Applications send <code>GET key</code>; on a miss they load from the database and <code>SET key value EX ttl</code>. Memory is bounded with LRU eviction.</li>
+</ol>
+<p><strong>Problem:</strong> one node limits memory (say 64 GB) and throughput (about 100K ops/s), and if it dies every request falls through to the database at once.</p>
+<h3 id="stage-2-partition-keys-across-many-nodes">Stage 2: partition keys across many nodes</h3><figure class="diagram"><figcaption>Stage 2: consistent hashing across shards</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Application instances (hash ring in client)</span></div></div><div class="dg-edge"><span>↓</span><em>1. hash(key) picks the node</em></div><div class="dg-tier"><span class="dg-label">Shards</span><div class="dg-nodes"><span class="dg-node k-box">Cache node A</span><span class="dg-node k-box">+Cache node B</span><span class="dg-node k-box">+Cache node C</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The client hashes the key onto a ring with virtual nodes and sends the request to the owning node. Adding node D moves only about a quarter of the keys instead of nearly all of them (which <code>hash mod N</code> would do).</li>
+</ol>
+<p><strong>Problem:</strong> losing a node still loses its share of data and sends a spike to the database; clients must agree on the ring.</p>
+<h3 id="stage-3-replicas-failover-and-a-cluster-map">Stage 3: replicas, failover and a cluster map</h3><figure class="diagram"><figcaption>Stage 3: primary/replica per shard with automatic failover</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Smart clients (cached slot map)</span></div></div><div class="dg-edge"><span>↓</span><em>1. route by hash slot (16,384 slots)</em></div><div class="dg-tier"><span class="dg-label">Primaries</span><div class="dg-nodes"><span class="dg-node k-box">Shard A primary</span><span class="dg-node k-box">Shard B primary</span><span class="dg-node k-box">Shard C primary</span></div></div><div class="dg-edge dashed"><span>↓</span><em>2. async replication</em></div><div class="dg-tier"><span class="dg-label">Replicas</span><div class="dg-nodes"><span class="dg-node k-box">+Shard A replica</span><span class="dg-node k-box">+Shard B replica</span><span class="dg-node k-box">+Shard C replica</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. gossip and failure detection</em></div><div class="dg-tier"><span class="dg-label">Control</span><div class="dg-nodes"><span class="dg-node k-box">+[svc] Cluster manager</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Clients map key → slot → primary (Redis Cluster style) and are redirected with <code>MOVED</code> if their map is stale.</li>
+<li>Each primary replicates to a replica.</li>
+<li>If a primary fails, the cluster promotes its replica and clients refresh the map.</li>
+</ol>
+<p><strong>Problem:</strong> a single extremely hot key still lands on one shard, and mass expiry of a popular key causes a thundering herd on the database.</p>
+<h3 id="final-architecture-near-cache-and-stampede-protection">Final architecture: near cache and stampede protection</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Application instances</span><span class="dg-node k-box">+Near cache (Caffeine)</span></div></div><div class="dg-edge"><span>↓</span><em>1. local hit returns in microseconds</em></div><div class="dg-tier"><span class="dg-label">Shards</span><div class="dg-nodes"><span class="dg-node k-box">Shard A primary</span><span class="dg-node k-box">Shard B primary</span><span class="dg-node k-box">Shard C primary</span></div></div><div class="dg-edge dashed"><span>↓</span><em>2. async replication</em></div><div class="dg-tier"><span class="dg-label">Replicas</span><div class="dg-nodes"><span class="dg-node k-box">Shard A replica</span><span class="dg-node k-box">Shard B replica</span><span class="dg-node k-box">Shard C replica</span></div></div><div class="dg-edge dashed"><span>↓</span><em>health and membership</em></div><div class="dg-tier"><span class="dg-label">Control</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Cluster manager (gossip or coordinator)</span></div></div><div class="dg-edge"><span>↓</span><em>3. single-flight load on miss</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Source database</span></div></div></figure><p><strong>End-to-end read:</strong></p>
+<ol>
+<li>The app checks a small local cache for the hottest keys.</li>
+<li>Then the owning shard (replicas can serve reads for hot keys).</li>
+<li>On a miss, only one caller loads from the database (request coalescing or a short lock) while others wait; TTLs have jitter so popular keys do not expire together.</li>
+</ol>
+<p><strong>End-to-end write:</strong> the database is updated first, then the cache key is deleted (or invalidated via a change stream).</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Partitioning</strong>: simple <code>hash(key) mod N</code> remaps almost every key when N changes. Use <strong>consistent hashing</strong> with virtual nodes (each physical node owns many points on a ring), so adding a node moves only about 1/N of keys and load stays even. Redis Cluster uses a variant: <strong>16,384 hash slots</strong> assigned to nodes; resharding moves slots.</li>
+<li><strong>Routing</strong>: smart clients cache the slot map and talk directly to the right node (Redis Cluster returns <code>MOVED</code> when the map is stale), or a proxy layer (Twemproxy, Envoy) routes for dumb clients.</li>
+<li><strong>Replication and failover</strong>: each primary has replicas with asynchronous replication; the cluster detects failure by gossip and promotes a replica. Asynchronous replication means acknowledged writes can be lost on failover, which is acceptable for a cache.</li>
+<li><strong>Eviction</strong>: when memory is full, evict by LRU or LFU approximations (Redis samples keys rather than keeping an exact LRU list); TTL expiry is done lazily on access plus by an active sampling sweep.</li>
+<li><strong>Memory efficiency</strong>: compact encodings for small hashes and lists, avoid huge keys and values, monitor fragmentation.</li>
+<li><strong>Hot keys</strong>: a single key that receives a flood of reads is bounded by one shard. Mitigate with a local in-process cache in front (near cache), replicating the key under several names (<code>key#1..#n</code>) and reading a random copy, or reading from replicas.</li>
+<li><strong>Cache patterns</strong>: cache-aside (application loads on miss), read-through and write-through (cache library loads and writes), write-behind (asynchronous writes to the DB, risky).</li>
+<li><strong>Thundering herd</strong>: on a popular key&#39;s expiry, many requests miss together. Use request coalescing (single flight), a short lock key, or early probabilistic refresh, and add TTL jitter.</li>
+</ul>
+<h3 id="4-trade-offs">4. Trade-offs</h3><p>Asynchronous replication gives speed but possible lost writes; synchronous replication (<code>WAIT</code>) costs latency. Smart clients avoid a proxy hop but complicate clients.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How does consistent hashing reduce data movement?</summary><div><p>Nodes and keys are mapped onto the same hash ring; a key belongs to the first node clockwise from its position. Adding a node only takes over keys between it and its predecessor, about 1/N of the total, and removing a node hands its keys to the next node. Virtual nodes (many ring positions per node) spread each node&#39;s share across the ring, which evens out load and lets more powerful nodes take more virtual nodes.</p>
+</div></details><details class="fu"><summary>How do you keep the cache consistent with the database?</summary><div><p>Use cache-aside: read from cache, on miss read the DB and populate; on write, update the DB and then <strong>delete</strong> (not update) the cache key, ideally after commit. To close the race where a reader repopulates a stale value between the DB write and the delete, use short TTLs, a delayed second delete, versioned values (only write if newer), or invalidate from the database&#39;s change stream (CDC) so invalidation follows commit order.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-real-time-gaming-leaderboard/"><small>← Previous</small><span>Design a real-time gaming leaderboard.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-distributed-key-value-store-like-amazon-dynamo-or-cassandra/"><small>Next →</small><span>Design a distributed key-value store like Amazon Dynamo or Cassandra.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

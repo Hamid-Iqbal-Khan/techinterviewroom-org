@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design an ad click aggregation system (real-time event counting). | System Design interview guide</title>
+<meta name="description" content="Ingest billions of ad click (and impression) events per day; report clicks per ad per minute for the last N minutes and top-K ads, with latency of about a…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-an-ad-click-aggregation-system-real-time-event-counting/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design an ad click aggregation system (real-time event counting). | System Design interview guide" />
+<meta property="og:description" content="Ingest billions of ad click (and impression) events per day; report clicks per ad per minute for the last N minutes and top-K ads, with latency of about a…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-an-ad-click-aggregation-system-real-time-event-counting/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design an ad click aggregation system (real-time event counting).","description":"Ingest billions of ad click (and impression) events per day; report clicks per ad per minute for the last N minutes and top-K ads, with latency of about a…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-an-ad-click-aggregation-system-real-time-event-counting/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design an ad click aggregation system (real-time event co…","item":"https://techinterviewroom.org/system-design/system-design/design-an-ad-click-aggregation-system-real-time-event-counting/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design an ad click aggregation system (real-time event co…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design an ad click aggregation system (real-time event counting).</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 27 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🖱️</span><div><small>Design at a glance</small><p>Count clicks in event-time windows in a stream, then reconcile with a batch job.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>1 min</b><span>aggregation window</span></div><div class="bp-num"><b>1</b><span>count per click after dedup</span></div><div class="bp-num"><b>seconds</b><span>dashboard freshness</span></div><div class="bp-num"><b>daily</b><span>batch reconciliation</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Click trackers</span><i>→</i><span>Kafka raw-clicks (by ad id)</span><i>→</i><span>Flink (dedup, event-time windows)</span><i>→</i><span>OLAP store</span><i>→</i><span>Raw events in S3</span><i>→</i><span>Batch reconciliation</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Stream aggregation in event-time windows with watermarks, plus a daily batch recount from raw events as the billing source of truth.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Lambda (stream + batch): accurate billing, two code paths</div><span>vs</span><div>Kappa (stream only): one code path, replay to fix mistakes</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Dedup by click id before counting</li><li>Event time and watermarks handle late clicks</li><li>Keep raw events to recount and reconcile</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Ingest billions of ad click (and impression) events per day; report clicks per ad per minute for the last N minutes and top-K ads, with latency of about a minute; results feed billing, so they must be <strong>accurate</strong>: no double counting, no loss.</li>
+<li>Handle late and duplicate events; allow reprocessing after bugs.</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><p>1 B clicks/day ≈ 12 K/s average, 50 K/s peak; raw event about 0.1 KB → 100 GB/day.</p>
+<h3 id="3-build-it-step-by-step">3. Build it step by step</h3><h3 id="stage-1-update-a-counter-per-click">Stage 1: update a counter per click</h3><figure class="diagram"><figcaption>Stage 1: synchronous database counter</figcaption><div class="dg-tier"><span class="dg-label">Sources</span><div class="dg-nodes"><span class="dg-node k-box">Click tracker</span></div></div><div class="dg-edge"><span>↓</span><em>1. UPDATE ad_stats SET clicks = clicks + 1</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Ad stats table</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Every click increments a row.</li>
+</ol>
+<p><strong>Problem:</strong> 50K clicks per second on a few hot rows means lock contention; duplicates and retries double count; no raw data to recompute after a bug.</p>
+<h3 id="stage-2-log-every-event-to-kafka-and-aggregate-in-batch">Stage 2: log every event to Kafka and aggregate in batch</h3><figure class="diagram"><figcaption>Stage 2: event log + hourly batch</figcaption><div class="dg-tier"><span class="dg-label">Sources</span><div class="dg-nodes"><span class="dg-node k-box">Ad servers and click trackers</span></div></div><div class="dg-edge"><span>↓</span><em>1. click events with event id</em></div><div class="dg-tier"><span class="dg-label">Ingestion</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka raw-clicks (partitioned by ad id)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>2. archive</em></div><div class="dg-tier"><span class="dg-label">Batch</span><div class="dg-nodes"><span class="dg-node k-box">+[storage] Raw events in S3</span><span class="dg-node k-box">+[svc] Batch aggregation (Spark)</span></div></div><div class="dg-edge"><span>↓</span><em>3. results</em></div><div class="dg-tier"><span class="dg-label">Serving</span><div class="dg-nodes"><span class="dg-node k-box">+[db] OLAP store</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Each click is an immutable event with a unique id.</li>
+<li>Events are archived; an hourly job deduplicates by id and counts per ad per minute.</li>
+<li>Results are loaded into an OLAP store.</li>
+</ol>
+<p><strong>Problem:</strong> advertisers and billing want numbers within a minute, not an hour later.</p>
+<h3 id="final-architecture-streaming-with-event-time-and-batch-reconciliation">Final architecture: streaming with event time and batch reconciliation</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Sources</span><div class="dg-nodes"><span class="dg-node k-box">Ad servers and click trackers</span></div></div><div class="dg-edge"><span>↓</span><em>1. click events with event id</em></div><div class="dg-tier"><span class="dg-label">Ingestion</span><div class="dg-nodes"><span class="dg-node k-box">Kafka raw-clicks (partitioned by ad id)</span></div></div><div class="dg-edge"><span>↓</span><em>2. stream processing</em></div><div class="dg-tier"><span class="dg-label">Processing</span><div class="dg-nodes"><span class="dg-node k-box">+Flink job (dedupe</span><span class="dg-node k-box">event-time windows</span><span class="dg-node k-box">watermarks)</span></div></div><div class="dg-edge"><span>↓</span><em>3. per-minute aggregates</em></div><div class="dg-tier"><span class="dg-label">Serving</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ OLAP store (ClickHouse or Druid)</span><span class="dg-node k-box">+Query API + dashboards</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. raw archive</em></div><div class="dg-tier"><span class="dg-label">Batch</span><div class="dg-nodes"><span class="dg-node k-storage">Raw events in S3</span><span class="dg-node k-svc">⚙️ Daily batch reconciliation (Spark)</span></div></div><div class="dg-edge"><span>↓</span><em>5. corrections</em></div><div class="dg-tier"><span class="dg-label">Billing</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Billing DB</span></div></div></figure><p><strong>End-to-end:</strong></p>
+<ol>
+<li>Clicks enter Kafka.</li>
+<li>Flink drops duplicate event ids, assigns each click to a one-minute window by <strong>event time</strong>, and closes windows when the watermark passes (late events within the allowed lateness still count).</li>
+<li>Aggregates are written idempotently (upsert by ad and minute) with exactly-once checkpoints.
+4–5. A daily batch over the raw archive reconciles the numbers used for billing.</li>
+</ol>
+<h3 id="4-deep-dives">4. Deep dives</h3><ul>
+<li><strong>Event time vs processing time</strong>: aggregate by when the click happened (event time), not when it arrived. <strong>Watermarks</strong> track how far event time has progressed; windows close when the watermark passes their end plus an allowed lateness (for example 1 minute). Very late events go to a side output and are corrected by batch.</li>
+<li><strong>Windows</strong>: tumbling one-minute windows per ad id; top-K per minute computed from the aggregates (a heap per window, or approximate with Count-Min Sketch for huge key spaces).</li>
+<li><strong>Exactly-once results</strong>: Flink checkpoints state and Kafka offsets together; sinks are transactional (two-phase commit to Kafka) or idempotent (upsert by <code>(ad_id, minute)</code>). Duplicate events from clients or retries are removed by <strong>event id dedup</strong> within a window (keyed state with TTL).</li>
+<li><strong>Hot ads</strong>: a viral ad overloads one partition and one task. Pre-aggregate with a random salt (<code>ad_id#0..9</code>) and merge in a second stage.</li>
+<li><strong>Lambda vs Kappa</strong>: Kappa (one streaming pipeline, replay Kafka to reprocess) is simpler; many billing systems keep a daily batch job over the raw archive as a reconciliation source of truth (Lambda-style).</li>
+<li><strong>Fraud</strong>: filter bot clicks (rate per IP or device, known bad lists) before counting billable clicks.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you reprocess after discovering a bug in the aggregation logic?</summary><div><p>Deploy the fixed job as a new consumer group (or a separate job) reading from the retained Kafka topic (or the raw S3 archive for older data) from the affected point, write its results to a new table version, compare against the old results, then switch queries to the new table. Keeping raw immutable events is what makes this possible.</p>
+</div></details><details class="fu"><summary>What is a Count-Min Sketch and when would you use it?</summary><div><p>A probabilistic structure (a small 2D array of counters with several hash functions) that estimates the frequency of any key in fixed memory, overestimating by a bounded amount but never underestimating. Use it for approximate heavy hitters or top-K over enormous key spaces (trending ads or hashtags) where exact per-key counters would not fit in memory; not for billing-grade numbers.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/"><small>← Previous</small><span>Design a metrics monitoring and alerting system like Prometheus or Datadog.</span></a>
+    <a class="next" href="/system-design/system-design/design-product-search-for-an-e-commerce-site/"><small>Next →</small><span>Design product search for an e-commerce site.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 21: Evaluate and simplify an expression tree. Compare instance… | Java 21 interview guide</title>
+<meta name="description" content="Model arithmetic expressions Num, Add, Mul, Neg and implement eval and simplify (x + 0 → x, x * 1 → x, x * 0 → 0, --x → x)." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 21: Evaluate and simplify an expression tree. Compare instance… | Java 21 interview guide" />
+<meta property="og:description" content="Model arithmetic expressions Num, Add, Mul, Neg and implement eval and simplify (x + 0 → x, x * 1 → x, x * 0 → 0, --x → x)." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.","description":"Model arithmetic expressions Num, Add, Mul, Neg and implement eval and simplify (x + 0 → x, x * 1 → x, x * 0 → 0, --x → x).","proficiencyLevel":"Expert","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 21","item":"https://techinterviewroom.org/java/java-21/"},{"@type":"ListItem","position":4,"name":"Java 21: Evaluate and simplify an expression tree. Compar…","item":"https://techinterviewroom.org/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-21/">Java 21</a></li><li aria-current="page">Java 21: Evaluate and simplify an expression tree. Compar…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-21/">Java 21</a></p>
+    <h1>Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 8 in Java 21</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Model arithmetic expressions <code>Num</code>, <code>Add</code>, <code>Mul</code>, <code>Neg</code> and implement <code>eval</code> and <code>simplify</code> (<code>x + 0 → x</code>, <code>x * 1 → x</code>, <code>x * 0 → 0</code>, <code>--x → x</code>). It is the textbook showcase for Java 21&#39;s pattern matching for <code>switch</code> (JEP 441) and record patterns (JEP 440).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">sealed</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Expr</span> <span class="hljs-keyword">permits</span> Num, Add, Mul, Neg {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Num</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Expr</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Add</span><span class="hljs-params">(Expr left, Expr right)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Expr</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Mul</span><span class="hljs-params">(Expr left, Expr right)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Expr</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Neg</span><span class="hljs-params">(Expr inner)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Expr</span> {}</code></pre></div><h3 id="approach-1-instanceof-chain-with-casts-java-8-style">Approach 1: instanceof chain with casts (Java 8 style)</h3><p>Repetitive casts, no exhaustiveness check, and nested conditions get unreadable for <code>simplify</code>.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">EvalInstanceof</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">eval</span><span class="hljs-params">(Expr e)</span> {
+        <span class="hljs-keyword">if</span> (e <span class="hljs-keyword">instanceof</span> Num) <span class="hljs-keyword">return</span> ((Num) e).value();
+        <span class="hljs-keyword">if</span> (e <span class="hljs-keyword">instanceof</span> Add) { <span class="hljs-type">Add</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> (Add) e; <span class="hljs-keyword">return</span> eval(a.left()) + eval(a.right()); }
+        <span class="hljs-keyword">if</span> (e <span class="hljs-keyword">instanceof</span> Mul) { <span class="hljs-type">Mul</span> <span class="hljs-variable">m</span> <span class="hljs-operator">=</span> (Mul) e; <span class="hljs-keyword">return</span> eval(m.left()) * eval(m.right()); }
+        <span class="hljs-keyword">if</span> (e <span class="hljs-keyword">instanceof</span> Neg) <span class="hljs-keyword">return</span> -eval(((Neg) e).inner());
+        <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;unknown &quot;</span> + e);
+    }
+}</code></pre></div><h3 id="approach-2-polymorphism-an-eval-method-on-each-type">Approach 2: Polymorphism (an <code>eval()</code> method on each type)</h3><p>Clean for one operation, but <code>simplify</code>, <code>print</code>, <code>derive</code> and so on would all have to be added to every class, and simplification rules span several types (they look at children).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">PolyExpr</span> { <span class="hljs-type">int</span> <span class="hljs-title function_">eval</span><span class="hljs-params">()</span>; }
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">PNum</span><span class="hljs-params">(<span class="hljs-type">int</span> value)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PolyExpr</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">eval</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> value; } }
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">PAdd</span><span class="hljs-params">(PolyExpr l, PolyExpr r)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PolyExpr</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">eval</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> l.eval() + r.eval(); } }
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">PMul</span><span class="hljs-params">(PolyExpr l, PolyExpr r)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PolyExpr</span> { <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">eval</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> l.eval() * r.eval(); } }</code></pre></div><h3 id="approach-3-visitor-pattern">Approach 3: Visitor pattern</h3><p>Type-safe and keeps operations separate, but needs <code>accept</code> boilerplate in every type and a class per operation; nested matches (looking at a child&#39;s type) still need extra instanceof checks.</p>
+<h3 id="approach-4-pattern-matching-for-switch-record-patterns-java-21">Approach 4: Pattern matching for switch + record patterns (Java 21)</h3><ul>
+<li><code>case Add(Expr l, Expr r)</code> deconstructs the record and binds its components.</li>
+<li>Patterns <strong>nest</strong>: <code>case Add(Num(int v), Expr r) when v == 0</code> matches &quot;0 + r&quot; in one line.</li>
+<li><code>when</code> adds a guard.</li>
+<li>Over a sealed type, the compiler checks the switch is <strong>exhaustive</strong>, so adding a new <code>Expr</code> subtype breaks compilation until every switch handles it: no default branch hiding bugs.</li>
+</ul>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ExprOps</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">eval</span><span class="hljs-params">(Expr e)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (e) {
+            <span class="hljs-keyword">case</span> Num n -&gt; n.value();
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Add</span><span class="hljs-params">(Expr l, Expr r)</span> -&gt; eval(l) + eval(r);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Mul</span><span class="hljs-params">(Expr l, Expr r)</span> -&gt; eval(l) * eval(r);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Neg</span><span class="hljs-params">(Expr inner)</span> -&gt; -eval(inner);
+        };
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Expr</span> <span class="hljs-title function_">simplify</span><span class="hljs-params">(Expr e)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (e) {
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Add</span><span class="hljs-params">(Expr l, Expr r)</span> -&gt; simplifyAdd(simplify(l), simplify(r));
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Mul</span><span class="hljs-params">(Expr l, Expr r)</span> -&gt; simplifyMul(simplify(l), simplify(r));
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Neg</span><span class="hljs-params">(Neg(Expr inner)</span>) -&gt; simplify(inner);                        <span class="hljs-comment">// --x → x</span>
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Neg</span><span class="hljs-params">(Num(<span class="hljs-type">int</span> v)</span>) -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(-v);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Neg</span><span class="hljs-params">(Expr inner)</span> -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Neg</span>(simplify(inner));
+            <span class="hljs-keyword">case</span> Num n -&gt; n;
+        };
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">Expr</span> <span class="hljs-title function_">simplifyAdd</span><span class="hljs-params">(Expr l, Expr r)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (<span class="hljs-keyword">new</span> <span class="hljs-title class_">Add</span>(l, r)) {
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Add</span><span class="hljs-params">(Num(<span class="hljs-type">int</span> a)</span>, Num(<span class="hljs-type">int</span> b)) -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(a + b);                   <span class="hljs-comment">// constant folding</span>
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Add</span><span class="hljs-params">(Num(<span class="hljs-type">int</span> z)</span>, Expr x) <span class="hljs-keyword">when</span> z == <span class="hljs-number">0</span> -&gt; x;                        <span class="hljs-comment">// 0 + x</span>
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Add</span><span class="hljs-params">(Expr x, Num(<span class="hljs-type">int</span> z)</span>) <span class="hljs-keyword">when</span> z == <span class="hljs-number">0</span> -&gt; x;                        <span class="hljs-comment">// x + 0</span>
+            <span class="hljs-keyword">case</span> Add a -&gt; a;
+        };
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">Expr</span> <span class="hljs-title function_">simplifyMul</span><span class="hljs-params">(Expr l, Expr r)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (<span class="hljs-keyword">new</span> <span class="hljs-title class_">Mul</span>(l, r)) {
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Mul</span><span class="hljs-params">(Num(<span class="hljs-type">int</span> a)</span>, Num(<span class="hljs-type">int</span> b)) -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(a * b);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Mul</span><span class="hljs-params">(Num(<span class="hljs-type">int</span> z)</span>, Expr x) <span class="hljs-keyword">when</span> z == <span class="hljs-number">0</span> -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">0</span>);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Mul</span><span class="hljs-params">(Expr x, Num(<span class="hljs-type">int</span> z)</span>) <span class="hljs-keyword">when</span> z == <span class="hljs-number">0</span> -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">0</span>);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Mul</span><span class="hljs-params">(Num(<span class="hljs-type">int</span> one)</span>, Expr x) <span class="hljs-keyword">when</span> one == <span class="hljs-number">1</span> -&gt; x;
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Mul</span><span class="hljs-params">(Expr x, Num(<span class="hljs-type">int</span> one)</span>) <span class="hljs-keyword">when</span> one == <span class="hljs-number">1</span> -&gt; x;
+            <span class="hljs-keyword">case</span> Mul m -&gt; m;
+        };
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">show</span><span class="hljs-params">(Expr e)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (e) {
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Num</span><span class="hljs-params">(<span class="hljs-type">int</span> v)</span> <span class="hljs-keyword">when</span> v &lt; <span class="hljs-number">0</span> -&gt; <span class="hljs-string">&quot;(&quot;</span> + v + <span class="hljs-string">&quot;)&quot;</span>;
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Num</span><span class="hljs-params">(<span class="hljs-type">int</span> v)</span> -&gt; String.valueOf(v);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Add</span><span class="hljs-params">(<span class="hljs-keyword">var</span> l, <span class="hljs-keyword">var</span> r)</span> -&gt; <span class="hljs-string">&quot;(&quot;</span> + show(l) + <span class="hljs-string">&quot; + &quot;</span> + show(r) + <span class="hljs-string">&quot;)&quot;</span>;      <span class="hljs-comment">// var in record patterns</span>
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Mul</span><span class="hljs-params">(<span class="hljs-keyword">var</span> l, <span class="hljs-keyword">var</span> r)</span> -&gt; show(l) + <span class="hljs-string">&quot; * &quot;</span> + show(r);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Neg</span><span class="hljs-params">(<span class="hljs-keyword">var</span> inner)</span> -&gt; <span class="hljs-string">&quot;-&quot;</span> + show(inner);
+        };
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ExprDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">Expr</span> <span class="hljs-variable">x</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Add</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Mul</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">1</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Add</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">3</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">0</span>))), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Neg</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Neg</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">4</span>))));
+        System.out.println(ExprOps.show(x) + <span class="hljs-string">&quot; = &quot;</span> + ExprOps.eval(x) + <span class="hljs-string">&quot; = &quot;</span> + EvalInstanceof.eval(x));   <span class="hljs-comment">// ... = 7 = 7</span>
+        System.out.println(ExprOps.show(ExprOps.simplify(x)));                                              <span class="hljs-comment">// 7</span>
+        System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PAdd</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PNum</span>(<span class="hljs-number">2</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">PMul</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PNum</span>(<span class="hljs-number">3</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">PNum</span>(<span class="hljs-number">4</span>))).eval());              <span class="hljs-comment">// 14</span>
+        System.out.println(ExprOps.show(ExprOps.simplify(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Mul</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Add</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">0</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">5</span>)), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Neg</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Num</span>(<span class="hljs-number">2</span>))))));  <span class="hljs-comment">// (-10)</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>All approaches are O(size of the tree). The instanceof chain is feasible but fragile; polymorphism suits single, type-local operations; the visitor is safe but heavy. Pattern matching for switch over sealed records is the optimal Java 21 answer for tree-shaped data with many operations: concise, nested matching, guards, and compiler-checked exhaustiveness.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>In what order are case labels checked, and what is dominance?</summary><div><p>Cases are tested top to bottom and the first match wins. The compiler rejects a case that can never match because an earlier one <strong>dominates</strong> it: <code>case Add a</code> before <code>case Add(Num n, Expr r)</code> is an error. Guarded cases (<code>when</code>) must come before the unguarded case for the same pattern. Constant labels must precede type patterns of the same type.</p>
+</div></details><details class="fu"><summary>How does a pattern switch handle null?</summary><div><p>Traditionally <code>switch</code> on <code>null</code> throws <code>NullPointerException</code>, and pattern switches keep that behaviour unless you add <code>case null -&gt;</code> (or <code>case null, default -&gt;</code>). This keeps old code&#39;s semantics while letting new code handle null explicitly in one place.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"><small>← Previous</small><span>Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.</span></a>
+    <a class="next" href="/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"><small>Next →</small><span>Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 21</h2><ul class="lessons"><li><a href="/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"><span class="li-title">Java 21: Keep a &quot;recently viewed&quot; list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"><span class="li-title">Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"><span class="li-title">Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/"><span class="li-title">Java 21: Fan out to several suppliers with a timeout and pick the cheapest quote. Compare CompletableFuture, invokeAll on virtual threads and structured concurrency.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-build-a-thread-safe-request-counter-under-100-000-virtual-thread/"><span class="li-title">Java 21: Build a thread-safe request counter under 100,000 virtual threads. Compare unsynchronised, synchronized, ReentrantLock, AtomicLong and LongAdder.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-handle-validation-errors-without-exceptions-for-control-flow-com/"><span class="li-title">Java 21: Handle validation errors without exceptions for control flow. Compare exceptions, Optional and a sealed Result type with pattern matching.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

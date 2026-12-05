@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a real-time gaming leaderboard. | System Design interview guide</title>
+<meta name="description" content="Players' scores update during matches; show the global top 100, a player's own rank, and players around them; daily, weekly and all-time boards; possibly per…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-real-time-gaming-leaderboard/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a real-time gaming leaderboard. | System Design interview guide" />
+<meta property="og:description" content="Players' scores update during matches; show the global top 100, a player's own rank, and players around them; daily, weekly and all-time boards; possibly per…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-real-time-gaming-leaderboard/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a real-time gaming leaderboard.","description":"Players' scores update during matches; show the global top 100, a player's own rank, and players around them; daily, weekly and all-time boards; possibly per…","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-real-time-gaming-leaderboard/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a real-time gaming leaderboard.","item":"https://techinterviewroom.org/system-design/system-design/design-a-real-time-gaming-leaderboard/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a real-time gaming leaderboard.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a real-time gaming leaderboard.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 9 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🏆</span><div><small>Design at a glance</small><p>A Redis sorted set per board: write the score, ask for the rank, in O(log n).</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>50 M</b><span>daily players</span></div><div class="bp-num"><b>10K/s</b><span>peak score updates</span></div><div class="bp-num"><b>&lt; 50 ms</b><span>rank query</span></div><div class="bp-num"><b>O(log n)</b><span>ZADD and ZRANK</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Game Service (authoritative scores)</span><i>→</i><span>Kafka scores topic</span><i>→</i><span>Leaderboard Service</span><i>→</i><span>Redis sorted sets</span><i>→</i><span>Scores DB</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Redis sorted sets hold the live rankings; the database stores scores durably and can rebuild the sets.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Exact global rank: one big sorted set, hot shard</div><span>vs</span><div>Approximate rank for the long tail: sharded and cheap</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>ZADD to update, ZREVRANK and ZREVRANGE to read</li><li>One set per board and period</li><li>Scores come from the server, never the client</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Players&#39; scores update during matches; show the global top 100, a player&#39;s own rank, and players around them; daily, weekly and all-time boards; possibly per region or friends-only.</li>
+<li>50 M daily players, 10 K score updates/s peak, rank queries in under 50 ms.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-order-by-score-in-sql">Stage 1: ORDER BY score in SQL</h3><figure class="diagram"><figcaption>Stage 1: database ranking query</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Game clients</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET /leaderboard and /rank/{player}</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Leaderboard API</span></div></div><div class="dg-edge"><span>↓</span><em>2. ORDER BY score DESC LIMIT 100, COUNT(*) WHERE score &gt; mine</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Scores table</span></div></div></figure><p><strong>Flow:</strong>
+1–2. Top-100 is an indexed sort; a player&#39;s rank is a count of everyone above them.</p>
+<p><strong>Problem:</strong> counting rows above a score across 50 million players on every request is far too slow, and updates contend with reads.</p>
+<h3 id="stage-2-redis-sorted-sets">Stage 2: Redis sorted sets</h3><figure class="diagram"><figcaption>Stage 2: in-memory ranking</figcaption><div class="dg-tier"><span class="dg-label">Game servers</span><div class="dg-nodes"><span class="dg-node k-box">Game Service (authoritative scores)</span></div></div><div class="dg-edge"><span>↓</span><em>1. ZADD / ZINCRBY</em></div><div class="dg-tier"><span class="dg-label">Leaderboard</span><div class="dg-nodes"><span class="dg-node k-box">+Redis sorted sets (one per board and period)</span></div></div><div class="dg-edge"><span>↓</span><em>2. ZREVRANGE and ZREVRANK in O(log N)</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">Leaderboard API</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Authoritative game servers update the player&#39;s score.</li>
+<li>The API reads the top 100 and any player&#39;s rank in logarithmic time (the skip list tracks span counts).</li>
+</ol>
+<p><strong>Problem:</strong> Redis is the only copy of the scores, and a burst of updates competes with reads.</p>
+<h3 id="final-architecture-events-as-source-of-truth">Final architecture: events as source of truth</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Game clients</span></div></div><div class="dg-edge"><span>↓</span><em>1. match results</em></div><div class="dg-tier"><span class="dg-label">Game servers</span><div class="dg-nodes"><span class="dg-node k-box">Game Service (authoritative scores</span><span class="dg-node k-box">anti-cheat)</span></div></div><div class="dg-edge"><span>↓</span><em>2. score events</em></div><div class="dg-tier"><span class="dg-label">Messaging</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka scores topic</span></div></div><div class="dg-edge"><span>↓</span><em>3. update sorted sets</em></div><div class="dg-tier"><span class="dg-label">Leaderboard</span><div class="dg-nodes"><span class="dg-node k-box">+Leaderboard Service</span><span class="dg-node k-box">Redis sorted sets (sharded by board)</span></div></div><div class="dg-edge"><span>↓</span><em>4. rank and top-N queries</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">Leaderboard API + +cache for top 100</span></div></div><div class="dg-edge dashed"><span>↓</span><em>5. durable history</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Scores DB (Cassandra or PostgreSQL)</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. Game servers publish validated score events.
+3. The Leaderboard Service applies them to the daily, weekly and all-time sorted sets (ties broken by encoding time into the score).
+4. The top 100 is cached for a second; &quot;my rank&quot; and &quot;players around me&quot; use <code>ZREVRANK</code> plus a small range.
+5. Scores are stored durably, so Redis can be rebuilt by replaying Kafka or reloading from the database.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Redis sorted sets</strong> are made for this: <code>ZADD board:weekly &lt;score&gt; &lt;playerId&gt;</code> (or <code>ZINCRBY</code>) in O(log N); <code>ZREVRANGE board 0 99 WITHSCORES</code> for the top 100; <code>ZREVRANK board player</code> for a player&#39;s rank, also O(log N), because the skip list stores span counts.</li>
+<li><strong>Ties</strong>: encode a tiebreaker into the score, for example <code>score * 10^10 + (MAX_TS - achievedAt)</code>, so earlier achievers rank higher.</li>
+<li><strong>Time-boxed boards</strong>: separate keys per period (<code>board:2026-W44</code>) with TTLs; the all-time board is updated alongside.</li>
+<li><strong>Scale</strong>: one sorted set with 50 M members (about 5 GB) fits on one Redis node; the hot top-100 query is cached for a second. For hundreds of millions of players, shard by score range or by player and compute global ranks approximately (rank within shard plus counts of higher shards), or offer exact ranks only for the top N and percentiles for others.</li>
+<li><strong>Durability</strong>: Redis is the serving index; Kafka and the scores database are the source of truth, so the sorted sets can be rebuilt.</li>
+<li><strong>Integrity</strong>: scores come only from authoritative game servers, never directly from clients.</li>
+<li><strong>Friends leaderboard</strong>: fetch friends&#39; scores with <code>ZMSCORE</code> and sort in the application (friend lists are small).</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you show the 5 players above and below me?</summary><div><p>Get my rank with <code>ZREVRANK</code> (r), then <code>ZREVRANGE board (r-5) (r+5) WITHSCORES</code>. Two O(log N + 10) calls, which can be combined in a Lua script or pipeline.</p>
+</div></details><details class="fu"><summary>What if Redis loses data?</summary><div><p>Rebuild from the source of truth: replay the scores topic from Kafka or load from the scores database into fresh sorted sets (sorted sets can be rebuilt in minutes with pipelined <code>ZADD</code>s). Meanwhile, enable Redis persistence (AOF every second) and replicas with automatic failover to make loss rare.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-proximity-service-like-yelp-or-google-nearby-places/"><small>← Previous</small><span>Design a proximity service like Yelp or Google &quot;nearby places&quot;.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-distributed-cache-like-redis-cluster-or-memcached-at-scale/"><small>Next →</small><span>Design a distributed cache like Redis Cluster or Memcached at scale.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

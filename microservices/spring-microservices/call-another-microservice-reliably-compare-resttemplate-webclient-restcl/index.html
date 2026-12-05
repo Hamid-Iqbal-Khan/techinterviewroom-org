@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Call another microservice reliably. Compare RestTemplate, WebClient… | Spring Microservices interview guide</title>
+<meta name="description" content="The Order Service must call the Inventory Service (GET /inventory/{sku}) with timeouts, error mapping, propagation of the caller's token, retries for…" />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Call another microservice reliably. Compare RestTemplate, WebClient… | Spring Microservices interview guide" />
+<meta property="og:description" content="The Order Service must call the Inventory Service (GET /inventory/{sku}) with timeouts, error mapping, propagation of the caller's token, retries for…" />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Call another microservice reliably. Compare RestTemplate, WebClient, RestClient and declarative HTTP interfaces with Resilience4j.","description":"The Order Service must call the Inventory Service (GET /inventory/{sku}) with timeouts, error mapping, propagation of the caller's token, retries for…","proficiencyLevel":"Expert","about":"Spring Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Spring Microservices","item":"https://techinterviewroom.org/microservices/spring-microservices/"},{"@type":"ListItem","position":4,"name":"Call another microservice reliably. Compare RestTemplate,…","item":"https://techinterviewroom.org/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/spring-microservices/">Spring Microservices</a></li><li aria-current="page">Call another microservice reliably. Compare RestTemplate,…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/spring-microservices/">Spring Microservices</a></p>
+    <h1>Call another microservice reliably. Compare RestTemplate, WebClient, RestClient and declarative HTTP interfaces with Resilience4j.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 5 in Spring Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>The Order Service must call the Inventory Service (<code>GET /inventory/{sku}</code>) with timeouts, error mapping, propagation of the caller&#39;s token, retries for transient failures and a circuit breaker with a fallback.</p>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">Caller</span><div class="dg-nodes"><span class="dg-node k-box">Order Service (InventoryGateway)</span></div></div><div class="dg-edge"><span>↓</span><em>1. circuit breaker + retry</em></div><div class="dg-tier"><span class="dg-label">Client</span><div class="dg-nodes"><span class="dg-node k-box">RestClient or HTTP interface proxy (timeouts</span><span class="dg-node k-box">token interceptor)</span></div></div><div class="dg-edge"><span>↓</span><em>2. GET /inventory/{sku} with Bearer token</em></div><div class="dg-tier"><span class="dg-label">Callee</span><div class="dg-nodes"><span class="dg-node k-box">Inventory Service</span></div></div><div class="dg-edge dashed"><span>↓</span><em>fallback when open or failing</em></div><div class="dg-tier"><span class="dg-label">Fallback</span><div class="dg-nodes"><span class="dg-node k-cache">⚡ Last known availability</span></div></div></figure><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">record</span> <span class="hljs-title class_">Availability</span><span class="hljs-params">(String sku, <span class="hljs-type">int</span> available, <span class="hljs-type">boolean</span> known)</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Availability</span> <span class="hljs-title function_">unknown</span><span class="hljs-params">(String sku)</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Availability</span>(sku, <span class="hljs-number">0</span>, <span class="hljs-literal">false</span>); }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InventoryUnavailableException</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">RuntimeException</span> {
+    InventoryUnavailableException(String message) { <span class="hljs-built_in">super</span>(message); }
+}</code></pre></div><h3 id="approach-1-resttemplate-classic-in-maintenance-mode">Approach 1: RestTemplate (classic, in maintenance mode)</h3><p>Blocking and still common in older services; configure timeouts explicitly (the default is to wait forever).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.Duration;
+<span class="hljs-keyword">import</span> org.springframework.boot.web.client.RestTemplateBuilder;
+<span class="hljs-keyword">import</span> org.springframework.web.client.RestTemplate;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InventoryRestTemplateClient</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> RestTemplate restTemplate;
+
+    InventoryRestTemplateClient(RestTemplateBuilder builder) {
+        <span class="hljs-built_in">this</span>.restTemplate = builder
+            .rootUri(<span class="hljs-string">&quot;http://inventory-service&quot;</span>)
+            .setConnectTimeout(Duration.ofSeconds(<span class="hljs-number">1</span>))
+            .setReadTimeout(Duration.ofSeconds(<span class="hljs-number">2</span>))
+            .build();
+    }
+
+    <span class="hljs-type">Availability</span> <span class="hljs-title function_">availability</span><span class="hljs-params">(String sku)</span> {
+        <span class="hljs-keyword">return</span> restTemplate.getForObject(<span class="hljs-string">&quot;/inventory/{sku}&quot;</span>, Availability.class, sku);
+    }
+}</code></pre></div><h3 id="approach-2-webclient-reactive-non-blocking-end-to-end-only-in-webflux-ap">Approach 2: WebClient (reactive; non-blocking end to end only in WebFlux apps)</h3><p>Great for streaming and high fan-out in reactive services. In a Spring MVC service, calling <code>.block()</code> gives you no advantage over a blocking client.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.Duration;
+<span class="hljs-keyword">import</span> org.springframework.web.reactive.function.client.WebClient;
+<span class="hljs-keyword">import</span> reactor.core.publisher.Mono;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InventoryWebClient</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">WebClient</span> <span class="hljs-variable">webClient</span> <span class="hljs-operator">=</span> WebClient.builder().baseUrl(<span class="hljs-string">&quot;http://inventory-service&quot;</span>).build();
+
+    <span class="hljs-type">Mono</span>&lt;Availability&gt; <span class="hljs-title function_">availability</span><span class="hljs-params">(String sku)</span> {
+        <span class="hljs-keyword">return</span> webClient.get().uri(<span class="hljs-string">&quot;/inventory/{sku}&quot;</span>, sku)
+            .retrieve()
+            .bodyToMono(Availability.class)
+            .timeout(Duration.ofSeconds(<span class="hljs-number">2</span>));
+    }
+}</code></pre></div><h3 id="approach-3-restclient-spring-boot-3-2-the-modern-blocking-client">Approach 3: RestClient (Spring Boot 3.2+), the modern blocking client</h3><p>Fluent API like WebClient, synchronous like RestTemplate; ideal with virtual threads. Configure timeouts, map 5xx to a domain exception, and propagate the caller&#39;s JWT with an interceptor.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.net.http.HttpClient;
+<span class="hljs-keyword">import</span> java.time.Duration;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Configuration;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatusCode;
+<span class="hljs-keyword">import</span> org.springframework.http.client.ClientHttpRequestInterceptor;
+<span class="hljs-keyword">import</span> org.springframework.http.client.JdkClientHttpRequestFactory;
+<span class="hljs-keyword">import</span> org.springframework.security.core.Authentication;
+<span class="hljs-keyword">import</span> org.springframework.security.core.context.SecurityContextHolder;
+<span class="hljs-keyword">import</span> org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+<span class="hljs-keyword">import</span> org.springframework.web.client.RestClient;
+
+<span class="hljs-meta">@Configuration</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InventoryClientConfig</span> {
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">RestClient</span> <span class="hljs-title function_">inventoryRestClient</span><span class="hljs-params">(RestClient.Builder builder)</span> {
+        <span class="hljs-type">JdkClientHttpRequestFactory</span> <span class="hljs-variable">factory</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">JdkClientHttpRequestFactory</span>(
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(<span class="hljs-number">1</span>)).build());
+        factory.setReadTimeout(Duration.ofSeconds(<span class="hljs-number">2</span>));
+        <span class="hljs-keyword">return</span> builder
+            .baseUrl(<span class="hljs-string">&quot;http://inventory-service&quot;</span>)
+            .requestFactory(factory)
+            .requestInterceptor(propagateBearerToken())
+            .defaultStatusHandler(HttpStatusCode::is5xxServerError, (request, response) -&gt; {
+                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">InventoryUnavailableException</span>(<span class="hljs-string">&quot;Inventory returned &quot;</span> + response.getStatusCode());
+            })
+            .build();
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">ClientHttpRequestInterceptor</span> <span class="hljs-title function_">propagateBearerToken</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> (request, body, execution) -&gt; {
+            <span class="hljs-type">Authentication</span> <span class="hljs-variable">auth</span> <span class="hljs-operator">=</span> SecurityContextHolder.getContext().getAuthentication();
+            <span class="hljs-keyword">if</span> (auth <span class="hljs-keyword">instanceof</span> JwtAuthenticationToken jwt) request.getHeaders().setBearerAuth(jwt.getToken().getTokenValue());
+            <span class="hljs-keyword">return</span> execution.execute(request, body);
+        };
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InventoryRestClient</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> RestClient restClient;
+    InventoryRestClient(RestClient inventoryRestClient) { <span class="hljs-built_in">this</span>.restClient = inventoryRestClient; }
+
+    <span class="hljs-type">Availability</span> <span class="hljs-title function_">availability</span><span class="hljs-params">(String sku)</span> {
+        <span class="hljs-keyword">return</span> restClient.get().uri(<span class="hljs-string">&quot;/inventory/{sku}&quot;</span>, sku).retrieve().body(Availability.class);
+    }
+}</code></pre></div><h3 id="approach-4-declarative-http-interface-resilience4j-optimal">Approach 4: Declarative HTTP interface + Resilience4j (optimal)</h3><p>An annotated interface (built into Spring 6, like OpenFeign without the extra dependency) backed by the configured <code>RestClient</code>. A gateway bean adds a circuit breaker, retries and a fallback; configuration lives in <code>application.yml</code> (<code>resilience4j.circuitbreaker.instances.inventory...</code>, <code>resilience4j.retry.instances.inventory...</code>).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+<span class="hljs-keyword">import</span> io.github.resilience4j.retry.annotation.Retry;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Configuration;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Service;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="hljs-keyword">import</span> org.springframework.web.client.RestClient;
+<span class="hljs-keyword">import</span> org.springframework.web.client.support.RestClientAdapter;
+<span class="hljs-keyword">import</span> org.springframework.web.service.annotation.GetExchange;
+<span class="hljs-keyword">import</span> org.springframework.web.service.annotation.HttpExchange;
+<span class="hljs-keyword">import</span> org.springframework.web.service.invoker.HttpServiceProxyFactory;
+
+<span class="hljs-meta">@HttpExchange(&quot;/inventory&quot;)</span>
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">InventoryHttpClient</span> {
+    <span class="hljs-meta">@GetExchange(&quot;/{sku}&quot;)</span>
+    <span class="hljs-type">Availability</span> <span class="hljs-title function_">availability</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> String sku)</span>;
+}
+
+<span class="hljs-meta">@Configuration</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InventoryHttpInterfaceConfig</span> {
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">InventoryHttpClient</span> <span class="hljs-title function_">inventoryHttpClient</span><span class="hljs-params">(RestClient inventoryRestClient)</span> {
+        <span class="hljs-keyword">return</span> HttpServiceProxyFactory.builderFor(RestClientAdapter.create(inventoryRestClient))
+            .build()
+            .createClient(InventoryHttpClient.class);
+    }
+}
+
+<span class="hljs-meta">@Service</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InventoryGateway</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> InventoryHttpClient client;
+    InventoryGateway(InventoryHttpClient client) { <span class="hljs-built_in">this</span>.client = client; }
+
+    <span class="hljs-meta">@CircuitBreaker(name = &quot;inventory&quot;, fallbackMethod = &quot;fallback&quot;)</span>
+    <span class="hljs-meta">@Retry(name = &quot;inventory&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Availability</span> <span class="hljs-title function_">availability</span><span class="hljs-params">(String sku)</span> {
+        <span class="hljs-keyword">return</span> client.availability(sku);
+    }
+
+    <span class="hljs-type">Availability</span> <span class="hljs-title function_">fallback</span><span class="hljs-params">(String sku, Throwable cause)</span> {
+        <span class="hljs-keyword">return</span> Availability.unknown(sku);                         <span class="hljs-comment">// degrade: UI shows &quot;availability unknown&quot;</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ul>
+<li><code>RestTemplate</code>: works, verbose, maintenance mode.</li>
+<li><code>WebClient</code>: best inside reactive applications; pointless with <code>.block()</code> in MVC.</li>
+<li><code>RestClient</code>: the modern blocking client for MVC services (pairs perfectly with virtual threads).</li>
+<li>HTTP interface + Resilience4j: least code at the call site, centralised timeouts, token propagation, retries, circuit breaking and fallbacks: the production answer.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related: how do you call several services in parallel from a Spring MVC endpoint?</summary><div><p>With virtual threads enabled (<code>spring.threads.virtual.enabled=true</code>), submit each blocking <code>RestClient</code> call to <code>Executors.newVirtualThreadPerTaskExecutor()</code> (or <code>CompletableFuture.supplyAsync(..., executor)</code>) and join; latency becomes the slowest call. Propagate the security and tracing context (Spring&#39;s <code>DelegatingSecurityContextExecutor</code> and Micrometer&#39;s context propagation).</p>
+</div></details><details class="fu"><summary>Related: OpenFeign or HTTP interfaces?</summary><div><p>Both are declarative clients. OpenFeign (Spring Cloud) has a large ecosystem (encoders, Spring Cloud LoadBalancer integration) but is in maintenance mode; Spring&#39;s own HTTP interfaces are built into the framework since 6.0, work with <code>RestClient</code> and <code>WebClient</code>, and are the recommended choice for new code.</p>
+</div></details><details class="fu"><summary>Related: which calls are safe to retry?</summary><div><p>Idempotent ones (GET, PUT, DELETE by id) on transient errors (timeouts, connection resets, 502/503/504, 429 with <code>Retry-After</code>). For POST, retry only with an <strong>idempotency key</strong> the server honours (see the idempotent POST question). Cap attempts (2–3), use exponential backoff with jitter, and retry at one layer only to avoid retry storms.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/"><small>← Previous</small><span>Secure a microservice with the Spring Security filter chain and JWT. Compare an interceptor, a custom JWT filter and the built-in resource server.</span></a>
+    <a class="next" href="/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/"><small>Next →</small><span>Publish and consume events asynchronously with Kafka. Compare @Async, publishing directly after the database write, and the transactional outbox with an idempotent consumer.</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Microservices</h2><ul class="lessons"><li><a href="/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/"><span class="li-title">Propagate a correlation id across HTTP calls, async work and Kafka. Compare manual logging, a filter with MDC, and Micrometer Tracing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/"><span class="li-title">Secure a microservice with the Spring Security filter chain and JWT. Compare an interceptor, a custom JWT filter and the built-in resource server.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/"><span class="li-title">Publish and consume events asynchronously with Kafka. Compare @Async, publishing directly after the database write, and the transactional outbox with an idempotent consumer.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/"><span class="li-title">Make a payment or order POST endpoint idempotent. Compare no protection, a unique business key, and an Idempotency-Key store.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

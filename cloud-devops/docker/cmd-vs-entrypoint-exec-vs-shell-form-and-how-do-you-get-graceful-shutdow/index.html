@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful … | Docker interview guide</title>
+<meta name="description" content="ENTRYPOINT defines the executable that always runs; CMD provides default arguments (or a default command if there is no entrypoint)." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful … | Docker interview guide" />
+<meta property="og:description" content="ENTRYPOINT defines the executable that always runs; CMD provides default arguments (or a default command if there is no entrypoint)." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful shutdown in containers?","description":"ENTRYPOINT defines the executable that always runs; CMD provides default arguments (or a default command if there is no entrypoint).","proficiencyLevel":"Beginner","about":"Docker","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"https://techinterviewroom.org/cloud-devops/docker/"},{"@type":"ListItem","position":4,"name":"CMD vs ENTRYPOINT, exec vs shell form, and how do you get…","item":"https://techinterviewroom.org/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/docker/">Docker</a></li><li aria-current="page">CMD vs ENTRYPOINT, exec vs shell form, and how do you get…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/docker/">Docker</a></p>
+    <h1>CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful shutdown in containers?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 6 in Docker</p>
+  </header>
+  <div class="prose">
+    <h3 id="cmd-vs-entrypoint">CMD vs ENTRYPOINT</h3><ul>
+<li><code>ENTRYPOINT</code> defines the executable that always runs; <code>CMD</code> provides default arguments (or a default command if there is no entrypoint).</li>
+<li><code>docker run image args</code> <strong>replaces CMD</strong> but appends to ENTRYPOINT; <code>--entrypoint</code> overrides the entrypoint.</li>
+<li>Typical pattern: <code>ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</code> with <code>CMD [&quot;--spring.profiles.active=prod&quot;]</code> as overridable defaults.</li>
+</ul>
+<h3 id="exec-vs-shell-form">Exec vs shell form</h3><ul>
+<li><strong>Exec form</strong> <code>[&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</code>: the process runs directly as <strong>PID 1</strong> and receives signals.</li>
+<li><strong>Shell form</strong> <code>java -jar app.jar</code>: runs as <code>/bin/sh -c &quot;...&quot;</code>. The shell is PID 1 and usually <strong>does not forward SIGTERM</strong>, so the JVM is killed with SIGKILL after the grace period, with no graceful shutdown. If a wrapper script is needed, end it with <code>exec java ...</code>.</li>
+</ul>
+<h3 id="pid-1-responsibilities">PID 1 responsibilities</h3><p>PID 1 gets no default signal handlers and must reap zombie child processes. The JVM handles SIGTERM, but if the application spawns child processes, use a minimal init (<code>docker run --init</code> or <code>tini</code>).</p>
+<h3 id="graceful-shutdown-for-spring-boot">Graceful shutdown for Spring Boot</h3><ol>
+<li>The orchestrator sends <strong>SIGTERM</strong> (Kubernetes also removes the pod from Service endpoints at the same time, asynchronously).</li>
+<li><code>server.shutdown=graceful</code> stops accepting new requests and lets in-flight ones finish within <code>spring.lifecycle.timeout-per-shutdown-phase</code> (for example 20 s); Kafka listeners stop and commit; <code>@PreDestroy</code> hooks run.</li>
+<li>The orchestrator sends <strong>SIGKILL</strong> after the grace period (<code>terminationGracePeriodSeconds</code>, default 30 s), so the application&#39;s timeout must be shorter.</li>
+<li>In Kubernetes, add a short <code>preStop</code> sleep (5–10 s) so load balancers stop sending traffic before the application starts refusing it.</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What does a Docker HEALTHCHECK do and is it used by Kubernetes?</summary><div><p>It runs a command periodically and marks the container healthy or unhealthy, which Docker and Compose use (for example <code>depends_on: condition: service_healthy</code>). Kubernetes <strong>ignores</strong> Dockerfile <code>HEALTHCHECK</code> and uses its own liveness, readiness and startup probes defined in the pod spec.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/cloud-devops/docker/explain-docker-networking-modes-volumes-and-docker-compose/"><small>← Previous</small><span>Explain Docker networking modes, volumes and Docker Compose.</span></a>
+    <a class="next" href="/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/"><small>Next →</small><span>Write a production-grade Dockerfile for a Spring Boot application and explain each choice.</span></a>
+  </nav>
+  <section class="related"><h2>More in Docker</h2><ul class="lessons"><li><a href="/cloud-devops/docker/how-do-containers-differ-from-virtual-machines-and-how-do-they-work-unde/"><span class="li-title">How do containers differ from virtual machines, and how do they work under the hood?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/docker/explain-docker-networking-modes-volumes-and-docker-compose/"><span class="li-title">Explain Docker networking modes, volumes and Docker Compose.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/"><span class="li-title">Write a production-grade Dockerfile for a Spring Boot application and explain each choice.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/docker/how-does-the-jvm-behave-in-containers-and-why-might-a-pod-be-oomkilled-e/"><span class="li-title">How does the JVM behave in containers, and why might a pod be OOMKilled even though the heap looks fine?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/docker/what-are-the-best-practices-for-container-image-and-runtime-security/"><span class="li-title">What are the best practices for container image and runtime security?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

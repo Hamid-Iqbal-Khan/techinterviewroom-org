@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is a closure? Give a practical use. | JavaScript interview guide</title>
+<meta name="description" content="A closure is a function together with the variables from the scope it was created in." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is a closure? Give a practical use. | JavaScript interview guide" />
+<meta property="og:description" content="A closure is a function together with the variables from the scope it was created in." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is a closure? Give a practical use.","description":"A closure is a function together with the variables from the scope it was created in.","proficiencyLevel":"Beginner","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"JavaScript","item":"https://techinterviewroom.org/javascript-typescript/javascript/"},{"@type":"ListItem","position":4,"name":"What is a closure? Give a practical use.","item":"https://techinterviewroom.org/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/javascript/">JavaScript</a></li><li aria-current="page">What is a closure? Give a practical use.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/javascript/">JavaScript</a></p>
+    <h1>What is a closure? Give a practical use.</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 2 of 12 in JavaScript</p>
+  </header>
+  <div class="prose">
+    <p>A <strong>closure</strong> is a function together with the variables from the scope it was created in. The inner function keeps access to those variables even after the outer function has returned, because the variables live in a heap-allocated environment, not on the call stack.</p>
+<h3 id="why-it-matters">Why it matters</h3><ul>
+<li><strong>Data privacy</strong>: hide state that only exposed functions can change (the module pattern).</li>
+<li><strong>Function factories</strong>: build specialised functions such as <code>multiplier(2)</code>.</li>
+<li><strong>Callbacks and event handlers</strong> remember the values they need.</li>
+<li><strong>Memoisation, debounce and throttle</strong> all keep their cache or timer in a closure.</li>
+<li>React hooks rely on closures: every render creates new handler functions that close over that render&#39;s props and state.</li>
+</ul>
+<h3 id="memory-note">Memory note</h3><p>A closure keeps its whole captured scope alive. A long-lived closure, for example an event listener that is never removed, can keep large objects in memory and cause a leak.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">createCounter</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">let</span> count = <span class="hljs-number">0</span>;                       <span class="hljs-comment">// private: not reachable from outside</span>
+  <span class="hljs-keyword">return</span> {
+    <span class="hljs-attr">increment</span>: <span class="hljs-function">() =&gt;</span> ++count,
+    <span class="hljs-attr">reset</span>: <span class="hljs-function">() =&gt;</span> { count = <span class="hljs-number">0</span>; },
+    <span class="hljs-keyword">get</span> <span class="hljs-title function_">value</span>() { <span class="hljs-keyword">return</span> count; },
+  };
+}
+
+<span class="hljs-keyword">const</span> counter = <span class="hljs-title function_">createCounter</span>();
+counter.<span class="hljs-title function_">increment</span>();
+counter.<span class="hljs-title function_">increment</span>();
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(counter.<span class="hljs-property">value</span>); <span class="hljs-comment">// 2</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(counter.<span class="hljs-property">count</span>); <span class="hljs-comment">// undefined: the variable is hidden</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is a stale closure in React?</summary><div><p>A handler or effect created during one render captures that render&#39;s state. If it runs later, for example inside a <code>setInterval</code> set up once in <code>useEffect(..., [])</code>, it still sees the old value. Fixes: list the value in the dependency array, use the functional updater <code>setCount(c =&gt; c + 1)</code>, keep the latest value in a <code>useRef</code>, or use <code>useEffectEvent</code> (React 19.2) for logic that must read fresh values without re-running the effect.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><small>← Previous</small><span>What is the difference between var, let and const?</span></a>
+    <a class="next" href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><small>Next →</small><span>What is the difference between == and ===? What are truthy and falsy values?</span></a>
+  </nav>
+  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"><span class="li-title">What is the difference between == and ===? What are truthy and falsy values?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/"><span class="li-title">Explain the event loop, the call stack, microtasks and macrotasks.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/how-does-this-work-in-javascript/"><span class="li-title">How does `this` work in JavaScript?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/explain-prototypes-and-prototypal-inheritance-how-do-es6-classes-relate/"><span class="li-title">Explain prototypes and prototypal inheritance. How do ES6 classes relate?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

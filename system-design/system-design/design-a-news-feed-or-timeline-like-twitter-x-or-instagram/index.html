@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a news feed or timeline like Twitter/X or Instagram. | System Design interview guide</title>
+<meta name="description" content="Users post (text, images), follow others, and see a home feed of posts from people they follow, ranked or reverse chronological; infinite scroll." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-news-feed-or-timeline-like-twitter-x-or-instagram/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a news feed or timeline like Twitter/X or Instagram. | System Design interview guide" />
+<meta property="og:description" content="Users post (text, images), follow others, and see a home feed of posts from people they follow, ranked or reverse chronological; infinite scroll." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-news-feed-or-timeline-like-twitter-x-or-instagram/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a news feed or timeline like Twitter/X or Instagram.","description":"Users post (text, images), follow others, and see a home feed of posts from people they follow, ranked or reverse chronological; infinite scroll.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-news-feed-or-timeline-like-twitter-x-or-instagram/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a news feed or timeline like Twitter/X or Instagram.","item":"https://techinterviewroom.org/system-design/system-design/design-a-news-feed-or-timeline-like-twitter-x-or-instagram/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a news feed or timeline like Twitter/X or Instagram.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a news feed or timeline like Twitter/X or Instagram.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 13 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">📰</span><div><small>Design at a glance</small><p>Precompute feeds for normal users, pull celebrities' posts at read time.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>300 M</b><span>daily users</span></div><div class="bp-num"><b>100K/s</b><span>peak feed reads</span></div><div class="bp-num"><b>600/s</b><span>new posts</span></div><div class="bp-num"><b>100 M</b><span>followers of the biggest accounts</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Post Service</span><i>→</i><span>Fan-out workers</span><i>→</i><span>Redis feed lists</span><i>→</i><span>Feed Service</span><i>→</i><span>Ranking</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Hybrid fan-out: push post ids to followers' feeds on write, except for celebrities whose posts are merged in on read.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Fan-out on write: instant reads, huge write cost for celebrities</div><span>vs</span><div>Fan-out on read: cheap writes, slow reads for heavy followers</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Feeds store ids, hydrate posts from a cache</li><li>Hybrid fan-out solves the celebrity problem</li><li>Rank after merging, cache the first page</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Users post (text, images), follow others, and see a home feed of posts from people they follow, ranked or reverse chronological; infinite scroll.</li>
+<li>Feed load under 200 ms p99; posting latency matters less; eventual consistency is fine (a post may appear after a few seconds).</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><p>300 M DAU, each opens the feed 10 times/day → 3 B feed reads/day ≈ 35 K/s average, 100 K+/s peak. 50 M posts/day ≈ 600 writes/s. Average 200 follows; some accounts have 100 M followers.</p>
+<h3 id="3-build-it-step-by-step">3. Build it step by step</h3><h3 id="stage-1-build-the-feed-on-read-with-sql">Stage 1: build the feed on read with SQL</h3><figure class="diagram"><figcaption>Stage 1: query followed users' posts on every request</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET /feed</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Feed API</span></div></div><div class="dg-edge"><span>↓</span><em>2. SELECT posts WHERE author IN (followees) ORDER BY time LIMIT 50</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Posts + follows tables</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The user opens the app.</li>
+<li>The API joins the follow list with posts and sorts by time.</li>
+</ol>
+<p><strong>Problem:</strong> with 200 followees and 35K feed reads per second, this query is far too expensive to run on every request.</p>
+<h3 id="stage-2-precompute-feeds-fan-out-on-write">Stage 2: precompute feeds (fan-out on write)</h3><figure class="diagram"><figcaption>Stage 2: push post ids into followers' feeds</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /posts</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Post Service</span></div></div><div class="dg-edge dashed"><span>↓</span><em>2. PostCreated event</em></div><div class="dg-tier"><span class="dg-label">Fan-out</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka</span><span class="dg-node k-box">+Fan-out workers</span></div></div><div class="dg-edge"><span>↓</span><em>3. append post id to each follower's feed</em></div><div class="dg-tier"><span class="dg-label">Cache</span><div class="dg-nodes"><span class="dg-node k-box">+Redis feed lists (per user</span><span class="dg-node k-box">latest 800 ids)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>A user posts.</li>
+<li>The Post Service stores it and emits an event.</li>
+<li>Workers look up the author&#39;s followers and append the post id to each follower&#39;s Redis list. Reading a feed becomes a single list lookup.</li>
+</ol>
+<p><strong>Problem:</strong> a celebrity with 100 million followers turns one post into 100 million writes.</p>
+<h3 id="stage-3-hybrid-push-pull-and-hydration">Stage 3: hybrid push/pull and hydration</h3><figure class="diagram"><figcaption>Stage 3: hybrid fan-out</figcaption><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Feed Service</span></div></div><div class="dg-edge"><span>↓</span><em>1. read precomputed ids</em></div><div class="dg-tier"><span class="dg-label">Cache</span><div class="dg-nodes"><span class="dg-node k-box">Redis feed lists</span><span class="dg-node k-box">+Celebrity recent-posts cache</span></div></div><div class="dg-edge"><span>↓</span><em>2. merge, then hydrate ids into posts</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Posts DB (Cassandra)</span><span class="dg-node k-box">+Post cache</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The Feed Service reads the user&#39;s precomputed list (normal authors, pushed).</li>
+<li>It merges in recent posts from the few celebrities the user follows (pulled at read time and heavily cached), then fetches post bodies in one batched multi-get. Inactive users are skipped during fan-out and their feed is built when they return.</li>
+</ol>
+<p><strong>Problem:</strong> reverse-chronological feeds are not engaging, and media still comes from our servers.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Mobile app</span><span class="dg-node k-box">Web app</span></div></div><div class="dg-edge"><span>↓</span><em>1. REST</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+CDN (media)</span><span class="dg-node k-box">API Gateway</span></div></div><div class="dg-edge"><span>↓</span><em>2. post and read paths</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Post Service</span><span class="dg-node k-box">Feed Service</span><span class="dg-node k-box">Social Graph Service</span><span class="dg-node k-box">+Ranking Service</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. PostCreated events</em></div><div class="dg-tier"><span class="dg-label">Fan-out</span><div class="dg-nodes"><span class="dg-node k-box">Kafka</span><span class="dg-node k-box">Fan-out workers</span></div></div><div class="dg-edge"><span>↓</span><em>4. write post ids to followers' feeds</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">Redis feed cache (per-user list)</span><span class="dg-node k-db">🗄️ Posts DB (Cassandra)</span><span class="dg-node k-db">🗄️ Graph DB (followers)</span><span class="dg-node k-box">+[storage] Media in S3</span></div></div></figure><p><strong>End-to-end read:</strong>
+1–2. The client asks for the feed. The Feed Service reads the precomputed ids, merges celebrity posts, sends a few hundred candidates to the Ranking Service (engagement prediction), hydrates the top ones and returns a page with a cursor. Images load from the CDN.</p>
+<p><strong>End-to-end write:</strong>
+3–4. The post is stored, media goes to S3, and fan-out workers update followers&#39; feeds asynchronously.</p>
+<h3 id="4-deep-dives">4. Deep dives</h3><ul>
+<li><strong>Fan-out on write (push)</strong>: when a user posts, workers append the post id to each follower&#39;s precomputed feed (a Redis list or sorted set capped at, say, 800 entries). Feed reads become a single fast lookup. Cost: writes multiply by the follower count.</li>
+<li><strong>Fan-out on read (pull)</strong>: at read time, fetch recent posts of everyone the user follows and merge. Cheap writes, expensive reads.</li>
+<li><strong>Hybrid (what large systems do)</strong>: push for normal users; for <strong>celebrities</strong> (followers above a threshold), skip fan-out and <strong>pull</strong> their recent posts at read time, merging them into the precomputed feed. Also skip fan-out to inactive users and build their feed on demand when they return.</li>
+<li><strong>Read path</strong>: Feed Service reads post ids from the feed cache, merges celebrity posts, calls Ranking (features: affinity, engagement, recency, content type), then hydrates ids into full posts with a batched multi-get from a post cache. Pagination with an opaque cursor (last seen score and id), not offsets.</li>
+<li><strong>Storage</strong>: posts in Cassandra keyed by post id and by <code>(author_id, time)</code>; social graph in a sharded store with both directions (followers and following); media in object storage behind a CDN.</li>
+<li><strong>Consistency</strong>: deleted posts are filtered at hydration time (tombstone check), since removing them from millions of feeds is slow.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you handle a celebrity with 100 million followers posting?</summary><div><p>Do not fan out. Store the post once, mark the author as &quot;pull-based&quot;, and at read time each follower&#39;s Feed Service fetches recent posts from the handful of celebrities they follow (cached heavily, because millions of readers request the same posts) and merges them with the push-based feed. This bounds the write amplification while keeping reads fast.</p>
+</div></details><details class="fu"><summary>How would you rank the feed?</summary><div><p>A two-stage pipeline: <strong>candidate generation</strong> (posts from followed accounts, plus recommended content) narrowed to a few hundred, then <strong>ranking</strong> with a machine-learned model scoring engagement probability from features (author affinity, past interactions, post age, media type, popularity), followed by business rules (diversity, no consecutive posts by the same author, ads insertion). Features come from a feature store; results are cached briefly per user.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-chat-application-like-whatsapp-or-slack/"><small>← Previous</small><span>Design a chat application like WhatsApp or Slack.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-web-crawler-that-crawls-billions-of-pages/"><small>Next →</small><span>Design a web crawler that crawls billions of pages.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sum a large array using multiple threads. Compare single-threaded, … | Concurrency interview guide</title>
+<meta name="description" content="Sum 50 million numbers as fast as possible using all CPU cores, and explain when parallelism helps." />
+<link rel="canonical" href="https://techinterviewroom.org/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Sum a large array using multiple threads. Compare single-threaded, … | Concurrency interview guide" />
+<meta property="og:description" content="Sum 50 million numbers as fast as possible using all CPU cores, and explain when parallelism helps." />
+<meta property="og:url" content="https://techinterviewroom.org/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sum a large array using multiple threads. Compare single-threaded, ExecutorService chunks, ForkJoin, parallel streams and virtual threads.","description":"Sum 50 million numbers as fast as possible using all CPU cores, and explain when parallelism helps.","proficiencyLevel":"Expert","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Concurrency","item":"https://techinterviewroom.org/java/concurrency/"},{"@type":"ListItem","position":4,"name":"Sum a large array using multiple threads. Compare single-…","item":"https://techinterviewroom.org/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/concurrency/">Concurrency</a></li><li aria-current="page">Sum a large array using multiple threads. Compare single-…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/concurrency/">Concurrency</a></p>
+    <h1>Sum a large array using multiple threads. Compare single-threaded, ExecutorService chunks, ForkJoin, parallel streams and virtual threads.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Concurrency</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Sum 50 million numbers as fast as possible using all CPU cores, and explain when parallelism helps.</p>
+<h3 id="pattern">Pattern</h3><p><strong>Divide and combine (fork/join)</strong>: split the input into independent chunks, process them concurrently, combine the partial results. CPU-bound work scales with cores, not with thread count.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.stream.IntStream;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Data</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span>[] <span class="hljs-variable">NUMBERS</span> <span class="hljs-operator">=</span> IntStream.range(<span class="hljs-number">0</span>, <span class="hljs-number">50_000_000</span>).map(i -&gt; i % <span class="hljs-number">100</span>).toArray();
+}</code></pre></div><h3 id="approach-1-single-thread-the-baseline-you-must-beat">Approach 1: Single thread (the baseline you must beat)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">SumSequential</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(<span class="hljs-type">int</span>[] a)</span> {
+        <span class="hljs-type">long</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> x : a) s += x;
+        <span class="hljs-keyword">return</span> s;
+    }
+}</code></pre></div><h3 id="approach-2-executorservice-with-one-chunk-per-core-java-5">Approach 2: ExecutorService with one chunk per core (Java 5)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+<span class="hljs-keyword">import</span> java.util.concurrent.Future;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SumExecutor</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(<span class="hljs-type">int</span>[] a)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">int</span> <span class="hljs-variable">threads</span> <span class="hljs-operator">=</span> Runtime.getRuntime().availableProcessors();
+        <span class="hljs-type">ExecutorService</span> <span class="hljs-variable">pool</span> <span class="hljs-operator">=</span> Executors.newFixedThreadPool(threads);
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-type">List</span>&lt;Future&lt;Long&gt;&gt; <span class="hljs-variable">parts</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+            <span class="hljs-type">int</span> <span class="hljs-variable">chunk</span> <span class="hljs-operator">=</span> (a.length + threads - <span class="hljs-number">1</span>) / threads;
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; t &lt; threads; t++) {
+                <span class="hljs-type">int</span> <span class="hljs-variable">from</span> <span class="hljs-operator">=</span> t * chunk, to = Math.min(a.length, from + chunk);
+                parts.add(pool.submit(() -&gt; { <span class="hljs-type">long</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> from; i &lt; to; i++) s += a[i]; <span class="hljs-keyword">return</span> s; }));
+            }
+            <span class="hljs-type">long</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span> (Future&lt;Long&gt; f : parts) total += f.get();
+            <span class="hljs-keyword">return</span> total;
+        } <span class="hljs-keyword">finally</span> {
+            pool.shutdown();
+        }
+    }
+}</code></pre></div><h3 id="approach-3-forkjoin-recursivetask-java-7-work-stealing">Approach 3: ForkJoin RecursiveTask (Java 7, work stealing)</h3><p>Split recursively until a chunk is small enough; idle workers steal subtasks from busy ones, balancing uneven work.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.ForkJoinPool;
+<span class="hljs-keyword">import</span> java.util.concurrent.RecursiveTask;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SumForkJoin</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">RecursiveTask</span>&lt;Long&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">THRESHOLD</span> <span class="hljs-operator">=</span> <span class="hljs-number">100_000</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span>[] a;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> from, to;
+    SumForkJoin(<span class="hljs-type">int</span>[] a, <span class="hljs-type">int</span> from, <span class="hljs-type">int</span> to) { <span class="hljs-built_in">this</span>.a = a; <span class="hljs-built_in">this</span>.from = from; <span class="hljs-built_in">this</span>.to = to; }
+
+    <span class="hljs-meta">@Override</span> <span class="hljs-keyword">protected</span> <span class="hljs-type">Long</span> <span class="hljs-title function_">compute</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">if</span> (to - from &lt;= THRESHOLD) { <span class="hljs-type">long</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> from; i &lt; to; i++) s += a[i]; <span class="hljs-keyword">return</span> s; }
+        <span class="hljs-type">int</span> <span class="hljs-variable">mid</span> <span class="hljs-operator">=</span> (from + to) &gt;&gt;&gt; <span class="hljs-number">1</span>;
+        <span class="hljs-type">SumForkJoin</span> <span class="hljs-variable">left</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SumForkJoin</span>(a, from, mid);
+        left.fork();                                             <span class="hljs-comment">// run asynchronously</span>
+        <span class="hljs-type">long</span> <span class="hljs-variable">right</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SumForkJoin</span>(a, mid, to).compute();      <span class="hljs-comment">// compute the other half in this thread</span>
+        <span class="hljs-keyword">return</span> right + left.join();
+    }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(<span class="hljs-type">int</span>[] a)</span> { <span class="hljs-keyword">return</span> ForkJoinPool.commonPool().invoke(<span class="hljs-keyword">new</span> <span class="hljs-title class_">SumForkJoin</span>(a, <span class="hljs-number">0</span>, a.length)); }
+}</code></pre></div><h3 id="approach-4-parallel-streams-java-8-the-same-fork-join-with-one-line">Approach 4: Parallel streams (Java 8): the same fork/join with one line</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Arrays;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SumParallelStream</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(<span class="hljs-type">int</span>[] a)</span> { <span class="hljs-keyword">return</span> Arrays.stream(a).parallel().asLongStream().sum(); }
+}</code></pre></div><h3 id="approach-5-virtual-threads-java-21-the-wrong-tool-for-cpu-bound-work">Approach 5: Virtual threads (Java 21): the wrong tool for CPU-bound work</h3><p>Virtual threads help when tasks <strong>wait</strong> (I/O). For pure computation they still run on the carrier threads (one per core), so they cannot beat Approaches 2–4; creating thousands of them for CPU work only adds overhead.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+<span class="hljs-keyword">import</span> java.util.concurrent.Future;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SumVirtual</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">sum</span><span class="hljs-params">(<span class="hljs-type">int</span>[] a, <span class="hljs-type">int</span> tasks)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-keyword">try</span> (<span class="hljs-type">ExecutorService</span> <span class="hljs-variable">ex</span> <span class="hljs-operator">=</span> Executors.newVirtualThreadPerTaskExecutor()) {
+            <span class="hljs-type">List</span>&lt;Future&lt;Long&gt;&gt; <span class="hljs-variable">parts</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+            <span class="hljs-type">int</span> <span class="hljs-variable">chunk</span> <span class="hljs-operator">=</span> (a.length + tasks - <span class="hljs-number">1</span>) / tasks;
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; t &lt; tasks; t++) {
+                <span class="hljs-type">int</span> <span class="hljs-variable">from</span> <span class="hljs-operator">=</span> t * chunk, to = Math.min(a.length, from + chunk);
+                parts.add(ex.submit(() -&gt; { <span class="hljs-type">long</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> from; i &lt; to; i++) s += a[i]; <span class="hljs-keyword">return</span> s; }));
+            }
+            <span class="hljs-type">long</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span> (Future&lt;Long&gt; f : parts) total += f.get();
+            <span class="hljs-keyword">return</span> total;
+        }
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ParallelSumDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">int</span>[] <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> Data.NUMBERS;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">round</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; round &lt; <span class="hljs-number">2</span>; round++) {                <span class="hljs-comment">// second round shows warmed-up JIT timings</span>
+            <span class="hljs-type">long</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> System.nanoTime(); <span class="hljs-type">long</span> <span class="hljs-variable">s1</span> <span class="hljs-operator">=</span> SumSequential.sum(a); <span class="hljs-type">long</span> <span class="hljs-variable">d1</span> <span class="hljs-operator">=</span> ms(t);
+            t = System.nanoTime(); <span class="hljs-type">long</span> <span class="hljs-variable">s2</span> <span class="hljs-operator">=</span> SumExecutor.sum(a); <span class="hljs-type">long</span> <span class="hljs-variable">d2</span> <span class="hljs-operator">=</span> ms(t);
+            t = System.nanoTime(); <span class="hljs-type">long</span> <span class="hljs-variable">s3</span> <span class="hljs-operator">=</span> SumForkJoin.sum(a); <span class="hljs-type">long</span> <span class="hljs-variable">d3</span> <span class="hljs-operator">=</span> ms(t);
+            t = System.nanoTime(); <span class="hljs-type">long</span> <span class="hljs-variable">s4</span> <span class="hljs-operator">=</span> SumParallelStream.sum(a); <span class="hljs-type">long</span> <span class="hljs-variable">d4</span> <span class="hljs-operator">=</span> ms(t);
+            t = System.nanoTime(); <span class="hljs-type">long</span> <span class="hljs-variable">s5</span> <span class="hljs-operator">=</span> SumVirtual.sum(a, <span class="hljs-number">1000</span>); <span class="hljs-type">long</span> <span class="hljs-variable">d5</span> <span class="hljs-operator">=</span> ms(t);
+            System.out.printf(<span class="hljs-string">&quot;same result: %b | sequential %d ms, executor %d ms, forkjoin %d ms, parallel stream %d ms, virtual %d ms%n&quot;</span>,
+                s1 == s2 &amp;&amp; s2 == s3 &amp;&amp; s3 == s4 &amp;&amp; s4 == s5, d1, d2, d3, d4, d5);
+        }
+    }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">ms</span><span class="hljs-params">(<span class="hljs-type">long</span> start)</span> { <span class="hljs-keyword">return</span> (System.nanoTime() - start) / <span class="hljs-number">1_000_000</span>; }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>For memory-bound work like summing, the sequential loop is already fast and parallel versions gain a few times at best (memory bandwidth, not CPU, is the limit). ExecutorService chunks, ForkJoin and parallel streams all scale CPU-bound work with cores; parallel streams are the simplest, ForkJoin gives control over granularity, and virtual threads are for I/O, not computation. Always measure (ideally with JMH) before parallelising.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related (same pattern): parallel merge sort.</summary><div><p>A <code>RecursiveAction</code> that sorts halves in parallel (fork one half, compute the other) and merges; below a threshold switch to <code>Arrays.sort</code>. The JDK already provides <code>Arrays.parallelSort</code>, which does this.</p>
+</div></details><details class="fu"><summary>Related (same pattern): count word frequencies across many files in parallel.</summary><div><p>Process each file as a task (<code>ExecutorService</code> or <code>files.parallelStream()</code>), produce a partial <code>Map&lt;String, Long&gt;</code> per task, then merge maps (or use <code>groupingByConcurrent</code> into a shared <code>ConcurrentHashMap</code>). File reading is I/O, so virtual threads are appropriate for the reading part.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"><small>← Previous</small><span>Implement a thread-safe in-memory cache with per-entry TTL.</span></a>
+    <a class="next" href="/java/"><small>Back to</small><span>Java learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Concurrency</h2><ul class="lessons"><li><a href="/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/"><span class="li-title">Implement producer-consumer with a bounded buffer, both with BlockingQueue and with wait/notify.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/"><span class="li-title">Print numbers 1 to N alternately from two threads (odd and even).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"><span class="li-title">Implement a thread-safe token bucket rate limiter.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"><span class="li-title">Implement a thread-safe in-memory cache with per-entry TTL.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

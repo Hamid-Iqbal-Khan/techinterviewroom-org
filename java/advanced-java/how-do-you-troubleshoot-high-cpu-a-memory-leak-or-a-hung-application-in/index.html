@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you troubleshoot high CPU, a memory leak or a hung applicati… | Advanced Java interview guide</title>
+<meta name="description" content="1. top -H -p &lt;pid&gt; to find the hottest native thread id; convert it to hex. 2. jcmd &lt;pid&gt; Thread.print (or jstack) and find the thread whose nid matches." />
+<link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/how-do-you-troubleshoot-high-cpu-a-memory-leak-or-a-hung-application-in/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you troubleshoot high CPU, a memory leak or a hung applicati… | Advanced Java interview guide" />
+<meta property="og:description" content="1. top -H -p &lt;pid&gt; to find the hottest native thread id; convert it to hex. 2. jcmd &lt;pid&gt; Thread.print (or jstack) and find the thread whose nid matches." />
+<meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/how-do-you-troubleshoot-high-cpu-a-memory-leak-or-a-hung-application-in/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you troubleshoot high CPU, a memory leak or a hung application in production?","description":"1. top -H -p <pid> to find the hottest native thread id; convert it to hex. 2. jcmd <pid> Thread.print (or jstack) and find the thread whose nid matches.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/how-do-you-troubleshoot-high-cpu-a-memory-leak-or-a-hung-application-in/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"How do you troubleshoot high CPU, a memory leak or a hung…","item":"https://techinterviewroom.org/java/advanced-java/how-do-you-troubleshoot-high-cpu-a-memory-leak-or-a-hung-application-in/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/advanced-java/">Advanced Java</a></li><li aria-current="page">How do you troubleshoot high CPU, a memory leak or a hung…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/advanced-java/">Advanced Java</a></p>
+    <h1>How do you troubleshoot high CPU, a memory leak or a hung application in production?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 9 of 10 in Advanced Java</p>
+  </header>
+  <div class="prose">
+    <h3 id="high-cpu">High CPU</h3><ol>
+<li><code>top -H -p &lt;pid&gt;</code> to find the hottest native thread id; convert it to hex.</li>
+<li><code>jcmd &lt;pid&gt; Thread.print</code> (or <code>jstack</code>) and find the thread whose <code>nid</code> matches. Take three dumps a few seconds apart to see if it stays in the same code.</li>
+<li>Better: profile. <code>async-profiler</code> produces CPU flame graphs with very low overhead; <strong>Java Flight Recorder</strong> (<code>jcmd &lt;pid&gt; JFR.start duration=60s filename=rec.jfr</code>) is built in and safe in production (about 1% overhead).</li>
+<li>Common causes: infinite loops, regex backtracking, GC thrashing (check GC first: high CPU in GC threads means a memory problem), busy-spin, serialisation of huge payloads.</li>
+</ol>
+<h3 id="memory-leak">Memory leak</h3><ol>
+<li>Confirm it: old-generation usage <strong>after full GC</strong> keeps rising over time.</li>
+<li>Capture a heap dump: <code>jcmd &lt;pid&gt; GC.heap_dump /tmp/heap.hprof</code>, and set <code>-XX:+HeapDumpOnOutOfMemoryError</code> in production in advance.</li>
+<li>Analyse in Eclipse MAT: the <strong>dominator tree</strong> and <strong>leak suspects</strong> report show what retains the most memory; &quot;path to GC roots&quot; shows why it is still reachable.</li>
+<li>Typical culprits: unbounded caches or static maps, listeners never removed, <code>ThreadLocal</code>s on pooled threads, unclosed resources, huge sessions, Hibernate first-level cache in a long batch.</li>
+</ol>
+<h3 id="hung-application-or-slow-requests">Hung application or slow requests</h3><ul>
+<li>Thread dumps show threads <code>BLOCKED</code> on a lock (contention or deadlock) or <code>WAITING</code> on a connection pool (pool exhaustion, often from a slow downstream or leaked connections).</li>
+<li>Check HikariCP metrics (<code>hikaricp.connections.pending</code>), outbound HTTP client pools and timeouts. Missing timeouts are the most common cause of production hangs.</li>
+</ul>
+<h3 id="make-it-observable-before-it-breaks">Make it observable before it breaks</h3><p>Metrics (heap, GC pauses, thread states, pool usage), structured logs with trace IDs, distributed tracing, and continuous profiling.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you take diagnostics from a JVM running in Kubernetes?</summary><div><p><code>kubectl exec</code> into the pod and use <code>jcmd</code> if the image has a JDK; with a JRE-only image, attach an <strong>ephemeral debug container</strong> sharing the process namespace (<code>kubectl debug -it pod --image=eclipse-temurin:21-jdk --target=app</code>). Copy the files out with <code>kubectl cp</code>. Write heap dumps to a mounted volume, since the container filesystem disappears if the pod is OOMKilled and restarted.</p>
+</div></details><details class="fu"><summary>What is the difference between a thread dump and a heap dump?</summary><div><p>A thread dump is a snapshot of every thread&#39;s stack and state (RUNNABLE, BLOCKED, WAITING) and the locks held; it is small, fast to take and diagnoses CPU, hangs and deadlocks. A heap dump is a snapshot of every object in the heap; it is large (about the heap size), pauses the JVM while it is written and diagnoses memory problems.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/"><small>← Previous</small><span>How do G1, ZGC and Parallel GC differ, and how do you tune garbage collection?</span></a>
+    <a class="next" href="/java/advanced-java/explain-wait-notify-blockingqueue-and-the-main-synchronizers-countdownla/"><small>Next →</small><span>Explain wait/notify, BlockingQueue and the main synchronizers (CountDownLatch, CyclicBarrier, Semaphore).</span></a>
+  </nav>
+  <section class="related"><h2>More in Advanced Java</h2><ul class="lessons"><li><a href="/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/"><span class="li-title">Explain the Java Memory Model, happens-before and the volatile keyword.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/"><span class="li-title">Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"><span class="li-title">How does ConcurrentHashMap work internally in Java 8+?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/"><span class="li-title">How do you configure ThreadPoolExecutor correctly for production?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/"><span class="li-title">How do you compose asynchronous work with CompletableFuture, including errors and timeouts?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"><span class="li-title">What are virtual threads, when should you use them and what are the pitfalls?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

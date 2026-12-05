@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are refs? When do you use useRef, and how do you expose a DOM … | React interview guide</title>
+<meta name="description" content="useRef(initial) returns a mutable object { current } that stays the same across renders. Changing ref.current does not trigger a re-render. 1." />
+<link rel="canonical" href="https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are refs? When do you use useRef, and how do you expose a DOM … | React interview guide" />
+<meta property="og:description" content="useRef(initial) returns a mutable object { current } that stays the same across renders. Changing ref.current does not trigger a re-render. 1." />
+<meta property="og:url" content="https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are refs? When do you use useRef, and how do you expose a DOM node from a child?","description":"useRef(initial) returns a mutable object { current } that stays the same across renders. Changing ref.current does not trigger a re-render. 1.","proficiencyLevel":"Beginner","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React","item":"https://techinterviewroom.org/react/react/"},{"@type":"ListItem","position":4,"name":"What are refs? When do you use useRef, and how do you exp…","item":"https://techinterviewroom.org/react/react/what-are-refs-when-do-you-use-useref-and-how-do-you-expose-a-dom-node-fr/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/react/">React</a></li><li><a href="/react/react/">React</a></li><li aria-current="page">What are refs? When do you use useRef, and how do you exp…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/react/react/">React</a></p>
+    <h1>What are refs? When do you use useRef, and how do you expose a DOM node from a child?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 9 of 14 in React</p>
+  </header>
+  <div class="prose">
+    <p><code>useRef(initial)</code> returns a mutable object <code>{ current }</code> that stays the same across renders. Changing <code>ref.current</code> <strong>does not trigger a re-render</strong>.</p>
+<h3 id="two-uses">Two uses</h3><ol>
+<li><strong>DOM access</strong>: <code>&lt;input ref={inputRef} /&gt;</code>, then <code>inputRef.current.focus()</code>. Use it for focus, scroll position, measuring size, media playback, and integrating non-React libraries (maps, charts).</li>
+<li><strong>Instance variables</strong>: values that must persist but do not affect the output: a timer id, the previous value, an <code>AbortController</code>, a flag that the component is mounted.</li>
+</ol>
+<h3 id="rules">Rules</h3><p>Do not read or write <code>ref.current</code> during rendering (except lazy initialisation): it makes rendering impure and the UI will not update. Use refs in effects and event handlers.</p>
+<h3 id="passing-refs-to-children">Passing refs to children</h3><p>In <strong>React 19</strong>, <code>ref</code> is a regular prop for function components; <code>forwardRef</code> is no longer needed (it still works). <code>useImperativeHandle</code> exposes a limited API (such as <code>focus()</code> and <code>clear()</code>) instead of the whole DOM node. <strong>Ref callbacks</strong> can return a cleanup function in React 19.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">jsx</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">TextField</span>(<span class="hljs-params">{ label, ref, ...rest }</span>) {      <span class="hljs-comment">// React 19: ref is just a prop</span>
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">label</span>&gt;</span>
+      {label}
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">{ref}</span> {<span class="hljs-attr">...rest</span>} /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span></span>
+  );
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">LoginForm</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> emailRef = <span class="hljs-title function_">useRef</span>(<span class="hljs-literal">null</span>);
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> { emailRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">focus</span>(); }, []);
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">TextField</span> <span class="hljs-attr">label</span>=<span class="hljs-string">&quot;Email&quot;</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">{emailRef}</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;email&quot;</span> /&gt;</span></span>;
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Stopwatch</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> [ms, setMs] = <span class="hljs-title function_">useState</span>(<span class="hljs-number">0</span>);
+  <span class="hljs-keyword">const</span> timer = <span class="hljs-title function_">useRef</span>(<span class="hljs-literal">null</span>);                      <span class="hljs-comment">// not rendered, so a ref</span>
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">start</span> = (<span class="hljs-params"></span>) =&gt; {
+    <span class="hljs-keyword">if</span> (timer.<span class="hljs-property">current</span>) <span class="hljs-keyword">return</span>;
+    timer.<span class="hljs-property">current</span> = <span class="hljs-built_in">setInterval</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">setMs</span>(<span class="hljs-function"><span class="hljs-params">m</span> =&gt;</span> m + <span class="hljs-number">100</span>), <span class="hljs-number">100</span>);
+  };
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">stop</span> = (<span class="hljs-params"></span>) =&gt; { <span class="hljs-built_in">clearInterval</span>(timer.<span class="hljs-property">current</span>); timer.<span class="hljs-property">current</span> = <span class="hljs-literal">null</span>; };
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> stop, []);                       <span class="hljs-comment">// clear on unmount</span>
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>{ms / 1000}s <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{start}</span>&gt;</span>Start<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{stop}</span>&gt;</span>Stop<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you implement usePrevious?</summary><div><div class="code"><span class="code-lang">jsx</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">usePrevious</span>(<span class="hljs-params">value</span>) {
+  <span class="hljs-keyword">const</span> ref = <span class="hljs-title function_">useRef</span>();
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> { ref.<span class="hljs-property">current</span> = value; }, [value]);
+  <span class="hljs-keyword">return</span> ref.<span class="hljs-property">current</span>;          <span class="hljs-comment">// the value from the previous commit</span>
+}</code></pre></div><p>Note this reads a ref during render, which the Rules of React discourage; for most cases, storing the previous value in state and comparing during render is the recommended pattern.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/react/react/controlled-vs-uncontrolled-components-how-do-you-handle-forms-in-react-1/"><small>← Previous</small><span>Controlled vs uncontrolled components. How do you handle forms in React 19?</span></a>
+    <a class="next" href="/react/react/how-do-you-test-react-components/"><small>Next →</small><span>How do you test React components?</span></a>
+  </nav>
+  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/explain-useeffect-dependencies-cleanup-and-when-you-should-not-use-it/"><span class="li-title">Explain useEffect: dependencies, cleanup, and when you should not use it.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/when-do-usememo-usecallback-and-react-memo-actually-help-what-does-the-r/"><span class="li-title">When do useMemo, useCallback and React.memo actually help? What does the React Compiler change?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/"><span class="li-title">How do you share state across components? Lifting state, Context, and when to use a store.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

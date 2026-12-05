@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a notification system that sends push, SMS and email. | System Design interview guide</title>
+<meta name="description" content="Services trigger notifications (order shipped, OTP, marketing campaigns) for millions of users across push (APNs/FCM), SMS and email." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a notification system that sends push, SMS and email. | System Design interview guide" />
+<meta property="og:description" content="Services trigger notifications (order shipped, OTP, marketing campaigns) for millions of users across push (APNs/FCM), SMS and email." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a notification system that sends push, SMS and email.","description":"Services trigger notifications (order shipped, OTP, marketing campaigns) for millions of users across push (APNs/FCM), SMS and email.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a notification system that sends push, SMS and email.","item":"https://techinterviewroom.org/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a notification system that sends push, SMS and email.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a notification system that sends push, SMS and email.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read · Lesson 6 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🔔</span><div><small>Design at a glance</small><p>Accept fast, queue by priority, deliver per channel, retry without spamming.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>10 M</b><span>push per day</span></div><div class="bp-num"><b>1 M</b><span>SMS per day</span></div><div class="bp-num"><b>5 M</b><span>emails per day</span></div><div class="bp-num"><b>1 M</b><span>campaign burst in minutes</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Notification API</span><i>→</i><span>Router (preferences, templates)</span><i>→</i><span>Kafka high and bulk topics</span><i>→</i><span>Channel workers</span><i>→</i><span>APNs/FCM, SMS, email</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Separate queues per priority and per channel, so a marketing blast can never delay an OTP.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>At-least-once: nothing is lost, duplicates possible (dedupe by key)</div><span>vs</span><div>At-most-once: no duplicates, some messages lost</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Never send inside the user's request</li><li>Priority lanes: OTP beats marketing</li><li>Idempotency key + retries with backoff + a notification log</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Services trigger notifications (order shipped, OTP, marketing campaigns) for millions of users across push (APNs/FCM), SMS and email.</li>
+<li>Respect user preferences, opt-outs, quiet hours and rate limits; templates with localisation.</li>
+<li>Reliable (no lost transactional messages), no duplicates, priorities (OTP within seconds; marketing can wait), delivery tracking.</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><p>10 M push, 1 M SMS and 5 M emails per day; campaign bursts of 1 M within minutes.</p>
+<h3 id="3-api">3. API</h3><p><code>POST /notifications {userId | segment, templateId, params, channels?, priority, idempotencyKey}</code> → <code>202 Accepted {notificationId}</code></p>
+<h3 id="4-build-it-step-by-step">4. Build it step by step</h3><h3 id="stage-1-send-directly-from-the-calling-service">Stage 1: send directly from the calling service</h3><figure class="diagram"><figcaption>Stage 1: synchronous sending inside the request</figcaption><div class="dg-tier"><span class="dg-label">Producers</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span></div></div><div class="dg-edge"><span>↓</span><em>1. call provider during the request</em></div><div class="dg-tier"><span class="dg-label">Providers</span><div class="dg-nodes"><span class="dg-node k-ext">🌐 Email provider</span><span class="dg-node k-ext">🌐 SMS gateway</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>When an order ships, the Order Service calls the email or SMS provider before responding.</li>
+</ol>
+<p><strong>Problem:</strong> user requests become slow and fail whenever a provider is slow; every service reimplements templates, preferences and retries.</p>
+<h3 id="stage-2-a-central-notification-service-with-a-queue">Stage 2: a central notification service with a queue</h3><figure class="diagram"><figcaption>Stage 2: notification API + queue + workers</figcaption><div class="dg-tier"><span class="dg-label">Producers</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">Auth Service (OTP)</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /notifications (202 Accepted)</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">+Notification API (validate</span><span class="dg-node k-box">dedupe</span><span class="dg-node k-box">store)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>2. enqueue</em></div><div class="dg-tier"><span class="dg-label">Queue</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka notifications topic</span></div></div><div class="dg-edge"><span>↓</span><em>3. consume</em></div><div class="dg-tier"><span class="dg-label">Workers</span><div class="dg-nodes"><span class="dg-node k-box">+Channel workers</span></div></div><div class="dg-edge"><span>↓</span><em>4. send</em></div><div class="dg-tier"><span class="dg-label">Providers</span><div class="dg-nodes"><span class="dg-node k-ext">🌐 Email</span><span class="dg-node k-ext">🌐 SMS</span><span class="dg-node k-ext">🌐 APNs and FCM</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Producers call one API with an idempotency key and get <code>202</code> immediately.</li>
+<li>The API stores the request and enqueues it.
+3–4. Workers render templates and call providers with retries.</li>
+</ol>
+<p><strong>Problem:</strong> a 1-million-user marketing campaign sits in the same queue as one-time passwords, so OTPs arrive minutes late; preferences and opt-outs are not applied.</p>
+<h3 id="stage-3-priorities-channels-and-preferences">Stage 3: priorities, channels and preferences</h3><figure class="diagram"><figcaption>Stage 3: routing by priority and channel</figcaption><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">Notification API</span></div></div><div class="dg-edge"><span>↓</span><em>1. resolve user preferences, devices, language</em></div><div class="dg-tier"><span class="dg-label">Routing</span><div class="dg-nodes"><span class="dg-node k-box">+Router (preferences</span><span class="dg-node k-box">quiet hours</span><span class="dg-node k-box">templates)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>2. route by priority and channel</em></div><div class="dg-tier"><span class="dg-label">Queues</span><div class="dg-nodes"><span class="dg-node k-box">+High-priority topic (OTP</span><span class="dg-node k-box">security)</span><span class="dg-node k-box">+Bulk topic (marketing)</span></div></div><div class="dg-edge"><span>↓</span><em>3. dedicated worker pools</em></div><div class="dg-tier"><span class="dg-label">Workers</span><div class="dg-nodes"><span class="dg-node k-box">Push workers</span><span class="dg-node k-box">SMS workers</span><span class="dg-node k-box">Email workers</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The router looks up cached preferences and opt-outs, picks channels and renders localised templates.</li>
+<li>Transactional messages go to a high-priority topic, campaigns to a bulk topic.</li>
+<li>Separate worker pools per channel and priority keep OTPs fast regardless of campaign size.</li>
+</ol>
+<p><strong>Problem:</strong> providers fail or throttle, and nobody can tell whether a message was delivered.</p>
+<h3 id="final-architecture-resilience-and-delivery-tracking">Final architecture: resilience and delivery tracking</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Producers</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">Auth Service (OTP)</span><span class="dg-node k-box">Campaign Service</span></div></div><div class="dg-edge"><span>↓</span><em>1. REST or events</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">Notification API (validate</span><span class="dg-node k-box">dedupe</span><span class="dg-node k-box">persist)</span></div></div><div class="dg-edge"><span>↓</span><em>2. enqueue by priority and channel</em></div><div class="dg-tier"><span class="dg-label">Queues</span><div class="dg-nodes"><span class="dg-node k-box">Kafka high-priority topic</span><span class="dg-node k-box">Kafka bulk topic</span></div></div><div class="dg-edge"><span>↓</span><em>3. consume</em></div><div class="dg-tier"><span class="dg-label">Workers</span><div class="dg-nodes"><span class="dg-node k-box">Push workers</span><span class="dg-node k-box">SMS workers</span><span class="dg-node k-box">Email workers</span></div></div><div class="dg-edge"><span>↓</span><em>4. provider APIs with retries, rate limits, failover</em></div><div class="dg-tier"><span class="dg-label">Providers</span><div class="dg-nodes"><span class="dg-node k-ext">🌐 APNs and FCM</span><span class="dg-node k-ext">🌐 SMS gateway (primary + backup)</span><span class="dg-node k-ext">🌐 Email (SES or SendGrid)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>5. delivery callbacks</em></div><div class="dg-tier"><span class="dg-label">Tracking</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Notification log (Cassandra)</span><span class="dg-node k-db">🗄️ Preferences + templates DB</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. A producer request is validated, de-duplicated and queued by priority.
+3. Workers consume with per-provider rate limits.
+4. Calls use timeouts, retries with backoff, a dead-letter queue, and a circuit breaker that fails over to a backup SMS provider.
+5. Provider webhooks update the notification log (sent, delivered, opened, failed) and invalid device tokens are removed.</p>
+<h3 id="5-deep-dives">5. Deep dives</h3><ul>
+<li><strong>Ingestion</strong>: the API validates, checks the <strong>idempotency key</strong> (unique constraint or Redis <code>SETNX</code> with TTL) so a retried request does not notify twice, stores a record, and enqueues. Producers inside the platform can publish events through an outbox instead.</li>
+<li><strong>Fan-out and preferences</strong>: a router resolves the user&#39;s devices, channels, language and preferences (cached), applies opt-outs and quiet hours, renders the template, and enqueues per-channel messages.</li>
+<li><strong>Priority isolation</strong>: separate topics and worker pools for transactional (OTP, security) and bulk traffic, so a campaign never delays OTPs.</li>
+<li><strong>Workers</strong>: call providers with timeouts, retries with exponential backoff and a dead-letter queue; respect provider rate limits with token buckets; fail over to a secondary SMS or email provider when the circuit breaker opens.</li>
+<li><strong>Tracking</strong>: store status transitions (queued, sent, delivered, opened, failed) from provider webhooks; remove invalid device tokens.</li>
+<li><strong>Throttling the user</strong>: cap marketing notifications per user per day.</li>
+<li><strong>Scheduling</strong>: send-at times via a delay queue or scheduler.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you guarantee an OTP is not sent twice when a worker crashes?</summary><div><p>Delivery is at least once, so make sending idempotent: record &quot;sent&quot; for the notification id before acknowledging the Kafka message, and check it before calling the provider. There is still a small window where the provider call succeeded but the record was not written (crash in between); for OTPs a rare duplicate is acceptable, and providers that accept an idempotency key close the gap entirely.</p>
+</div></details><details class="fu"><summary>How would you send a campaign to 50 million users without overwhelming anything?</summary><div><p>Do not create 50 M messages in one transaction. A campaign job pages through the segment (by user id ranges), enqueues batches to the bulk topic at a controlled rate, and workers consume at the providers&#39; permitted throughput. Checkpoint progress so the job can resume, deduplicate per user and campaign, and stop instantly with a kill switch if the content is wrong.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><small>← Previous</small><span>Design a unique ID generator for a distributed system (like Twitter Snowflake).</span></a>
+    <a class="next" href="/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"><small>Next →</small><span>Design search autocomplete (typeahead) for a search box.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"><span class="li-title">Design search autocomplete (typeahead) for a search box.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

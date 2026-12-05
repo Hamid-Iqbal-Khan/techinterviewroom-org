@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Start here: how do you approach any system design question, step by… | System Design interview guide</title>
+<meta name="description" content="A system design interview is a 45-minute conversation, not a quiz with one right answer." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Start here: how do you approach any system design question, step by… | System Design interview guide" />
+<meta property="og:description" content="A system design interview is a 45-minute conversation, not a quiz with one right answer." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start here: how do you approach any system design question, step by step?","description":"A system design interview is a 45-minute conversation, not a quiz with one right answer.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Start here: how do you approach any system design questio…","item":"https://techinterviewroom.org/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Start here: how do you approach any system design questio…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Start here: how do you approach any system design question, step by step?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read · Lesson 1 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <h3 id="why-a-framework-helps">Why a framework helps</h3><p>A system design interview is a 45-minute conversation, not a quiz with one right answer. Interviewers judge how you <strong>reason</strong>: do you clarify the problem, start simple, find bottlenecks, and improve the design one step at a time while explaining trade-offs? Every design in this app follows the same path, so learn it once.</p>
+<h3 id="the-six-steps-about-45-minutes">The six steps (about 45 minutes)</h3><ol>
+<li><strong>Clarify requirements (5 min).</strong> Functional: what must the system do? Non-functional: scale, latency, availability, consistency, durability. Write them down and confirm what is out of scope.</li>
+<li><strong>Estimate (3–5 min).</strong> Users, requests per second (QPS), data size, read/write ratio. The numbers decide whether you need caching, sharding or queues.</li>
+<li><strong>Define the API (3 min).</strong> The main endpoints or events, with inputs and outputs.</li>
+<li><strong>Sketch the data model (3 min).</strong> Main entities, keys and the access patterns, which drive the choice of database.</li>
+<li><strong>Build the architecture in stages (15–20 min).</strong> Start with the simplest thing that works, then add one component at a time, each time naming the problem it solves. This is exactly how the answers in this app are laid out: Stage 1, Stage 2, ..., Final.</li>
+<li><strong>Deep dives and trade-offs (10 min).</strong> Go deep where the interviewer points: consistency, failure handling, hot spots, cost.</li>
+</ol>
+<h3 id="the-universal-evolution-from-one-server-to-a-scalable-system">The universal evolution: from one server to a scalable system</h3><p>Most designs grow through the same stages. Learn this sequence and every specific design becomes a variation of it.</p>
+<figure class="diagram"><figcaption>Stage 1: everything on one server</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. HTTPS request</em></div><div class="dg-tier"><span class="dg-label">Server</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ One app server (code + database on the same machine)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The user&#39;s request reaches the single server.</li>
+<li>The app runs the business logic and reads or writes its local database.</li>
+<li>It returns the response.</li>
+</ol>
+<p><strong>Problem:</strong> one machine is a single point of failure, and the app and database compete for the same CPU and memory.</p>
+<figure class="diagram"><figcaption>Stage 2: separate the database</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. HTTPS request</em></div><div class="dg-tier"><span class="dg-label">App tier</span><div class="dg-nodes"><span class="dg-node k-box">App server</span></div></div><div class="dg-edge"><span>↓</span><em>2. SQL query</em></div><div class="dg-tier"><span class="dg-label">Data tier</span><div class="dg-nodes"><span class="dg-node k-box">+Database server (PostgreSQL)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The request reaches the app server.</li>
+<li>The app queries the database over the network.</li>
+<li>The response returns to the user.</li>
+</ol>
+<p><strong>What it fixes:</strong> app and database can be sized and scaled independently. <strong>Problem left:</strong> one app server still limits traffic and is a single point of failure.</p>
+<figure class="diagram"><figcaption>Stage 3: load balancer and several app servers</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. HTTPS request</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+Load balancer</span></div></div><div class="dg-edge"><span>↓</span><em>2. pick a healthy server</em></div><div class="dg-tier"><span class="dg-label">App tier</span><div class="dg-nodes"><span class="dg-node k-box">App server 1</span><span class="dg-node k-box">+App server 2</span><span class="dg-node k-box">+App server 3</span></div></div><div class="dg-edge"><span>↓</span><em>3. SQL query</em></div><div class="dg-tier"><span class="dg-label">Data tier</span><div class="dg-nodes"><span class="dg-node k-box">Database (primary)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Requests go to the load balancer&#39;s address.</li>
+<li>It forwards each request to a healthy app server (round robin or least connections).</li>
+<li>Any server can handle any request because servers are <strong>stateless</strong> (sessions live in a shared store or a token).</li>
+<li>The database serves all servers.</li>
+</ol>
+<p><strong>What it fixes:</strong> horizontal scaling and failover of the app tier. <strong>Problem left:</strong> the database now receives all reads and becomes the bottleneck.</p>
+<figure class="diagram"><figcaption>Stage 4: cache and read replicas</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. request</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">Load balancer</span></div></div><div class="dg-edge"><span>↓</span><em>2.</em></div><div class="dg-tier"><span class="dg-label">App tier</span><div class="dg-nodes"><span class="dg-node k-box">App servers (stateless)</span></div></div><div class="dg-edge"><span>↓</span><em>3. read: cache first, then replica. write: primary</em></div><div class="dg-tier"><span class="dg-label">Data tier</span><div class="dg-nodes"><span class="dg-node k-box">+Redis cache</span><span class="dg-node k-box">Database primary</span><span class="dg-node k-box">+Read replica 1</span><span class="dg-node k-box">+Read replica 2</span></div></div></figure><p><strong>Flow (read):</strong>
+1–2. Request reaches an app server.
+3. The app checks Redis; on a hit it returns immediately.
+4. On a miss it reads from a replica and stores the result in Redis with a TTL.</p>
+<p><strong>Flow (write):</strong>
+3. Writes go to the primary, which replicates to the replicas asynchronously.
+4. The app deletes the cached key so the next read fetches fresh data.</p>
+<p><strong>What it fixes:</strong> most reads never reach the primary. <strong>Problem left:</strong> slow side tasks (emails, image processing) still run inside user requests, and static files still come from your servers.</p>
+<figure class="diagram"><figcaption>Stage 5: CDN, message queue and background workers</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. static files from the nearest edge</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+CDN</span><span class="dg-node k-box">Load balancer</span></div></div><div class="dg-edge"><span>↓</span><em>2. API requests</em></div><div class="dg-tier"><span class="dg-label">App tier</span><div class="dg-nodes"><span class="dg-node k-box">App servers</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. publish a job or event</em></div><div class="dg-tier"><span class="dg-label">Async</span><div class="dg-nodes"><span class="dg-node k-box">+Message queue (Kafka or SQS)</span><span class="dg-node k-box">+Background workers</span></div></div><div class="dg-edge"><span>↓</span><em>4. read and write</em></div><div class="dg-tier"><span class="dg-label">Data tier</span><div class="dg-nodes"><span class="dg-node k-box">Redis cache</span><span class="dg-node k-box">Database primary + replicas</span><span class="dg-node k-box">+Object storage (S3)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Images, scripts and videos come from the CDN, close to the user.</li>
+<li>API calls reach the app servers.</li>
+<li>Slow work (sending email, resizing images) is put on a queue and the API responds immediately.</li>
+<li>Workers process jobs at their own pace and store results.</li>
+</ol>
+<p><strong>What it fixes:</strong> fast responses, smoothed traffic spikes, reliable retries. <strong>Problem left:</strong> one database primary cannot hold all the data or absorb all the writes at very large scale.</p>
+<figure class="diagram"><figcaption>Final architecture: sharded data and multiple regions</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Users worldwide</span></div></div><div class="dg-edge"><span>↓</span><em>1. DNS routes to the nearest healthy region</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+Global DNS (latency routing)</span><span class="dg-node k-box">CDN</span><span class="dg-node k-box">Load balancer per region</span></div></div><div class="dg-edge"><span>↓</span><em>2.</em></div><div class="dg-tier"><span class="dg-label">App tier</span><div class="dg-nodes"><span class="dg-node k-box">Stateless services per region (autoscaled)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. events</em></div><div class="dg-tier"><span class="dg-label">Async</span><div class="dg-nodes"><span class="dg-node k-box">Kafka</span><span class="dg-node k-box">Workers</span></div></div><div class="dg-edge"><span>↓</span><em>4. route by shard key (for example user_id)</em></div><div class="dg-tier"><span class="dg-label">Data tier</span><div class="dg-nodes"><span class="dg-node k-box">Redis cluster</span><span class="dg-node k-box">+DB shard 1</span><span class="dg-node k-box">+DB shard 2</span><span class="dg-node k-box">+DB shard 3</span><span class="dg-node k-box">Object storage</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>DNS sends users to the closest healthy region.</li>
+<li>A load balancer spreads requests over stateless services.</li>
+<li>Non-urgent work flows through Kafka to workers.</li>
+<li>Data is split (sharded) by a key such as <code>user_id</code>, so each database holds a fraction of the data and the writes.</li>
+</ol>
+<p><strong>What it fixes:</strong> scale and availability beyond one machine and one region, at the cost of complexity (cross-shard queries, replication lag, data residency).</p>
+<h3 id="how-to-talk-through-a-stage-in-the-interview">How to talk through a stage in the interview</h3><p>For every stage say three things: <strong>what problem</strong> you are solving (with a number from your estimate, for example &quot;40K reads per second is too much for one database&quot;), <strong>what you add</strong> (and why that component rather than an alternative), and <strong>how a request flows</strong> now. Then name the next bottleneck. This narrative is what interviewers want to hear.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How much detail should I go into on each stage?</summary><div><p>Breadth first, then depth. Get to a complete, working end-to-end design in about 20 minutes, even if simple, then let the interviewer choose where to go deeper. Spending 30 minutes perfecting the database schema and never getting to scaling is the most common failure.</p>
+</div></details><details class="fu"><summary>What if the interviewer says &quot;assume infinite budget&quot; or &quot;keep it simple&quot;?</summary><div><p>Use it to calibrate. &quot;Keep it simple&quot; means stop at the stage that meets the stated requirements and explain what you would add later and when (which metrics would tell you). &quot;Infinite budget&quot; still does not remove trade-offs: consistency vs latency, and operational complexity, still matter.</p>
+</div></details><details class="fu"><summary>Which numbers should I know by heart for estimates?</summary><div><p>Seconds per day ≈ 86,400 (round to 100K): 1 M requests/day ≈ 12 per second. A single well-tuned relational database handles a few thousand to tens of thousands of simple queries per second; Redis about 100K operations per second per node; one app server a few hundred to a few thousand requests per second. Latency: memory ≈ 100 ns, SSD read ≈ 100 µs, same-datacenter network round trip ≈ 0.5 ms, cross-continent ≈ 100–150 ms.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><small>Next →</small><span>Start here: what are the building blocks of system design, and when do you use each?</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"><span class="li-title">Design search autocomplete (typeahead) for a search box.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you set up a modern React project, and what does each common… | React Ecosystem interview guide</title>
+<meta name="description" content="Vite (npm create vite@latest my-app -- --template react-ts): fast dev server and build for single-page apps." />
+<link rel="canonical" href="https://techinterviewroom.org/react/react-ecosystem/how-do-you-set-up-a-modern-react-project-and-what-does-each-common-libra/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you set up a modern React project, and what does each common… | React Ecosystem interview guide" />
+<meta property="og:description" content="Vite (npm create vite@latest my-app -- --template react-ts): fast dev server and build for single-page apps." />
+<meta property="og:url" content="https://techinterviewroom.org/react/react-ecosystem/how-do-you-set-up-a-modern-react-project-and-what-does-each-common-libra/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you set up a modern React project, and what does each common library do?","description":"Vite (npm create vite@latest my-app -- --template react-ts): fast dev server and build for single-page apps.","proficiencyLevel":"Beginner","about":"React Ecosystem","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react-ecosystem/how-do-you-set-up-a-modern-react-project-and-what-does-each-common-libra/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React Ecosystem","item":"https://techinterviewroom.org/react/react-ecosystem/"},{"@type":"ListItem","position":4,"name":"How do you set up a modern React project, and what does e…","item":"https://techinterviewroom.org/react/react-ecosystem/how-do-you-set-up-a-modern-react-project-and-what-does-each-common-libra/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/react/">React</a></li><li><a href="/react/react-ecosystem/">React Ecosystem</a></li><li aria-current="page">How do you set up a modern React project, and what does e…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/react/react-ecosystem/">React Ecosystem</a></p>
+    <h1>How do you set up a modern React project, and what does each common library do?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 7 in React Ecosystem</p>
+  </header>
+  <div class="prose">
+    <h3 id="starting-a-project">Starting a project</h3><ul>
+<li><strong>Vite</strong> (<code>npm create vite@latest my-app -- --template react-ts</code>): fast dev server and build for single-page apps.</li>
+<li>A <strong>framework</strong> when you need routing, server rendering and data loading out of the box: <strong>Next.js</strong> (App Router with Server Components), <strong>React Router v7</strong> in framework mode (the successor of Remix), or <strong>TanStack Start</strong>. The React team recommends starting with a framework for new apps.</li>
+<li>Create React App is deprecated; do not use it for new projects.</li>
+</ul>
+<h3 id="the-usual-library-stack">The usual library stack</h3><ul>
+<li><strong>Routing</strong>: React Router or TanStack Router (or the framework&#39;s router).</li>
+<li><strong>Server state / data fetching</strong>: TanStack Query or SWR (caching, refetching, mutations).</li>
+<li><strong>Client state</strong>: Zustand, Redux Toolkit or Jotai (when Context and <code>useState</code> are not enough).</li>
+<li><strong>Forms and validation</strong>: React Hook Form + Zod (or Valibot).</li>
+<li><strong>Styling</strong>: Tailwind CSS, CSS Modules, or CSS-in-JS with zero runtime (vanilla-extract, Panda); component libraries such as MUI, Chakra, Mantine, Ant Design, or <strong>shadcn/ui</strong> (copy-in components built on Radix primitives).</li>
+<li><strong>Testing</strong>: Vitest + React Testing Library; Playwright for end-to-end; MSW for API mocks; Storybook for components.</li>
+<li><strong>Quality</strong>: TypeScript, ESLint (with <code>eslint-plugin-react-hooks</code>), Prettier.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">bash</span><pre><code class="hljs">npm create vite@latest shop-ui -- --template react-ts
+<span class="hljs-built_in">cd</span> shop-ui
+npm i react-router @tanstack/react-query zustand react-hook-form zod @hookform/resolvers
+npm i -D vitest @testing-library/react @testing-library/user-event jsdom msw
+npm run dev</code></pre></div><div class="code"><span class="code-lang">tsx</span><pre><code class="hljs"><span class="hljs-comment">// main.tsx</span>
+<span class="hljs-keyword">import</span> { createRoot } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;react-dom/client&#x27;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">QueryClient</span>, <span class="hljs-title class_">QueryClientProvider</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@tanstack/react-query&#x27;</span>;
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">BrowserRouter</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;react-router&#x27;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">App</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;./App&#x27;</span>;
+
+<span class="hljs-keyword">const</span> queryClient = <span class="hljs-keyword">new</span> <span class="hljs-title class_">QueryClient</span>({ <span class="hljs-attr">defaultOptions</span>: { <span class="hljs-attr">queries</span>: { <span class="hljs-attr">staleTime</span>: <span class="hljs-number">30_000</span> } } });
+
+<span class="hljs-title function_">createRoot</span>(<span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(<span class="hljs-string">&#x27;root&#x27;</span>)!).<span class="hljs-title function_">render</span>(
+  <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">QueryClientProvider</span> <span class="hljs-attr">client</span>=<span class="hljs-string">{queryClient}</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">BrowserRouter</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">App</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">BrowserRouter</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">QueryClientProvider</span>&gt;</span></span>,
+);</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you choose between Vite + React Router and Next.js?</summary><div><p>Use Vite with a client router for dashboards and internal tools behind login, where SEO and first-load speed matter less and static hosting is enough. Use Next.js (or React Router framework mode) for public sites that need SEO, server rendering, streaming and Server Components, or when you want backend endpoints in the same project.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/react/react-ecosystem/how-do-you-fetch-and-cache-server-data-with-tanstack-query/"><small>Next →</small><span>How do you fetch and cache server data with TanStack Query?</span></a>
+  </nav>
+  <section class="related"><h2>More in React Ecosystem</h2><ul class="lessons"><li><a href="/react/react-ecosystem/how-do-you-fetch-and-cache-server-data-with-tanstack-query/"><span class="li-title">How do you fetch and cache server data with TanStack Query?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/redux-toolkit-vs-zustand-vs-context-how-do-you-manage-client-state/"><span class="li-title">Redux Toolkit vs Zustand vs Context: how do you manage client state?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/how-do-you-build-forms-in-react-with-react-hook-form-and-zod/"><span class="li-title">How do you build forms in React with React Hook Form and Zod?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/how-does-routing-work-with-react-router-and-data-loaders/"><span class="li-title">How does routing work with React Router (and data loaders)?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/what-does-next-js-add-on-top-of-react-explain-the-app-router-rendering-a/"><span class="li-title">What does Next.js add on top of React? Explain the App Router, rendering and caching.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/how-do-you-choose-a-styling-approach-and-a-component-library-for-a-react/"><span class="li-title">How do you choose a styling approach and a component library for a React app?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

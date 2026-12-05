@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Implement a thread-safe token bucket rate limiter. | Concurrency interview guide</title>
+<meta name="description" content="Allow up to capacity requests in a burst and refill at ratePerSecond; tryAcquire() returns true if a request is allowed." />
+<link rel="canonical" href="https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Implement a thread-safe token bucket rate limiter. | Concurrency interview guide" />
+<meta property="og:description" content="Allow up to capacity requests in a burst and refill at ratePerSecond; tryAcquire() returns true if a request is allowed." />
+<meta property="og:url" content="https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a thread-safe token bucket rate limiter.","description":"Allow up to capacity requests in a burst and refill at ratePerSecond; tryAcquire() returns true if a request is allowed.","proficiencyLevel":"Expert","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Concurrency","item":"https://techinterviewroom.org/java/concurrency/"},{"@type":"ListItem","position":4,"name":"Implement a thread-safe token bucket rate limiter.","item":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/concurrency/">Concurrency</a></li><li aria-current="page">Implement a thread-safe token bucket rate limiter.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/concurrency/">Concurrency</a></p>
+    <h1>Implement a thread-safe token bucket rate limiter.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 5 in Concurrency</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Allow up to <code>capacity</code> requests in a burst and refill at <code>ratePerSecond</code>; <code>tryAcquire()</code> returns true if a request is allowed. It must be safe under heavy concurrency.</p>
+<h3 id="approach">Approach</h3><p>Keep <code>tokens</code> and <code>lastRefillNanos</code>. On each call, lazily add <code>elapsed × rate</code> tokens (capped at capacity), then take one if available. Make the read-compute-write atomic: here with a CAS loop over an immutable state object (lock-free), which avoids blocking threads. Use <code>System.nanoTime()</code> (monotonic) rather than wall-clock time.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.atomic.AtomicReference;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TokenBucket</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">State</span><span class="hljs-params">(<span class="hljs-type">double</span> tokens, <span class="hljs-type">long</span> lastRefillNanos)</span> {}
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">double</span> capacity;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">double</span> tokensPerNano;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> AtomicReference&lt;State&gt; state;
+
+    TokenBucket(<span class="hljs-type">double</span> capacity, <span class="hljs-type">double</span> ratePerSecond) {
+        <span class="hljs-built_in">this</span>.capacity = capacity;
+        <span class="hljs-built_in">this</span>.tokensPerNano = ratePerSecond / <span class="hljs-number">1_000_000_000.0</span>;
+        <span class="hljs-built_in">this</span>.state = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AtomicReference</span>&lt;&gt;(<span class="hljs-keyword">new</span> <span class="hljs-title class_">State</span>(capacity, System.nanoTime()));
+    }
+
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">tryAcquire</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> tryAcquire(<span class="hljs-number">1</span>); }
+
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">tryAcquire</span><span class="hljs-params">(<span class="hljs-type">int</span> <span class="hljs-keyword">permits</span>)</span> {
+        <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+            <span class="hljs-type">State</span> <span class="hljs-variable">current</span> <span class="hljs-operator">=</span> state.get();
+            <span class="hljs-type">long</span> <span class="hljs-variable">now</span> <span class="hljs-operator">=</span> System.nanoTime();
+            <span class="hljs-type">double</span> <span class="hljs-variable">refilled</span> <span class="hljs-operator">=</span> Math.min(capacity, current.tokens() + (now - current.lastRefillNanos()) * tokensPerNano);
+            <span class="hljs-keyword">if</span> (refilled &lt; <span class="hljs-keyword">permits</span>) {
+                <span class="hljs-comment">// Not enough tokens; record the refill so time is not &quot;lost&quot;, then reject</span>
+                <span class="hljs-keyword">if</span> (state.compareAndSet(current, <span class="hljs-keyword">new</span> <span class="hljs-title class_">State</span>(refilled, now))) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+                <span class="hljs-keyword">continue</span>;
+            }
+            <span class="hljs-keyword">if</span> (state.compareAndSet(current, <span class="hljs-keyword">new</span> <span class="hljs-title class_">State</span>(refilled - <span class="hljs-keyword">permits</span>, now))) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+            <span class="hljs-comment">// another thread changed the state; retry with fresh values</span>
+        }
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        <span class="hljs-type">TokenBucket</span> <span class="hljs-variable">limiter</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TokenBucket</span>(<span class="hljs-number">5</span>, <span class="hljs-number">2</span>);       <span class="hljs-comment">// burst 5, 2 per second</span>
+        <span class="hljs-type">int</span> <span class="hljs-variable">allowed</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">10</span>; i++) <span class="hljs-keyword">if</span> (limiter.tryAcquire()) allowed++;
+        System.out.println(<span class="hljs-string">&quot;burst allowed: &quot;</span> + allowed);   <span class="hljs-comment">// 5</span>
+        Thread.sleep(<span class="hljs-number">1000</span>);
+        System.out.println(<span class="hljs-string">&quot;after 1s: &quot;</span> + limiter.tryAcquire() + <span class="hljs-string">&quot;, &quot;</span> + limiter.tryAcquire() + <span class="hljs-string">&quot;, &quot;</span> + limiter.tryAcquire()); <span class="hljs-comment">// true, true, false</span>
+    }
+}</code></pre></div><h3 id="complexity">Complexity</h3><p>O(1) per call; lock-free, though retries increase under extreme contention.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you rate limit per user?</summary><div><p>Keep a <code>ConcurrentHashMap&lt;String, TokenBucket&gt;</code> and use <code>computeIfAbsent(userId, k -&gt; new TokenBucket(...))</code>. Bound the map (evict idle buckets with Caffeine&#39;s <code>expireAfterAccess</code>) so millions of users do not exhaust memory. Across several application instances, move the bucket state to Redis with a Lua script, as in the distributed rate limiter design.</p>
+</div></details><details class="fu"><summary>How is this different from a sliding window limiter?</summary><div><p>A token bucket allows bursts up to the bucket size and then enforces the average rate; a sliding window caps the count of requests in any rolling window (for example at most 100 in any 60 s), which prevents bursts beyond that count but needs either a log of timestamps or an approximation. Token buckets are usually preferred for APIs because short bursts are normal.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/"><small>← Previous</small><span>Print numbers 1 to N alternately from two threads (odd and even).</span></a>
+    <a class="next" href="/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"><small>Next →</small><span>Implement a thread-safe in-memory cache with per-entry TTL.</span></a>
+  </nav>
+  <section class="related"><h2>More in Concurrency</h2><ul class="lessons"><li><a href="/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/"><span class="li-title">Implement producer-consumer with a bounded buffer, both with BlockingQueue and with wait/notify.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/"><span class="li-title">Print numbers 1 to N alternately from two threads (odd and even).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"><span class="li-title">Implement a thread-safe in-memory cache with per-entry TTL.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/"><span class="li-title">Sum a large array using multiple threads. Compare single-threaded, ExecutorService chunks, ForkJoin, parallel streams and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

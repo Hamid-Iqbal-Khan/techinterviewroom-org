@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Find the length of the longest increasing subsequence. | Dynamic Programming interview guide</title>
+<meta name="description" content="[10, 9, 2, 5, 3, 7, 101, 18] → 4 (for example 2, 3, 7, 18). Elements need not be contiguous." />
+<link rel="canonical" href="https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Find the length of the longest increasing subsequence. | Dynamic Programming interview guide" />
+<meta property="og:description" content="[10, 9, 2, 5, 3, 7, 101, 18] → 4 (for example 2, 3, 7, 18). Elements need not be contiguous." />
+<meta property="og:url" content="https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find the length of the longest increasing subsequence.","description":"[10, 9, 2, 5, 3, 7, 101, 18] → 4 (for example 2, 3, 7, 18). Elements need not be contiguous.","proficiencyLevel":"Expert","about":"Dynamic Programming","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Dynamic Programming","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/"},{"@type":"ListItem","position":4,"name":"Find the length of the longest increasing subsequence.","item":"https://techinterviewroom.org/coding-patterns/dynamic-programming/find-the-length-of-the-longest-increasing-subsequence/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/coding-patterns/">Coding Patterns (DSA)</a></li><li><a href="/coding-patterns/dynamic-programming/">Dynamic Programming</a></li><li aria-current="page">Find the length of the longest increasing subsequence.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/coding-patterns/dynamic-programming/">Dynamic Programming</a></p>
+    <h1>Find the length of the longest increasing subsequence.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 6 in Dynamic Programming</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p><code>[10, 9, 2, 5, 3, 7, 101, 18]</code> → 4 (for example <code>2, 3, 7, 18</code>). Elements need not be contiguous.</p>
+<h3 id="approach">Approach</h3><ul>
+<li>O(n²) DP: <code>dp[i]</code> = length of the LIS ending at i = 1 + max <code>dp[j]</code> for <code>j &lt; i</code> with <code>a[j] &lt; a[i]</code>.</li>
+<li><strong>O(n log n) patience sorting</strong>: maintain <code>tails[len]</code> = the smallest possible tail of an increasing subsequence of length <code>len + 1</code>. For each number, binary-search the first tail ≥ it and replace it (or append if larger than all). The size of <code>tails</code> is the answer.</li>
+</ul>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Arrays;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">LongestIncreasingSubsequence</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">lengthQuadratic</span><span class="hljs-params">(<span class="hljs-type">int</span>[] a)</span> {
+        <span class="hljs-type">int</span>[] <span class="hljs-variable">dp</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[a.length];
+        <span class="hljs-type">int</span> <span class="hljs-variable">best</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; a.length; i++) {
+            dp[i] = <span class="hljs-number">1</span>;
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">j</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; j &lt; i; j++) <span class="hljs-keyword">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="hljs-number">1</span>);
+            best = Math.max(best, dp[i]);
+        }
+        <span class="hljs-keyword">return</span> best;
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">length</span><span class="hljs-params">(<span class="hljs-type">int</span>[] a)</span> {
+        <span class="hljs-type">int</span>[] <span class="hljs-variable">tails</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[a.length];
+        <span class="hljs-type">int</span> <span class="hljs-variable">size</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> x : a) {
+            <span class="hljs-type">int</span> <span class="hljs-variable">pos</span> <span class="hljs-operator">=</span> Arrays.binarySearch(tails, <span class="hljs-number">0</span>, size, x);
+            <span class="hljs-keyword">if</span> (pos &lt; <span class="hljs-number">0</span>) pos = -(pos + <span class="hljs-number">1</span>);        <span class="hljs-comment">// insertion point = first tail &gt;= x</span>
+            tails[pos] = x;
+            <span class="hljs-keyword">if</span> (pos == size) size++;
+        }
+        <span class="hljs-keyword">return</span> size;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">int</span>[] <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> {<span class="hljs-number">10</span>, <span class="hljs-number">9</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>, <span class="hljs-number">3</span>, <span class="hljs-number">7</span>, <span class="hljs-number">101</span>, <span class="hljs-number">18</span>};
+        System.out.println(lengthQuadratic(a));   <span class="hljs-comment">// 4</span>
+        System.out.println(length(a));            <span class="hljs-comment">// 4</span>
+    }
+}</code></pre></div><h3 id="complexity">Complexity</h3><p>O(n²) for the DP; O(n log n) time and O(n) space for the binary-search version.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Is the `tails` array itself a valid increasing subsequence?</summary><div><p>Not necessarily: it holds the best tail for each length, possibly from different subsequences. Its length is correct, though. To reconstruct an actual subsequence, store for each element the index of its predecessor (the element at <code>tails[pos - 1]</code> when it was placed) and walk back from the last element placed in the final position.</p>
+</div></details><details class="fu"><summary>Where does LIS show up in practice?</summary><div><p>Diff algorithms (patience diff), version or dependency ordering, scheduling with non-decreasing constraints, and box or envelope nesting problems (sort by one dimension, LIS on the other).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/coding-patterns/dynamic-programming/maximum-subarray-sum-compare-brute-force-divide-and-conquer-and-kadane-s/"><small>← Previous</small><span>Maximum subarray sum. Compare brute force, divide and conquer, and Kadane's algorithm.</span></a>
+    <a class="next" href="/coding-patterns/dynamic-programming/longest-common-subsequence-compare-recursion-memoisation-a-2d-table-and/"><small>Next →</small><span>Longest common subsequence. Compare recursion, memoisation, a 2D table and a rolling 1D array.</span></a>
+  </nav>
+  <section class="related"><h2>More in Dynamic Programming</h2><ul class="lessons"><li><a href="/coding-patterns/dynamic-programming/climbing-stairs-fibonacci-show-every-approach-recursion-memoisation-tabu/"><span class="li-title">Climbing stairs / Fibonacci. Show every approach: recursion, memoisation, tabulation, O(1) space, streams and matrix power.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/coding-patterns/dynamic-programming/coin-change-minimum-number-of-coins-to-make-an-amount-dynamic-programmin/"><span class="li-title">Coin change: minimum number of coins to make an amount (dynamic programming).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/dynamic-programming/maximum-subarray-sum-compare-brute-force-divide-and-conquer-and-kadane-s/"><span class="li-title">Maximum subarray sum. Compare brute force, divide and conquer, and Kadane's algorithm.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/dynamic-programming/longest-common-subsequence-compare-recursion-memoisation-a-2d-table-and/"><span class="li-title">Longest common subsequence. Compare recursion, memoisation, a 2D table and a rolling 1D array.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/coding-patterns/dynamic-programming/0-1-knapsack-compare-recursion-memoisation-a-2d-table-and-the-1d-array-i/"><span class="li-title">0/1 Knapsack. Compare recursion, memoisation, a 2D table and the 1D array iterated backwards.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

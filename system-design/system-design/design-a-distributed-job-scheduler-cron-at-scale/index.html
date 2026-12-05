@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a distributed job scheduler (cron at scale). | System Design interview guide</title>
+<meta name="description" content="Users schedule jobs: one-off at a time, recurring (cron expressions), or delayed; millions of jobs; each run executes exactly once (or at least once with…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a distributed job scheduler (cron at scale). | System Design interview guide" />
+<meta property="og:description" content="Users schedule jobs: one-off at a time, recurring (cron expressions), or delayed; millions of jobs; each run executes exactly once (or at least once with…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a distributed job scheduler (cron at scale).","description":"Users schedule jobs: one-off at a time, recurring (cron expressions), or delayed; millions of jobs; each run executes exactly once (or at least once with…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a distributed job scheduler (cron at scale).","item":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a distributed job scheduler (cron at scale).</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a distributed job scheduler (cron at scale).</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 25 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">⏰</span><div><small>Design at a glance</small><p>Store every job's next run time, let many schedulers claim due jobs safely, run them on workers.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>1</b><span>run per scheduled time</span></div><div class="bp-num"><b>1–5 s</b><span>polling interval</span></div><div class="bp-num"><b>SKIP LOCKED</b><span>claim without double firing</span></div><div class="bp-num"><b>1,024</b><span>time-bucket shards</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Job API</span><i>→</i><span>Jobs table indexed by next_run_at</span><i>→</i><span>Scheduler nodes (sharded)</span><i>→</i><span>Execution queue</span><i>→</i><span>Worker pool</span><i>→</i><span>Execution history</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Due jobs are claimed with a row lock (SELECT … FOR UPDATE SKIP LOCKED) or by shard ownership, so no job fires twice.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Exactly once: hard, needs idempotent jobs anyway</div><span>vs</span><div>At least once + idempotent jobs: simple and reliable</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Separate deciding when from doing the work</li><li>Claim with locks or shard leases</li><li>Retries with backoff and a history of every run</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Users schedule jobs: one-off at a time, recurring (cron expressions), or delayed; millions of jobs; each run executes exactly once (or at least once with idempotent jobs), on time (within a second or two), with retries, timeouts, history and alerting.</li>
+<li>No single point of failure; scale executions horizontally.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-cron-on-one-machine">Stage 1: cron on one machine</h3><figure class="diagram"><figcaption>Stage 1: a single scheduler process</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Admin users</span></div></div><div class="dg-edge"><span>↓</span><em>1. register job</em></div><div class="dg-tier"><span class="dg-label">Scheduler</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Scheduler process (cron + in-memory timers)</span></div></div><div class="dg-edge"><span>↓</span><em>2. run job in-process</em></div><div class="dg-tier"><span class="dg-label">Jobs</span><div class="dg-nodes"><span class="dg-node k-box">Job code</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Jobs are registered with cron expressions.</li>
+<li>The process fires them on time and runs them.</li>
+</ol>
+<p><strong>Problem:</strong> if the machine dies, jobs stop; millions of jobs do not fit in memory; a long job delays the others.</p>
+<h3 id="stage-2-jobs-in-a-database-and-a-separate-execution-queue">Stage 2: jobs in a database and a separate execution queue</h3><figure class="diagram"><figcaption>Stage 2: durable job store + workers</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Services and users via API</span></div></div><div class="dg-edge"><span>↓</span><em>1. create job</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">+Job API Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. persist definition and next_run_at</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Jobs table (indexed by next_run_at)</span></div></div><div class="dg-edge"><span>↓</span><em>3. poll due jobs</em></div><div class="dg-tier"><span class="dg-label">Scheduler</span><div class="dg-nodes"><span class="dg-node k-box">Scheduler node</span></div></div><div class="dg-edge"><span>↓</span><em>4. enqueue</em></div><div class="dg-tier"><span class="dg-label">Queue</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka or SQS execution queue</span></div></div><div class="dg-edge"><span>↓</span><em>5. execute</em></div><div class="dg-tier"><span class="dg-label">Workers</span><div class="dg-nodes"><span class="dg-node k-box">+Worker pool</span></div></div></figure><p><strong>Flow:</strong>
+1–2. Job definitions are stored durably with their next fire time.
+3. The scheduler polls for jobs due soon.
+4. It enqueues them and computes the next fire time.
+5. Workers execute, so slow jobs never delay scheduling.</p>
+<p><strong>Problem:</strong> one scheduler node is still a single point of failure; two nodes would enqueue the same job twice.</p>
+<h3 id="final-architecture-sharded-schedulers-with-leases">Final architecture: sharded schedulers with leases</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Services and users via API</span></div></div><div class="dg-edge"><span>↓</span><em>1. create, update, pause jobs</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">Job API Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. persist definitions</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Jobs + next_run_at (PostgreSQL or Cassandra</span><span class="dg-node k-box">partitioned by time bucket)</span></div></div><div class="dg-edge"><span>↓</span><em>3. poll due jobs per shard (FOR UPDATE SKIP LOCKED)</em></div><div class="dg-tier"><span class="dg-label">Schedulers</span><div class="dg-nodes"><span class="dg-node k-box">Scheduler node 1 (shards 0-511)</span><span class="dg-node k-box">+Scheduler node 2 (shards 512-1023)</span></div></div><div class="dg-edge"><span>↓</span><em>4. enqueue runnable jobs</em></div><div class="dg-tier"><span class="dg-label">Queue</span><div class="dg-nodes"><span class="dg-node k-box">Kafka or SQS execution queue</span></div></div><div class="dg-edge"><span>↓</span><em>5. pull and execute</em></div><div class="dg-tier"><span class="dg-label">Workers</span><div class="dg-nodes"><span class="dg-node k-box">Worker pool (container tasks or HTTP callbacks)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>6. run results</em></div><div class="dg-tier"><span class="dg-label">History</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Execution history</span><span class="dg-node k-box">+Alerting</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. A job is stored with its next run time.
+3. Each scheduler node holds a lease on a range of shards and claims due jobs with row locks, loading the next minute into an in-memory timing wheel for precise firing.
+4–5. Due jobs are enqueued with a run id; workers execute idempotently with heartbeats and timeouts.
+6. Results, retries and failures are recorded and alerted on. If a node dies, its lease expires and another node takes its shards.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Storing time</strong>: each job has <code>next_run_at</code>. Index or partition by time so schedulers can efficiently query &quot;due within the next N seconds&quot; (for example buckets per minute in Cassandra, or an index in PostgreSQL).</li>
+<li><strong>Avoiding double execution</strong>: shard jobs by <code>hash(job_id) % 1024</code>, and assign shard ranges to scheduler nodes with <strong>leases</strong> (ZooKeeper, etcd, or a lease table). Only the owner of a shard enqueues its jobs. Within the database, claim jobs with <code>SELECT ... FOR UPDATE SKIP LOCKED</code> and update <code>next_run_at</code> atomically when enqueuing.</li>
+<li><strong>Precision</strong>: schedulers load jobs due in the next minute into an in-memory <strong>timing wheel</strong> or delay queue and fire them on time, while the database is the durable source of truth.</li>
+<li><strong>Execution</strong>: decoupled through a queue, so slow jobs do not delay scheduling; workers send heartbeats; timeouts mark runs failed and trigger retries with backoff. Jobs should be idempotent because at-least-once is the realistic guarantee; pass a <code>run_id</code> so the job can deduplicate.</li>
+<li><strong>Recurring jobs</strong>: after a run is enqueued, compute the next fire time from the cron expression and time zone (careful with DST transitions) and update the record in the same transaction.</li>
+<li><strong>Missed runs</strong> (scheduler outage): policy per job: run once to catch up, run all missed, or skip.</li>
+<li>Off-the-shelf options: Quartz with JDBC clustering (smaller scale), Temporal schedules, Kubernetes CronJobs, cloud schedulers.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How does Quartz prevent two nodes from running the same trigger?</summary><div><p>In clustered JDBC mode, all nodes share the database tables; a node acquires triggers inside a transaction that takes a row lock in the <code>QRTZ_LOCKS</code> table (<code>SELECT ... FOR UPDATE</code> on <code>TRIGGER_ACCESS</code>), marks the triggers as acquired and fires them. Other nodes wait for the lock and see the triggers already taken. Nodes check in periodically, and a node that misses check-ins has its in-progress jobs recovered by others.</p>
+</div></details><details class="fu"><summary>What is a timing wheel?</summary><div><p>A circular array of buckets, each representing a time slot (for example 1 second); a pointer advances one slot per tick, firing the tasks in that bucket. Adding a task is O(1) (put it in the bucket <code>delay / tick</code> ahead, with a round counter or hierarchical wheels for long delays). Kafka and Netty use them to manage huge numbers of timeouts efficiently compared with a priority queue&#39;s O(log n).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-distributed-message-queue-like-kafka/"><small>← Previous</small><span>Design a distributed message queue like Kafka.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/"><small>Next →</small><span>Design a metrics monitoring and alerting system like Prometheus or Datadog.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

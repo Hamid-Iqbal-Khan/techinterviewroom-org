@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is Angular and what are its building blocks? | Angular interview guide</title>
+<meta name="description" content="Angular is Google's full TypeScript framework for building web applications. Unlike React and Vue, it ships an opinionated, integrated set of tools: the…" />
+<link rel="canonical" href="https://techinterviewroom.org/angular/angular/what-is-angular-and-what-are-its-building-blocks/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is Angular and what are its building blocks? | Angular interview guide" />
+<meta property="og:description" content="Angular is Google's full TypeScript framework for building web applications. Unlike React and Vue, it ships an opinionated, integrated set of tools: the…" />
+<meta property="og:url" content="https://techinterviewroom.org/angular/angular/what-is-angular-and-what-are-its-building-blocks/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is Angular and what are its building blocks?","description":"Angular is Google's full TypeScript framework for building web applications. Unlike React and Vue, it ships an opinionated, integrated set of tools: the…","proficiencyLevel":"Beginner","about":"Angular","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/angular/angular/what-is-angular-and-what-are-its-building-blocks/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Angular","item":"https://techinterviewroom.org/angular/"},{"@type":"ListItem","position":3,"name":"Angular","item":"https://techinterviewroom.org/angular/angular/"},{"@type":"ListItem","position":4,"name":"What is Angular and what are its building blocks?","item":"https://techinterviewroom.org/angular/angular/what-is-angular-and-what-are-its-building-blocks/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/angular/">Angular</a></li><li><a href="/angular/angular/">Angular</a></li><li aria-current="page">What is Angular and what are its building blocks?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/angular/angular/">Angular</a></p>
+    <h1>What is Angular and what are its building blocks?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 8 in Angular</p>
+  </header>
+  <div class="prose">
+    <p><strong>Angular</strong> is Google&#39;s full TypeScript framework for building web applications. Unlike React and Vue, it ships an opinionated, integrated set of tools: the component model, dependency injection, router, forms, an HTTP client, testing utilities and the <strong>Angular CLI</strong> (<code>ng new</code>, <code>ng generate</code>, <code>ng serve</code>, <code>ng build</code>, <code>ng test</code>). It suits large teams that want one consistent architecture.</p>
+<h3 id="building-blocks">Building blocks</h3><ul>
+<li><strong>Components</strong>: a TypeScript class with the <code>@Component</code> decorator, an HTML template and styles (encapsulated by default). Since Angular 19, components are <strong>standalone</strong> by default: they import what they use directly, without NgModules.</li>
+<li><strong>Templates</strong>: HTML with bindings: interpolation <code>{{ }}</code>, property binding <code>[src]</code>, event binding <code>(click)</code>, two-way binding <code>[(ngModel)]</code>, and built-in <strong>control flow</strong> <code>@if</code>, <code>@for</code> (with a required <code>track</code>), <code>@switch</code>, <code>@defer</code>.</li>
+<li><strong>Services and dependency injection</strong>: classes marked <code>@Injectable({ providedIn: &#39;root&#39; })</code>, injected with <code>inject()</code> or constructor parameters.</li>
+<li><strong>Signals</strong>: reactive values (<code>signal</code>, <code>computed</code>, <code>effect</code>) that tell Angular exactly what to update.</li>
+<li><strong>Directives</strong> (change behaviour or appearance of elements) and <strong>pipes</strong> (format values in templates: <code>date</code>, <code>currency</code>, <code>async</code>).</li>
+<li><strong>Router</strong>, <strong>Forms</strong> (template-driven, reactive, and new signal-based forms) and <strong>HttpClient</strong>, often used with <strong>RxJS</strong> observables.</li>
+</ul>
+<h3 id="release-rhythm">Release rhythm</h3><p>A major version roughly every six months with 18 months of support; <code>ng update</code> automates most migrations.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">ts</span><pre><code class="hljs"><span class="hljs-comment">// greeting.component.ts: a standalone component with signals and control flow</span>
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">Component</span>, computed, signal } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@angular/core&#x27;</span>;
+
+<span class="hljs-meta">@Component</span>({
+  <span class="hljs-attr">selector</span>: <span class="hljs-string">&#x27;app-greeting&#x27;</span>,
+  <span class="hljs-attr">template</span>: <span class="hljs-string">`
+    &lt;input [value]=&quot;name()&quot; (input)=&quot;name.set($any($event.target).value)&quot; placeholder=&quot;Your name&quot; /&gt;
+    &lt;h2&gt;{{ greeting() }}&lt;/h2&gt;
+
+    @if (tasks().length) {
+      &lt;ul&gt;
+        @for (task of tasks(); track task.id) {
+          &lt;li [class.done]=&quot;task.done&quot; (click)=&quot;toggle(task.id)&quot;&gt;{{ task.title }}&lt;/li&gt;
+        }
+      &lt;/ul&gt;
+    } @else {
+      &lt;p&gt;Nothing to do 🎉&lt;/p&gt;
+    }
+  `</span>,
+  <span class="hljs-attr">styles</span>: [<span class="hljs-string">`.done { text-decoration: line-through; }`</span>],
+})
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">GreetingComponent</span> {
+  name = <span class="hljs-title function_">signal</span>(<span class="hljs-string">&#x27;Asha&#x27;</span>);
+  greeting = <span class="hljs-title function_">computed</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-string">`Hello, <span class="hljs-subst">${<span class="hljs-variable language_">this</span>.name()}</span>!`</span>);
+  tasks = <span class="hljs-title function_">signal</span>([{ <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Learn signals&#x27;</span>, <span class="hljs-attr">done</span>: <span class="hljs-literal">false</span> }]);
+
+  <span class="hljs-title function_">toggle</span>(<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span></span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">tasks</span>.<span class="hljs-title function_">update</span>(<span class="hljs-function"><span class="hljs-params">list</span> =&gt;</span> list.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">t</span> =&gt;</span> (t.<span class="hljs-property">id</span> === id ? { ...t, <span class="hljs-attr">done</span>: !t.<span class="hljs-property">done</span> } : t)));
+  }
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How is Angular different from React?</summary><div><p>React is a UI library: you pick routing, state, forms and data fetching libraries yourself, and write JSX. Angular is a framework with all of those built in, TypeScript-first, HTML templates compiled ahead of time, and dependency injection as a core concept. Angular trades flexibility for consistency across large codebases.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/angular/angular/how-do-components-communicate-in-angular-inputs-outputs-model-and-servic/"><small>Next →</small><span>How do components communicate in Angular? Inputs, outputs, model and services.</span></a>
+  </nav>
+  <section class="related"><h2>More in Angular</h2><ul class="lessons"><li><a href="/angular/angular/how-do-components-communicate-in-angular-inputs-outputs-model-and-servic/"><span class="li-title">How do components communicate in Angular? Inputs, outputs, model and services.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/angular/angular/how-does-change-detection-work-in-angular-zone-js-onpush-signals-and-zon/"><span class="li-title">How does change detection work in Angular? Zone.js, OnPush, signals and zoneless.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/angular/angular/explain-rxjs-in-angular-observables-common-operators-and-avoiding-memory/"><span class="li-title">Explain RxJS in Angular: Observables, common operators, and avoiding memory leaks.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/angular/angular/how-does-dependency-injection-work-in-angular/"><span class="li-title">How does dependency injection work in Angular?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/angular/angular/how-do-routing-lazy-loading-and-guards-work-in-angular/"><span class="li-title">How do routing, lazy loading and guards work in Angular?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/angular/angular/template-driven-vs-reactive-forms-in-angular-and-how-do-you-validate-the/"><span class="li-title">Template-driven vs reactive forms in Angular, and how do you validate them?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

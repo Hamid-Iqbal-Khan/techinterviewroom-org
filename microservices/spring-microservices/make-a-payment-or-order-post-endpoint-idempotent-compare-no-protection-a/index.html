@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Make a payment or order POST endpoint idempotent. Compare no protec… | Spring Microservices interview guide</title>
+<meta name="description" content="A mobile client times out and retries POST /payments. Without protection the customer is charged twice. Design the endpoint so retries are safe." />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Make a payment or order POST endpoint idempotent. Compare no protec… | Spring Microservices interview guide" />
+<meta property="og:description" content="A mobile client times out and retries POST /payments. Without protection the customer is charged twice. Design the endpoint so retries are safe." />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Make a payment or order POST endpoint idempotent. Compare no protection, a unique business key, and an Idempotency-Key store.","description":"A mobile client times out and retries POST /payments. Without protection the customer is charged twice. Design the endpoint so retries are safe.","proficiencyLevel":"Expert","about":"Spring Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Spring Microservices","item":"https://techinterviewroom.org/microservices/spring-microservices/"},{"@type":"ListItem","position":4,"name":"Make a payment or order POST endpoint idempotent. Compare…","item":"https://techinterviewroom.org/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/spring-microservices/">Spring Microservices</a></li><li aria-current="page">Make a payment or order POST endpoint idempotent. Compare…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/spring-microservices/">Spring Microservices</a></p>
+    <h1>Make a payment or order POST endpoint idempotent. Compare no protection, a unique business key, and an Idempotency-Key store.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Spring Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>A mobile client times out and retries <code>POST /payments</code>. Without protection the customer is charged twice. Design the endpoint so retries are safe.</p>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">Client</span><div class="dg-nodes"><span class="dg-node k-client">Mobile app (same Idempotency-Key on retry)</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /payments</em></div><div class="dg-tier"><span class="dg-label">API</span><div class="dg-nodes"><span class="dg-node k-box">PaymentController</span></div></div><div class="dg-edge"><span>↓</span><em>2. claim key (SETNX or unique row)</em></div><div class="dg-tier"><span class="dg-label">Store</span><div class="dg-nodes"><span class="dg-node k-box">Redis or idempotency_record table</span></div></div><div class="dg-edge"><span>↓</span><em>3. first request only</em></div><div class="dg-tier"><span class="dg-label">Processing</span><div class="dg-nodes"><span class="dg-node k-box">Payment Service</span><span class="dg-node k-ext">🌐 Payment provider (same key)</span></div></div><div class="dg-edge"><span>↓</span><em>4. save response for replays</em></div><div class="dg-tier"><span class="dg-label">Store again</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Stored response</span></div></div></figure><h3 id="approach-1-no-protection-wrong">Approach 1: No protection (wrong)</h3><p>Every retry creates a new payment: double charges, duplicate orders.</p>
+<h3 id="approach-2-a-unique-business-key-in-the-database">Approach 2: A unique business key in the database</h3><p>The client sends its own reference (<code>clientOrderRef</code>); a unique constraint rejects the duplicate insert, and the handler returns the existing record. Simple and robust, but it protects only resources that have a natural key, and concurrent duplicates still race until the constraint fires.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> jakarta.persistence.Column;
+<span class="hljs-keyword">import</span> jakarta.persistence.Entity;
+<span class="hljs-keyword">import</span> jakarta.persistence.GeneratedValue;
+<span class="hljs-keyword">import</span> jakarta.persistence.Id;
+<span class="hljs-keyword">import</span> java.util.Optional;
+<span class="hljs-keyword">import</span> org.springframework.dao.DataIntegrityViolationException;
+<span class="hljs-keyword">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Service;
+
+<span class="hljs-meta">@Entity</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Payment</span> {
+    <span class="hljs-meta">@Id</span> <span class="hljs-meta">@GeneratedValue</span> Long id;
+    <span class="hljs-meta">@Column(unique = true, nullable = false)</span> String clientRef;
+    <span class="hljs-type">long</span> amountPaise;
+    String status;
+    <span class="hljs-type">protected</span> <span class="hljs-title function_">Payment</span><span class="hljs-params">()</span> {}
+    Payment(String clientRef, <span class="hljs-type">long</span> amountPaise) { <span class="hljs-built_in">this</span>.clientRef = clientRef; <span class="hljs-built_in">this</span>.amountPaise = amountPaise; <span class="hljs-built_in">this</span>.status = <span class="hljs-string">&quot;CREATED&quot;</span>; }
+}
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">PaymentRepository</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">JpaRepository</span>&lt;Payment, Long&gt; {
+    <span class="hljs-type">Optional</span>&lt;Payment&gt; <span class="hljs-title function_">findByClientRef</span><span class="hljs-params">(String clientRef)</span>;
+}
+
+<span class="hljs-meta">@Service</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">UniqueKeyPaymentService</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> PaymentRepository payments;
+    UniqueKeyPaymentService(PaymentRepository payments) { <span class="hljs-built_in">this</span>.payments = payments; }
+
+    <span class="hljs-type">Payment</span> <span class="hljs-title function_">create</span><span class="hljs-params">(String clientRef, <span class="hljs-type">long</span> amount)</span> {
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-keyword">return</span> payments.saveAndFlush(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Payment</span>(clientRef, amount));
+        } <span class="hljs-keyword">catch</span> (DataIntegrityViolationException duplicate) {
+            <span class="hljs-keyword">return</span> payments.findByClientRef(clientRef).orElseThrow();   <span class="hljs-comment">// retry: return the original</span>
+        }
+    }
+}</code></pre></div><h3 id="approach-3-idempotency-key-header-with-a-shared-store-optimal-stripe-sty">Approach 3: Idempotency-Key header with a shared store (optimal, Stripe-style)</h3><p>The client generates a UUID per logical operation and resends it on retries. The server atomically <strong>claims</strong> the key (Redis <code>SET NX</code> with a TTL), processes once, stores the response, and replays it for later requests with the same key. A request with the same key but a different body is rejected with 422; a concurrent duplicate while the first is still running gets 409.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.Duration;
+<span class="hljs-keyword">import</span> java.util.HexFormat;
+<span class="hljs-keyword">import</span> java.security.MessageDigest;
+<span class="hljs-keyword">import</span> java.nio.charset.StandardCharsets;
+<span class="hljs-keyword">import</span> org.springframework.data.redis.core.StringRedisTemplate;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.http.ResponseEntity;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RequestHeader;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">PaymentRequest</span><span class="hljs-params">(String customerId, <span class="hljs-type">long</span> amountPaise)</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">PaymentResponse</span><span class="hljs-params">(String paymentId, String status)</span> {}
+
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IdempotentPaymentController</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Duration</span> <span class="hljs-variable">TTL</span> <span class="hljs-operator">=</span> Duration.ofHours(<span class="hljs-number">24</span>);
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> StringRedisTemplate redis;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> UniqueKeyPaymentService service;
+
+    IdempotentPaymentController(StringRedisTemplate redis, UniqueKeyPaymentService service) {
+        <span class="hljs-built_in">this</span>.redis = redis;
+        <span class="hljs-built_in">this</span>.service = service;
+    }
+
+    <span class="hljs-meta">@PostMapping(&quot;/payments&quot;)</span>
+    <span class="hljs-type">ResponseEntity</span>&lt;String&gt; <span class="hljs-title function_">create</span><span class="hljs-params">(<span class="hljs-meta">@RequestHeader(&quot;Idempotency-Key&quot;)</span> String key, <span class="hljs-meta">@RequestBody</span> PaymentRequest request)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">fingerprint</span> <span class="hljs-operator">=</span> sha256(request.toString());
+        <span class="hljs-type">String</span> <span class="hljs-variable">redisKey</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;idem:payments:&quot;</span> + key;
+
+        <span class="hljs-type">Boolean</span> <span class="hljs-variable">claimed</span> <span class="hljs-operator">=</span> redis.opsForValue().setIfAbsent(redisKey, <span class="hljs-string">&quot;IN_PROGRESS|&quot;</span> + fingerprint, TTL);
+        <span class="hljs-keyword">if</span> (Boolean.FALSE.equals(claimed)) {
+            <span class="hljs-type">String</span> <span class="hljs-variable">stored</span> <span class="hljs-operator">=</span> redis.opsForValue().get(redisKey);
+            <span class="hljs-keyword">if</span> (stored == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> ResponseEntity.status(HttpStatus.CONFLICT).body(<span class="hljs-string">&quot;retry&quot;</span>);
+            <span class="hljs-type">String</span>[] <span class="hljs-variable">parts</span> <span class="hljs-operator">=</span> stored.split(<span class="hljs-string">&quot;\\|&quot;</span>, <span class="hljs-number">3</span>);
+            <span class="hljs-keyword">if</span> (!parts[<span class="hljs-number">1</span>].equals(fingerprint)) <span class="hljs-keyword">return</span> ResponseEntity.unprocessableEntity().body(<span class="hljs-string">&quot;Idempotency-Key reused with a different request&quot;</span>);
+            <span class="hljs-keyword">if</span> (parts[<span class="hljs-number">0</span>].equals(<span class="hljs-string">&quot;IN_PROGRESS&quot;</span>)) <span class="hljs-keyword">return</span> ResponseEntity.status(HttpStatus.CONFLICT).body(<span class="hljs-string">&quot;request still processing&quot;</span>);
+            <span class="hljs-keyword">return</span> ResponseEntity.status(HttpStatus.CREATED).header(<span class="hljs-string">&quot;Idempotent-Replayed&quot;</span>, <span class="hljs-string">&quot;true&quot;</span>).body(parts[<span class="hljs-number">2</span>]);   <span class="hljs-comment">// replay</span>
+        }
+
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-type">Payment</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> service.create(key, request.amountPaise());          <span class="hljs-comment">// the key doubles as the business key</span>
+            <span class="hljs-type">String</span> <span class="hljs-variable">body</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;{\&quot;paymentId\&quot;:\&quot;&quot;</span> + p.id + <span class="hljs-string">&quot;\&quot;,\&quot;status\&quot;:\&quot;&quot;</span> + p.status + <span class="hljs-string">&quot;\&quot;}&quot;</span>;
+            redis.opsForValue().set(redisKey, <span class="hljs-string">&quot;DONE|&quot;</span> + fingerprint + <span class="hljs-string">&quot;|&quot;</span> + body, TTL);
+            <span class="hljs-keyword">return</span> ResponseEntity.status(HttpStatus.CREATED).body(body);
+        } <span class="hljs-keyword">catch</span> (RuntimeException e) {
+            redis.delete(redisKey);                                          <span class="hljs-comment">// allow a clean retry after a failure</span>
+            <span class="hljs-keyword">throw</span> e;
+        }
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">sha256</span><span class="hljs-params">(String s)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-keyword">return</span> HexFormat.of().formatHex(MessageDigest.getInstance(<span class="hljs-string">&quot;SHA-256&quot;</span>).digest(s.getBytes(StandardCharsets.UTF_8)));
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ul>
+<li>No protection: duplicates on every retry.</li>
+<li>Unique business key: strong and simple where a natural key exists; the database is the final guard.</li>
+<li>Idempotency-Key store: works for any POST, returns the <strong>same response</strong> to retries, detects misuse and concurrent duplicates. Combine it with the unique constraint as a last line of defence, and pass the same key to the payment provider so their side is idempotent too.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related: where should the idempotency logic live: controller, filter or aspect?</summary><div><p>For one or two endpoints, a controller or service method is clearest. For many endpoints, move it into a <code>HandlerInterceptor</code> or a custom annotation (<code>@Idempotent</code>) handled by an aspect, which needs access to the request body (wrap it with <code>ContentCachingRequestWrapper</code>) and to the response to store it. Keep the store pluggable (Redis for speed, a database table when the record must be transactional with the business write).</p>
+</div></details><details class="fu"><summary>Related: what is the difference between idempotency and deduplication of Kafka messages?</summary><div><p>Idempotency is a property of an operation: performing it twice has the same effect as once (<code>PUT</code>, &quot;set status to SHIPPED&quot;, an idempotency key). Deduplication is a technique: remembering processed message ids and skipping repeats. Kafka consumers usually combine both: naturally idempotent writes where possible, plus a processed-messages table for side effects that are not.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/"><small>← Previous</small><span>Publish and consume events asynchronously with Kafka. Compare @Async, publishing directly after the database write, and the transactional outbox with an idempotent consumer.</span></a>
+    <a class="next" href="/microservices/"><small>Back to</small><span>Microservices learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Microservices</h2><ul class="lessons"><li><a href="/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/"><span class="li-title">Propagate a correlation id across HTTP calls, async work and Kafka. Compare manual logging, a filter with MDC, and Micrometer Tracing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/"><span class="li-title">Secure a microservice with the Spring Security filter chain and JWT. Compare an interceptor, a custom JWT filter and the built-in resource server.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/"><span class="li-title">Call another microservice reliably. Compare RestTemplate, WebClient, RestClient and declarative HTTP interfaces with Resilience4j.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/"><span class="li-title">Publish and consume events asynchronously with Kafka. Compare @Async, publishing directly after the database write, and the transactional outbox with an idempotent consumer.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

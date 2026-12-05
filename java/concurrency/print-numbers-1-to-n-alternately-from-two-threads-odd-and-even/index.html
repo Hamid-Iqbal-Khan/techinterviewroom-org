@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Print numbers 1 to N alternately from two threads (odd and even). | Concurrency interview guide</title>
+<meta name="description" content="Thread T1 prints odd numbers and T2 prints even numbers, producing 1, 2, 3, ..., N in order. A classic test of thread coordination." />
+<link rel="canonical" href="https://techinterviewroom.org/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Print numbers 1 to N alternately from two threads (odd and even). | Concurrency interview guide" />
+<meta property="og:description" content="Thread T1 prints odd numbers and T2 prints even numbers, producing 1, 2, 3, ..., N in order. A classic test of thread coordination." />
+<meta property="og:url" content="https://techinterviewroom.org/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Print numbers 1 to N alternately from two threads (odd and even).","description":"Thread T1 prints odd numbers and T2 prints even numbers, producing 1, 2, 3, ..., N in order. A classic test of thread coordination.","proficiencyLevel":"Beginner","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Concurrency","item":"https://techinterviewroom.org/java/concurrency/"},{"@type":"ListItem","position":4,"name":"Print numbers 1 to N alternately from two threads (odd an…","item":"https://techinterviewroom.org/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/concurrency/">Concurrency</a></li><li aria-current="page">Print numbers 1 to N alternately from two threads (odd an…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/concurrency/">Concurrency</a></p>
+    <h1>Print numbers 1 to N alternately from two threads (odd and even).</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 5 in Concurrency</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Thread T1 prints odd numbers and T2 prints even numbers, producing 1, 2, 3, ..., N in order. A classic test of thread coordination.</p>
+<h3 id="approach">Approach</h3><p>Share a counter and a monitor. Each thread waits while it is not its turn (<code>counter % 2</code> tells whose turn), prints, increments and notifies the other. Waiting in a <code>while</code> loop is essential. An alternative is two <code>Semaphore</code>s passing a permit back and forth, which reads very clearly.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.Semaphore;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">OddEvenPrinter</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> max;
+    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> <span class="hljs-variable">counter</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>;
+
+    OddEvenPrinter(<span class="hljs-type">int</span> max) { <span class="hljs-built_in">this</span>.max = max; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">print</span><span class="hljs-params">(<span class="hljs-type">boolean</span> odd)</span> {
+        <span class="hljs-keyword">synchronized</span> (<span class="hljs-built_in">this</span>) {
+            <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+                <span class="hljs-keyword">while</span> (counter &lt;= max &amp;&amp; (counter % <span class="hljs-number">2</span> == <span class="hljs-number">1</span>) != odd) {
+                    <span class="hljs-keyword">try</span> {
+                        wait();
+                    } <span class="hljs-keyword">catch</span> (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        <span class="hljs-keyword">return</span>;
+                    }
+                }
+                <span class="hljs-keyword">if</span> (counter &gt; max) {
+                    notifyAll();     <span class="hljs-comment">// let the other thread exit too</span>
+                    <span class="hljs-keyword">return</span>;
+                }
+                System.out.println(Thread.currentThread().getName() + <span class="hljs-string">&quot;: &quot;</span> + counter++);
+                notifyAll();
+            }
+        }
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        <span class="hljs-type">OddEvenPrinter</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">OddEvenPrinter</span>(<span class="hljs-number">10</span>);
+        <span class="hljs-type">Thread</span> <span class="hljs-variable">odd</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(() -&gt; p.print(<span class="hljs-literal">true</span>), <span class="hljs-string">&quot;odd&quot;</span>);
+        <span class="hljs-type">Thread</span> <span class="hljs-variable">even</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(() -&gt; p.print(<span class="hljs-literal">false</span>), <span class="hljs-string">&quot;even&quot;</span>);
+        odd.start();
+        even.start();
+        odd.join();
+        even.join();
+        SemaphoreVersion.run(<span class="hljs-number">10</span>);
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SemaphoreVersion</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">run</span><span class="hljs-params">(<span class="hljs-type">int</span> max)</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        <span class="hljs-type">Semaphore</span> <span class="hljs-variable">oddTurn</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Semaphore</span>(<span class="hljs-number">1</span>), evenTurn = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Semaphore</span>(<span class="hljs-number">0</span>);
+        <span class="hljs-type">Thread</span> <span class="hljs-variable">odd</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(() -&gt; loop(<span class="hljs-number">1</span>, max, oddTurn, evenTurn));
+        <span class="hljs-type">Thread</span> <span class="hljs-variable">even</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(() -&gt; loop(<span class="hljs-number">2</span>, max, evenTurn, oddTurn));
+        odd.start();
+        even.start();
+        odd.join();
+        even.join();
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">loop</span><span class="hljs-params">(<span class="hljs-type">int</span> start, <span class="hljs-type">int</span> max, Semaphore mine, Semaphore other)</span> {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> start; i &lt;= max; i += <span class="hljs-number">2</span>) {
+            <span class="hljs-keyword">try</span> {
+                mine.acquire();
+            } <span class="hljs-keyword">catch</span> (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                <span class="hljs-keyword">return</span>;
+            }
+            System.out.println(i);
+            other.release();
+        }
+    }
+}</code></pre></div><h3 id="complexity">Complexity</h3><p>O(N) prints; each step costs a context switch, which is the point of the exercise rather than performance.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you generalise it to three threads printing 1, 2, 3, 1, 2, 3...?</summary><div><p>Give each thread an index <code>k</code> (0, 1, 2) and wait while <code>counter % 3 != k</code>, then print and <code>notifyAll()</code>. With semaphores, create an array of three semaphores where only the first starts with a permit, and each thread releases the next one: <code>sems[(k + 1) % 3].release()</code>.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/"><small>← Previous</small><span>Implement producer-consumer with a bounded buffer, both with BlockingQueue and with wait/notify.</span></a>
+    <a class="next" href="/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"><small>Next →</small><span>Implement a thread-safe token bucket rate limiter.</span></a>
+  </nav>
+  <section class="related"><h2>More in Concurrency</h2><ul class="lessons"><li><a href="/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/"><span class="li-title">Implement producer-consumer with a bounded buffer, both with BlockingQueue and with wait/notify.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"><span class="li-title">Implement a thread-safe token bucket rate limiter.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"><span class="li-title">Implement a thread-safe in-memory cache with per-entry TTL.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/"><span class="li-title">Sum a large array using multiple threads. Compare single-threaded, ExecutorService chunks, ForkJoin, parallel streams and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

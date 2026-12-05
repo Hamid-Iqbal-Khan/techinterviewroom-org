@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 8: Count word frequencies in a text. How many ways can you sol… | Java 8 interview guide</title>
+<meta name="description" content="Given a paragraph, return how many times each word occurs (case-insensitive, ignoring punctuation)." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 8: Count word frequencies in a text. How many ways can you sol… | Java 8 interview guide" />
+<meta property="og:description" content="Given a paragraph, return how many times each word occurs (case-insensitive, ignoring punctuation)." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Count word frequencies in a text. How many ways can you solve it, from feasible to optimal?","description":"Given a paragraph, return how many times each word occurs (case-insensitive, ignoring punctuation).","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: Count word frequencies in a text. How many ways c…","item":"https://techinterviewroom.org/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-8/">Java 8</a></li><li aria-current="page">Java 8: Count word frequencies in a text. How many ways c…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-8/">Java 8</a></p>
+    <h1>Java 8: Count word frequencies in a text. How many ways can you solve it, from feasible to optimal?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 10 in Java 8</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Given a paragraph, return how many times each word occurs (case-insensitive, ignoring punctuation). Interviewers use it to see whether you know the classic <code>HashMap</code> pattern, the Java 8 <code>Map</code> additions (<code>merge</code>, <code>getOrDefault</code>, <code>compute</code>) and the Streams <code>Collectors</code>, and whether you can reason about cost.</p>
+<h3 id="approach-1-brute-force-feasible-o-n">Approach 1: Brute force (feasible, O(n²))</h3><p>For each distinct word, scan the whole array again and count. Easy to write, but every word triggers a full pass.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.LinkedHashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">WordCountBrute</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Integer&gt; <span class="hljs-title function_">count</span><span class="hljs-params">(String text)</span> {
+        <span class="hljs-type">String</span>[] <span class="hljs-variable">words</span> <span class="hljs-operator">=</span> text.toLowerCase().split(<span class="hljs-string">&quot;\\W+&quot;</span>);
+        <span class="hljs-type">Map</span>&lt;String, Integer&gt; <span class="hljs-variable">result</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedHashMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (String w : words) {
+            <span class="hljs-keyword">if</span> (w.isEmpty() || result.containsKey(w)) <span class="hljs-keyword">continue</span>;
+            <span class="hljs-type">int</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span> (String other : words) <span class="hljs-keyword">if</span> (other.equals(w)) c++;   <span class="hljs-comment">// full scan per distinct word</span>
+            result.put(w, c);
+        }
+        <span class="hljs-keyword">return</span> result;
+    }
+}</code></pre></div><p>Time O(n × d) where d is the number of distinct words, O(n²) in the worst case.</p>
+<h3 id="approach-2-hashmap-java-7-style-o-n">Approach 2: HashMap, Java 7 style (O(n))</h3><p>One pass; read the current count and write it back. Correct and linear, but it performs two hash lookups per word and needs a null check.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">WordCountJava7</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Integer&gt; <span class="hljs-title function_">count</span><span class="hljs-params">(String text)</span> {
+        <span class="hljs-type">Map</span>&lt;String, Integer&gt; <span class="hljs-variable">counts</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (String w : text.toLowerCase().split(<span class="hljs-string">&quot;\\W+&quot;</span>)) {
+            <span class="hljs-keyword">if</span> (w.isEmpty()) <span class="hljs-keyword">continue</span>;
+            <span class="hljs-type">Integer</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> counts.get(w);                 <span class="hljs-comment">// lookup 1</span>
+            counts.put(w, c == <span class="hljs-literal">null</span> ? <span class="hljs-number">1</span> : c + <span class="hljs-number">1</span>);      <span class="hljs-comment">// lookup 2</span>
+        }
+        <span class="hljs-keyword">return</span> counts;
+    }
+}</code></pre></div><h3 id="approach-3-java-8-map-merge-o-n-the-idiomatic-loop">Approach 3: Java 8 Map.merge (O(n), the idiomatic loop)</h3><p><code>merge(key, 1, Integer::sum)</code> inserts 1 if absent or combines with the existing value, in a single call. <code>getOrDefault</code> and <code>compute</code> are equivalent alternatives.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">WordCountMerge</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Integer&gt; <span class="hljs-title function_">count</span><span class="hljs-params">(String text)</span> {
+        <span class="hljs-type">Map</span>&lt;String, Integer&gt; <span class="hljs-variable">counts</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (String w : text.toLowerCase().split(<span class="hljs-string">&quot;\\W+&quot;</span>)) {
+            <span class="hljs-keyword">if</span> (!w.isEmpty()) counts.merge(w, <span class="hljs-number">1</span>, Integer::sum);
+            <span class="hljs-comment">// alternatives: counts.put(w, counts.getOrDefault(w, 0) + 1);</span>
+            <span class="hljs-comment">//               counts.compute(w, (k, v) -&gt; v == null ? 1 : v + 1);</span>
+        }
+        <span class="hljs-keyword">return</span> counts;
+    }
+}</code></pre></div><h3 id="approach-4-java-8-streams-with-groupingby-o-n-declarative">Approach 4: Java 8 Streams with groupingBy (O(n), declarative)</h3><p><code>groupingBy(identity, mapFactory, counting())</code> expresses the whole intent in one pipeline. Passing <code>TreeMap::new</code> gives alphabetical keys; <code>LinkedHashMap::new</code> keeps first-seen order. Counts are <code>Long</code>.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+<span class="hljs-keyword">import</span> java.util.function.Function;
+<span class="hljs-keyword">import</span> java.util.regex.Pattern;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">WordCountStreams</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Pattern</span> <span class="hljs-variable">NON_WORD</span> <span class="hljs-operator">=</span> Pattern.compile(<span class="hljs-string">&quot;\\W+&quot;</span>);
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-title function_">count</span><span class="hljs-params">(String text)</span> {
+        <span class="hljs-keyword">return</span> NON_WORD.splitAsStream(text.toLowerCase())
+            .filter(w -&gt; !w.isEmpty())
+            .collect(Collectors.groupingBy(Function.identity(), TreeMap::<span class="hljs-keyword">new</span>, Collectors.counting()));
+    }
+
+    <span class="hljs-comment">// Typical follow-up: the top N words, most frequent first, ties alphabetical</span>
+    <span class="hljs-keyword">static</span> List&lt;Map.Entry&lt;String, Long&gt;&gt; topN(String text, <span class="hljs-type">int</span> n) {
+        <span class="hljs-keyword">return</span> count(text).entrySet().stream()
+            .sorted(Map.Entry.&lt;String, Long&gt;comparingByValue().reversed()
+                    .thenComparing(Map.Entry.comparingByKey()))
+            .limit(n)
+            .collect(Collectors.toList());
+    }
+}</code></pre></div><h3 id="approach-5-parallel-streams-for-very-large-input-o-n-cores">Approach 5: Parallel streams for very large input (O(n / cores))</h3><p>For gigabytes of text split into lines, <code>groupingByConcurrent</code> lets all cores update one <code>ConcurrentHashMap</code> without a merge step. Only worth it for large, CPU-bound inputs.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Arrays;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.concurrent.ConcurrentMap;
+<span class="hljs-keyword">import</span> java.util.function.Function;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">WordCountParallel</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">ConcurrentMap</span>&lt;String, Long&gt; <span class="hljs-title function_">count</span><span class="hljs-params">(List&lt;String&gt; lines)</span> {
+        <span class="hljs-keyword">return</span> lines.parallelStream()
+            .flatMap(line -&gt; Arrays.stream(line.toLowerCase().split(<span class="hljs-string">&quot;\\W+&quot;</span>)))
+            .filter(w -&gt; !w.isEmpty())
+            .collect(Collectors.groupingByConcurrent(Function.identity(), Collectors.counting()));
+    }
+}</code></pre></div><h3 id="run-all-approaches">Run all approaches</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Arrays;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">WordCountDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">String</span> <span class="hljs-variable">text</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;The quick brown fox jumps over the lazy dog. The dog sleeps!&quot;</span>;
+        System.out.println(WordCountBrute.count(text));
+        System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeMap</span>&lt;&gt;(WordCountJava7.count(text)));
+        System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeMap</span>&lt;&gt;(WordCountMerge.count(text)));
+        System.out.println(WordCountStreams.count(text));
+        System.out.println(WordCountStreams.topN(text, <span class="hljs-number">2</span>));                  <span class="hljs-comment">// [the=3, dog=2]</span>
+        System.out.println(<span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeMap</span>&lt;&gt;(WordCountParallel.count(Arrays.asList(text.split(<span class="hljs-string">&quot;\\.&quot;</span>)))));
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ol>
+<li>Brute force: O(n²); acceptable only for tiny inputs.</li>
+<li>HashMap get/put: O(n), two lookups per word.</li>
+<li><code>Map.merge</code>: O(n), one call per word; the best plain loop.</li>
+<li>Streams <code>groupingBy</code>: O(n), most readable; small overhead for boxing <code>Long</code> and stream setup.</li>
+<li>Parallel <code>groupingByConcurrent</code>: O(n / cores) for very large inputs; slower than 3 or 4 for small ones.</li>
+</ol>
+<h3 id="what-to-say-in-the-interview">What to say in the interview</h3><p>Start with the <code>HashMap</code> idea, write it with <code>merge</code> (or <code>groupingBy</code> if they ask for streams), state O(n) time and O(d) space, then mention parallelism only for huge inputs and that splitting with a precompiled <code>Pattern</code> avoids recompiling the regex.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why is the merge version faster than get-then-put?</summary><div><p><code>merge</code> finds the bucket once and updates the node in place, while <code>get</code> + <code>put</code> hashes the key and walks the bucket twice and allocates a new <code>Integer</code> through <code>put</code>. The difference is small per call but measurable in hot loops. It also removes the null check, which makes the code less error-prone.</p>
+</div></details><details class="fu"><summary>How would you count words in a 50 GB file that does not fit in memory?</summary><div><p>Stream it with <code>Files.lines(path)</code> (lazy, line by line) so the text never has to fit in memory; only the map of distinct words does. If the vocabulary itself is too large, partition: hash each word into one of N temporary files, count each file separately, and merge, which is the MapReduce pattern. For approximate top-K, a Count-Min Sketch plus a small heap uses constant memory.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><small>Next →</small><span>Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 8</h2><ul class="lessons"><li><a href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><span class="li-title">Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/"><span class="li-title">Java 8: Find the first non-repeating character in a string. Compare all approaches.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><span class="li-title">Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"><span class="li-title">Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"><span class="li-title">Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/"><span class="li-title">Java 8: Date and time problems with java.time (age, business days, time zones). Compare legacy and modern solutions.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

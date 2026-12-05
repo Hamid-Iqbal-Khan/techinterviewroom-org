@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 21: Fan out to several suppliers with a timeout and pick the c… | Java 21 interview guide</title>
+<meta name="description" content="Ask three suppliers for a price in parallel. One is slow and one sometimes fails. Return the cheapest quote that arrives within 300 ms, never leaking…" />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 21: Fan out to several suppliers with a timeout and pick the c… | Java 21 interview guide" />
+<meta property="og:description" content="Ask three suppliers for a price in parallel. One is slow and one sometimes fails. Return the cheapest quote that arrives within 300 ms, never leaking…" />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Fan out to several suppliers with a timeout and pick the cheapest quote. Compare CompletableFuture, invokeAll on virtual threads and structured concurrency.","description":"Ask three suppliers for a price in parallel. One is slow and one sometimes fails. Return the cheapest quote that arrives within 300 ms, never leaking…","proficiencyLevel":"Expert","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 21","item":"https://techinterviewroom.org/java/java-21/"},{"@type":"ListItem","position":4,"name":"Java 21: Fan out to several suppliers with a timeout and …","item":"https://techinterviewroom.org/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-21/">Java 21</a></li><li aria-current="page">Java 21: Fan out to several suppliers with a timeout and …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-21/">Java 21</a></p>
+    <h1>Java 21: Fan out to several suppliers with a timeout and pick the cheapest quote. Compare CompletableFuture, invokeAll on virtual threads and structured concurrency.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 8 in Java 21</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Ask three suppliers for a price in parallel. One is slow and one sometimes fails. Return the cheapest quote that arrives within 300 ms, never leaking background work after you return.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.ThreadLocalRandom;
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Quote</span><span class="hljs-params">(String supplier, <span class="hljs-type">long</span> pricePaise)</span> {}
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Supplier</span><span class="hljs-params">(String name, <span class="hljs-type">long</span> latencyMs, <span class="hljs-type">long</span> pricePaise, <span class="hljs-type">boolean</span> fails)</span> {
+    <span class="hljs-type">Quote</span> <span class="hljs-title function_">quote</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        Thread.sleep(latencyMs);
+        <span class="hljs-keyword">if</span> (fails) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalStateException</span>(name + <span class="hljs-string">&quot; unavailable&quot;</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Quote</span>(name, pricePaise);
+    }
+}</code></pre></div><h3 id="approach-1-completablefuture-with-per-call-timeouts-java-8-9">Approach 1: CompletableFuture with per-call timeouts (Java 8 + 9)</h3><p>Works, but the slow call keeps running in the pool after you return (cancelling a <code>CompletableFuture</code> does not interrupt its task), and error handling is spread across callbacks.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Optional;
+<span class="hljs-keyword">import</span> java.util.concurrent.CompletableFuture;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.TimeUnit;
+<span class="hljs-keyword">import</span> java.util.Comparator;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">QuotesCompletable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Optional</span>&lt;Quote&gt; <span class="hljs-title function_">cheapest</span><span class="hljs-params">(List&lt;Supplier&gt; suppliers, ExecutorService pool)</span> {
+        <span class="hljs-type">List</span>&lt;CompletableFuture&lt;Optional&lt;Quote&gt;&gt;&gt; <span class="hljs-variable">calls</span> <span class="hljs-operator">=</span> suppliers.stream()
+            .map(s -&gt; CompletableFuture.supplyAsync(() -&gt; {
+                    <span class="hljs-keyword">try</span> { <span class="hljs-keyword">return</span> Optional.of(s.quote()); }
+                    <span class="hljs-keyword">catch</span> (Exception e) { <span class="hljs-keyword">return</span> Optional.&lt;Quote&gt;empty(); }
+                }, pool)
+                .completeOnTimeout(Optional.empty(), <span class="hljs-number">300</span>, TimeUnit.MILLISECONDS))
+            .toList();
+        <span class="hljs-keyword">return</span> calls.stream().map(CompletableFuture::join).flatMap(Optional::stream)
+            .min(Comparator.comparingLong(Quote::pricePaise));
+    }
+}</code></pre></div><h3 id="approach-2-invokeall-with-a-timeout-on-a-virtual-thread-executor-java-21">Approach 2: invokeAll with a timeout on a virtual-thread executor (Java 21, no preview)</h3><p><code>invokeAll(tasks, timeout)</code> waits up to the deadline and <strong>cancels (interrupts)</strong> tasks that have not finished. Closing the executor waits for everything to stop, so nothing leaks.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Comparator;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Optional;
+<span class="hljs-keyword">import</span> java.util.concurrent.Callable;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutionException;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+<span class="hljs-keyword">import</span> java.util.concurrent.Future;
+<span class="hljs-keyword">import</span> java.util.concurrent.TimeUnit;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">QuotesInvokeAll</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Optional</span>&lt;Quote&gt; <span class="hljs-title function_">cheapest</span><span class="hljs-params">(List&lt;Supplier&gt; suppliers)</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        <span class="hljs-type">List</span>&lt;Callable&lt;Quote&gt;&gt; <span class="hljs-variable">tasks</span> <span class="hljs-operator">=</span> suppliers.stream().&lt;Callable&lt;Quote&gt;&gt;map(s -&gt; s::quote).toList();
+        <span class="hljs-keyword">try</span> (<span class="hljs-type">ExecutorService</span> <span class="hljs-variable">executor</span> <span class="hljs-operator">=</span> Executors.newVirtualThreadPerTaskExecutor()) {
+            <span class="hljs-type">List</span>&lt;Future&lt;Quote&gt;&gt; <span class="hljs-variable">results</span> <span class="hljs-operator">=</span> executor.invokeAll(tasks, <span class="hljs-number">300</span>, TimeUnit.MILLISECONDS);
+            <span class="hljs-keyword">return</span> results.stream()
+                .filter(f -&gt; f.state() == Future.State.SUCCESS)          <span class="hljs-comment">// Java 19+: no try/catch around get()</span>
+                .map(Future::resultNow)
+                .min(Comparator.comparingLong(Quote::pricePaise));
+        }
+    }
+}</code></pre></div><h3 id="approach-3-structured-concurrency-java-21-preview-jep-453">Approach 3: Structured concurrency (Java 21 preview, JEP 453)</h3><p>Subtasks are forked inside a scope that cannot outlive the block: when the scope closes, unfinished subtasks are cancelled, and thread dumps show the parent-child relationship. <code>joinUntil</code> applies a deadline. Requires <code>--enable-preview</code> on Java 21, and the API changed in Java 25 (<code>StructuredTaskScope.open(Joiner...)</code>), so treat it as a forward-looking answer.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-comment">// preview: compile and run with --enable-preview on Java 21</span>
+<span class="hljs-keyword">import</span> java.time.Instant;
+<span class="hljs-keyword">import</span> java.util.Comparator;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Optional;
+<span class="hljs-keyword">import</span> java.util.concurrent.StructuredTaskScope;
+<span class="hljs-keyword">import</span> java.util.concurrent.TimeoutException;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">QuotesStructured</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Optional</span>&lt;Quote&gt; <span class="hljs-title function_">cheapest</span><span class="hljs-params">(List&lt;Supplier&gt; suppliers)</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        <span class="hljs-keyword">try</span> (<span class="hljs-type">var</span> <span class="hljs-variable">scope</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StructuredTaskScope</span>&lt;Quote&gt;()) {
+            List&lt;StructuredTaskScope.Subtask&lt;Quote&gt;&gt; subtasks = suppliers.stream()
+                .map(s -&gt; scope.fork(s::quote)).toList();
+            <span class="hljs-keyword">try</span> {
+                scope.joinUntil(Instant.now().plusMillis(<span class="hljs-number">300</span>));
+            } <span class="hljs-keyword">catch</span> (TimeoutException e) {
+                scope.shutdown();   <span class="hljs-comment">// deadline reached: cancel the stragglers...</span>
+                scope.join();       <span class="hljs-comment">// ...and join again (returns at once) so results may be read</span>
+            }
+            <span class="hljs-keyword">return</span> subtasks.stream()
+                .filter(t -&gt; t.state() == StructuredTaskScope.Subtask.State.SUCCESS)
+                .map(StructuredTaskScope.Subtask::get)
+                .min(Comparator.comparingLong(Quote::pricePaise));
+        }   <span class="hljs-comment">// scope closed: no subtask can outlive this method</span>
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">QuotesDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">List</span>&lt;Supplier&gt; <span class="hljs-variable">suppliers</span> <span class="hljs-operator">=</span> List.of(
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Supplier</span>(<span class="hljs-string">&quot;fast-cheap&quot;</span>, <span class="hljs-number">80</span>, <span class="hljs-number">9_900</span>, <span class="hljs-literal">false</span>),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Supplier</span>(<span class="hljs-string">&quot;slow-cheapest&quot;</span>, <span class="hljs-number">2_000</span>, <span class="hljs-number">8_000</span>, <span class="hljs-literal">false</span>),     <span class="hljs-comment">// misses the deadline</span>
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Supplier</span>(<span class="hljs-string">&quot;broken&quot;</span>, <span class="hljs-number">50</span>, <span class="hljs-number">7_000</span>, <span class="hljs-literal">true</span>));               <span class="hljs-comment">// fails</span>
+        <span class="hljs-type">var</span> <span class="hljs-variable">pool</span> <span class="hljs-operator">=</span> java.util.concurrent.Executors.newFixedThreadPool(<span class="hljs-number">4</span>);
+        <span class="hljs-type">long</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> System.nanoTime();
+        System.out.println(QuotesCompletable.cheapest(suppliers, pool) + <span class="hljs-string">&quot; in &quot;</span> + (System.nanoTime() - t) / <span class="hljs-number">1_000_000</span> + <span class="hljs-string">&quot; ms&quot;</span>);
+        pool.shutdownNow();
+        t = System.nanoTime();
+        System.out.println(QuotesInvokeAll.cheapest(suppliers) + <span class="hljs-string">&quot; in &quot;</span> + (System.nanoTime() - t) / <span class="hljs-number">1_000_000</span> + <span class="hljs-string">&quot; ms&quot;</span>);
+        t = System.nanoTime();
+        System.out.println(QuotesStructured.cheapest(suppliers) + <span class="hljs-string">&quot; in &quot;</span> + (System.nanoTime() - t) / <span class="hljs-number">1_000_000</span> + <span class="hljs-string">&quot; ms&quot;</span>);
+        <span class="hljs-comment">// each prints Optional[Quote[supplier=fast-cheap, pricePaise=9900]] in ~300 ms</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ol>
+<li><code>CompletableFuture</code>: correct result, but abandoned work keeps running and consuming resources.</li>
+<li><code>invokeAll</code> with a timeout on virtual threads: cancels stragglers, simple blocking style, production-ready on Java 21 without preview flags.</li>
+<li>Structured concurrency: the clearest lifetime guarantees and observability; preview in 21, still evolving, so use it once it is final in your JDK.</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What does &quot;structured&quot; concurrency guarantee that plain executors do not?</summary><div><p>That concurrent subtasks have a lexical lifetime, like a method call: they start inside a block and are guaranteed finished (or cancelled) when it exits. Errors and cancellation propagate parent to children (with <code>ShutdownOnFailure</code>, one failure cancels the siblings), and thread dumps show the task tree. With raw executors, a forgotten future can keep running after the request has completed.</p>
+</div></details><details class="fu"><summary>What are ScopedValues and why are they paired with virtual threads?</summary><div><p><code>ScopedValue</code> (preview in 21) shares immutable, per-request data (user, tenant, trace id) with callees and with structured subtasks, bound for a well-defined scope. Unlike <code>ThreadLocal</code> it cannot be mutated by callees, needs no <code>remove()</code> (no leaks in thread pools), and is cheap to inherit across millions of virtual threads.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"><small>← Previous</small><span>Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.</span></a>
+    <a class="next" href="/java/java-21/java-21-build-a-thread-safe-request-counter-under-100-000-virtual-thread/"><small>Next →</small><span>Java 21: Build a thread-safe request counter under 100,000 virtual threads. Compare unsynchronised, synchronized, ReentrantLock, AtomicLong and LongAdder.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 21</h2><ul class="lessons"><li><a href="/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"><span class="li-title">Java 21: Keep a &quot;recently viewed&quot; list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"><span class="li-title">Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"><span class="li-title">Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"><span class="li-title">Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-build-a-thread-safe-request-counter-under-100-000-virtual-thread/"><span class="li-title">Java 21: Build a thread-safe request counter under 100,000 virtual threads. Compare unsynchronised, synchronized, ReentrantLock, AtomicLong and LongAdder.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-handle-validation-errors-without-exceptions-for-control-flow-com/"><span class="li-title">Java 21: Handle validation errors without exceptions for control flow. Compare exceptions, Optional and a sealed Result type with pattern matching.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

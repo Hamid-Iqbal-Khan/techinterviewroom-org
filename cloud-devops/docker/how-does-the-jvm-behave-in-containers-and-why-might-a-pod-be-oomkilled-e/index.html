@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How does the JVM behave in containers, and why might a pod be OOMKi… | Docker interview guide</title>
+<meta name="description" content="Since JDK 10 (and backported to 8u191), the JVM reads cgroup limits (v1 and v2) for CPU and memory instead of the host's." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/docker/how-does-the-jvm-behave-in-containers-and-why-might-a-pod-be-oomkilled-e/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How does the JVM behave in containers, and why might a pod be OOMKi… | Docker interview guide" />
+<meta property="og:description" content="Since JDK 10 (and backported to 8u191), the JVM reads cgroup limits (v1 and v2) for CPU and memory instead of the host's." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/docker/how-does-the-jvm-behave-in-containers-and-why-might-a-pod-be-oomkilled-e/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does the JVM behave in containers, and why might a pod be OOMKilled even though the heap looks fine?","description":"Since JDK 10 (and backported to 8u191), the JVM reads cgroup limits (v1 and v2) for CPU and memory instead of the host's.","proficiencyLevel":"Expert","about":"Docker","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/docker/how-does-the-jvm-behave-in-containers-and-why-might-a-pod-be-oomkilled-e/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Docker","item":"https://techinterviewroom.org/cloud-devops/docker/"},{"@type":"ListItem","position":4,"name":"How does the JVM behave in containers, and why might a po…","item":"https://techinterviewroom.org/cloud-devops/docker/how-does-the-jvm-behave-in-containers-and-why-might-a-pod-be-oomkilled-e/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/docker/">Docker</a></li><li aria-current="page">How does the JVM behave in containers, and why might a po…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/docker/">Docker</a></p>
+    <h1>How does the JVM behave in containers, and why might a pod be OOMKilled even though the heap looks fine?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 6 in Docker</p>
+  </header>
+  <div class="prose">
+    <h3 id="container-awareness">Container awareness</h3><p>Since JDK 10 (and backported to 8u191), the JVM reads <strong>cgroup limits</strong> (v1 and v2) for CPU and memory instead of the host&#39;s. <code>java -XshowSettings:system -version</code> shows what it detected.</p>
+<ul>
+<li>Default max heap is <strong>25% of the container memory limit</strong>, often too small for a dedicated container. Set <code>-XX:MaxRAMPercentage=70..75</code> (and <code>InitialRAMPercentage</code>) instead of hard-coding <code>-Xmx</code>, so the heap follows the limit.</li>
+<li>CPU limits determine <code>availableProcessors()</code>, which sizes GC threads, the common <code>ForkJoinPool</code> and many frameworks&#39; thread pools. With under 2 CPUs and under about 1.8 GB the JVM may pick the Serial collector; set the collector explicitly.</li>
+</ul>
+<h3 id="oomkilled-vs-outofmemoryerror">OOMKilled vs OutOfMemoryError</h3><ul>
+<li><code>java.lang.OutOfMemoryError</code> is thrown <strong>by the JVM</strong> when the heap (or Metaspace, direct memory) limit is reached; you see a stack trace and can capture a heap dump.</li>
+<li><strong>OOMKilled</strong> (exit code 137) is the <strong>kernel</strong> killing the process because the whole container exceeded its cgroup memory limit. No Java error, no heap dump.</li>
+</ul>
+<h3 id="why-oomkilled-with-a-healthy-heap">Why OOMKilled with a healthy heap</h3><p>The process uses far more than the heap: Metaspace, code cache, thread stacks (about 1 MB × number of threads), GC structures, direct buffers (Netty, NIO), JNI and native libraries, and glibc malloc arenas. With <code>-Xmx</code> at 90% of the limit, the rest does not fit.</p>
+<h3 id="fixes">Fixes</h3><ul>
+<li>Leave headroom: heap around 70–75% of the limit, and more headroom for thread-heavy or Netty-heavy applications.</li>
+<li>Cap other areas (<code>-XX:MaxMetaspaceSize</code>, <code>-XX:MaxDirectMemorySize</code>, <code>-Xss</code>), and reduce thread counts.</li>
+<li>Diagnose native usage with <strong>Native Memory Tracking</strong> (<code>-XX:NativeMemoryTracking=summary</code>, then <code>jcmd &lt;pid&gt; VM.native_memory summary</code>).</li>
+<li>On glibc, set <code>MALLOC_ARENA_MAX=2</code> to limit malloc arena growth, or use jemalloc.</li>
+<li>In Kubernetes set memory <strong>request = limit</strong> for predictable behaviour.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Should you set CPU limits for Java services in Kubernetes?</summary><div><p>CPU limits are enforced by CFS quota: when a container uses its quota within a 100 ms period it is <strong>throttled</strong> until the next period, which causes latency spikes, especially during GC and JIT bursts. Many teams set CPU <strong>requests</strong> (for scheduling and fair share) but no CPU limits for latency-sensitive services, and use <code>-XX:ActiveProcessorCount</code> to size thread pools explicitly. Others keep limits for strict multi-tenant fairness. Either way, monitor <code>container_cpu_cfs_throttled_periods_total</code>.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/"><small>← Previous</small><span>Write a production-grade Dockerfile for a Spring Boot application and explain each choice.</span></a>
+    <a class="next" href="/cloud-devops/docker/what-are-the-best-practices-for-container-image-and-runtime-security/"><small>Next →</small><span>What are the best practices for container image and runtime security?</span></a>
+  </nav>
+  <section class="related"><h2>More in Docker</h2><ul class="lessons"><li><a href="/cloud-devops/docker/how-do-containers-differ-from-virtual-machines-and-how-do-they-work-unde/"><span class="li-title">How do containers differ from virtual machines, and how do they work under the hood?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/docker/explain-docker-networking-modes-volumes-and-docker-compose/"><span class="li-title">Explain Docker networking modes, volumes and Docker Compose.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/docker/cmd-vs-entrypoint-exec-vs-shell-form-and-how-do-you-get-graceful-shutdow/"><span class="li-title">CMD vs ENTRYPOINT, exec vs shell form, and how do you get graceful shutdown in containers?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/docker/write-a-production-grade-dockerfile-for-a-spring-boot-application-and-ex/"><span class="li-title">Write a production-grade Dockerfile for a Spring Boot application and explain each choice.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/docker/what-are-the-best-practices-for-container-image-and-runtime-security/"><span class="li-title">What are the best practices for container image and runtime security?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

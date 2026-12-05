@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI: Design a recommendation system for an e-commerce or streaming p… | System Design interview guide</title>
+<meta name="description" content="Functional: personalised home page rows, &quot;similar items&quot;, &quot;customers also bought&quot;; reacts to what the user did minutes ago; works for new users and new…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/ai-design-a-recommendation-system-for-an-e-commerce-or-streaming-platfor/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="AI: Design a recommendation system for an e-commerce or streaming p… | System Design interview guide" />
+<meta property="og:description" content="Functional: personalised home page rows, &quot;similar items&quot;, &quot;customers also bought&quot;; reacts to what the user did minutes ago; works for new users and new…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/ai-design-a-recommendation-system-for-an-e-commerce-or-streaming-platfor/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI: Design a recommendation system for an e-commerce or streaming platform.","description":"Functional: personalised home page rows, \"similar items\", \"customers also bought\"; reacts to what the user did minutes ago; works for new users and new…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/ai-design-a-recommendation-system-for-an-e-commerce-or-streaming-platfor/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"AI: Design a recommendation system for an e-commerce or s…","item":"https://techinterviewroom.org/system-design/system-design/ai-design-a-recommendation-system-for-an-e-commerce-or-streaming-platfor/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">AI: Design a recommendation system for an e-commerce or s…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>AI: Design a recommendation system for an e-commerce or streaming platform.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 4 min read · Lesson 35 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🎯</span><div><small>Design at a glance</small><p>Narrow millions of items to hundreds with cheap retrieval, rank them with a smart model, then mix for freshness and diversity.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>100 M</b><span>items</span></div><div class="bp-num"><b>1,000</b><span>candidates per request</span></div><div class="bp-num"><b>100 ms</b><span>recommendation latency</span></div><div class="bp-num"><b>50</b><span>items shown</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Event collection (Kafka)</span><i>→</i><span>Feature store</span><i>→</i><span>Candidate generation (two-tower + ANN)</span><i>→</i><span>Ranking model</span><i>→</i><span>Re-ranking rules</span><i>→</i><span>Training pipeline</span><i>→</i><span>A/B testing</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>A funnel: several cheap candidate generators, one expensive ranker using fresh features, then business rules for diversity.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Exploit: show what the model is sure about, maximise clicks now</div><span>vs</span><div>Explore: show new items, learn and avoid a filter bubble</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Retrieval → ranking → re-ranking</li><li>Same features online and offline (feature store)</li><li>Judge every model by an online A/B test</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Functional: personalised home page rows, &quot;similar items&quot;, &quot;customers also bought&quot;; reacts to what the user did minutes ago; works for new users and new items.</li>
+<li>Non-functional: under 100 ms at p99, tens of thousands of requests per second, models retrained daily, every change measured by experiments.</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><ul>
+<li>50 M daily users × 20 page views ≈ 1 B recommendation requests/day ≈ 12 K/s average, 50 K/s peak.</li>
+<li>100 M items; interaction events ≈ 5 B/day (views, clicks, purchases) ≈ 60 K events/s.</li>
+<li>Item embeddings: 100 M × 128 floats × 4 bytes ≈ 51 GB, served from an ANN index.</li>
+</ul>
+<h3 id="3-api">3. API</h3><ul>
+<li><code>GET /v1/recommendations?userId=&amp;surface=home&amp;limit=50</code> → <code>[{itemId, score, reason}]</code></li>
+<li><code>GET /v1/items/{id}/similar?limit=20</code></li>
+<li>Events: <code>POST /v1/events {userId, itemId, type, ts}</code> (batched from clients).</li>
+</ul>
+<h3 id="4-data-model">4. Data model</h3><p>Events in Kafka and the data lake; <code>user_features</code> and <code>item_features</code> in a feature store (online: Redis/DynamoDB, offline: Parquet tables); item embeddings in an ANN index; precomputed candidates per user in a key-value store.</p>
+<h3 id="5-build-it-step-by-step">5. Build it step by step</h3><h3 id="stage-1-popular-items-for-everyone">Stage 1: popular items for everyone</h3><figure class="diagram"><figcaption>Stage 1: best sellers for everyone</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET recommendations</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Recommendation API</span></div></div><div class="dg-edge"><span>↓</span><em>2. top items by sales</em></div><div class="dg-tier"><span class="dg-label">Data</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Orders DB</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The page asks for recommendations.</li>
+<li>The API returns the best sellers of the last week, the same list for everyone.</li>
+</ol>
+<p><strong>Problem:</strong> no personalisation, so click-through is low, and the query runs on the orders database at page-load scale.</p>
+<h3 id="stage-2-collect-events-and-precompute-candidates-offline">Stage 2: collect events and precompute candidates offline</h3><figure class="diagram"><figcaption>Stage 2: learn from behaviour in batch</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge dashed"><span>↓</span><em>1. view, click and purchase events</em></div><div class="dg-tier"><span class="dg-label">Events</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka events</span><span class="dg-node k-box">+Data lake (S3)</span></div></div><div class="dg-edge"><span>↓</span><em>2. nightly training</em></div><div class="dg-tier"><span class="dg-label">Batch</span><div class="dg-nodes"><span class="dg-node k-box">+Training pipeline (collaborative filtering)</span></div></div><div class="dg-edge"><span>↓</span><em>3. top items per user</em></div><div class="dg-tier"><span class="dg-label">Serving</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Precomputed candidates (key-value)</span><span class="dg-node k-box">Recommendation API</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Clients send interaction events to Kafka, which lands them in the data lake.</li>
+<li>A nightly job trains a collaborative-filtering or two-tower model on the interactions.</li>
+<li>It writes the top few hundred items per user into a key-value store; the API just reads that list.</li>
+</ol>
+<p><strong>Problem:</strong> recommendations are a day stale (they ignore what the user just did), new items and new users get nothing, and one model cannot weigh price, stock, recency and context.</p>
+<h3 id="stage-3-real-time-candidates-and-a-ranking-model">Stage 3: real-time candidates and a ranking model</h3><figure class="diagram"><figcaption>Stage 3: retrieve, then rank with fresh features</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. request with context</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Recommendation API</span></div></div><div class="dg-edge"><span>↓</span><em>2. gather candidates</em></div><div class="dg-tier"><span class="dg-label">Retrieval</span><div class="dg-nodes"><span class="dg-node k-box">+Item ANN index (two-tower embeddings)</span><span class="dg-node k-box">Precomputed candidates</span><span class="dg-node k-box">+Trending and new items</span></div></div><div class="dg-edge"><span>↓</span><em>3. features for user and candidates</em></div><div class="dg-tier"><span class="dg-label">Features</span><div class="dg-nodes"><span class="dg-node k-box">+Feature store (online)</span></div></div><div class="dg-edge"><span>↓</span><em>4. score about 1,000 candidates</em></div><div class="dg-tier"><span class="dg-label">Ranking</span><div class="dg-nodes"><span class="dg-node k-box">+Ranking model (gradient boosting or deep net)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The request carries context (surface, device, time).</li>
+<li>Several generators produce candidates in parallel: nearest items to the user&#39;s embedding (ANN), items similar to what they viewed in this session, precomputed candidates, and trending or brand-new items.</li>
+<li>The ranker fetches user features (recent clicks, preferences) and item features (price, stock, popularity) from the online feature store.</li>
+<li>It scores roughly 1,000 candidates for the probability of click or purchase and returns the top results.</li>
+</ol>
+<p><strong>Problem:</strong> the feed becomes repetitive (ten near-identical items), out-of-stock items appear, and there is no safe way to tell whether a new model is better.</p>
+<h3 id="final-architecture-streaming-features-re-ranking-and-experiments">Final architecture: streaming features, re-ranking and experiments</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge dashed"><span>↓</span><em>1. events</em></div><div class="dg-tier"><span class="dg-label">Events</span><div class="dg-nodes"><span class="dg-node k-box">Kafka events</span><span class="dg-node k-box">+Stream processor (Flink)</span><span class="dg-node k-box">Data lake (S3)</span></div></div><div class="dg-edge"><span>↓</span><em>2. fresh features</em></div><div class="dg-tier"><span class="dg-label">Features</span><div class="dg-nodes"><span class="dg-node k-box">Feature store (online + offline)</span></div></div><div class="dg-edge"><span>↓</span><em>3. candidates and scores</em></div><div class="dg-tier"><span class="dg-label">Serving</span><div class="dg-nodes"><span class="dg-node k-box">Recommendation API</span><span class="dg-node k-box">Item ANN index</span><span class="dg-node k-box">Ranking model</span><span class="dg-node k-box">+Re-ranker (diversity</span><span class="dg-node k-box">stock</span><span class="dg-node k-box">business rules)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. impressions and outcomes</em></div><div class="dg-tier"><span class="dg-label">Learning</span><div class="dg-nodes"><span class="dg-node k-box">+Training pipeline and model registry</span><span class="dg-node k-box">+A/B testing service</span></div></div></figure><p><strong>End-to-end:</strong></p>
+<ol>
+<li>Events stream through Kafka; Flink updates session features (last items viewed, categories this hour) within seconds.</li>
+<li>The feature store serves the same feature definitions online and offline, which prevents training/serving skew.</li>
+<li>The API gathers candidates, ranks them, then re-ranks for diversity, removes out-of-stock or already-bought items and blends in exploration slots for new items.</li>
+<li>Every impression and its outcome is logged; models are retrained, registered and rolled out through A/B tests that compare click-through, conversion and revenue, not just offline accuracy.</li>
+</ol>
+<h3 id="6-deep-dives">6. Deep dives</h3><ul>
+<li><strong>Two-tower retrieval</strong>: one network embeds users, another embeds items, trained so that interacted pairs are close; item vectors are indexed in an ANN index (HNSW or ScaNN), and the user vector is computed per request.</li>
+<li><strong>Ranking</strong>: gradient-boosted trees or a deep model predicting click and purchase probability; combine objectives with weights (for example <code>0.3·p(click) + 0.7·p(purchase)·margin</code>).</li>
+<li><strong>Cold start</strong>: new users get popular-in-region and onboarding choices; new items get content-based embeddings (title, image, category) and guaranteed exploration traffic.</li>
+<li><strong>Feedback loops</strong>: the model only learns from what it showed; log the position and use exploration (epsilon-greedy or bandits) so new items get a chance.</li>
+<li><strong>Point-in-time training data</strong>: join each impression with features as they were at that moment, otherwise the model learns from the future (leakage).</li>
+<li><strong>Latency</strong>: candidate generators in parallel, features fetched in one batch call, rank with a model served on CPU in a few milliseconds; precompute expensive candidates offline.</li>
+</ul>
+<h3 id="7-trade-offs">7. Trade-offs</h3><p>Precomputed recommendations are cheap and fast but stale; real-time ranking is fresh but needs a feature store and tight latency engineering. Optimising for clicks can promote clickbait; multi-objective ranking and diversity rules protect long-term engagement. More candidate generators improve recall but add latency and complexity.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you evaluate a new recommendation model?</summary><div><p>Offline first: replay held-out data and measure ranking metrics (NDCG, recall@k, AUC). Then shadow-score live traffic to check latency and score distributions. Finally an online A/B test on a small share of users, judged on business metrics (conversion, revenue per session, retention) with guardrail metrics (latency, diversity, complaints), run long enough to avoid novelty effects.</p>
+</div></details><details class="fu"><summary>What is training/serving skew and how does the feature store prevent it?</summary><div><p>Skew is when the model sees features computed one way in training (batch SQL over the data lake) and another way in production (service code), so it behaves differently live. A feature store defines each feature once, computes it with the same pipeline for both stores and builds training sets with point-in-time joins, so training rows contain exactly what serving would have seen.</p>
+</div></details><details class="fu"><summary>How would you show &quot;because you watched X&quot; explanations?</summary><div><p>Keep the candidate source with each item: if it came from the &quot;similar to recently viewed X&quot; generator, the explanation is that item. Carry the reason through ranking and re-ranking unchanged, and pick the most recent or strongest source when an item came from several generators.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/ai-design-a-rag-assistant-that-answers-questions-from-a-company-s-docume/"><small>← Previous</small><span>AI: Design a RAG assistant that answers questions from a company's documents with citations.</span></a>
+    <a class="next" href="/system-design/system-design/ai-design-a-real-time-fraud-detection-system-for-payments-using-machine/"><small>Next →</small><span>AI: Design a real-time fraud detection system for payments using machine learning.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

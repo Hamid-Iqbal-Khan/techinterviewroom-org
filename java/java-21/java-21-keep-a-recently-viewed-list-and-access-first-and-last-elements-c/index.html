@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 21: Keep a &quot;recently viewed&quot; list and access first and last el… | Java 21 interview guide</title>
+<meta name="description" content="Track the last N distinct products a user viewed, most recent first; re-viewing a product moves it to the front; show the newest and oldest." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 21: Keep a &quot;recently viewed&quot; list and access first and last el… | Java 21 interview guide" />
+<meta property="og:description" content="Track the last N distinct products a user viewed, most recent first; re-viewing a product moves it to the front; show the newest and oldest." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Keep a \"recently viewed\" list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.","description":"Track the last N distinct products a user viewed, most recent first; re-viewing a product moves it to the front; show the newest and oldest.","proficiencyLevel":"Beginner","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 21","item":"https://techinterviewroom.org/java/java-21/"},{"@type":"ListItem","position":4,"name":"Java 21: Keep a \"recently viewed\" list and access first a…","item":"https://techinterviewroom.org/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-21/">Java 21</a></li><li aria-current="page">Java 21: Keep a &quot;recently viewed&quot; list and access first a…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-21/">Java 21</a></p>
+    <h1>Java 21: Keep a &quot;recently viewed&quot; list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 8 in Java 21</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Track the last N distinct products a user viewed, most recent first; re-viewing a product moves it to the front; show the newest and oldest. Java 21&#39;s <strong>Sequenced Collections</strong> (JEP 431) add one API for &quot;first, last and reversed&quot; across lists, deques, ordered sets and ordered maps.</p>
+<h3 id="approach-1-arraylist-java-8-o-n-per-view">Approach 1: ArrayList (Java 8, O(n) per view)</h3><p><code>remove(Object)</code> and <code>add(0, x)</code> shift elements: fine for N = 10, poor for large N.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RecentList</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">items</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> max;
+    RecentList(<span class="hljs-type">int</span> max) { <span class="hljs-built_in">this</span>.max = max; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">view</span><span class="hljs-params">(String sku)</span> {
+        items.remove(sku);                                    <span class="hljs-comment">// O(n)</span>
+        items.add(<span class="hljs-number">0</span>, sku);                                    <span class="hljs-comment">// O(n) shift</span>
+        <span class="hljs-keyword">if</span> (items.size() &gt; max) items.remove(items.size() - <span class="hljs-number">1</span>);
+    }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">newest</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> items.isEmpty() ? <span class="hljs-literal">null</span> : items.get(<span class="hljs-number">0</span>); }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">oldest</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> items.isEmpty() ? <span class="hljs-literal">null</span> : items.get(items.size() - <span class="hljs-number">1</span>); }   <span class="hljs-comment">// the size()-1 idiom</span>
+    <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-title function_">all</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> items; }
+}</code></pre></div><h3 id="approach-2-linkedhashset-in-java-8-o-1-updates-awkward-reads">Approach 2: LinkedHashSet in Java 8 (O(1) updates, awkward reads)</h3><p>Re-adding moves nothing, so you must <code>remove</code> then <code>add</code> (it goes to the end). Getting the last element or iterating newest-first needs a full traversal or a copy.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.Collections;
+<span class="hljs-keyword">import</span> java.util.Iterator;
+<span class="hljs-keyword">import</span> java.util.LinkedHashSet;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RecentSetJava8</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">LinkedHashSet</span>&lt;String&gt; <span class="hljs-variable">items</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedHashSet</span>&lt;&gt;();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> max;
+    RecentSetJava8(<span class="hljs-type">int</span> max) { <span class="hljs-built_in">this</span>.max = max; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">view</span><span class="hljs-params">(String sku)</span> {
+        items.remove(sku);
+        items.add(sku);                                        <span class="hljs-comment">// newest at the END</span>
+        <span class="hljs-keyword">if</span> (items.size() &gt; max) { <span class="hljs-type">Iterator</span>&lt;String&gt; <span class="hljs-variable">it</span> <span class="hljs-operator">=</span> items.iterator(); it.next(); it.remove(); }
+    }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">newest</span><span class="hljs-params">()</span> { <span class="hljs-type">String</span> <span class="hljs-variable">last</span> <span class="hljs-operator">=</span> <span class="hljs-literal">null</span>; <span class="hljs-keyword">for</span> (String s : items) last = s; <span class="hljs-keyword">return</span> last; }   <span class="hljs-comment">// O(n)</span>
+    <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-title function_">all</span><span class="hljs-params">()</span> { <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">l</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(items); Collections.reverse(l); <span class="hljs-keyword">return</span> l; }
+}</code></pre></div><h3 id="approach-3-linkedhashmap-with-access-order-classic-lru-java-8">Approach 3: LinkedHashMap with access order (classic LRU, Java 8)</h3><p><code>removeEldestEntry</code> evicts automatically; still no direct &quot;last entry&quot; accessor before Java 21.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.LinkedHashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RecentLru</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">LinkedHashMap</span>&lt;String, Boolean&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> max;
+    RecentLru(<span class="hljs-type">int</span> max) { <span class="hljs-built_in">super</span>(<span class="hljs-number">16</span>, <span class="hljs-number">0.75f</span>, <span class="hljs-literal">true</span>); <span class="hljs-built_in">this</span>.max = max; }
+    <span class="hljs-meta">@Override</span> <span class="hljs-keyword">protected</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">removeEldestEntry</span><span class="hljs-params">(Map.Entry&lt;String, Boolean&gt; eldest)</span> { <span class="hljs-keyword">return</span> size() &gt; max; }
+    <span class="hljs-type">void</span> <span class="hljs-title function_">view</span><span class="hljs-params">(String sku)</span> { put(sku, Boolean.TRUE); }       <span class="hljs-comment">// put moves an existing key to the end</span>
+}</code></pre></div><h3 id="approach-4-sequenced-collections-java-21">Approach 4: Sequenced Collections (Java 21)</h3><ul>
+<li><code>SequencedCollection</code>: <code>addFirst</code>, <code>addLast</code>, <code>getFirst</code>, <code>getLast</code>, <code>removeFirst</code>, <code>removeLast</code>, <code>reversed()</code> (a live view).</li>
+<li>For <code>LinkedHashSet</code>, <code>addFirst(e)</code> <strong>moves</strong> an existing element to the front.</li>
+<li><code>SequencedMap</code> (<code>LinkedHashMap</code>, <code>TreeMap</code>): <code>putFirst</code>, <code>putLast</code>, <code>firstEntry</code>, <code>lastEntry</code>, <code>pollFirstEntry</code>, <code>pollLastEntry</code>, <code>sequencedKeySet()</code>.</li>
+</ul>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.LinkedHashMap;
+<span class="hljs-keyword">import</span> java.util.LinkedHashSet;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.SequencedCollection;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RecentSequenced</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">LinkedHashSet</span>&lt;String&gt; <span class="hljs-variable">items</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedHashSet</span>&lt;&gt;();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> max;
+    RecentSequenced(<span class="hljs-type">int</span> max) { <span class="hljs-built_in">this</span>.max = max; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">view</span><span class="hljs-params">(String sku)</span> {
+        items.addFirst(sku);                                 <span class="hljs-comment">// inserts or MOVES to the front: O(1)</span>
+        <span class="hljs-keyword">if</span> (items.size() &gt; max) items.removeLast();          <span class="hljs-comment">// O(1)</span>
+    }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">newest</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> items.isEmpty() ? <span class="hljs-literal">null</span> : items.getFirst(); }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">oldest</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> items.isEmpty() ? <span class="hljs-literal">null</span> : items.getLast(); }
+    <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-title function_">all</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> List.copyOf(items); }
+    <span class="hljs-type">SequencedCollection</span>&lt;String&gt; <span class="hljs-title function_">oldestFirst</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> items.reversed(); }   <span class="hljs-comment">// live view, no copy</span>
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SequencedDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">String</span>[] <span class="hljs-variable">views</span> <span class="hljs-operator">=</span> {<span class="hljs-string">&quot;tv&quot;</span>, <span class="hljs-string">&quot;phone&quot;</span>, <span class="hljs-string">&quot;laptop&quot;</span>, <span class="hljs-string">&quot;phone&quot;</span>, <span class="hljs-string">&quot;watch&quot;</span>};
+        <span class="hljs-type">RecentList</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">RecentList</span>(<span class="hljs-number">3</span>); <span class="hljs-type">RecentSetJava8</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">RecentSetJava8</span>(<span class="hljs-number">3</span>);
+        <span class="hljs-type">RecentLru</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">RecentLru</span>(<span class="hljs-number">3</span>); <span class="hljs-type">RecentSequenced</span> <span class="hljs-variable">d</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">RecentSequenced</span>(<span class="hljs-number">3</span>);
+        <span class="hljs-keyword">for</span> (String v : views) { a.view(v); b.view(v); c.view(v); d.view(v); }
+        System.out.println(a.all() + <span class="hljs-string">&quot; &quot;</span> + b.all() + <span class="hljs-string">&quot; &quot;</span> + d.all());          <span class="hljs-comment">// [watch, phone, laptop] x3</span>
+        System.out.println(c.sequencedKeySet().reversed());                  <span class="hljs-comment">// [watch, phone, laptop]  (Java 21 SequencedMap view)</span>
+        System.out.println(d.newest() + <span class="hljs-string">&quot; / &quot;</span> + d.oldest() + <span class="hljs-string">&quot; / &quot;</span> + d.oldestFirst());   <span class="hljs-comment">// watch / laptop / [laptop, phone, watch]</span>
+
+        <span class="hljs-comment">// The same API on other types</span>
+        <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-variable">list</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.ArrayList&lt;&gt;(List.of(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>));
+        System.out.println(list.getFirst() + <span class="hljs-string">&quot; &quot;</span> + list.getLast() + <span class="hljs-string">&quot; &quot;</span> + list.reversed());   <span class="hljs-comment">// 1 3 [3, 2, 1]</span>
+        <span class="hljs-type">LinkedHashMap</span>&lt;String, Integer&gt; <span class="hljs-variable">scores</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedHashMap</span>&lt;&gt;();
+        scores.put(<span class="hljs-string">&quot;b&quot;</span>, <span class="hljs-number">2</span>); scores.putFirst(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-number">1</span>); scores.putLast(<span class="hljs-string">&quot;c&quot;</span>, <span class="hljs-number">3</span>);
+        System.out.println(scores.firstEntry() + <span class="hljs-string">&quot; &quot;</span> + scores.lastEntry() + <span class="hljs-string">&quot; &quot;</span> + scores.pollFirstEntry() + <span class="hljs-string">&quot; &quot;</span> + scores);   <span class="hljs-comment">// a=1 c=3 a=1 {b=2, c=3}</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ol>
+<li><code>ArrayList</code>: O(n) per view, simplest.</li>
+<li><code>LinkedHashSet</code>/<code>LinkedHashMap</code> in Java 8: O(1) updates, but reading the newest element or reversing is O(n) or needs copies.</li>
+<li>Java 21 sequenced <code>LinkedHashSet</code>: O(1) for every operation, including <code>getFirst</code>, <code>getLast</code> and the reversed view: optimal, and the most readable.
+For a concurrent, size-bounded cache shared across threads, use Caffeine instead.</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Which existing types became sequenced, and what does reversed() return?</summary><div><p><code>List</code>, <code>Deque</code>, <code>LinkedHashSet</code>, <code>SortedSet</code>/<code>NavigableSet</code> (<code>TreeSet</code>) are <code>SequencedCollection</code>s (with <code>SequencedSet</code> for the sets); <code>LinkedHashMap</code> and <code>SortedMap</code>/<code>NavigableMap</code> (<code>TreeMap</code>) are <code>SequencedMap</code>s. <code>HashSet</code> and <code>HashMap</code> are not, because they have no defined order. <code>reversed()</code> returns a live view in reverse order, so changes through either view are visible in the other; no copy is made.</p>
+</div></details><details class="fu"><summary>Why does `addFirst` throw on a TreeSet?</summary><div><p>A sorted collection&#39;s order is determined by its comparator, so you cannot place an element at an arbitrary position: <code>addFirst</code>/<code>addLast</code> (and <code>putFirst</code>/<code>putLast</code> on <code>TreeMap</code>) throw <code>UnsupportedOperationException</code>. Reading operations like <code>getFirst()</code> and <code>reversed()</code> work normally.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"><small>Next →</small><span>Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 21</h2><ul class="lessons"><li><a href="/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"><span class="li-title">Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"><span class="li-title">Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"><span class="li-title">Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/"><span class="li-title">Java 21: Fan out to several suppliers with a timeout and pick the cheapest quote. Compare CompletableFuture, invokeAll on virtual threads and structured concurrency.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-build-a-thread-safe-request-counter-under-100-000-virtual-thread/"><span class="li-title">Java 21: Build a thread-safe request counter under 100,000 virtual threads. Compare unsynchronised, synchronized, ReentrantLock, AtomicLong and LongAdder.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-handle-validation-errors-without-exceptions-for-control-flow-com/"><span class="li-title">Java 21: Handle validation errors without exceptions for control flow. Compare exceptions, Optional and a sealed Result type with pattern matching.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

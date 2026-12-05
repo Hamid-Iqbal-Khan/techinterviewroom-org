@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>When do you use SQS, SNS, EventBridge, Kinesis or MSK? | AWS interview guide</title>
+<meta name="description" content="SQS: a durable queue for point-to-point work distribution. Consumers poll; each message is processed by one consumer; scales automatically." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/aws/when-do-you-use-sqs-sns-eventbridge-kinesis-or-msk/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="When do you use SQS, SNS, EventBridge, Kinesis or MSK? | AWS interview guide" />
+<meta property="og:description" content="SQS: a durable queue for point-to-point work distribution. Consumers poll; each message is processed by one consumer; scales automatically." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/aws/when-do-you-use-sqs-sns-eventbridge-kinesis-or-msk/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"When do you use SQS, SNS, EventBridge, Kinesis or MSK?","description":"SQS: a durable queue for point-to-point work distribution. Consumers poll; each message is processed by one consumer; scales automatically.","proficiencyLevel":"Beginner","about":"AWS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/aws/when-do-you-use-sqs-sns-eventbridge-kinesis-or-msk/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"AWS","item":"https://techinterviewroom.org/cloud-devops/aws/"},{"@type":"ListItem","position":4,"name":"When do you use SQS, SNS, EventBridge, Kinesis or MSK?","item":"https://techinterviewroom.org/cloud-devops/aws/when-do-you-use-sqs-sns-eventbridge-kinesis-or-msk/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/aws/">AWS</a></li><li aria-current="page">When do you use SQS, SNS, EventBridge, Kinesis or MSK?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/aws/">AWS</a></p>
+    <h1>When do you use SQS, SNS, EventBridge, Kinesis or MSK?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 7 in AWS</p>
+  </header>
+  <div class="prose">
+    <ul>
+<li><strong>SQS</strong>: a durable <strong>queue</strong> for point-to-point work distribution. Consumers poll; each message is processed by one consumer; scales automatically.<ul>
+<li><strong>Standard</strong>: nearly unlimited throughput, at-least-once delivery, best-effort ordering.</li>
+<li><strong>FIFO</strong>: exactly-once processing within a deduplication window and strict ordering per <code>MessageGroupId</code>, with lower throughput (high-throughput mode helps).</li>
+<li><strong>Visibility timeout</strong> hides a received message while it is processed; if not deleted in time it reappears. <strong>Dead-letter queue</strong> after <code>maxReceiveCount</code> failures.</li>
+</ul>
+</li>
+<li><strong>SNS</strong>: <strong>pub/sub fan-out</strong> with push delivery to SQS queues, Lambda, HTTP endpoints, email and SMS. The classic pattern is <strong>SNS → multiple SQS queues</strong> so each consumer service has its own durable buffer.</li>
+<li><strong>EventBridge</strong>: an <strong>event bus</strong> with content-based routing rules, schema registry, archive and replay, SaaS integrations and scheduled events. Ideal for decoupled event-driven integration across many services and accounts at moderate throughput.</li>
+<li><strong>Kinesis Data Streams</strong>: an ordered, replayable <strong>stream</strong> with shards (like Kafka partitions); multiple consumers read the same data; retention up to 365 days. For real-time analytics, clickstreams and log ingestion.</li>
+<li><strong>MSK</strong>: managed <strong>Apache Kafka</strong>, when you want the Kafka API and ecosystem (Kafka Streams, Connect, Debezium) or are migrating existing Kafka workloads.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you choose the SQS visibility timeout?</summary><div><p>Set it longer than the maximum processing time (AWS suggests about 6× the Lambda function timeout when Lambda is the consumer), so a message is not redelivered to a second consumer while the first is still working. For long or variable work, extend the timeout from the consumer with <code>ChangeMessageVisibility</code> as a heartbeat. Too long delays retries after a crash.</p>
+</div></details><details class="fu"><summary>How do you get ordering and exactly-once with SQS?</summary><div><p>Use a FIFO queue with a <code>MessageGroupId</code> per entity (order id): messages within a group are delivered in order and one at a time, and <code>MessageDeduplicationId</code> (or content-based deduplication) drops duplicates sent within 5 minutes. Consumers should still be idempotent, because &quot;exactly once&quot; covers delivery into the queue and processing within the visibility rules, not side effects after a crash.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/cloud-devops/aws/how-do-you-choose-between-ec2-ecs-eks-fargate-and-lambda-for-a-java-serv/"><small>← Previous</small><span>How do you choose between EC2, ECS, EKS, Fargate and Lambda for a Java service?</span></a>
+    <a class="next" href="/cloud-devops/aws/explain-s3-storage-classes-consistency-presigned-urls-and-using-cloudfro/"><small>Next →</small><span>Explain S3 storage classes, consistency, presigned URLs and using CloudFront.</span></a>
+  </nav>
+  <section class="related"><h2>More in AWS</h2><ul class="lessons"><li><a href="/cloud-devops/aws/how-do-you-choose-between-ec2-ecs-eks-fargate-and-lambda-for-a-java-serv/"><span class="li-title">How do you choose between EC2, ECS, EKS, Fargate and Lambda for a Java service?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/explain-s3-storage-classes-consistency-presigned-urls-and-using-cloudfro/"><span class="li-title">Explain S3 storage classes, consistency, presigned URLs and using CloudFront.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/design-a-vpc-for-a-three-tier-application-explain-subnets-nat-security-g/"><span class="li-title">Design a VPC for a three-tier application. Explain subnets, NAT, security groups and NACLs.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/"><span class="li-title">How do you choose between RDS/Aurora, DynamoDB and ElastiCache? How do you design DynamoDB keys?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/explain-iam-users-roles-policies-least-privilege-and-how-workloads-get-c/"><span class="li-title">Explain IAM: users, roles, policies, least privilege and how workloads get credentials.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/"><span class="li-title">How do you design for high availability and disaster recovery on AWS?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Implement memoize and an LRU cache. | Frontend Coding interview guide</title>
+<meta name="description" content="Cache a pure function's results by its arguments. Choices to discuss: Cache key: the first argument for single-argument functions; JSON.stringify(args) or a…" />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-memoize-and-an-lru-cache/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Implement memoize and an LRU cache. | Frontend Coding interview guide" />
+<meta property="og:description" content="Cache a pure function's results by its arguments. Choices to discuss: Cache key: the first argument for single-argument functions; JSON.stringify(args) or a…" />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-memoize-and-an-lru-cache/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement memoize and an LRU cache.","description":"Cache a pure function's results by its arguments. Choices to discuss: Cache key: the first argument for single-argument functions; JSON.stringify(args) or a…","proficiencyLevel":"Beginner","about":"Frontend Coding","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-memoize-and-an-lru-cache/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"Frontend Coding","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/"},{"@type":"ListItem","position":4,"name":"Implement memoize and an LRU cache.","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-memoize-and-an-lru-cache/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></li><li aria-current="page">Implement memoize and an LRU cache.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></p>
+    <h1>Implement memoize and an LRU cache.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 8 of 10 in Frontend Coding</p>
+  </header>
+  <div class="prose">
+    <h3 id="memoize">memoize</h3><p>Cache a pure function&#39;s results by its arguments. Choices to discuss:</p>
+<ul>
+<li><strong>Cache key</strong>: the first argument for single-argument functions; <code>JSON.stringify(args)</code> or a custom resolver for several (careful with objects: equal content gives equal keys, but key order matters and it costs time).</li>
+<li><strong>Unbounded growth</strong>: a plain <code>Map</code> grows forever, which is a memory leak in long-lived apps. Bound it with an LRU or use a <code>WeakMap</code> when the key is an object.</li>
+<li><strong>Async functions</strong>: cache the <strong>promise</strong> so concurrent calls share one request, and delete the entry if it rejects so errors are not cached.</li>
+</ul>
+<h3 id="lru-least-recently-used-cache">LRU (Least Recently Used) cache</h3><p>Keeps the <code>capacity</code> most recently used entries. <code>get</code> and <code>put</code> should be O(1). In JavaScript a <code>Map</code> remembers insertion order, so: on <code>get</code>, delete and re-insert the key (now most recent); on <code>put</code> over capacity, evict <code>map.keys().next().value</code> (the oldest). The classic language-neutral answer is a hash map plus a doubly linked list.</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">LRUCache</span> {
+  #map = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>();
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params">capacity</span>) { <span class="hljs-variable language_">this</span>.<span class="hljs-property">capacity</span> = capacity; }
+
+  <span class="hljs-title function_">get</span>(<span class="hljs-params">key</span>) {
+    <span class="hljs-keyword">if</span> (!<span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">has</span>(key)) <span class="hljs-keyword">return</span> <span class="hljs-literal">undefined</span>;
+    <span class="hljs-keyword">const</span> value = <span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">get</span>(key);
+    <span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">delete</span>(key);
+    <span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">set</span>(key, value);                <span class="hljs-comment">// now the most recently used</span>
+    <span class="hljs-keyword">return</span> value;
+  }
+
+  <span class="hljs-title function_">set</span>(<span class="hljs-params">key, value</span>) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">has</span>(key)) <span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">delete</span>(key);
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.#map.<span class="hljs-property">size</span> &gt;= <span class="hljs-variable language_">this</span>.<span class="hljs-property">capacity</span>) <span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">delete</span>(<span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">keys</span>().<span class="hljs-title function_">next</span>().<span class="hljs-property">value</span>); <span class="hljs-comment">// evict oldest</span>
+    <span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">set</span>(key, value);
+    <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>;
+  }
+
+  <span class="hljs-title function_">has</span>(<span class="hljs-params">key</span>) { <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">has</span>(key); }
+  <span class="hljs-title function_">delete</span>(<span class="hljs-params">key</span>) { <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">delete</span>(key); }
+  <span class="hljs-keyword">get</span> <span class="hljs-title function_">size</span>() { <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.#map.<span class="hljs-property">size</span>; }
+  <span class="hljs-title function_">keys</span>(<span class="hljs-params"></span>) { <span class="hljs-keyword">return</span> [...<span class="hljs-variable language_">this</span>.#map.<span class="hljs-title function_">keys</span>()]; }
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">memoize</span>(<span class="hljs-params">fn, { resolver = (...args) =&gt; <span class="hljs-built_in">JSON</span>.stringify(args), maxSize = <span class="hljs-number">500</span> } = {}</span>) {
+  <span class="hljs-keyword">const</span> cache = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LRUCache</span>(maxSize);
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">memoized</span>(<span class="hljs-params">...args</span>) {
+    <span class="hljs-keyword">const</span> key = <span class="hljs-title function_">resolver</span>(...args);
+    <span class="hljs-keyword">if</span> (cache.<span class="hljs-title function_">has</span>(key)) <span class="hljs-keyword">return</span> cache.<span class="hljs-title function_">get</span>(key);
+    <span class="hljs-keyword">const</span> result = fn.<span class="hljs-title function_">apply</span>(<span class="hljs-variable language_">this</span>, args);
+    cache.<span class="hljs-title function_">set</span>(key, result);
+    <span class="hljs-keyword">if</span> (result <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Promise</span>) result.<span class="hljs-title function_">catch</span>(<span class="hljs-function">() =&gt;</span> cache.<span class="hljs-title function_">delete</span>(key));  <span class="hljs-comment">// don&#x27;t cache failures</span>
+    <span class="hljs-keyword">return</span> result;
+  }
+  memoized.<span class="hljs-property">cache</span> = cache;
+  <span class="hljs-keyword">return</span> memoized;
+}
+
+<span class="hljs-comment">// Demo</span>
+<span class="hljs-keyword">const</span> lru = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LRUCache</span>(<span class="hljs-number">2</span>);
+lru.<span class="hljs-title function_">set</span>(<span class="hljs-string">&#x27;a&#x27;</span>, <span class="hljs-number">1</span>).<span class="hljs-title function_">set</span>(<span class="hljs-string">&#x27;b&#x27;</span>, <span class="hljs-number">2</span>);
+lru.<span class="hljs-title function_">get</span>(<span class="hljs-string">&#x27;a&#x27;</span>);                       <span class="hljs-comment">// a becomes most recent</span>
+lru.<span class="hljs-title function_">set</span>(<span class="hljs-string">&#x27;c&#x27;</span>, <span class="hljs-number">3</span>);                    <span class="hljs-comment">// evicts b</span>
+assert.<span class="hljs-title function_">deepEqual</span>(lru.<span class="hljs-title function_">keys</span>(), [<span class="hljs-string">&#x27;a&#x27;</span>, <span class="hljs-string">&#x27;c&#x27;</span>]);
+assert.<span class="hljs-title function_">equal</span>(lru.<span class="hljs-title function_">get</span>(<span class="hljs-string">&#x27;b&#x27;</span>), <span class="hljs-literal">undefined</span>);
+
+<span class="hljs-keyword">let</span> calls = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">const</span> slowSquare = <span class="hljs-title function_">memoize</span>(<span class="hljs-function"><span class="hljs-params">n</span> =&gt;</span> { calls++; <span class="hljs-keyword">return</span> n * n; });
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">slowSquare</span>(<span class="hljs-number">9</span>), <span class="hljs-number">81</span>);
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">slowSquare</span>(<span class="hljs-number">9</span>), <span class="hljs-number">81</span>);
+assert.<span class="hljs-title function_">equal</span>(calls, <span class="hljs-number">1</span>);
+
+<span class="hljs-keyword">let</span> requests = <span class="hljs-number">0</span>;
+<span class="hljs-keyword">const</span> fetchUser = <span class="hljs-title function_">memoize</span>(<span class="hljs-keyword">async</span> id =&gt; { requests++; <span class="hljs-keyword">await</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>(<span class="hljs-function"><span class="hljs-params">r</span> =&gt;</span> <span class="hljs-built_in">setTimeout</span>(r, <span class="hljs-number">10</span>)); <span class="hljs-keyword">return</span> { id }; });
+<span class="hljs-keyword">const</span> [u1, u2] = <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>([<span class="hljs-title function_">fetchUser</span>(<span class="hljs-number">7</span>), <span class="hljs-title function_">fetchUser</span>(<span class="hljs-number">7</span>)]);   <span class="hljs-comment">// concurrent calls share one promise</span>
+assert.<span class="hljs-title function_">equal</span>(requests, <span class="hljs-number">1</span>);
+assert.<span class="hljs-title function_">equal</span>(u1, u2);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;LRU keys:&#x27;</span>, lru.<span class="hljs-title function_">keys</span>(), <span class="hljs-string">&#x27;square calls:&#x27;</span>, calls, <span class="hljs-string">&#x27;requests:&#x27;</span>, requests);</code></pre></div>
+    <h2 id="example">Example</h2><p>Memoised recursion turns exponential Fibonacci into linear time, a common warm-up:</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">const</span> fib = <span class="hljs-title function_">memoize</span>(<span class="hljs-function"><span class="hljs-params">n</span> =&gt;</span> (n &lt; <span class="hljs-number">2</span> ? n : <span class="hljs-title function_">fib</span>(n - <span class="hljs-number">1</span>) + <span class="hljs-title function_">fib</span>(n - <span class="hljs-number">2</span>)), { <span class="hljs-attr">resolver</span>: <span class="hljs-function"><span class="hljs-params">n</span> =&gt;</span> n });
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">fib</span>(<span class="hljs-number">50</span>), <span class="hljs-number">12586269025</span>);</code></pre></div><p>Without memoisation <code>fib(50)</code> makes over 40 billion calls; with it, 51.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How is this related to React's useMemo and TanStack Query?</summary><div><p><code>useMemo</code> is a cache of size one per component (it remembers only the last inputs). TanStack Query and SWR are async memoisation with keys, deduplication of in-flight requests, expiry (<code>staleTime</code>), garbage collection of unused entries and invalidation: the same ideas as above, built for server data.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/frontend-coding/flatten-a-nested-array-to-a-given-depth-and-flatten-a-nested-object-into/"><small>← Previous</small><span>Flatten a nested array to a given depth and flatten a nested object into dot paths.</span></a>
+    <a class="next" href="/javascript-typescript/frontend-coding/run-async-tasks-with-a-concurrency-limit-retries-and-exponential-backoff/"><small>Next →</small><span>Run async tasks with a concurrency limit, retries and exponential backoff.</span></a>
+  </nav>
+  <section class="related"><h2>More in Frontend Coding</h2><ul class="lessons"><li><a href="/javascript-typescript/frontend-coding/implement-an-eventemitter-pub-sub-with-on-off-once-and-emit/"><span class="li-title">Implement an EventEmitter (pub/sub) with on, off, once and emit.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/"><span class="li-title">Write polyfills for Array.prototype.map, filter, reduce and Function.prototype.bind.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-debounce-and-throttle-when-do-you-use-each/"><span class="li-title">Implement debounce and throttle. When do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-promise-all-promise-allsettled-and-promise-any-from-scratch/"><span class="li-title">Implement Promise.all, Promise.allSettled and Promise.any from scratch.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/"><span class="li-title">Implement deep clone and deep equal, handling Dates, Maps, Sets and circular references.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-curry-compose-and-pipe/"><span class="li-title">Implement curry, compose and pipe.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

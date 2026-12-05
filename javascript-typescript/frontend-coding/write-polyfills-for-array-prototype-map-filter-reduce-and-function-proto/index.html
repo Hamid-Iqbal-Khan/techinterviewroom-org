@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Write polyfills for Array.prototype.map, filter, reduce and Functio… | Frontend Coding interview guide</title>
+<meta name="description" content="Polyfill questions check that you know the exact contract of built-ins. Call the callback with (element, index, array) and the optional thisArg." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Write polyfills for Array.prototype.map, filter, reduce and Functio… | Frontend Coding interview guide" />
+<meta property="og:description" content="Polyfill questions check that you know the exact contract of built-ins. Call the callback with (element, index, array) and the optional thisArg." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Write polyfills for Array.prototype.map, filter, reduce and Function.prototype.bind.","description":"Polyfill questions check that you know the exact contract of built-ins. Call the callback with (element, index, array) and the optional thisArg.","proficiencyLevel":"Beginner","about":"Frontend Coding","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"Frontend Coding","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/"},{"@type":"ListItem","position":4,"name":"Write polyfills for Array.prototype.map, filter, reduce a…","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></li><li aria-current="page">Write polyfills for Array.prototype.map, filter, reduce a…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></p>
+    <h1>Write polyfills for Array.prototype.map, filter, reduce and Function.prototype.bind.</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 2 of 10 in Frontend Coding</p>
+  </header>
+  <div class="prose">
+    <p>Polyfill questions check that you know the <strong>exact contract</strong> of built-ins.</p>
+<h3 id="map-and-filter">map and filter</h3><ul>
+<li>Call the callback with <code>(element, index, array)</code> and the optional <code>thisArg</code>.</li>
+<li><strong>Skip holes</strong> in sparse arrays (<code>i in arr</code>), as the built-ins do.</li>
+<li><code>map</code> keeps the same length (holes stay holes); <code>filter</code> only pushes elements whose callback is truthy.</li>
+<li>Throw a <code>TypeError</code> if the callback is not a function.</li>
+</ul>
+<h3 id="reduce">reduce</h3><ul>
+<li>With an initial value, start from index 0.</li>
+<li>Without one, use the <strong>first present element</strong> as the accumulator and start after it; throw a <code>TypeError</code> for an empty array with no initial value.</li>
+<li>Callback receives <code>(acc, element, index, array)</code>.</li>
+</ul>
+<h3 id="bind">bind</h3><p>Return a function that calls the original with the bound <code>this</code> and the <strong>pre-filled arguments</strong> followed by new ones. Advanced detail: when the bound function is called with <code>new</code>, the bound <code>this</code> is ignored and a new instance of the original function is created.</p>
+<p>Real polyfills must also handle array-likes and not be enumerable; we define them as <code>myMap</code> and so on to avoid changing the real built-ins.</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-title class_">Object</span>.<span class="hljs-title function_">defineProperty</span>(<span class="hljs-title class_">Array</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>, <span class="hljs-string">&#x27;myMap&#x27;</span>, {
+  <span class="hljs-title function_">value</span>(<span class="hljs-params">callback, thisArg</span>) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> callback !== <span class="hljs-string">&#x27;function&#x27;</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TypeError</span>(<span class="hljs-string">`<span class="hljs-subst">${callback}</span> is not a function`</span>);
+    <span class="hljs-keyword">const</span> result = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Array</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">length</span>);
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-variable language_">this</span>.<span class="hljs-property">length</span>; i++) {
+      <span class="hljs-keyword">if</span> (i <span class="hljs-keyword">in</span> <span class="hljs-variable language_">this</span>) result[i] = callback.<span class="hljs-title function_">call</span>(thisArg, <span class="hljs-variable language_">this</span>[i], i, <span class="hljs-variable language_">this</span>);
+    }
+    <span class="hljs-keyword">return</span> result;
+  },
+});
+
+<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">defineProperty</span>(<span class="hljs-title class_">Array</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>, <span class="hljs-string">&#x27;myFilter&#x27;</span>, {
+  <span class="hljs-title function_">value</span>(<span class="hljs-params">callback, thisArg</span>) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> callback !== <span class="hljs-string">&#x27;function&#x27;</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TypeError</span>(<span class="hljs-string">`<span class="hljs-subst">${callback}</span> is not a function`</span>);
+    <span class="hljs-keyword">const</span> result = [];
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-variable language_">this</span>.<span class="hljs-property">length</span>; i++) {
+      <span class="hljs-keyword">if</span> (i <span class="hljs-keyword">in</span> <span class="hljs-variable language_">this</span> &amp;&amp; callback.<span class="hljs-title function_">call</span>(thisArg, <span class="hljs-variable language_">this</span>[i], i, <span class="hljs-variable language_">this</span>)) result.<span class="hljs-title function_">push</span>(<span class="hljs-variable language_">this</span>[i]);
+    }
+    <span class="hljs-keyword">return</span> result;
+  },
+});
+
+<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">defineProperty</span>(<span class="hljs-title class_">Array</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>, <span class="hljs-string">&#x27;myReduce&#x27;</span>, {
+  <span class="hljs-title function_">value</span>(<span class="hljs-params">callback, ...init</span>) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> callback !== <span class="hljs-string">&#x27;function&#x27;</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TypeError</span>(<span class="hljs-string">`<span class="hljs-subst">${callback}</span> is not a function`</span>);
+    <span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">let</span> acc;
+    <span class="hljs-keyword">if</span> (init.<span class="hljs-property">length</span>) {
+      acc = init[<span class="hljs-number">0</span>];
+    } <span class="hljs-keyword">else</span> {
+      <span class="hljs-keyword">while</span> (i &lt; <span class="hljs-variable language_">this</span>.<span class="hljs-property">length</span> &amp;&amp; !(i <span class="hljs-keyword">in</span> <span class="hljs-variable language_">this</span>)) i++;
+      <span class="hljs-keyword">if</span> (i &gt;= <span class="hljs-variable language_">this</span>.<span class="hljs-property">length</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TypeError</span>(<span class="hljs-string">&#x27;Reduce of empty array with no initial value&#x27;</span>);
+      acc = <span class="hljs-variable language_">this</span>[i++];
+    }
+    <span class="hljs-keyword">for</span> (; i &lt; <span class="hljs-variable language_">this</span>.<span class="hljs-property">length</span>; i++) {
+      <span class="hljs-keyword">if</span> (i <span class="hljs-keyword">in</span> <span class="hljs-variable language_">this</span>) acc = <span class="hljs-title function_">callback</span>(acc, <span class="hljs-variable language_">this</span>[i], i, <span class="hljs-variable language_">this</span>);
+    }
+    <span class="hljs-keyword">return</span> acc;
+  },
+});
+
+<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">defineProperty</span>(<span class="hljs-title class_">Function</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>, <span class="hljs-string">&#x27;myBind&#x27;</span>, {
+  <span class="hljs-title function_">value</span>(<span class="hljs-params">thisArg, ...preset</span>) {
+    <span class="hljs-keyword">const</span> target = <span class="hljs-variable language_">this</span>;
+    <span class="hljs-keyword">function</span> <span class="hljs-title function_">bound</span>(<span class="hljs-params">...args</span>) {
+      <span class="hljs-keyword">const</span> isNew = <span class="hljs-keyword">new</span>.<span class="hljs-property">target</span> !== <span class="hljs-literal">undefined</span>;
+      <span class="hljs-keyword">return</span> target.<span class="hljs-title function_">apply</span>(isNew ? <span class="hljs-variable language_">this</span> : thisArg, [...preset, ...args]);
+    }
+    bound.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span> = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(target.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span> ?? <span class="hljs-title class_">Object</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>);
+    <span class="hljs-keyword">return</span> bound;
+  },
+});
+
+<span class="hljs-comment">// Demo</span>
+<span class="hljs-keyword">const</span> nums = [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>];
+assert.<span class="hljs-title function_">deepEqual</span>(nums.<span class="hljs-title function_">myMap</span>(<span class="hljs-function"><span class="hljs-params">n</span> =&gt;</span> n * <span class="hljs-number">2</span>), [<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">6</span>, <span class="hljs-number">8</span>]);
+assert.<span class="hljs-title function_">deepEqual</span>(nums.<span class="hljs-title function_">myFilter</span>(<span class="hljs-function"><span class="hljs-params">n</span> =&gt;</span> n % <span class="hljs-number">2</span> === <span class="hljs-number">0</span>), [<span class="hljs-number">2</span>, <span class="hljs-number">4</span>]);
+assert.<span class="hljs-title function_">equal</span>(nums.<span class="hljs-title function_">myReduce</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> a + b), <span class="hljs-number">10</span>);
+assert.<span class="hljs-title function_">equal</span>(nums.<span class="hljs-title function_">myReduce</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> a + b, <span class="hljs-number">10</span>), <span class="hljs-number">20</span>);
+assert.<span class="hljs-title function_">throws</span>(<span class="hljs-function">() =&gt;</span> [].<span class="hljs-title function_">myReduce</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> a + b), <span class="hljs-title class_">TypeError</span>);
+
+<span class="hljs-keyword">const</span> sparse = [<span class="hljs-number">1</span>, , <span class="hljs-number">3</span>];
+assert.<span class="hljs-title function_">equal</span>(sparse.<span class="hljs-title function_">myMap</span>(<span class="hljs-function"><span class="hljs-params">x</span> =&gt;</span> x * <span class="hljs-number">10</span>).<span class="hljs-property">length</span>, <span class="hljs-number">3</span>);
+assert.<span class="hljs-title function_">ok</span>(!(<span class="hljs-number">1</span> <span class="hljs-keyword">in</span> sparse.<span class="hljs-title function_">myMap</span>(<span class="hljs-function"><span class="hljs-params">x</span> =&gt;</span> x * <span class="hljs-number">10</span>)));          <span class="hljs-comment">// the hole is preserved</span>
+
+<span class="hljs-keyword">const</span> greeter = { <span class="hljs-attr">greeting</span>: <span class="hljs-string">&#x27;Hi&#x27;</span> };
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">greet</span>(<span class="hljs-params">name, punctuation</span>) { <span class="hljs-keyword">return</span> <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-variable language_">this</span>.greeting}</span> <span class="hljs-subst">${name}</span><span class="hljs-subst">${punctuation}</span>`</span>; }
+<span class="hljs-keyword">const</span> hiAsha = greet.<span class="hljs-title function_">myBind</span>(greeter, <span class="hljs-string">&#x27;Asha&#x27;</span>);
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">hiAsha</span>(<span class="hljs-string">&#x27;!&#x27;</span>), <span class="hljs-string">&#x27;Hi Asha!&#x27;</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Point</span>(<span class="hljs-params">x, y</span>) { <span class="hljs-variable language_">this</span>.<span class="hljs-property">x</span> = x; <span class="hljs-variable language_">this</span>.<span class="hljs-property">y</span> = y; }
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">PointAtX1</span> = <span class="hljs-title class_">Point</span>.<span class="hljs-title function_">myBind</span>(<span class="hljs-literal">null</span>, <span class="hljs-number">1</span>);
+<span class="hljs-keyword">const</span> p = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PointAtX1</span>(<span class="hljs-number">2</span>);
+assert.<span class="hljs-title function_">deepEqual</span>({ <span class="hljs-attr">x</span>: p.<span class="hljs-property">x</span>, <span class="hljs-attr">y</span>: p.<span class="hljs-property">y</span> }, { <span class="hljs-attr">x</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">y</span>: <span class="hljs-number">2</span> });
+assert.<span class="hljs-title function_">ok</span>(p <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Point</span>);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;map, filter, reduce and bind polyfills match the built-ins&#x27;</span>);</code></pre></div>
+    <h2 id="example">Example</h2><p>Interviewers often follow up with <code>call</code> and <code>apply</code>, which you can write without using them, by temporarily attaching the function to the object:</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-title class_">Object</span>.<span class="hljs-title function_">defineProperty</span>(<span class="hljs-title class_">Function</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>, <span class="hljs-string">&#x27;myCall&#x27;</span>, {
+  <span class="hljs-title function_">value</span>(<span class="hljs-params">thisArg, ...args</span>) {
+    <span class="hljs-keyword">const</span> ctx = thisArg ?? globalThis;
+    <span class="hljs-keyword">const</span> key = <span class="hljs-title class_">Symbol</span>(<span class="hljs-string">&#x27;fn&#x27;</span>);          <span class="hljs-comment">// unique key: no clash with existing properties</span>
+    ctx[key] = <span class="hljs-variable language_">this</span>;
+    <span class="hljs-keyword">try</span> { <span class="hljs-keyword">return</span> ctx[key](...args); } <span class="hljs-keyword">finally</span> { <span class="hljs-keyword">delete</span> ctx[key]; }
+  },
+});
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) { <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">v</span>; }.<span class="hljs-title function_">myCall</span>({ <span class="hljs-attr">v</span>: <span class="hljs-number">42</span> }), <span class="hljs-number">42</span>);</code></pre></div><p>Using a <code>Symbol</code> as the temporary key avoids overwriting a real property of the object.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why use Object.defineProperty instead of Array.prototype.myMap = ...?</summary><div><p>Plain assignment creates an <strong>enumerable</strong> property, so it shows up in every <code>for...in</code> loop over any array, breaking code that (wrongly but commonly) iterates arrays that way. <code>defineProperty</code> defaults to non-enumerable, like the real built-ins.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/frontend-coding/implement-an-eventemitter-pub-sub-with-on-off-once-and-emit/"><small>← Previous</small><span>Implement an EventEmitter (pub/sub) with on, off, once and emit.</span></a>
+    <a class="next" href="/javascript-typescript/frontend-coding/implement-debounce-and-throttle-when-do-you-use-each/"><small>Next →</small><span>Implement debounce and throttle. When do you use each?</span></a>
+  </nav>
+  <section class="related"><h2>More in Frontend Coding</h2><ul class="lessons"><li><a href="/javascript-typescript/frontend-coding/implement-an-eventemitter-pub-sub-with-on-off-once-and-emit/"><span class="li-title">Implement an EventEmitter (pub/sub) with on, off, once and emit.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-debounce-and-throttle-when-do-you-use-each/"><span class="li-title">Implement debounce and throttle. When do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-promise-all-promise-allsettled-and-promise-any-from-scratch/"><span class="li-title">Implement Promise.all, Promise.allSettled and Promise.any from scratch.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/"><span class="li-title">Implement deep clone and deep equal, handling Dates, Maps, Sets and circular references.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-curry-compose-and-pipe/"><span class="li-title">Implement curry, compose and pipe.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/flatten-a-nested-array-to-a-given-depth-and-flatten-a-nested-object-into/"><span class="li-title">Flatten a nested array to a given depth and flatten a nested object into dot paths.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are virtual threads, when should you use them and what are the… | Advanced Java interview guide</title>
+<meta name="description" content="Virtual threads (Java 21, JEP 444) are Thread instances managed by the JVM rather than the OS." />
+<link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are virtual threads, when should you use them and what are the… | Advanced Java interview guide" />
+<meta property="og:description" content="Virtual threads (Java 21, JEP 444) are Thread instances managed by the JVM rather than the OS." />
+<meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are virtual threads, when should you use them and what are the pitfalls?","description":"Virtual threads (Java 21, JEP 444) are Thread instances managed by the JVM rather than the OS.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"What are virtual threads, when should you use them and wh…","item":"https://techinterviewroom.org/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/advanced-java/">Advanced Java</a></li><li aria-current="page">What are virtual threads, when should you use them and wh…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/advanced-java/">Advanced Java</a></p>
+    <h1>What are virtual threads, when should you use them and what are the pitfalls?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 10 in Advanced Java</p>
+  </header>
+  <div class="prose">
+    <h3 id="what-they-are">What they are</h3><p>Virtual threads (Java 21, JEP 444) are <code>Thread</code> instances managed by the JVM rather than the OS. Many virtual threads are multiplexed onto a small pool of <strong>carrier</strong> (platform) threads, a <code>ForkJoinPool</code> sized to the CPU count. When a virtual thread blocks on I/O, <code>sleep</code>, a lock or a <code>BlockingQueue</code>, the JVM <strong>unmounts</strong> it (saving its stack to the heap) and the carrier runs another virtual thread.</p>
+<h3 id="why-it-matters">Why it matters</h3><p>The thread-per-request model stays simple and debuggable (normal stack traces, <code>ThreadLocal</code>, blocking APIs) but scales to hundreds of thousands of concurrent blocked requests, which previously needed reactive programming. Creating one costs about a microsecond and a few hundred bytes to a few KB.</p>
+<h3 id="when-to-use">When to use</h3><ul>
+<li>High-concurrency, I/O-bound work: REST services calling databases and other services, fan-out calls, message consumers.</li>
+<li>In Spring Boot 3.2+: <code>spring.threads.virtual.enabled=true</code> runs Tomcat request handling, <code>@Async</code> and scheduling on virtual threads.</li>
+</ul>
+<h3 id="when-not-to-and-pitfalls">When not to, and pitfalls</h3><ul>
+<li>No speedup for CPU-bound work; there are still only <code>Ncpu</code> carriers.</li>
+<li><strong>Do not pool them</strong>; create one per task (<code>Executors.newVirtualThreadPerTaskExecutor()</code>).</li>
+<li><strong>Pinning</strong>: before JDK 24, blocking inside a <code>synchronized</code> block or native call pins the virtual thread to its carrier, so a few pinned threads can stall everything. JDK 24 (JEP 491) removed pinning for <code>synchronized</code>; on Java 21 prefer <code>ReentrantLock</code> in hot paths and diagnose with <code>-Djdk.tracePinnedThreads=full</code> or JFR&#39;s <code>jdk.VirtualThreadPinned</code> event.</li>
+<li><strong>Downstream limits still apply</strong>: 50,000 virtual threads hitting a 20-connection pool simply queue on the pool. Limit concurrency with a <code>Semaphore</code>, not with a thread pool.</li>
+<li>Large <code>ThreadLocal</code> values multiplied by a million threads cost memory; consider <code>ScopedValue</code>.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">try</span> (<span class="hljs-type">var</span> <span class="hljs-variable">executor</span> <span class="hljs-operator">=</span> Executors.newVirtualThreadPerTaskExecutor()) {
+    <span class="hljs-type">List</span>&lt;Future&lt;Price&gt;&gt; <span class="hljs-variable">prices</span> <span class="hljs-operator">=</span> suppliers.stream()
+        .map(s -&gt; executor.submit(() -&gt; s.quote(sku)))     <span class="hljs-comment">// each blocking HTTP call gets its own virtual thread</span>
+        .toList();
+    <span class="hljs-keyword">return</span> prices.stream().map(Future::resultNow).min(comparing(Price::amount)).orElseThrow();
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Virtual threads or reactive (WebFlux)?</summary><div><p>Both solve the &quot;too many blocked threads&quot; problem. Virtual threads keep imperative code, normal debugging and the blocking JDBC ecosystem, which suits most business services. Reactive still has advantages for streaming (back-pressure, SSE, WebSockets) and composing many event streams, but it is harder to write, debug and onboard. For a new Spring MVC service on Java 21, virtual threads are usually the pragmatic choice.</p>
+</div></details><details class="fu"><summary>What is structured concurrency?</summary><div><p>A preview API (<code>StructuredTaskScope</code>) that treats a group of concurrent subtasks as one unit: they are forked inside a scope, and the scope does not exit until all complete. Policies such as &quot;shut down on first failure&quot; cancel the siblings automatically, so threads never leak and errors propagate cleanly. It pairs naturally with virtual threads for fan-out calls.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/"><small>← Previous</small><span>How do you compose asynchronous work with CompletableFuture, including errors and timeouts?</span></a>
+    <a class="next" href="/java/advanced-java/describe-the-jvm-memory-areas-and-the-class-loading-process/"><small>Next →</small><span>Describe the JVM memory areas and the class-loading process.</span></a>
+  </nav>
+  <section class="related"><h2>More in Advanced Java</h2><ul class="lessons"><li><a href="/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/"><span class="li-title">Explain the Java Memory Model, happens-before and the volatile keyword.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/"><span class="li-title">Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"><span class="li-title">How does ConcurrentHashMap work internally in Java 8+?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/"><span class="li-title">How do you configure ThreadPoolExecutor correctly for production?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/"><span class="li-title">How do you compose asynchronous work with CompletableFuture, including errors and timeouts?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/describe-the-jvm-memory-areas-and-the-class-loading-process/"><span class="li-title">Describe the JVM memory areas and the class-loading process.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

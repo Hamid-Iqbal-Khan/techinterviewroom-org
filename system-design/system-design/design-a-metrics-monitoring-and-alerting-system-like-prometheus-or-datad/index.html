@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a metrics monitoring and alerting system like Prometheus or … | System Design interview guide</title>
+<meta name="description" content="Collect metrics (counters, gauges, histograms) from thousands of hosts and services: 10 M+ active time series, 1 M+ samples/s." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a metrics monitoring and alerting system like Prometheus or … | System Design interview guide" />
+<meta property="og:description" content="Collect metrics (counters, gauges, histograms) from thousands of hosts and services: 10 M+ active time series, 1 M+ samples/s." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a metrics monitoring and alerting system like Prometheus or Datadog.","description":"Collect metrics (counters, gauges, histograms) from thousands of hosts and services: 10 M+ active time series, 1 M+ samples/s.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a metrics monitoring and alerting system like Prom…","item":"https://techinterviewroom.org/system-design/system-design/design-a-metrics-monitoring-and-alerting-system-like-prometheus-or-datad/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a metrics monitoring and alerting system like Prom…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a metrics monitoring and alerting system like Prometheus or Datadog.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 26 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">📉</span><div><small>Design at a glance</small><p>Scrape or push samples, buffer them, store compressed by time, and alert on rules.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>10 M+</b><span>active time series</span></div><div class="bp-num"><b>1 M+/s</b><span>samples ingested</span></div><div class="bp-num"><b>15 s</b><span>typical scrape interval</span></div><div class="bp-num"><b>1.4 bytes</b><span>per compressed sample</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Collectors/agents</span><i>→</i><span>Kafka buffer</span><i>→</i><span>Ingesters (WAL + head block)</span><i>→</i><span>Time-series DB</span><i>→</i><span>Query service</span><i>→</i><span>Rule evaluator</span><i>→</i><span>Alert manager</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Store samples per series in compressed time-ordered blocks, with recent data in memory and old data downsampled in object storage.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Pull (scrape): server controls load, knows when targets are down</div><span>vs</span><div>Push: works for short jobs and behind firewalls</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Watch cardinality: labels multiply series</li><li>Hot recent data, cold downsampled history</li><li>Alert manager dedupes, groups and routes</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Collect metrics (counters, gauges, histograms) from thousands of hosts and services: 10 M+ active time series, 1 M+ samples/s.</li>
+<li>Query recent data fast for dashboards; long-term retention with downsampling; alert rules evaluated every 15–60 s with notifications (PagerDuty, Slack) and de-duplication.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-one-prometheus-server-scraping-targets">Stage 1: one Prometheus server scraping targets</h3><figure class="diagram"><figcaption>Stage 1: single metrics server</figcaption><div class="dg-tier"><span class="dg-label">Sources</span><div class="dg-nodes"><span class="dg-node k-box">Services (Micrometer / OTel)</span><span class="dg-node k-box">Hosts (node exporters)</span></div></div><div class="dg-edge"><span>↓</span><em>1. scrape /metrics every 15 s</em></div><div class="dg-tier"><span class="dg-label">Server</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Prometheus (local TSDB)</span></div></div><div class="dg-edge"><span>↓</span><em>2. PromQL queries</em></div><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Grafana dashboards</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The server scrapes each target&#39;s metrics endpoint and stores samples in its local time-series database (compressed chunks).</li>
+<li>Dashboards query it.</li>
+</ol>
+<p><strong>Problem:</strong> millions of series overflow one server&#39;s memory and disk; long-term history and high availability are missing.</p>
+<h3 id="stage-2-alerting">Stage 2: alerting</h3><figure class="diagram"><figcaption>Stage 2: rule evaluation and notification routing</figcaption><div class="dg-tier"><span class="dg-label">Server</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Prometheus</span></div></div><div class="dg-edge"><span>↓</span><em>1. evaluate alert rules every 30 s</em></div><div class="dg-tier"><span class="dg-label">Alerting</span><div class="dg-nodes"><span class="dg-node k-box">+Rule evaluator</span><span class="dg-node k-box">+Alert manager (dedupe</span><span class="dg-node k-box">group</span><span class="dg-node k-box">route)</span></div></div><div class="dg-edge"><span>↓</span><em>2. notify</em></div><div class="dg-tier"><span class="dg-label">Receivers</span><div class="dg-nodes"><span class="dg-node k-box">+[ext] PagerDuty and Slack</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Rules such as &quot;error rate above 1% for 5 minutes&quot; are evaluated continuously.</li>
+<li>Firing alerts are grouped, de-duplicated, silenced during maintenance and routed by team and severity.</li>
+</ol>
+<p><strong>Problem:</strong> the ingestion and storage tier must scale horizontally and keep months of data.</p>
+<h3 id="final-architecture-sharded-ingestion-and-object-storage">Final architecture: sharded ingestion and object storage</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Sources</span><div class="dg-nodes"><span class="dg-node k-box">Services (Micrometer / OTel)</span><span class="dg-node k-box">Hosts (node exporters)</span><span class="dg-node k-box">Kubernetes</span></div></div><div class="dg-edge"><span>↓</span><em>1. pull scrape or push OTLP</em></div><div class="dg-tier"><span class="dg-label">Collection</span><div class="dg-nodes"><span class="dg-node k-box">+Collectors / agents (scrape</span><span class="dg-node k-box">relabel</span><span class="dg-node k-box">batch)</span></div></div><div class="dg-edge"><span>↓</span><em>2. remote write</em></div><div class="dg-tier"><span class="dg-label">Ingestion</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka buffer</span><span class="dg-node k-box">+Ingesters (in-memory head block + WAL)</span></div></div><div class="dg-edge"><span>↓</span><em>3. compressed chunks</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Time-series DB (recent data on SSD)</span><span class="dg-node k-box">+[storage] Object storage (long-term blocks)</span></div></div><div class="dg-edge"><span>↓</span><em>4. PromQL queries</em></div><div class="dg-tier"><span class="dg-label">Query</span><div class="dg-nodes"><span class="dg-node k-box">+Query service (fan-out + cache)</span><span class="dg-node k-box">Grafana dashboards</span></div></div><div class="dg-edge dashed"><span>↓</span><em>5. rule evaluation</em></div><div class="dg-tier"><span class="dg-label">Alerting</span><div class="dg-nodes"><span class="dg-node k-box">Rule evaluator</span><span class="dg-node k-box">Alert manager (dedupe</span><span class="dg-node k-box">group</span><span class="dg-node k-box">route)</span><span class="dg-node k-ext">🌐 PagerDuty and Slack</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. Agents collect metrics and remote-write them; Kafka absorbs bursts.
+3. Ingesters, sharded by series hash with replication, keep recent data in memory with a write-ahead log and flush blocks to object storage, downsampled for long ranges.
+4. The query service fans out to ingesters and storage and merges results.
+5. Rules run on the same data and alerts are routed as before. Per-tenant limits protect against label-cardinality explosions.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Data model</strong>: a series is a metric name plus labels (<code>http_requests_total{service=&quot;orders&quot;, status=&quot;500&quot;}</code>); samples are <code>(timestamp, float)</code>. <strong>Cardinality</strong> (unique label combinations) is the main scaling risk: a <code>user_id</code> label can create millions of series. Enforce limits per tenant and reject high-cardinality labels.</li>
+<li><strong>Pull vs push</strong>: Prometheus scrapes targets (simple service discovery and health detection); push (OTLP, StatsD) suits short-lived jobs and serverless. Large systems support both.</li>
+<li><strong>Storage engine</strong>: time-series data is append-only and queried by time range. Keep the latest two hours in memory (head block) with a write-ahead log, then flush immutable blocks with an inverted index from labels to series. <strong>Gorilla compression</strong> (delta-of-delta timestamps, XOR-encoded floats) stores a sample in about 1.3 bytes.</li>
+<li><strong>Scaling</strong> (Thanos, Cortex/Mimir, VictoriaMetrics): shard series across ingesters by hash of labels with replication; store old blocks in object storage; a query layer fans out and merges; <strong>downsample</strong> to 5-minute and 1-hour resolutions for long ranges.</li>
+<li><strong>Alerting</strong>: rules evaluate expressions (for example <code>error_rate &gt; 0.01 for 5m</code>); the alert manager groups related alerts, deduplicates across replicas, applies silences and inhibitions, and routes by severity and team. Monitor the monitoring system itself from outside (a dead-man&#39;s switch alert that must keep firing).</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why are histograms preferred over averages for latency?</summary><div><p>Averages hide tail latency: a few very slow requests barely move the mean but are exactly what users notice. Histograms count observations in buckets, so you can compute percentiles (p95, p99) server-side across many instances (<code>histogram_quantile</code>). Client-side summaries compute percentiles per instance, which cannot be aggregated correctly. Native or exponential histograms improve accuracy without picking bucket boundaries by hand.</p>
+</div></details><details class="fu"><summary>How would you alert on an SLO rather than on raw thresholds?</summary><div><p>Define the SLO (99.9% of requests succeed over 30 days), which implies an error budget (0.1%). Alert on the <strong>burn rate</strong>: how fast the budget is being consumed. A multi-window rule (for example, burn rate above 14.4 over both 1 hour and 5 minutes pages someone; above 6 over 6 hours opens a ticket) catches fast and slow burns with few false positives, and alerts reflect user impact rather than every CPU spike.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-distributed-job-scheduler-cron-at-scale/"><small>← Previous</small><span>Design a distributed job scheduler (cron at scale).</span></a>
+    <a class="next" href="/system-design/system-design/design-an-ad-click-aggregation-system-real-time-event-counting/"><small>Next →</small><span>Design an ad click aggregation system (real-time event counting).</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

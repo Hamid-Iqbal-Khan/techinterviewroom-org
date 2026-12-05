@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a flash sale system (for example 10,000 phones sold at noon … | System Design interview guide</title>
+<meta name="description" content="At sale start, millions of users try to buy a small, fixed stock within seconds. Never oversell, stay up under 100× normal traffic, be fair, block bots, and…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-flash-sale-system-for-example-10-000-phones-sold-at-noon-to-mil/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a flash sale system (for example 10,000 phones sold at noon … | System Design interview guide" />
+<meta property="og:description" content="At sale start, millions of users try to buy a small, fixed stock within seconds. Never oversell, stay up under 100× normal traffic, be fair, block bots, and…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-flash-sale-system-for-example-10-000-phones-sold-at-noon-to-mil/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a flash sale system (for example 10,000 phones sold at noon to millions of users).","description":"At sale start, millions of users try to buy a small, fixed stock within seconds. Never oversell, stay up under 100× normal traffic, be fair, block bots, and…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-flash-sale-system-for-example-10-000-phones-sold-at-noon-to-mil/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a flash sale system (for example 10,000 phones sol…","item":"https://techinterviewroom.org/system-design/system-design/design-a-flash-sale-system-for-example-10-000-phones-sold-at-noon-to-mil/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a flash sale system (for example 10,000 phones sol…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a flash sale system (for example 10,000 phones sold at noon to millions of users).</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 32 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">⚡</span><div><small>Design at a glance</small><p>Turn the stampede into a queue, decide stock in memory, write orders asynchronously.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>10K</b><span>phones</span></div><div class="bp-num"><b>millions</b><span>users at noon</span></div><div class="bp-num"><b>1</b><span>phone per user</span></div><div class="bp-num"><b>0</b><span>oversold units</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>CDN static page + countdown</span><i>→</i><span>WAF + bot protection</span><i>→</i><span>Waiting room</span><i>→</i><span>Sale API</span><i>→</i><span>Redis stock counter (Lua)</span><i>→</i><span>Kafka orders</span><i>→</i><span>Order workers</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>An atomic Redis decrement decides who wins; winners become order messages processed asynchronously by workers.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Decide in Redis: fast and scales, must reconcile with the DB</div><span>vs</span><div>Decide in the DB: simplest truth, collapses under the spike</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Absorb load at the edge: CDN, WAF, waiting room</li><li>One atomic decrement per buyer in Redis</li><li>Asynchronous order creation with payment deadlines</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>At sale start, millions of users try to buy a small, fixed stock within seconds.</li>
+<li><strong>Never oversell</strong>, stay up under 100× normal traffic, be fair, block bots, and let winners complete payment within a time limit; unpaid items return to stock.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-normal-checkout-with-a-database-row-lock">Stage 1: normal checkout with a database row lock</h3><figure class="diagram"><figcaption>Stage 1: SELECT ... FOR UPDATE on the stock row</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Mobile app</span><span class="dg-node k-box">Web</span></div></div><div class="dg-edge"><span>↓</span><em>1. buy</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. lock row, check stock, decrement, create order</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Inventory + Orders DB</span></div></div></figure><p><strong>Flow:</strong>
+1–2. Every buyer locks the same inventory row in turn.</p>
+<p><strong>Problem:</strong> at sale start millions of requests queue on one row lock; connections run out; the whole shop goes down, not just the sale.</p>
+<h3 id="stage-2-protect-the-core-with-a-cdn-and-a-waiting-room">Stage 2: protect the core with a CDN and a waiting room</h3><figure class="diagram"><figcaption>Stage 2: absorb the spike at the edge</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Mobile app</span><span class="dg-node k-box">Web</span></div></div><div class="dg-edge"><span>↓</span><em>1. static sale page and countdown</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+CDN</span><span class="dg-node k-box">+WAF + bot detection</span><span class="dg-node k-box">+Virtual waiting room</span></div></div><div class="dg-edge"><span>↓</span><em>2. admitted requests at a controlled rate</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Sale API</span></div></div><div class="dg-edge"><span>↓</span><em>3. stock check</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Inventory DB</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The sale page is static and served by the CDN; bots are filtered.</li>
+<li>A waiting room admits users at the rate the backend can handle, with random fair ordering.</li>
+</ol>
+<p><strong>Problem:</strong> even the admitted rate is too high for row locks on one inventory row.</p>
+<h3 id="stage-3-decide-stock-in-memory-with-one-atomic-operation">Stage 3: decide stock in memory with one atomic operation</h3><figure class="diagram"><figcaption>Stage 3: Redis stock counter</figcaption><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Sale API (stateless</span><span class="dg-node k-box">rate limited)</span></div></div><div class="dg-edge"><span>↓</span><em>1. Lua: if not bought and stock &gt; 0 then decrement, record buyer</em></div><div class="dg-tier"><span class="dg-label">Hot stock</span><div class="dg-nodes"><span class="dg-node k-box">+Redis (pre-loaded stock counter</span><span class="dg-node k-box">per-user purchase flag)</span></div></div><div class="dg-edge"><span>↓</span><em>2. winners only</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Orders DB</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Stock is pre-loaded into Redis; one atomic script checks one-per-user, decrements and records the buyer in microseconds. When stock reaches zero every instance flips a local &quot;sold out&quot; flag.</li>
+<li>Only winners continue.</li>
+</ol>
+<p><strong>Problem:</strong> writing winners&#39; orders and payments synchronously would still overload the database, and unpaid reservations must return to stock.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Mobile app</span><span class="dg-node k-box">Web</span></div></div><div class="dg-edge"><span>↓</span><em>1. static sale page before start</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">CDN (static page + countdown)</span><span class="dg-node k-box">WAF + bot detection</span><span class="dg-node k-box">Virtual waiting room</span></div></div><div class="dg-edge"><span>↓</span><em>2. admitted requests at a controlled rate</em></div><div class="dg-tier"><span class="dg-label">Sale tier</span><div class="dg-nodes"><span class="dg-node k-box">Sale API (stateless</span><span class="dg-node k-box">rate limited)</span><span class="dg-node k-box">+[svc] Token validation</span></div></div><div class="dg-edge"><span>↓</span><em>3. atomic decrement</em></div><div class="dg-tier"><span class="dg-label">Hot stock</span><div class="dg-nodes"><span class="dg-node k-box">Redis (pre-loaded stock counter</span><span class="dg-node k-box">per-user purchase flag)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. winners enqueued</em></div><div class="dg-tier"><span class="dg-label">Queue</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka orders topic</span></div></div><div class="dg-edge"><span>↓</span><em>5. create orders at a safe pace</em></div><div class="dg-tier"><span class="dg-label">Order processing</span><div class="dg-nodes"><span class="dg-node k-box">+Order workers</span><span class="dg-node k-box">+Payment Service</span><span class="dg-node k-db">🗄️ Orders DB</span></div></div><div class="dg-edge dashed"><span>↓</span><em>6. payment timeout returns stock</em></div><div class="dg-tier"><span class="dg-label">Timers</span><div class="dg-nodes"><span class="dg-node k-box">+Delay queue (unpaid reservations expire)</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. Users wait on the static page and are admitted gradually with signed tokens.
+3. Redis decides winners atomically.
+4–5. Winners get a reservation immediately (&quot;pay within 10 minutes&quot;) and order workers create orders and payment sessions at the rate the database can sustain.
+6. Unpaid reservations expire through a delay queue, returning stock to Redis for the next user. After the sale, reconciliation checks that Redis sales equal reservations equal orders plus released stock.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Protect the core</strong>: the product page is static on the CDN with a client-side countdown; the &quot;buy&quot; button is only enabled at start time and calls a URL that is revealed then (signed). A <strong>waiting room</strong> admits users at the rate the backend can handle; WAF, captchas and device fingerprinting filter bots.</li>
+<li><strong>Stock decision in memory</strong>: pre-load stock into Redis before the sale. A Lua script atomically checks that the user has not already bought (<code>SISMEMBER buyers</code>), decrements stock if positive, records the user and returns success, all in one round trip. No database row lock under extreme contention. Once stock hits zero, reject immediately (and flip a local &quot;sold out&quot; flag in every API instance so most requests never reach Redis).</li>
+<li><strong>Asynchronous order creation</strong>: winners get a reservation id immediately; the order and payment are created by workers consuming from a queue at the database&#39;s safe rate. The user sees &quot;you got it, complete payment in 10 minutes&quot;.</li>
+<li><strong>Timeouts</strong>: a delay queue or scheduled check returns unpaid reservations to stock (increment in Redis and remove the user flag) and lets the next user in the waiting room buy.</li>
+<li><strong>Consistency</strong>: Redis is the hot path; the database is the system of record for orders. Reconcile after the sale: sold count in Redis equals reservations equals orders plus released stock. Use Redis with AOF and replicas; if Redis fails mid-sale, pause the sale rather than guess.</li>
+<li><strong>Sharding a single hot counter</strong>: if one Redis node cannot handle the request rate, split stock across N keys (<code>stock:sku:0..9</code>, 1,000 each) and route users by hash; a user retries another shard if theirs is empty.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why not just use SELECT ... FOR UPDATE on the inventory row?</summary><div><p>Every buyer would serialise on one database row lock. Under thousands of concurrent requests, lock waits pile up, connections are exhausted, latency explodes, and the database (shared with the rest of the site) falls over. Redis executes the atomic decrement in memory in microseconds on a single thread, and the database only sees the much smaller, rate-controlled stream of winners.</p>
+</div></details><details class="fu"><summary>How do you make the sale fair?</summary><div><p>Use a waiting room that assigns random positions to everyone who arrives before the start (instead of rewarding the fastest connection or bots), enforce one unit per user or account (with checks on payment instrument and device), require login and verified accounts in advance, and apply bot detection. Publish the rules clearly.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-distributed-lock-service-like-chubby-or-locks-on-redis-zookeepe/"><small>← Previous</small><span>Design a distributed lock service (like Chubby, or locks on Redis/ZooKeeper).</span></a>
+    <a class="next" href="/system-design/system-design/ai-design-an-ai-chat-assistant-like-chatgpt-serving-an-llm-to-millions-o/"><small>Next →</small><span>AI: Design an AI chat assistant like ChatGPT (serving an LLM to millions of users).</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

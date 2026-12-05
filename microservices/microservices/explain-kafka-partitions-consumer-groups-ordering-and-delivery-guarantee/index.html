@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explain Kafka partitions, consumer groups, ordering and delivery gu… | Microservices interview guide</title>
+<meta name="description" content="A topic is split into partitions, each an ordered, append-only log replicated across brokers (replication factor 3; one leader, followers in the ISR, the…" />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Explain Kafka partitions, consumer groups, ordering and delivery gu… | Microservices interview guide" />
+<meta property="og:description" content="A topic is split into partitions, each an ordered, append-only log replicated across brokers (replication factor 3; one leader, followers in the ISR, the…" />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain Kafka partitions, consumer groups, ordering and delivery guarantees.","description":"A topic is split into partitions, each an ordered, append-only log replicated across brokers (replication factor 3; one leader, followers in the ISR, the…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"Explain Kafka partitions, consumer groups, ordering and d…","item":"https://techinterviewroom.org/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/microservices/">Microservices</a></li><li aria-current="page">Explain Kafka partitions, consumer groups, ordering and d…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/microservices/">Microservices</a></p>
+    <h1>Explain Kafka partitions, consumer groups, ordering and delivery guarantees.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 9 of 10 in Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="core-concepts">Core concepts</h3><ul>
+<li>A <strong>topic</strong> is split into <strong>partitions</strong>, each an ordered, append-only log replicated across brokers (replication factor 3; one leader, followers in the ISR, the in-sync replica set).</li>
+<li>Producers choose the partition by <strong>key</strong> (hash of key mod partitions); no key means spread across partitions. <strong>Ordering is guaranteed only within a partition</strong>, so use the entity id (order id, account id) as the key when order matters.</li>
+<li>A <strong>consumer group</strong> shares the partitions of a topic: each partition is assigned to exactly one consumer in the group. Parallelism is capped by the partition count; extra consumers sit idle. Different groups each receive all messages (pub/sub).</li>
+<li>Consumers track progress with <strong>offsets</strong> committed to the <code>__consumer_offsets</code> topic.</li>
+<li>Retention is time- or size-based (or <strong>log compaction</strong>, keeping the latest value per key), so consumers can replay.</li>
+</ul>
+<h3 id="delivery-semantics">Delivery semantics</h3><ul>
+<li><strong>At most once</strong>: commit the offset before processing; a crash loses messages.</li>
+<li><strong>At least once</strong> (the usual choice): process, then commit; a crash causes reprocessing, so consumers must be idempotent.</li>
+<li><strong>Exactly once</strong>: idempotent producer (<code>enable.idempotence=true</code>, default since Kafka 3.0) plus transactions, within Kafka-to-Kafka processing.</li>
+</ul>
+<h3 id="producer-durability">Producer durability</h3><p><code>acks=all</code> with <code>min.insync.replicas=2</code> on a replication-factor-3 topic: a write is acknowledged only when at least two replicas have it, so losing one broker loses no data.</p>
+<h3 id="rebalancing">Rebalancing</h3><p>When consumers join, leave or miss heartbeats (<code>session.timeout.ms</code>) or take longer than <code>max.poll.interval.ms</code> between polls, partitions are reassigned. Cooperative sticky assignment (incremental rebalancing) and static membership reduce stop-the-world rebalances.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-meta">@KafkaListener(topics = &quot;payments&quot;, groupId = &quot;ledger&quot;, concurrency = &quot;6&quot;)</span>   <span class="hljs-comment">// up to 6 partitions in parallel</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">onPayment</span><span class="hljs-params">(PaymentEvent e)</span> {
+    ledger.applyIdempotently(e.paymentId(), e);   <span class="hljs-comment">// safe to see the same event twice</span>
+}
+
+<span class="hljs-meta">@Bean</span>
+<span class="hljs-type">DefaultErrorHandler</span> <span class="hljs-title function_">errorHandler</span><span class="hljs-params">(KafkaTemplate&lt;Object, Object&gt; template)</span> {
+    <span class="hljs-type">var</span> <span class="hljs-variable">recoverer</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">DeadLetterPublishingRecoverer</span>(template);              <span class="hljs-comment">// sends to payments.DLT</span>
+    <span class="hljs-type">var</span> <span class="hljs-variable">backOff</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ExponentialBackOff</span>(<span class="hljs-number">500</span>, <span class="hljs-number">2.0</span>);
+    backOff.setMaxElapsedTime(<span class="hljs-number">10_000</span>);                                         <span class="hljs-comment">// give up after ~10 s</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">DefaultErrorHandler</span>(recoverer, backOff);
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you handle a poison message?</summary><div><p>A message that always fails (bad payload, bug) would block its partition forever with blocking retries. Retry a few times with backoff, then send it to a <strong>dead-letter topic</strong> with the error details in headers, commit the offset and move on. Alert on DLT traffic, fix the cause, and replay from the DLT. For transient downstream outages, use non-blocking retry topics (Spring Kafka <code>@RetryableTopic</code>) so other messages keep flowing, while accepting that ordering for that key may change.</p>
+</div></details><details class="fu"><summary>How do you scale consumption if consumers cannot keep up?</summary><div><p>Check consumer lag first. Add consumers up to the partition count; if that is the limit, increase partitions (this changes key-to-partition mapping for future messages, so plan for ordering effects), optimise processing (batch inserts, fewer remote calls per message), or process in parallel within a partition by key with a library such as Confluent&#39;s Parallel Consumer while preserving per-key order.</p>
+</div></details><details class="fu"><summary>Kafka vs RabbitMQ?</summary><div><p>Kafka is a distributed, persistent log: high throughput, replay, retention, ordering per partition, stream processing; consumers pull and track offsets. RabbitMQ is a message broker with flexible routing (exchanges, bindings), per-message acknowledgement, priorities and TTLs; messages are typically removed once consumed. Kafka for event streaming and event-driven architectures; RabbitMQ for task queues and complex routing with moderate volume.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/microservices/microservices/with-a-database-per-service-how-do-you-query-across-services-explain-cqr/"><small>← Previous</small><span>With a database per service, how do you query across services? Explain CQRS and event sourcing.</span></a>
+    <a class="next" href="/microservices/microservices/how-do-you-secure-microservices-end-to-end/"><small>Next →</small><span>How do you secure microservices end to end?</span></a>
+  </nav>
+  <section class="related"><h2>More in Microservices</h2><ul class="lessons"><li><a href="/microservices/microservices/how-should-microservices-communicate-rest-grpc-or-messaging-choreography/"><span class="li-title">How should microservices communicate: REST, gRPC or messaging? Choreography or orchestration?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/what-does-an-api-gateway-do-and-how-does-service-discovery-work/"><span class="li-title">What does an API gateway do, and how does service discovery work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/how-do-you-implement-observability-across-microservices/"><span class="li-title">How do you implement observability across microservices?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/"><span class="li-title">When would you choose microservices over a monolith, and how do you decompose a system?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/"><span class="li-title">How do you handle a transaction that spans several microservices? Explain the Saga pattern.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/"><span class="li-title">What is the transactional outbox pattern, and how do you build idempotent consumers?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

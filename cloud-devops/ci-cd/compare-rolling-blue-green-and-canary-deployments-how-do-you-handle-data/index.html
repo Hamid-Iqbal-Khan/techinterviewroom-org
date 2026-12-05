@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Compare rolling, blue-green and canary deployments. How do you hand… | CI/CD interview guide</title>
+<meta name="description" content="Rolling update (Kubernetes default): replace pods gradually (maxSurge, maxUnavailable)." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/ci-cd/compare-rolling-blue-green-and-canary-deployments-how-do-you-handle-data/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Compare rolling, blue-green and canary deployments. How do you hand… | CI/CD interview guide" />
+<meta property="og:description" content="Rolling update (Kubernetes default): replace pods gradually (maxSurge, maxUnavailable)." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/ci-cd/compare-rolling-blue-green-and-canary-deployments-how-do-you-handle-data/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Compare rolling, blue-green and canary deployments. How do you handle database migrations safely?","description":"Rolling update (Kubernetes default): replace pods gradually (maxSurge, maxUnavailable).","proficiencyLevel":"Expert","about":"CI/CD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/ci-cd/compare-rolling-blue-green-and-canary-deployments-how-do-you-handle-data/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"CI/CD","item":"https://techinterviewroom.org/cloud-devops/ci-cd/"},{"@type":"ListItem","position":4,"name":"Compare rolling, blue-green and canary deployments. How d…","item":"https://techinterviewroom.org/cloud-devops/ci-cd/compare-rolling-blue-green-and-canary-deployments-how-do-you-handle-data/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/ci-cd/">CI/CD</a></li><li aria-current="page">Compare rolling, blue-green and canary deployments. How d…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/ci-cd/">CI/CD</a></p>
+    <h1>Compare rolling, blue-green and canary deployments. How do you handle database migrations safely?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 6 in CI/CD</p>
+  </header>
+  <div class="prose">
+    <h3 id="strategies">Strategies</h3><ul>
+<li><strong>Rolling update</strong> (Kubernetes default): replace pods gradually (<code>maxSurge</code>, <code>maxUnavailable</code>). No extra capacity needed; old and new versions run together during the rollout; rollback is another rollout.</li>
+<li><strong>Blue-green</strong>: deploy the new version (green) alongside the old (blue) at full capacity, test it, then switch traffic at once (load balancer or DNS). Instant rollback by switching back; costs double capacity during the release.</li>
+<li><strong>Canary</strong>: send a small share of traffic (1–5%) to the new version, compare metrics (error rate, latency, business KPIs) against the baseline, then increase in steps (25%, 50%, 100%). Limits the blast radius. Tools: Argo Rollouts, Flagger, a service mesh, or cloud load balancer weights.</li>
+<li><strong>Feature flags</strong>: deploy code dark and enable it separately for a percentage of users; decouples deployment from release and gives instant kill switches.</li>
+<li><strong>Shadow traffic</strong>: mirror production requests to the new version without returning its responses.</li>
+</ul>
+<h3 id="database-migrations-expand-and-contract">Database migrations: expand and contract</h3><p>Because old and new application versions run at the same time in every strategy above, each schema change must work with both:</p>
+<ol>
+<li><strong>Expand</strong>: add the new column or table (nullable or with a default); deploy code that writes to both old and new and reads the old.</li>
+<li><strong>Migrate</strong>: backfill existing data in batches.</li>
+<li>Switch reads to the new structure.</li>
+<li><strong>Contract</strong>: after all old versions are gone, stop writing the old column and drop it in a later release.
+Never rename or drop a column in the same release that stops using it. Run migrations with Flyway or Liquibase as a separate step (or a Kubernetes Job) before the rollout, and make them online (create indexes <code>CONCURRENTLY</code> in PostgreSQL, avoid long table locks).</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How does an automated canary rollback work?</summary><div><p>Argo Rollouts or Flagger shift traffic in steps and, at each step, run an <strong>analysis</strong> that queries Prometheus or Datadog for the canary&#39;s metrics (for example error rate under 1% and p99 under 500 ms) and often compares them with the stable version. If a check fails, traffic is routed back to the stable version and the rollout is aborted, without a human in the loop.</p>
+</div></details><details class="fu"><summary>How do you roll back if a migration has already run?</summary><div><p>Prefer rolling <strong>forward</strong>: with expand/contract, the previous application version still works against the expanded schema, so you only roll back the code. Destructive migrations (drops) happen only in the contract phase, after the new version has been stable. Down-migrations are rarely safe on production data, so take backups or snapshots before risky migrations.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/"><small>← Previous</small><span>Jenkins vs GitHub Actions vs GitLab CI: how do you structure reusable pipelines?</span></a>
+    <a class="next" href="/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/"><small>Next →</small><span>What is GitOps, and how do Argo CD or Flux work?</span></a>
+  </nav>
+  <section class="related"><h2>More in CI/CD</h2><ul class="lessons"><li><a href="/cloud-devops/ci-cd/design-a-ci-cd-pipeline-for-a-spring-boot-microservice-what-stages-does/"><span class="li-title">Design a CI/CD pipeline for a Spring Boot microservice. What stages does it have and why?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/how-do-you-version-store-and-promote-build-artifacts-across-environments/"><span class="li-title">How do you version, store and promote build artifacts across environments?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/what-quality-and-security-gates-belong-in-a-pipeline/"><span class="li-title">What quality and security gates belong in a pipeline?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/"><span class="li-title">Jenkins vs GitHub Actions vs GitLab CI: how do you structure reusable pipelines?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/"><span class="li-title">What is GitOps, and how do Argo CD or Flux work?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

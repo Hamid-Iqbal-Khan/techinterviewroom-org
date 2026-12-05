@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>When do you use a Deployment, StatefulSet, DaemonSet, Job or CronJob? | Kubernetes interview guide</title>
+<meta name="description" content="Pod: the smallest unit; one or more containers sharing a network namespace (same IP) and volumes." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/kubernetes/when-do-you-use-a-deployment-statefulset-daemonset-job-or-cronjob/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="When do you use a Deployment, StatefulSet, DaemonSet, Job or CronJob? | Kubernetes interview guide" />
+<meta property="og:description" content="Pod: the smallest unit; one or more containers sharing a network namespace (same IP) and volumes." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/kubernetes/when-do-you-use-a-deployment-statefulset-daemonset-job-or-cronjob/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"When do you use a Deployment, StatefulSet, DaemonSet, Job or CronJob?","description":"Pod: the smallest unit; one or more containers sharing a network namespace (same IP) and volumes.","proficiencyLevel":"Beginner","about":"Kubernetes","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/kubernetes/when-do-you-use-a-deployment-statefulset-daemonset-job-or-cronjob/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"Kubernetes","item":"https://techinterviewroom.org/cloud-devops/kubernetes/"},{"@type":"ListItem","position":4,"name":"When do you use a Deployment, StatefulSet, DaemonSet, Job…","item":"https://techinterviewroom.org/cloud-devops/kubernetes/when-do-you-use-a-deployment-statefulset-daemonset-job-or-cronjob/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/kubernetes/">Kubernetes</a></li><li aria-current="page">When do you use a Deployment, StatefulSet, DaemonSet, Job…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/kubernetes/">Kubernetes</a></p>
+    <h1>When do you use a Deployment, StatefulSet, DaemonSet, Job or CronJob?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 7 in Kubernetes</p>
+  </header>
+  <div class="prose">
+    <ul>
+<li><strong>Pod</strong>: the smallest unit; one or more containers sharing a network namespace (same IP) and volumes. Never create bare pods for applications; nothing recreates them.</li>
+<li><strong>Deployment</strong> → ReplicaSet → Pods: <strong>stateless</strong> services (REST APIs, consumers). Interchangeable replicas, rolling updates and rollbacks (<code>kubectl rollout undo</code>), horizontal scaling.</li>
+<li><strong>StatefulSet</strong>: <strong>stateful</strong> workloads needing stable identity: stable names (<code>kafka-0</code>, <code>kafka-1</code>), stable per-pod storage through <code>volumeClaimTemplates</code> that follows the pod, ordered deployment and scaling. Used for databases, Kafka, ZooKeeper, Elasticsearch. Usually paired with a <strong>headless Service</strong> for per-pod DNS. In practice, prefer managed databases or a mature operator.</li>
+<li><strong>DaemonSet</strong>: one pod per node (or per selected node) for node-level agents: log collectors (Fluent Bit), monitoring (node-exporter), CNI and CSI components, security agents.</li>
+<li><strong>Job</strong>: run to completion with retries (<code>backoffLimit</code>), parallelism and completions; for migrations, batch processing, one-off tasks.</li>
+<li><strong>CronJob</strong>: Jobs on a schedule; set <code>concurrencyPolicy: Forbid</code> to avoid overlapping runs and make the work idempotent because a run can be missed or happen twice.</li>
+</ul>
+<h3 id="rolling-update-knobs-deployment">Rolling update knobs (Deployment)</h3><p><code>maxSurge</code> (extra pods allowed above the desired count) and <code>maxUnavailable</code> (pods allowed to be down). For zero-downtime with full capacity: <code>maxSurge: 25%</code>, <code>maxUnavailable: 0</code>, plus correct readiness probes. <code>minReadySeconds</code> and <code>progressDeadlineSeconds</code> guard against bad releases.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">yaml</span><pre><code class="hljs"><span class="hljs-attr">apiVersion:</span> <span class="hljs-string">apps/v1</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">Deployment</span>
+<span class="hljs-attr">metadata:</span> { <span class="hljs-attr">name:</span> <span class="hljs-string">orders</span> }
+<span class="hljs-attr">spec:</span>
+  <span class="hljs-attr">replicas:</span> <span class="hljs-number">4</span>
+  <span class="hljs-attr">strategy:</span>
+    <span class="hljs-attr">type:</span> <span class="hljs-string">RollingUpdate</span>
+    <span class="hljs-attr">rollingUpdate:</span> { <span class="hljs-attr">maxSurge:</span> <span class="hljs-number">1</span>, <span class="hljs-attr">maxUnavailable:</span> <span class="hljs-number">0</span> }
+  <span class="hljs-attr">selector:</span> { <span class="hljs-attr">matchLabels:</span> { <span class="hljs-attr">app:</span> <span class="hljs-string">orders</span> } }
+  <span class="hljs-attr">template:</span>
+    <span class="hljs-attr">metadata:</span> { <span class="hljs-attr">labels:</span> { <span class="hljs-attr">app:</span> <span class="hljs-string">orders</span> } }
+    <span class="hljs-attr">spec:</span>
+      <span class="hljs-attr">topologySpreadConstraints:</span>
+        <span class="hljs-bullet">-</span> { <span class="hljs-attr">maxSkew:</span> <span class="hljs-number">1</span>, <span class="hljs-attr">topologyKey:</span> <span class="hljs-string">topology.kubernetes.io/zone</span>, <span class="hljs-attr">whenUnsatisfiable:</span> <span class="hljs-string">ScheduleAnyway</span>,
+            <span class="hljs-attr">labelSelector:</span> { <span class="hljs-attr">matchLabels:</span> { <span class="hljs-attr">app:</span> <span class="hljs-string">orders</span> } } }
+      <span class="hljs-attr">containers:</span>
+        <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">app</span>
+          <span class="hljs-attr">image:</span> <span class="hljs-string">registry.example.com/orders:3f2a91c</span>
+          <span class="hljs-attr">ports:</span> [{ <span class="hljs-attr">containerPort:</span> <span class="hljs-number">8080</span> }]</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you run Kafka or PostgreSQL on Kubernetes?</summary><div><p>With a mature <strong>operator</strong> (Strimzi for Kafka, CloudNativePG or Crunchy for PostgreSQL), which builds on StatefulSets and adds the domain knowledge: rolling upgrades, failover, backups, scaling, certificates. Use storage classes with appropriate performance and anti-affinity across zones. Many teams still choose managed services (MSK, Cloud SQL, RDS) to avoid owning that operational burden.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/cloud-devops/kubernetes/explain-the-kubernetes-architecture-what-happens-when-you-run-kubectl-ap/"><small>← Previous</small><span>Explain the Kubernetes architecture. What happens when you run kubectl apply on a Deployment?</span></a>
+    <a class="next" href="/cloud-devops/kubernetes/how-do-you-manage-configuration-and-secrets-in-kubernetes/"><small>Next →</small><span>How do you manage configuration and secrets in Kubernetes?</span></a>
+  </nav>
+  <section class="related"><h2>More in Kubernetes</h2><ul class="lessons"><li><a href="/cloud-devops/kubernetes/explain-the-kubernetes-architecture-what-happens-when-you-run-kubectl-ap/"><span class="li-title">Explain the Kubernetes architecture. What happens when you run kubectl apply on a Deployment?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/kubernetes/how-do-you-manage-configuration-and-secrets-in-kubernetes/"><span class="li-title">How do you manage configuration and secrets in Kubernetes?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/kubernetes/how-does-kubernetes-networking-work-services-ingress-gateway-api-dns-and/"><span class="li-title">How does Kubernetes networking work: Services, Ingress, Gateway API, DNS and NetworkPolicies?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/kubernetes/how-do-you-configure-liveness-readiness-and-startup-probes-and-graceful/"><span class="li-title">How do you configure liveness, readiness and startup probes and graceful shutdown for a Spring Boot app?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/kubernetes/explain-resource-requests-and-limits-qos-classes-and-autoscaling-hpa-vpa/"><span class="li-title">Explain resource requests and limits, QoS classes and autoscaling (HPA, VPA, cluster autoscaler, KEDA).</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/kubernetes/how-do-you-troubleshoot-crashloopbackoff-pending-imagepullbackoff-and-oo/"><span class="li-title">How do you troubleshoot CrashLoopBackOff, Pending, ImagePullBackOff and OOMKilled pods?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

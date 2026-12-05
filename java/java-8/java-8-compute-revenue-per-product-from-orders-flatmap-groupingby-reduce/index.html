@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 8: Compute revenue per product from orders (flatMap, groupingB… | Java 8 interview guide</title>
+<meta name="description" content="Each Order has a list of LineItem(productId, quantity, unitPrice). Return total revenue per product and the top 3 products by revenue." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-compute-revenue-per-product-from-orders-flatmap-groupingby-reduce/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 8: Compute revenue per product from orders (flatMap, groupingB… | Java 8 interview guide" />
+<meta property="og:description" content="Each Order has a list of LineItem(productId, quantity, unitPrice). Return total revenue per product and the top 3 products by revenue." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-compute-revenue-per-product-from-orders-flatmap-groupingby-reduce/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Compute revenue per product from orders (flatMap, groupingBy, reduce). Compare loop and stream solutions.","description":"Each Order has a list of LineItem(productId, quantity, unitPrice). Return total revenue per product and the top 3 products by revenue.","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-compute-revenue-per-product-from-orders-flatmap-groupingby-reduce/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: Compute revenue per product from orders (flatMap,…","item":"https://techinterviewroom.org/java/java-8/java-8-compute-revenue-per-product-from-orders-flatmap-groupingby-reduce/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-8/">Java 8</a></li><li aria-current="page">Java 8: Compute revenue per product from orders (flatMap,…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-8/">Java 8</a></p>
+    <h1>Java 8: Compute revenue per product from orders (flatMap, groupingBy, reduce). Compare loop and stream solutions.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 8 of 10 in Java 8</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Each <code>Order</code> has a list of <code>LineItem(productId, quantity, unitPrice)</code>. Return total revenue per product and the top 3 products by revenue. Use <code>BigDecimal</code> for money.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.math.BigDecimal;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">LineItem</span> {
+    <span class="hljs-keyword">final</span> String productId;
+    <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> quantity;
+    <span class="hljs-keyword">final</span> BigDecimal unitPrice;
+    LineItem(String productId, <span class="hljs-type">int</span> quantity, String unitPrice) {
+        <span class="hljs-built_in">this</span>.productId = productId; <span class="hljs-built_in">this</span>.quantity = quantity; <span class="hljs-built_in">this</span>.unitPrice = <span class="hljs-keyword">new</span> <span class="hljs-title class_">BigDecimal</span>(unitPrice);
+    }
+    <span class="hljs-type">BigDecimal</span> <span class="hljs-title function_">total</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> unitPrice.multiply(BigDecimal.valueOf(quantity)); }
+}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Order</span> {
+    <span class="hljs-keyword">final</span> List&lt;LineItem&gt; items;
+    Order(List&lt;LineItem&gt; items) { <span class="hljs-built_in">this</span>.items = items; }
+}</code></pre></div><h3 id="approach-1-nested-loops-with-a-hashmap-java-7">Approach 1: Nested loops with a HashMap (Java 7)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.math.BigDecimal;
+<span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RevenueLoop</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, BigDecimal&gt; <span class="hljs-title function_">perProduct</span><span class="hljs-params">(List&lt;Order&gt; orders)</span> {
+        <span class="hljs-type">Map</span>&lt;String, BigDecimal&gt; <span class="hljs-variable">revenue</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (Order o : orders) {
+            <span class="hljs-keyword">for</span> (LineItem li : o.items) {
+                <span class="hljs-type">BigDecimal</span> <span class="hljs-variable">current</span> <span class="hljs-operator">=</span> revenue.get(li.productId);
+                revenue.put(li.productId, current == <span class="hljs-literal">null</span> ? li.total() : current.add(li.total()));
+            }
+        }
+        <span class="hljs-keyword">return</span> revenue;
+    }
+}</code></pre></div><h3 id="approach-2-loop-with-map-merge-java-8">Approach 2: Loop with Map.merge (Java 8)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.math.BigDecimal;
+<span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RevenueMerge</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, BigDecimal&gt; <span class="hljs-title function_">perProduct</span><span class="hljs-params">(List&lt;Order&gt; orders)</span> {
+        <span class="hljs-type">Map</span>&lt;String, BigDecimal&gt; <span class="hljs-variable">revenue</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();
+        orders.forEach(o -&gt; o.items.forEach(li -&gt; revenue.merge(li.productId, li.total(), BigDecimal::add)));
+        <span class="hljs-keyword">return</span> revenue;
+    }
+}</code></pre></div><h3 id="approach-3-streams-flatmap-groupingby-reducing">Approach 3: Streams: flatMap + groupingBy + reducing</h3><p><code>flatMap</code> turns a stream of orders into a stream of line items; <code>reducing</code> sums <code>BigDecimal</code>s (there is no <code>summingBigDecimal</code>).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.math.BigDecimal;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RevenueGrouping</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, BigDecimal&gt; <span class="hljs-title function_">perProduct</span><span class="hljs-params">(List&lt;Order&gt; orders)</span> {
+        <span class="hljs-keyword">return</span> orders.stream()
+            .flatMap(o -&gt; o.items.stream())
+            .collect(Collectors.groupingBy(li -&gt; li.productId,
+                     Collectors.reducing(BigDecimal.ZERO, LineItem::total, BigDecimal::add)));
+    }
+}</code></pre></div><h3 id="approach-4-streams-tomap-with-a-merge-function">Approach 4: Streams: toMap with a merge function</h3><p>Equivalent and often a little faster, because there is no intermediate downstream collector per key.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.math.BigDecimal;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RevenueToMap</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, BigDecimal&gt; <span class="hljs-title function_">perProduct</span><span class="hljs-params">(List&lt;Order&gt; orders)</span> {
+        <span class="hljs-keyword">return</span> orders.stream()
+            .flatMap(o -&gt; o.items.stream())
+            .collect(Collectors.toMap(li -&gt; li.productId, LineItem::total, BigDecimal::add));
+    }
+}</code></pre></div><h3 id="top-3-products-sort-everything-vs-a-bounded-heap">Top 3 products: sort everything vs a bounded heap</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.math.BigDecimal;
+<span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.Collections;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.PriorityQueue;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TopProducts</span> {
+    <span class="hljs-comment">// O(p log p): simple and fine for thousands of products</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-title function_">bySorting</span><span class="hljs-params">(Map&lt;String, BigDecimal&gt; revenue, <span class="hljs-type">int</span> k)</span> {
+        <span class="hljs-keyword">return</span> revenue.entrySet().stream()
+            .sorted(Map.Entry.&lt;String, BigDecimal&gt;comparingByValue().reversed())
+            .limit(k).map(Map.Entry::getKey).collect(Collectors.toList());
+    }
+
+    <span class="hljs-comment">// O(p log k): keeps only k entries; better for millions of products</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-title function_">byHeap</span><span class="hljs-params">(Map&lt;String, BigDecimal&gt; revenue, <span class="hljs-type">int</span> k)</span> {
+        PriorityQueue&lt;Map.Entry&lt;String, BigDecimal&gt;&gt; heap = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PriorityQueue</span>&lt;&gt;(Map.Entry.comparingByValue());
+        <span class="hljs-keyword">for</span> (Map.Entry&lt;String, BigDecimal&gt; e : revenue.entrySet()) {
+            heap.offer(e);
+            <span class="hljs-keyword">if</span> (heap.size() &gt; k) heap.poll();
+        }
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">top</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+        <span class="hljs-keyword">while</span> (!heap.isEmpty()) top.add(heap.poll().getKey());
+        Collections.reverse(top);
+        <span class="hljs-keyword">return</span> top;
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RevenueDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">List</span>&lt;Order&gt; <span class="hljs-variable">orders</span> <span class="hljs-operator">=</span> java.util.Arrays.asList(
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Order</span>(java.util.Arrays.asList(<span class="hljs-keyword">new</span> <span class="hljs-title class_">LineItem</span>(<span class="hljs-string">&quot;pen&quot;</span>, <span class="hljs-number">10</span>, <span class="hljs-string">&quot;1.50&quot;</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">LineItem</span>(<span class="hljs-string">&quot;book&quot;</span>, <span class="hljs-number">2</span>, <span class="hljs-string">&quot;12.00&quot;</span>))),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Order</span>(java.util.Arrays.asList(<span class="hljs-keyword">new</span> <span class="hljs-title class_">LineItem</span>(<span class="hljs-string">&quot;pen&quot;</span>, <span class="hljs-number">4</span>, <span class="hljs-string">&quot;1.50&quot;</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">LineItem</span>(<span class="hljs-string">&quot;lamp&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-string">&quot;30.00&quot;</span>))),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Order</span>(java.util.Arrays.asList(<span class="hljs-keyword">new</span> <span class="hljs-title class_">LineItem</span>(<span class="hljs-string">&quot;book&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-string">&quot;12.00&quot;</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">LineItem</span>(<span class="hljs-string">&quot;mug&quot;</span>, <span class="hljs-number">3</span>, <span class="hljs-string">&quot;4.25&quot;</span>))));
+        <span class="hljs-type">Map</span>&lt;String, BigDecimal&gt; <span class="hljs-variable">r</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.TreeMap&lt;&gt;(RevenueToMap.perProduct(orders));
+        System.out.println(r);                                                     <span class="hljs-comment">// {book=36.00, lamp=30.00, mug=12.75, pen=21.00}</span>
+        System.out.println(r.equals(<span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.TreeMap&lt;&gt;(RevenueLoop.perProduct(orders)))
+            &amp;&amp; r.equals(<span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.TreeMap&lt;&gt;(RevenueMerge.perProduct(orders)))
+            &amp;&amp; r.equals(<span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.TreeMap&lt;&gt;(RevenueGrouping.perProduct(orders))));   <span class="hljs-comment">// true</span>
+        System.out.println(TopProducts.bySorting(r, <span class="hljs-number">3</span>) + <span class="hljs-string">&quot; &quot;</span> + TopProducts.byHeap(r, <span class="hljs-number">3</span>)); <span class="hljs-comment">// [book, lamp, pen] twice</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>All aggregation approaches are O(n) over line items. Approach 2 or 4 is the cleanest; Approach 3 shines when you need several aggregates per key (pass a different downstream collector). For top-K, the heap is O(p log k) versus O(p log p) for sorting. For huge datasets, run the same aggregation in the database (<code>GROUP BY</code>) instead of loading every order into memory.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why use BigDecimal and not double for revenue?</summary><div><p>Binary floating point cannot represent most decimal fractions exactly, so sums drift (<code>0.1 + 0.2 = 0.30000000000000004</code>) and totals may not match invoices. <code>BigDecimal</code> is exact for decimals. Construct it from a <code>String</code> (<code>new BigDecimal(&quot;1.50&quot;)</code>), not from a <code>double</code>, and use <code>compareTo</code> rather than <code>equals</code> when scale may differ (<code>2.0</code> vs <code>2.00</code>).</p>
+</div></details><details class="fu"><summary>When would you push this computation into SQL instead?</summary><div><p>Almost always for production reports: <code>SELECT product_id, SUM(quantity * unit_price) FROM line_item GROUP BY product_id ORDER BY 2 DESC LIMIT 3</code> uses indexes, avoids transferring every row over the network and avoids loading millions of entities into the heap. Use Java streams for in-memory data you already hold, or for logic SQL cannot express.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/"><small>← Previous</small><span>Java 8: Date and time problems with java.time (age, business days, time zones). Compare legacy and modern solutions.</span></a>
+    <a class="next" href="/java/java-8/java-8-call-three-slow-services-and-combine-the-results-compare-sequenti/"><small>Next →</small><span>Java 8: Call three slow services and combine the results. Compare sequential, Future and CompletableFuture solutions.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 8</h2><ul class="lessons"><li><a href="/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/"><span class="li-title">Java 8: Count word frequencies in a text. How many ways can you solve it, from feasible to optimal?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><span class="li-title">Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/"><span class="li-title">Java 8: Find the first non-repeating character in a string. Compare all approaches.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><span class="li-title">Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"><span class="li-title">Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"><span class="li-title">Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

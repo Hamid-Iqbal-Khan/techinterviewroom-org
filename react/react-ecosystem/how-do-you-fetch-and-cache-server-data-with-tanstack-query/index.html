@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you fetch and cache server data with TanStack Query? | React Ecosystem interview guide</title>
+<meta name="description" content="TanStack Query (formerly React Query) manages server state: data owned by the backend that the UI caches." />
+<link rel="canonical" href="https://techinterviewroom.org/react/react-ecosystem/how-do-you-fetch-and-cache-server-data-with-tanstack-query/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you fetch and cache server data with TanStack Query? | React Ecosystem interview guide" />
+<meta property="og:description" content="TanStack Query (formerly React Query) manages server state: data owned by the backend that the UI caches." />
+<meta property="og:url" content="https://techinterviewroom.org/react/react-ecosystem/how-do-you-fetch-and-cache-server-data-with-tanstack-query/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you fetch and cache server data with TanStack Query?","description":"TanStack Query (formerly React Query) manages server state: data owned by the backend that the UI caches.","proficiencyLevel":"Beginner","about":"React Ecosystem","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react-ecosystem/how-do-you-fetch-and-cache-server-data-with-tanstack-query/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React Ecosystem","item":"https://techinterviewroom.org/react/react-ecosystem/"},{"@type":"ListItem","position":4,"name":"How do you fetch and cache server data with TanStack Query?","item":"https://techinterviewroom.org/react/react-ecosystem/how-do-you-fetch-and-cache-server-data-with-tanstack-query/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/react/">React</a></li><li><a href="/react/react-ecosystem/">React Ecosystem</a></li><li aria-current="page">How do you fetch and cache server data with TanStack Query?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/react/react-ecosystem/">React Ecosystem</a></p>
+    <h1>How do you fetch and cache server data with TanStack Query?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 7 in React Ecosystem</p>
+  </header>
+  <div class="prose">
+    <p><strong>TanStack Query</strong> (formerly React Query) manages <strong>server state</strong>: data owned by the backend that the UI caches. It handles caching, deduplication of identical requests, background refetching, retries, pagination, and optimistic updates.</p>
+<h3 id="core-ideas">Core ideas</h3><ul>
+<li><strong>Query keys</strong> identify data: <code>[&#39;orders&#39;, { status, page }]</code>. Same key → same cache entry; components using it share one request.</li>
+<li><code>useQuery({ queryKey, queryFn })</code> returns <code>data</code>, <code>isPending</code>, <code>isError</code>, <code>error</code>, <code>isFetching</code>.</li>
+<li><strong>staleTime</strong>: how long data counts as fresh (no refetch); <strong>gcTime</strong>: how long unused data stays in memory.</li>
+<li>Automatic refetch on window focus, reconnect and mount (when stale).</li>
+<li><code>useMutation</code> for writes; after success, <strong>invalidate</strong> related queries (<code>queryClient.invalidateQueries({ queryKey: [&#39;orders&#39;] })</code>) or update the cache directly.</li>
+<li><strong>Optimistic updates</strong>: update the cache immediately in <code>onMutate</code>, roll back in <code>onError</code>.</li>
+<li><code>useInfiniteQuery</code> for &quot;load more&quot; and infinite scroll; <code>useSuspenseQuery</code> for Suspense; prefetching on hover or in route loaders.</li>
+</ul>
+<h3 id="why-not-useeffect-usestate">Why not useEffect + useState?</h3><p>Hand-written fetching misses race conditions, caching, deduplication, retries, stale-while-revalidate and cache invalidation; TanStack Query solves these consistently.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">tsx</span><pre><code class="hljs"><span class="hljs-keyword">import</span> { useQuery, useMutation, useQueryClient } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@tanstack/react-query&#x27;</span>;
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Order</span> = { <span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span>; <span class="hljs-attr">status</span>: <span class="hljs-string">&#x27;NEW&#x27;</span> | <span class="hljs-string">&#x27;PAID&#x27;</span>; <span class="hljs-attr">total</span>: <span class="hljs-built_in">number</span> };
+
+<span class="hljs-keyword">const</span> fetchOrders = <span class="hljs-title function_">async</span> (<span class="hljs-attr">status</span>: <span class="hljs-built_in">string</span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">Order</span>[]&gt; =&gt; {
+  <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`/api/orders?status=<span class="hljs-subst">${status}</span>`</span>);
+  <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`HTTP <span class="hljs-subst">${res.status}</span>`</span>);
+  <span class="hljs-keyword">return</span> res.<span class="hljs-title function_">json</span>();
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">Orders</span>(<span class="hljs-params">{ status }: { status: <span class="hljs-built_in">string</span> }</span>) {
+  <span class="hljs-keyword">const</span> qc = <span class="hljs-title function_">useQueryClient</span>();
+  <span class="hljs-keyword">const</span> { data = [], isPending, isError, error } = <span class="hljs-title function_">useQuery</span>({
+    <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&#x27;orders&#x27;</span>, { status }],
+    <span class="hljs-attr">queryFn</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">fetchOrders</span>(status),
+    <span class="hljs-attr">staleTime</span>: <span class="hljs-number">60_000</span>,
+  });
+
+  <span class="hljs-keyword">const</span> markPaid = <span class="hljs-title function_">useMutation</span>({
+    <span class="hljs-attr">mutationFn</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">string</span></span>) =&gt;</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`/api/orders/<span class="hljs-subst">${id}</span>/pay`</span>, { <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;POST&#x27;</span> }),
+    <span class="hljs-attr">onMutate</span>: <span class="hljs-keyword">async</span> id =&gt; {                                   <span class="hljs-comment">// optimistic update</span>
+      <span class="hljs-keyword">await</span> qc.<span class="hljs-title function_">cancelQueries</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&#x27;orders&#x27;</span>] });
+      <span class="hljs-keyword">const</span> previous = qc.<span class="hljs-property">getQueryData</span>&lt;<span class="hljs-title class_">Order</span>[]&gt;([<span class="hljs-string">&#x27;orders&#x27;</span>, { status }]);
+      qc.<span class="hljs-property">setQueryData</span>&lt;<span class="hljs-title class_">Order</span>[]&gt;([<span class="hljs-string">&#x27;orders&#x27;</span>, { status }], <span class="hljs-function"><span class="hljs-params">old</span> =&gt;</span> old?.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">o</span> =&gt;</span> (o.<span class="hljs-property">id</span> === id ? { ...o, <span class="hljs-attr">status</span>: <span class="hljs-string">&#x27;PAID&#x27;</span> } : o)));
+      <span class="hljs-keyword">return</span> { previous };
+    },
+    <span class="hljs-attr">onError</span>: <span class="hljs-function">(<span class="hljs-params">_e, _id, ctx</span>) =&gt;</span> qc.<span class="hljs-title function_">setQueryData</span>([<span class="hljs-string">&#x27;orders&#x27;</span>, { status }], ctx?.<span class="hljs-property">previous</span>),
+    <span class="hljs-attr">onSettled</span>: <span class="hljs-function">() =&gt;</span> qc.<span class="hljs-title function_">invalidateQueries</span>({ <span class="hljs-attr">queryKey</span>: [<span class="hljs-string">&#x27;orders&#x27;</span>] }),
+  });
+
+  <span class="hljs-keyword">if</span> (isPending) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Loading…<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+  <span class="hljs-keyword">if</span> (isError) <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;alert&quot;</span>&gt;</span>{error.message}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>;
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+      {data.map(o =&gt; (
+        <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{o.id}</span>&gt;</span>
+          {o.id} · ₹{o.total} · {o.status}
+          {o.status === &#x27;NEW&#x27; &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">onClick</span>=<span class="hljs-string">{()</span> =&gt;</span> markPaid.mutate(o.id)}&gt;Mark paid<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>}
+        <span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+      ))}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span></span>
+  );
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>isPending vs isFetching?</summary><div><p><code>isPending</code> is true when there is no cached data yet (first load: show a skeleton). <code>isFetching</code> is true whenever a request is running, including background refetches while old data is displayed (show a small spinner, not a skeleton).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/react/react-ecosystem/how-do-you-set-up-a-modern-react-project-and-what-does-each-common-libra/"><small>← Previous</small><span>How do you set up a modern React project, and what does each common library do?</span></a>
+    <a class="next" href="/react/react-ecosystem/redux-toolkit-vs-zustand-vs-context-how-do-you-manage-client-state/"><small>Next →</small><span>Redux Toolkit vs Zustand vs Context: how do you manage client state?</span></a>
+  </nav>
+  <section class="related"><h2>More in React Ecosystem</h2><ul class="lessons"><li><a href="/react/react-ecosystem/how-do-you-set-up-a-modern-react-project-and-what-does-each-common-libra/"><span class="li-title">How do you set up a modern React project, and what does each common library do?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/redux-toolkit-vs-zustand-vs-context-how-do-you-manage-client-state/"><span class="li-title">Redux Toolkit vs Zustand vs Context: how do you manage client state?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/how-do-you-build-forms-in-react-with-react-hook-form-and-zod/"><span class="li-title">How do you build forms in React with React Hook Form and Zod?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/how-does-routing-work-with-react-router-and-data-loaders/"><span class="li-title">How does routing work with React Router (and data loaders)?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/what-does-next-js-add-on-top-of-react-explain-the-app-router-rendering-a/"><span class="li-title">What does Next.js add on top of React? Explain the App Router, rendering and caching.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/react/react-ecosystem/how-do-you-choose-a-styling-approach-and-a-component-library-for-a-react/"><span class="li-title">How do you choose a styling approach and a component library for a React app?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

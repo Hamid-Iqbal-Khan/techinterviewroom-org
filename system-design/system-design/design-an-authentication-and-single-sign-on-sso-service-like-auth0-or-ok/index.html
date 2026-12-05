@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design an authentication and single sign-on (SSO) service like Auth… | System Design interview guide</title>
+<meta name="description" content="Users sign up and log in (password, social login, enterprise SAML/OIDC federation), MFA, SSO across many applications, password reset, sessions and logout." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-an-authentication-and-single-sign-on-sso-service-like-auth0-or-ok/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design an authentication and single sign-on (SSO) service like Auth… | System Design interview guide" />
+<meta property="og:description" content="Users sign up and log in (password, social login, enterprise SAML/OIDC federation), MFA, SSO across many applications, password reset, sessions and logout." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-an-authentication-and-single-sign-on-sso-service-like-auth0-or-ok/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design an authentication and single sign-on (SSO) service like Auth0 or Okta.","description":"Users sign up and log in (password, social login, enterprise SAML/OIDC federation), MFA, SSO across many applications, password reset, sessions and logout.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-an-authentication-and-single-sign-on-sso-service-like-auth0-or-ok/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design an authentication and single sign-on (SSO) service…","item":"https://techinterviewroom.org/system-design/system-design/design-an-authentication-and-single-sign-on-sso-service-like-auth0-or-ok/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design an authentication and single sign-on (SSO) service…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design an authentication and single sign-on (SSO) service like Auth0 or Okta.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 30 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🔐</span><div><small>Design at a glance</small><p>Log in once at the authorization server, carry signed tokens everywhere else.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>5–15 min</b><span>access token life</span></div><div class="bp-num"><b>0.1 ms</b><span>local JWT check</span></div><div class="bp-num"><b>1</b><span>login for every app</span></div><div class="bp-num"><b>days</b><span>refresh token life</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Login + MFA</span><i>→</i><span>Authorization Server (OIDC/OAuth)</span><i>→</i><span>Key management (rotating keys)</span><i>→</i><span>Redis sessions</span><i>→</i><span>Apps validate JWTs with JWKS</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Short-lived signed JWTs verified locally with published keys (JWKS), plus rotating refresh tokens to stay logged in.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>JWT (self-contained): no lookup per request, hard to revoke instantly</div><span>vs</span><div>Opaque tokens: easy revocation, an introspection call per request</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>OIDC authorization code flow with PKCE</li><li>Short access tokens, rotating refresh tokens</li><li>Rotate signing keys, publish them as JWKS</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Users sign up and log in (password, social login, enterprise SAML/OIDC federation), MFA, SSO across many applications, password reset, sessions and logout.</li>
+<li>Applications get standard tokens (OAuth 2.1 / OpenID Connect); APIs validate them without calling the auth service on each request.</li>
+<li>Highly available (if login is down, everything is down), secure against credential stuffing and token theft; multi-tenant.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-each-application-has-its-own-login">Stage 1: each application has its own login</h3><figure class="diagram"><figcaption>Stage 1: login per app</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span></div></div><div class="dg-edge"><span>↓</span><em>1. username + password per app</em></div><div class="dg-tier"><span class="dg-label">Apps</span><div class="dg-nodes"><span class="dg-node k-box">App A (own user table)</span><span class="dg-node k-box">App B (own user table)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Every application stores passwords and sessions itself.</li>
+</ol>
+<p><strong>Problem:</strong> users have many passwords, each app reimplements security (and gets it wrong differently), and there is no single place for MFA or account lockout.</p>
+<h3 id="stage-2-a-central-authorization-server-with-oidc">Stage 2: a central authorization server with OIDC</h3><figure class="diagram"><figcaption>Stage 2: single sign-on with OpenID Connect</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. redirect to login (Authorization Code + PKCE)</em></div><div class="dg-tier"><span class="dg-label">Identity</span><div class="dg-nodes"><span class="dg-node k-box">+Authorization Server (OIDC/OAuth)</span><span class="dg-node k-box">+Login + MFA Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. code, then tokens</em></div><div class="dg-tier"><span class="dg-label">Apps</span><div class="dg-nodes"><span class="dg-node k-box">Web apps</span></div></div><div class="dg-edge"><span>↓</span><em>3. Bearer access token</em></div><div class="dg-tier"><span class="dg-label">APIs</span><div class="dg-nodes"><span class="dg-node k-box">APIs (validate JWT locally with JWKS)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>An app redirects the user to the central login page.</li>
+<li>After login (and MFA) the server redirects back with a one-time code; the app exchanges it (with the PKCE verifier) for an ID token, a short-lived access token and a refresh token.</li>
+<li>APIs validate the JWT signature with the server&#39;s published public keys, with no call per request. A second app reuses the server&#39;s session cookie, so the user is not asked again (single sign-on).</li>
+</ol>
+<p><strong>Problem:</strong> enterprises want their own identity providers, attackers attempt credential stuffing, and signing keys must be protected and rotated.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. OIDC Authorization Code + PKCE</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+WAF + bot protection</span><span class="dg-node k-box">Load balancer</span></div></div><div class="dg-edge"><span>↓</span><em>2. login, consent, token endpoints</em></div><div class="dg-tier"><span class="dg-label">Identity</span><div class="dg-nodes"><span class="dg-node k-box">Authorization Server (OIDC/OAuth)</span><span class="dg-node k-box">Login + MFA Service</span><span class="dg-node k-box">+Federation (SAML</span><span class="dg-node k-box">social IdPs)</span></div></div><div class="dg-edge"><span>↓</span><em>3. credentials, sessions, keys</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Users + credentials DB</span><span class="dg-node k-box">+Redis sessions + rate limits</span><span class="dg-node k-box">+[svc] Key management (KMS/HSM</span><span class="dg-node k-box">rotating signing keys)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. JWKS public keys</em></div><div class="dg-tier"><span class="dg-label">Relying parties</span><div class="dg-nodes"><span class="dg-node k-box">Web apps</span><span class="dg-node k-box">APIs (validate JWT locally)</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. Login traffic passes bot protection and per-account rate limits; users authenticate with a password (Argon2id-hashed), a passkey, or their company&#39;s identity provider via SAML/OIDC federation.
+3. Sessions live in Redis; tokens are signed with keys held in a KMS/HSM.
+4. Applications fetch the JWKS and validate tokens locally; refresh tokens rotate on use and can be revoked; logout notifies relying parties.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Protocols</strong>: OIDC on top of OAuth 2.x. Browser and mobile apps use the <strong>Authorization Code flow with PKCE</strong>; machine-to-machine uses <strong>client credentials</strong>; never the implicit or password grants. Tokens: an <strong>ID token</strong> (who the user is, for the client), a short-lived <strong>access token</strong> (JWT, for APIs) and a <strong>refresh token</strong> (long-lived, rotated on each use, revocable).</li>
+<li><strong>SSO</strong>: the auth server keeps its own session cookie; when a second application redirects the user, the server sees the session and issues a code without asking for credentials again.</li>
+<li><strong>Token validation</strong>: JWTs are signed (RS256/ES256) with private keys held in a KMS/HSM; public keys are published at the JWKS endpoint with a key id (<code>kid</code>), so APIs validate locally. Rotate keys by publishing the new key before signing with it.</li>
+<li><strong>Credentials</strong>: passwords hashed with Argon2id or bcrypt; breached-password checks; MFA with TOTP, WebAuthn/passkeys (phishing-resistant), push.</li>
+<li><strong>Attack protection</strong>: rate limits and progressive delays per account and IP, bot detection, anomaly detection (impossible travel), account lockout with safe recovery, CSRF protection and the <code>state</code> and <code>nonce</code> parameters in OIDC.</li>
+<li><strong>Logout</strong>: clear the auth server session, revoke refresh tokens, and notify relying parties (OIDC back-channel logout); access tokens expire quickly.</li>
+<li><strong>Availability</strong>: stateless token endpoints scale horizontally; sessions in a replicated store; multi-region deployment, because every application depends on it.</li>
+<li><strong>Multi-tenancy</strong>: per-tenant configuration (allowed IdPs, branding, password policy), tenant-scoped keys and data isolation.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why use Authorization Code with PKCE instead of the implicit flow for single-page apps?</summary><div><p>The implicit flow returned tokens in the URL fragment, exposing them to browser history, referrer leaks and malicious scripts, and could not issue refresh tokens safely. Authorization Code with PKCE returns only a one-time code; the token exchange requires the code verifier that only the original client knows, so an intercepted code is useless. OAuth 2.1 removes the implicit flow entirely.</p>
+</div></details><details class="fu"><summary>Where should a single-page application store tokens?</summary><div><p>Avoid <code>localStorage</code> (readable by any script, so an XSS bug steals tokens). The recommended pattern is a <strong>Backend for Frontend</strong>: the BFF performs the OAuth flow, keeps tokens server-side, and gives the browser an <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> session cookie. If tokens must live in the browser, keep access tokens in memory only, with short lifetimes and rotating refresh tokens.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/"><small>← Previous</small><span>Design a collaborative document editor like Google Docs.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-distributed-lock-service-like-chubby-or-locks-on-redis-zookeepe/"><small>Next →</small><span>Design a distributed lock service (like Chubby, or locks on Redis/ZooKeeper).</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

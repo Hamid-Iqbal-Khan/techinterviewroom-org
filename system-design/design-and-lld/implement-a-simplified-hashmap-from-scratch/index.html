@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Implement a simplified HashMap from scratch. | Design &amp; LLD interview guide</title>
+<meta name="description" content="Implement put, get and remove for a generic hash map with separate chaining and resizing, explaining design choices the way java.util.HashMap does." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Implement a simplified HashMap from scratch. | Design &amp; LLD interview guide" />
+<meta property="og:description" content="Implement put, get and remove for a generic hash map with separate chaining and resizing, explaining design choices the way java.util.HashMap does." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a simplified HashMap from scratch.","description":"Implement put, get and remove for a generic hash map with separate chaining and resizing, explaining design choices the way java.util.HashMap does.","proficiencyLevel":"Expert","about":"Design & LLD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"Design & LLD","item":"https://techinterviewroom.org/system-design/design-and-lld/"},{"@type":"ListItem","position":4,"name":"Implement a simplified HashMap from scratch.","item":"https://techinterviewroom.org/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/design-and-lld/">Design &amp; LLD</a></li><li aria-current="page">Implement a simplified HashMap from scratch.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/design-and-lld/">Design &amp; LLD</a></p>
+    <h1>Implement a simplified HashMap from scratch.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 2 of 3 in Design &amp; LLD</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Implement <code>put</code>, <code>get</code> and <code>remove</code> for a generic hash map with separate chaining and resizing, explaining design choices the way <code>java.util.HashMap</code> does.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Objects;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SimpleHashMap</span>&lt;K, V&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Entry</span>&lt;K, V&gt; {
+        <span class="hljs-keyword">final</span> K key;
+        <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> hash;
+        V value;
+        Entry&lt;K, V&gt; next;
+        Entry(K key, <span class="hljs-type">int</span> hash, V value, Entry&lt;K, V&gt; next) { <span class="hljs-built_in">this</span>.key = key; <span class="hljs-built_in">this</span>.hash = hash; <span class="hljs-built_in">this</span>.value = value; <span class="hljs-built_in">this</span>.next = next; }
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">float</span> <span class="hljs-variable">LOAD_FACTOR</span> <span class="hljs-operator">=</span> <span class="hljs-number">0.75f</span>;
+    <span class="hljs-keyword">private</span> Entry&lt;K, V&gt;[] table;
+    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> size;
+
+    <span class="hljs-meta">@SuppressWarnings(&quot;unchecked&quot;)</span>
+    SimpleHashMap() { table = (Entry&lt;K, V&gt;[]) <span class="hljs-keyword">new</span> <span class="hljs-title class_">Entry</span>[<span class="hljs-number">16</span>]; }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">hash</span><span class="hljs-params">(Object key)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">h</span> <span class="hljs-operator">=</span> Objects.hashCode(key);       <span class="hljs-comment">// null key hashes to 0</span>
+        <span class="hljs-keyword">return</span> h ^ (h &gt;&gt;&gt; <span class="hljs-number">16</span>);               <span class="hljs-comment">// spread high bits into the low bits used for indexing</span>
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> <span class="hljs-title function_">index</span><span class="hljs-params">(<span class="hljs-type">int</span> hash, <span class="hljs-type">int</span> length)</span> { <span class="hljs-keyword">return</span> hash &amp; (length - <span class="hljs-number">1</span>); }   <span class="hljs-comment">// length is a power of two</span>
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">V</span> <span class="hljs-title function_">put</span><span class="hljs-params">(K key, V value)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">h</span> <span class="hljs-operator">=</span> hash(key);
+        <span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> index(h, table.length);
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">Entry</span>&lt;K, V&gt; <span class="hljs-variable">e</span> <span class="hljs-operator">=</span> table[i]; e != <span class="hljs-literal">null</span>; e = e.next) {
+            <span class="hljs-keyword">if</span> (e.hash == h &amp;&amp; Objects.equals(e.key, key)) {
+                <span class="hljs-type">V</span> <span class="hljs-variable">old</span> <span class="hljs-operator">=</span> e.value;
+                e.value = value;
+                <span class="hljs-keyword">return</span> old;
+            }
+        }
+        table[i] = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Entry</span>&lt;&gt;(key, h, value, table[i]);
+        <span class="hljs-keyword">if</span> (++size &gt; table.length * LOAD_FACTOR) resize();
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">V</span> <span class="hljs-title function_">get</span><span class="hljs-params">(Object key)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">h</span> <span class="hljs-operator">=</span> hash(key);
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">Entry</span>&lt;K, V&gt; <span class="hljs-variable">e</span> <span class="hljs-operator">=</span> table[index(h, table.length)]; e != <span class="hljs-literal">null</span>; e = e.next) {
+            <span class="hljs-keyword">if</span> (e.hash == h &amp;&amp; Objects.equals(e.key, key)) <span class="hljs-keyword">return</span> e.value;
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">V</span> <span class="hljs-title function_">remove</span><span class="hljs-params">(Object key)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">h</span> <span class="hljs-operator">=</span> hash(key);
+        <span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> index(h, table.length);
+        <span class="hljs-type">Entry</span>&lt;K, V&gt; <span class="hljs-variable">prev</span> <span class="hljs-operator">=</span> <span class="hljs-literal">null</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">Entry</span>&lt;K, V&gt; <span class="hljs-variable">e</span> <span class="hljs-operator">=</span> table[i]; e != <span class="hljs-literal">null</span>; prev = e, e = e.next) {
+            <span class="hljs-keyword">if</span> (e.hash == h &amp;&amp; Objects.equals(e.key, key)) {
+                <span class="hljs-keyword">if</span> (prev == <span class="hljs-literal">null</span>) table[i] = e.next; <span class="hljs-keyword">else</span> prev.next = e.next;
+                size--;
+                <span class="hljs-keyword">return</span> e.value;
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">size</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> size; }
+
+    <span class="hljs-meta">@SuppressWarnings(&quot;unchecked&quot;)</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">void</span> <span class="hljs-title function_">resize</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">Entry</span>&lt;K, V&gt;[] <span class="hljs-variable">old</span> <span class="hljs-operator">=</span> table;
+        table = (Entry&lt;K, V&gt;[]) <span class="hljs-keyword">new</span> <span class="hljs-title class_">Entry</span>[old.length * <span class="hljs-number">2</span>];
+        <span class="hljs-keyword">for</span> (Entry&lt;K, V&gt; head : old) {
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">Entry</span>&lt;K, V&gt; <span class="hljs-variable">e</span> <span class="hljs-operator">=</span> head; e != <span class="hljs-literal">null</span>; ) {
+                <span class="hljs-type">Entry</span>&lt;K, V&gt; <span class="hljs-variable">next</span> <span class="hljs-operator">=</span> e.next;
+                <span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> index(e.hash, table.length);   <span class="hljs-comment">// reuse the cached hash</span>
+                e.next = table[i];
+                table[i] = e;
+                e = next;
+            }
+        }
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">SimpleHashMap</span>&lt;String, Integer&gt; <span class="hljs-variable">m</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SimpleHashMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">100</span>; i++) m.put(<span class="hljs-string">&quot;k&quot;</span> + i, i);
+        m.put(<span class="hljs-literal">null</span>, -<span class="hljs-number">1</span>);
+        System.out.println(m.get(<span class="hljs-string">&quot;k42&quot;</span>) + <span class="hljs-string">&quot; &quot;</span> + m.get(<span class="hljs-literal">null</span>) + <span class="hljs-string">&quot; &quot;</span> + m.size());  <span class="hljs-comment">// 42 -1 101</span>
+        m.remove(<span class="hljs-string">&quot;k42&quot;</span>);
+        System.out.println(m.get(<span class="hljs-string">&quot;k42&quot;</span>) + <span class="hljs-string">&quot; &quot;</span> + m.size());                      <span class="hljs-comment">// null 100</span>
+    }
+}</code></pre></div><h3 id="design-choices-to-explain">Design choices to explain</h3><ul>
+<li><strong>Separate chaining</strong> with linked lists (Java 8 also converts long chains to red-black trees); open addressing (linear probing) is more cache-friendly but needs tombstones for deletes and a lower load factor.</li>
+<li><strong>Power-of-two capacity</strong> so the index is a bitmask, plus <strong>hash spreading</strong>.</li>
+<li><strong>Load factor 0.75</strong> balances memory against chain length.</li>
+<li><strong>Cache the hash</strong> in each entry to speed up comparisons and resizing.</li>
+<li>Null key support via <code>Objects.hashCode</code>/<code>Objects.equals</code>.</li>
+</ul>
+<h3 id="complexity">Complexity</h3><p>Average O(1) per operation; resizing is O(n) but amortised O(1) per insert.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you make this map thread-safe with good concurrency?</summary><div><p>Wrapping every method in <code>synchronized</code> works but serialises everything. Better: <strong>lock striping</strong> (an array of locks, one per group of buckets, as Java 7&#39;s <code>ConcurrentHashMap</code> segments did), or the Java 8 approach: CAS to insert into an empty bucket, <code>synchronized</code> on the bucket&#39;s head node otherwise, volatile reads for <code>get</code>, and cooperative resizing. In practice, use <code>ConcurrentHashMap</code>.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/design-and-lld/implement-an-lru-cache-with-o-1-get-and-put/"><small>← Previous</small><span>Implement an LRU cache with O(1) get and put.</span></a>
+    <a class="next" href="/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/"><small>Next →</small><span>Low-level design: design a parking lot system in Java.</span></a>
+  </nav>
+  <section class="related"><h2>More in Design &amp; LLD</h2><ul class="lessons"><li><a href="/system-design/design-and-lld/implement-an-lru-cache-with-o-1-get-and-put/"><span class="li-title">Implement an LRU cache with O(1) get and put.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/"><span class="li-title">Low-level design: design a parking lot system in Java.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

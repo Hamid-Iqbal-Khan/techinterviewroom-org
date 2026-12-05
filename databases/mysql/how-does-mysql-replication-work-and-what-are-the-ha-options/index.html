@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How does MySQL replication work, and what are the HA options? | MySQL interview guide</title>
+<meta name="description" content="The primary writes every change to the binary log. Each replica's I/O thread copies it into a relay log, and SQL applier threads replay it (in parallel with…" />
+<link rel="canonical" href="https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How does MySQL replication work, and what are the HA options? | MySQL interview guide" />
+<meta property="og:description" content="The primary writes every change to the binary log. Each replica's I/O thread copies it into a relay log, and SQL applier threads replay it (in parallel with…" />
+<meta property="og:url" content="https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does MySQL replication work, and what are the HA options?","description":"The primary writes every change to the binary log. Each replica's I/O thread copies it into a relay log, and SQL applier threads replay it (in parallel with…","proficiencyLevel":"Expert","about":"MySQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"MySQL","item":"https://techinterviewroom.org/databases/mysql/"},{"@type":"ListItem","position":4,"name":"How does MySQL replication work, and what are the HA opti…","item":"https://techinterviewroom.org/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/databases/">SQL &amp; Databases</a></li><li><a href="/databases/mysql/">MySQL</a></li><li aria-current="page">How does MySQL replication work, and what are the HA opti…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/databases/mysql/">MySQL</a></p>
+    <h1>How does MySQL replication work, and what are the HA options?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 5 in MySQL</p>
+  </header>
+  <div class="prose">
+    <h3 id="binary-log-replication">Binary log replication</h3><p>The primary writes every change to the <strong>binary log</strong>. Each replica&#39;s I/O thread copies it into a relay log, and SQL applier threads replay it (in parallel with <code>replica_parallel_workers</code>). Use <strong>row-based</strong> binlog format (the default), and <strong>GTIDs</strong> (global transaction ids) so replicas can be repointed after failover without file and position bookkeeping.</p>
+<h3 id="durability-modes">Durability modes</h3><ul>
+<li><strong>Asynchronous</strong> (default): fastest, but a primary crash can lose the last transactions.</li>
+<li><strong>Semi-synchronous</strong>: the primary waits until at least one replica has received the transaction before acknowledging the commit.</li>
+<li><strong>Group Replication / InnoDB Cluster</strong>: Paxos-based consensus among 3+ members with automatic failover; MySQL Router sends clients to the primary. <strong>InnoDB ClusterSet</strong> adds disaster recovery across regions.</li>
+</ul>
+<h3 id="managed-options">Managed options</h3><p>Cloud SQL HA (a standby in another zone with synchronous disk replication), Amazon RDS Multi-AZ, and <strong>Aurora MySQL</strong>, which separates compute from a distributed storage layer replicated six ways across three zones, with fast failover and replicas sharing the same storage.</p>
+<h3 id="scaling-out">Scaling out</h3><p>Read replicas for reads; <strong>Vitess</strong> (used by PlanetScale and large companies) for sharding with a MySQL-compatible proxy; ProxySQL for query routing and connection pooling.</p>
+<h3 id="watch-for">Watch for</h3><p>Replication lag (<code>Seconds_Behind_Source</code> in <code>SHOW REPLICA STATUS</code>), read-after-write consistency, and long transactions that delay replicas.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-comment">-- On the replica (MySQL 8.0.23+ syntax)</span>
+CHANGE REPLICATION SOURCE <span class="hljs-keyword">TO</span>
+  SOURCE_HOST <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;mysql-primary&#x27;</span>,
+  SOURCE_USER <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;repl&#x27;</span>,
+  SOURCE_PASSWORD <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;***&#x27;</span>,
+  SOURCE_AUTO_POSITION <span class="hljs-operator">=</span> <span class="hljs-number">1</span>,        <span class="hljs-comment">-- use GTIDs</span>
+  SOURCE_SSL <span class="hljs-operator">=</span> <span class="hljs-number">1</span>;
+<span class="hljs-keyword">START</span> REPLICA;
+
+<span class="hljs-keyword">SHOW</span> REPLICA STATUS\G             <span class="hljs-comment">-- Replica_IO_Running, Replica_SQL_Running, Seconds_Behind_Source</span></code></pre></div><div class="code"><span class="code-lang">properties</span><pre><code class="hljs"><span class="hljs-comment"># my.cnf essentials on every server</span>
+<span class="hljs-attr">gtid_mode</span>=<span class="hljs-string">ON</span>
+<span class="hljs-attr">enforce_gtid_consistency</span>=<span class="hljs-string">ON</span>
+<span class="hljs-attr">binlog_format</span>=<span class="hljs-string">ROW</span>
+<span class="hljs-attr">sync_binlog</span>=<span class="hljs-string">1</span>
+<span class="hljs-attr">innodb_flush_log_at_trx_commit</span>=<span class="hljs-string">1</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What do sync_binlog=1 and innodb_flush_log_at_trx_commit=1 guarantee?</summary><div><p>Every commit flushes the redo log and the binary log to disk, so a crash loses no committed transactions and the binlog stays consistent with the data. Relaxing them (2 or 0) improves write throughput but can lose up to about a second of transactions on an OS crash or power loss.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/databases/mysql/explain-innodb-locking-record-gap-and-next-key-locks-and-common-deadlock/"><small>← Previous</small><span>Explain InnoDB locking: record, gap and next-key locks, and common deadlocks.</span></a>
+    <a class="next" href="/databases/mysql/how-do-you-change-the-schema-of-a-huge-mysql-table-online/"><small>Next →</small><span>How do you change the schema of a huge MySQL table online?</span></a>
+  </nav>
+  <section class="related"><h2>More in MySQL</h2><ul class="lessons"><li><a href="/databases/mysql/what-is-mysql-what-is-innodb-and-how-is-mysql-different-from-postgresql/"><span class="li-title">What is MySQL, what is InnoDB, and how is MySQL different from PostgreSQL?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/mysql/why-does-the-choice-of-primary-key-matter-so-much-in-innodb/"><span class="li-title">Why does the choice of primary key matter so much in InnoDB?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/mysql/explain-innodb-locking-record-gap-and-next-key-locks-and-common-deadlock/"><span class="li-title">Explain InnoDB locking: record, gap and next-key locks, and common deadlocks.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/mysql/how-do-you-change-the-schema-of-a-huge-mysql-table-online/"><span class="li-title">How do you change the schema of a huge MySQL table online?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Largest rectangle in a histogram. Compare brute force, divide and c… | Stack &amp; Queue interview guide</title>
+<meta name="description" content="Bar heights [2, 1, 5, 6, 2, 3] (width 1 each) → largest rectangle area 10 (bars 5 and 6, height 5)." />
+<link rel="canonical" href="https://techinterviewroom.org/coding-patterns/stack-and-queue/largest-rectangle-in-a-histogram-compare-brute-force-divide-and-conquer/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Largest rectangle in a histogram. Compare brute force, divide and c… | Stack &amp; Queue interview guide" />
+<meta property="og:description" content="Bar heights [2, 1, 5, 6, 2, 3] (width 1 each) → largest rectangle area 10 (bars 5 and 6, height 5)." />
+<meta property="og:url" content="https://techinterviewroom.org/coding-patterns/stack-and-queue/largest-rectangle-in-a-histogram-compare-brute-force-divide-and-conquer/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Largest rectangle in a histogram. Compare brute force, divide and conquer, and the monotonic stack.","description":"Bar heights [2, 1, 5, 6, 2, 3] (width 1 each) → largest rectangle area 10 (bars 5 and 6, height 5).","proficiencyLevel":"Expert","about":"Stack & Queue","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/stack-and-queue/largest-rectangle-in-a-histogram-compare-brute-force-divide-and-conquer/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Stack & Queue","item":"https://techinterviewroom.org/coding-patterns/stack-and-queue/"},{"@type":"ListItem","position":4,"name":"Largest rectangle in a histogram. Compare brute force, di…","item":"https://techinterviewroom.org/coding-patterns/stack-and-queue/largest-rectangle-in-a-histogram-compare-brute-force-divide-and-conquer/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/coding-patterns/">Coding Patterns (DSA)</a></li><li><a href="/coding-patterns/stack-and-queue/">Stack &amp; Queue</a></li><li aria-current="page">Largest rectangle in a histogram. Compare brute force, di…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/coding-patterns/stack-and-queue/">Stack &amp; Queue</a></p>
+    <h1>Largest rectangle in a histogram. Compare brute force, divide and conquer, and the monotonic stack.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 4 in Stack &amp; Queue</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Bar heights <code>[2, 1, 5, 6, 2, 3]</code> (width 1 each) → largest rectangle area 10 (bars 5 and 6, height 5).</p>
+<h3 id="pattern">Pattern</h3><p><strong>Monotonic increasing stack</strong>: for each bar, the rectangle using it as the shortest bar extends left to the previous smaller bar and right to the next smaller bar. The stack finds both boundaries in one pass.</p>
+<h3 id="approach-1-expand-from-every-bar-feasible-o-n">Approach 1: Expand from every bar (feasible, O(n²))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">HistogramBrute</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">largest</span><span class="hljs-params">(<span class="hljs-type">int</span>[] h)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">best</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; h.length; i++) {
+            <span class="hljs-type">int</span> <span class="hljs-variable">left</span> <span class="hljs-operator">=</span> i, right = i;
+            <span class="hljs-keyword">while</span> (left &gt; <span class="hljs-number">0</span> &amp;&amp; h[left - <span class="hljs-number">1</span>] &gt;= h[i]) left--;
+            <span class="hljs-keyword">while</span> (right &lt; h.length - <span class="hljs-number">1</span> &amp;&amp; h[right + <span class="hljs-number">1</span>] &gt;= h[i]) right++;
+            best = Math.max(best, h[i] * (right - left + <span class="hljs-number">1</span>));
+        }
+        <span class="hljs-keyword">return</span> best;
+    }
+}</code></pre></div><h3 id="approach-2-divide-and-conquer-on-the-minimum-bar-o-n-log-n-average-o-n-w">Approach 2: Divide and conquer on the minimum bar (O(n log n) average, O(n²) worst)</h3><p>The best rectangle either uses the minimum bar across the whole range, or lies entirely left or right of it.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">HistogramDivide</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">largest</span><span class="hljs-params">(<span class="hljs-type">int</span>[] h)</span> { <span class="hljs-keyword">return</span> solve(h, <span class="hljs-number">0</span>, h.length - <span class="hljs-number">1</span>); }
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">solve</span><span class="hljs-params">(<span class="hljs-type">int</span>[] h, <span class="hljs-type">int</span> lo, <span class="hljs-type">int</span> hi)</span> {
+        <span class="hljs-keyword">if</span> (lo &gt; hi) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+        <span class="hljs-type">int</span> <span class="hljs-variable">min</span> <span class="hljs-operator">=</span> lo;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> lo; i &lt;= hi; i++) <span class="hljs-keyword">if</span> (h[i] &lt; h[min]) min = i;
+        <span class="hljs-keyword">return</span> Math.max(h[min] * (hi - lo + <span class="hljs-number">1</span>), Math.max(solve(h, lo, min - <span class="hljs-number">1</span>), solve(h, min + <span class="hljs-number">1</span>, hi)));
+    }
+}</code></pre></div><h3 id="approach-3-monotonic-stack-o-n-optimal">Approach 3: Monotonic stack (O(n)) — optimal</h3><p>When the current bar is lower than the stack top, the top bar&#39;s rectangle ends here; its left boundary is the new stack top after popping. A sentinel height 0 at the end flushes the stack.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayDeque;
+<span class="hljs-keyword">import</span> java.util.Deque;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">HistogramStack</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">largest</span><span class="hljs-params">(<span class="hljs-type">int</span>[] h)</span> {
+        <span class="hljs-type">Deque</span>&lt;Integer&gt; <span class="hljs-variable">stack</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();
+        <span class="hljs-type">int</span> <span class="hljs-variable">best</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt;= h.length; i++) {
+            <span class="hljs-type">int</span> <span class="hljs-variable">current</span> <span class="hljs-operator">=</span> i == h.length ? <span class="hljs-number">0</span> : h[i];
+            <span class="hljs-keyword">while</span> (!stack.isEmpty() &amp;&amp; h[stack.peek()] &gt; current) {
+                <span class="hljs-type">int</span> <span class="hljs-variable">height</span> <span class="hljs-operator">=</span> h[stack.pop()];
+                <span class="hljs-type">int</span> <span class="hljs-variable">leftBoundary</span> <span class="hljs-operator">=</span> stack.isEmpty() ? -<span class="hljs-number">1</span> : stack.peek();
+                best = Math.max(best, height * (i - leftBoundary - <span class="hljs-number">1</span>));
+            }
+            stack.push(i);
+        }
+        <span class="hljs-keyword">return</span> best;
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">HistogramDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">int</span>[] <span class="hljs-variable">h</span> <span class="hljs-operator">=</span> {<span class="hljs-number">2</span>, <span class="hljs-number">1</span>, <span class="hljs-number">5</span>, <span class="hljs-number">6</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>};
+        System.out.println(HistogramBrute.largest(h) + <span class="hljs-string">&quot; &quot;</span> + HistogramDivide.largest(h) + <span class="hljs-string">&quot; &quot;</span> + HistogramStack.largest(h));   <span class="hljs-comment">// 10 10 10</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>O(n²) expansion → O(n log n) average with divide and conquer → O(n) with a monotonic stack.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related (same pattern): maximal rectangle of 1s in a binary matrix.</summary><div><p>Treat each row as the base of a histogram whose heights are the counts of consecutive 1s above, then run the histogram algorithm per row. O(rows × cols).</p>
+</div></details><details class="fu"><summary>Related (same pattern): sum of subarray minimums.</summary><div><p>For each element, use monotonic stacks to find how far it extends left and right as the minimum (previous less and next less-or-equal); it contributes <code>value × leftCount × rightCount</code>. O(n).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/coding-patterns/stack-and-queue/design-a-stack-that-returns-the-minimum-in-o-1-compare-scanning-two-stac/"><small>← Previous</small><span>Design a stack that returns the minimum in O(1). Compare scanning, two stacks and encoded values.</span></a>
+    <a class="next" href="/coding-patterns/"><small>Back to</small><span>Coding Patterns (DSA) learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Stack &amp; Queue</h2><ul class="lessons"><li><a href="/coding-patterns/stack-and-queue/validate-balanced-brackets/"><span class="li-title">Validate balanced brackets.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/stack-and-queue/next-greater-element-for-every-array-element-compare-brute-force-and-the/"><span class="li-title">Next greater element for every array element. Compare brute force and the monotonic stack.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/stack-and-queue/design-a-stack-that-returns-the-minimum-in-o-1-compare-scanning-two-stac/"><span class="li-title">Design a stack that returns the minimum in O(1). Compare scanning, two stacks and encoded values.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

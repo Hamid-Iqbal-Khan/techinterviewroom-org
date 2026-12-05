@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is Nuxt and how does server-side rendering work in Vue? | Vue.js interview guide</title>
+<meta name="description" content="Nuxt is the full-stack framework for Vue (as Next.js is for React). Nuxt 3/4 is built on Vue 3, Vite and the Nitro server engine." />
+<link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/what-is-nuxt-and-how-does-server-side-rendering-work-in-vue/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is Nuxt and how does server-side rendering work in Vue? | Vue.js interview guide" />
+<meta property="og:description" content="Nuxt is the full-stack framework for Vue (as Next.js is for React). Nuxt 3/4 is built on Vue 3, Vite and the Nitro server engine." />
+<meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/what-is-nuxt-and-how-does-server-side-rendering-work-in-vue/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is Nuxt and how does server-side rendering work in Vue?","description":"Nuxt is the full-stack framework for Vue (as Next.js is for React). Nuxt 3/4 is built on Vue 3, Vite and the Nitro server engine.","proficiencyLevel":"Expert","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/what-is-nuxt-and-how-does-server-side-rendering-work-in-vue/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"What is Nuxt and how does server-side rendering work in Vue?","item":"https://techinterviewroom.org/vue/vue-js/what-is-nuxt-and-how-does-server-side-rendering-work-in-vue/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/vue/">Vue.js</a></li><li><a href="/vue/vue-js/">Vue.js</a></li><li aria-current="page">What is Nuxt and how does server-side rendering work in Vue?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
+    <h1>What is Nuxt and how does server-side rendering work in Vue?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 12 of 12 in Vue.js</p>
+  </header>
+  <div class="prose">
+    <p><strong>Nuxt</strong> is the full-stack framework for Vue (as Next.js is for React). Nuxt 3/4 is built on Vue 3, Vite and the Nitro server engine.</p>
+<h3 id="what-it-adds">What it adds</h3><ul>
+<li><strong>File-based routing</strong> from <code>pages/</code>, layouts, and middleware for guards.</li>
+<li><strong>Rendering modes per route</strong> with <code>routeRules</code>: SSR, static pre-rendering (SSG), client-only (SPA), and cached/revalidated rendering (similar to ISR).</li>
+<li><strong>Data fetching</strong> with <code>useFetch</code> and <code>useAsyncData</code>: runs on the server during SSR, sends the result to the client in the payload, and does <strong>not</strong> fetch again during hydration.</li>
+<li><strong>Server routes</strong> in <code>server/api/</code> (an API backend in the same project).</li>
+<li><strong>Auto-imports</strong> of components, composables and Vue APIs.</li>
+<li>SEO helpers (<code>useHead</code>, <code>useSeoMeta</code>), modules for images, fonts, content, i18n.</li>
+</ul>
+<h3 id="how-ssr-works">How SSR works</h3><ol>
+<li>The server runs the app for the requested URL, waits for data, and renders <strong>HTML</strong> with <code>renderToString</code> (or a stream).</li>
+<li>The browser shows the HTML immediately (fast first paint, crawlable content).</li>
+<li>The client bundle loads and <strong>hydrates</strong>: Vue builds the same virtual DOM, attaches to the existing DOM and adds event listeners.</li>
+</ol>
+<h3 id="ssr-pitfalls">SSR pitfalls</h3><ul>
+<li><strong>Hydration mismatches</strong>: render output differing between server and client (dates, random values, <code>window</code> checks). Use <code>&lt;ClientOnly&gt;</code>, <code>onMounted</code>, or stable values.</li>
+<li><strong>Cross-request state pollution</strong>: module-level reactive state is shared by all users on the server. Use <code>useState</code> in Nuxt or Pinia, which create state per request.</li>
+<li>Browser APIs are not available in <code>setup</code> on the server.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">vue</span><pre><code class="hljs"><span class="hljs-comment">&lt;!-- pages/products/[id].vue --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;ts&quot;</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">const</span> route = <span class="hljs-title function_">useRoute</span>();
+<span class="hljs-keyword">const</span> { <span class="hljs-attr">data</span>: product, error } = <span class="hljs-keyword">await</span> <span class="hljs-title function_">useFetch</span>(<span class="hljs-string">`/api/products/<span class="hljs-subst">${route.params.id}</span>`</span>);
+<span class="hljs-keyword">if</span> (error.<span class="hljs-property">value</span>) <span class="hljs-keyword">throw</span> <span class="hljs-title function_">createError</span>({ <span class="hljs-attr">statusCode</span>: <span class="hljs-number">404</span>, <span class="hljs-attr">statusMessage</span>: <span class="hljs-string">&#x27;Product not found&#x27;</span> });
+
+<span class="hljs-title function_">useSeoMeta</span>({ <span class="hljs-attr">title</span>: <span class="hljs-function">() =&gt;</span> product.<span class="hljs-property">value</span>?.<span class="hljs-property">name</span>, <span class="hljs-attr">description</span>: <span class="hljs-function">() =&gt;</span> product.<span class="hljs-property">value</span>?.<span class="hljs-property">summary</span> });
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>{{ product?.name }}<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">ClientOnly</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">RecentlyViewed</span> /&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">ClientOnly</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span></code></pre></div><div class="code"><span class="code-lang">ts</span><pre><code class="hljs"><span class="hljs-comment">// server/api/products/[id].get.ts</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-title function_">defineEventHandler</span>(<span class="hljs-keyword">async</span> event =&gt; {
+  <span class="hljs-keyword">const</span> id = <span class="hljs-title function_">getRouterParam</span>(event, <span class="hljs-string">&#x27;id&#x27;</span>);
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">await</span> db.<span class="hljs-property">products</span>.<span class="hljs-title function_">findById</span>(id);
+});
+
+<span class="hljs-comment">// nuxt.config.ts</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-title function_">defineNuxtConfig</span>({
+  <span class="hljs-attr">routeRules</span>: {
+    <span class="hljs-string">&#x27;/&#x27;</span>: { <span class="hljs-attr">prerender</span>: <span class="hljs-literal">true</span> },
+    <span class="hljs-string">&#x27;/products/**&#x27;</span>: { <span class="hljs-attr">swr</span>: <span class="hljs-number">600</span> },      <span class="hljs-comment">// cached for 10 minutes, refreshed in the background</span>
+    <span class="hljs-string">&#x27;/dashboard/**&#x27;</span>: { <span class="hljs-attr">ssr</span>: <span class="hljs-literal">false</span> },
+  },
+});</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>SSR vs SSG vs SPA: how do you choose?</summary><div><p>SSG (pre-render at build) for content that rarely changes: marketing pages, docs, blogs; fastest and cheapest. SSR for personalised or frequently changing pages that need SEO and fast first paint, such as product pages. SPA for authenticated dashboards where SEO does not matter. Nuxt and Next.js let you mix them per route.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/vue/vue-js/how-do-you-optimise-performance-in-a-large-vue-application/"><small>← Previous</small><span>How do you optimise performance in a large Vue application?</span></a>
+    <a class="next" href="/vue/"><small>Back to</small><span>Vue.js learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"><span class="li-title">How does Vue 3 reactivity work? ref vs reactive.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/"><span class="li-title">computed vs watch vs watchEffect: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-component-lifecycle-hooks-in-vue-3/"><span class="li-title">Explain the component lifecycle hooks in Vue 3.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

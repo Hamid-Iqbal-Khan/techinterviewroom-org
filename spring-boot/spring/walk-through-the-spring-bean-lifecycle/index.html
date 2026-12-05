@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Walk through the Spring bean lifecycle. | Spring interview guide</title>
+<meta name="description" content="1. Bean definition loading: from component scanning, @Bean methods, auto-configuration." />
+<link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Walk through the Spring bean lifecycle. | Spring interview guide" />
+<meta property="og:description" content="1. Bean definition loading: from component scanning, @Bean methods, auto-configuration." />
+<meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Walk through the Spring bean lifecycle.","description":"1. Bean definition loading: from component scanning, @Bean methods, auto-configuration.","proficiencyLevel":"Expert","about":"Spring","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring","item":"https://techinterviewroom.org/spring-boot/spring/"},{"@type":"ListItem","position":4,"name":"Walk through the Spring bean lifecycle.","item":"https://techinterviewroom.org/spring-boot/spring/walk-through-the-spring-bean-lifecycle/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/spring-boot/">Spring &amp; Spring Boot</a></li><li><a href="/spring-boot/spring/">Spring</a></li><li aria-current="page">Walk through the Spring bean lifecycle.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/spring-boot/spring/">Spring</a></p>
+    <h1>Walk through the Spring bean lifecycle.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 8 in Spring</p>
+  </header>
+  <div class="prose">
+    <h3 id="lifecycle-of-a-singleton-bean">Lifecycle of a singleton bean</h3><ol>
+<li><strong>Bean definition</strong> loading: from component scanning, <code>@Bean</code> methods, auto-configuration. <code>BeanFactoryPostProcessor</code>s run now and can modify definitions (for example <code>PropertySourcesPlaceholderConfigurer</code> resolves <code>${...}</code>).</li>
+<li><strong>Instantiation</strong>: the constructor is called (constructor injection happens here).</li>
+<li><strong>Populate properties</strong>: setter and field injection.</li>
+<li><strong>Aware callbacks</strong>: <code>BeanNameAware</code>, <code>BeanFactoryAware</code>, <code>ApplicationContextAware</code>.</li>
+<li><code>BeanPostProcessor.postProcessBeforeInitialization</code> for every post-processor (this is where <code>@PostConstruct</code> is invoked, by <code>CommonAnnotationBeanPostProcessor</code>).</li>
+<li><strong>Initialisation</strong>: <code>@PostConstruct</code> → <code>InitializingBean.afterPropertiesSet()</code> → custom <code>initMethod</code>.</li>
+<li><code>BeanPostProcessor.postProcessAfterInitialization</code>: <strong>AOP proxies are created here</strong>. The object stored in the context may be a proxy wrapping your bean, which is how <code>@Transactional</code>, <code>@Async</code> and <code>@Cacheable</code> work.</li>
+<li>Bean is ready; <code>SmartInitializingSingleton</code> and <code>ContextRefreshedEvent</code> fire after all singletons are created.</li>
+<li><strong>Destruction</strong> on context close: <code>@PreDestroy</code> → <code>DisposableBean.destroy()</code> → custom <code>destroyMethod</code>.</li>
+</ol>
+<p>Prototype beans go through creation and initialisation, but Spring does <strong>not</strong> manage their destruction.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-meta">@Component</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PriceCache</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> PriceClient client;
+    <span class="hljs-keyword">private</span> Map&lt;String, BigDecimal&gt; prices;
+
+    PriceCache(PriceClient client) { <span class="hljs-built_in">this</span>.client = client; }                <span class="hljs-comment">// 2. instantiate + inject</span>
+
+    <span class="hljs-meta">@PostConstruct</span> <span class="hljs-type">void</span> <span class="hljs-title function_">warmUp</span><span class="hljs-params">()</span> { prices = client.loadAll(); }            <span class="hljs-comment">// 6. dependencies are ready here</span>
+    <span class="hljs-meta">@PreDestroy</span>   <span class="hljs-type">void</span> <span class="hljs-title function_">flush</span><span class="hljs-params">()</span>  { prices.clear(); }                         <span class="hljs-comment">// 9. on shutdown</span>
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>BeanFactoryPostProcessor vs BeanPostProcessor?</summary><div><p>A <code>BeanFactoryPostProcessor</code> runs <strong>before any bean is created</strong> and works on bean <em>definitions</em> (metadata): changing property values, registering more definitions. A <code>BeanPostProcessor</code> runs <strong>for each bean instance</strong> after it is created and can modify or wrap the instance (proxies, validation, injecting annotations). Declare BFPPs as <code>static @Bean</code> methods so they do not force early creation of their configuration class.</p>
+</div></details><details class="fu"><summary>Why can't you call a @Transactional method from @PostConstruct and expect a transaction?</summary><div><p><code>@PostConstruct</code> runs in step 6, on the raw target object, before the proxy is created in step 7, so <code>this.someTransactionalMethod()</code> bypasses the proxy and runs without a transaction. Do such work after startup instead: an <code>ApplicationRunner</code>, a listener for <code>ApplicationReadyEvent</code>, or by calling through another bean.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/spring-boot/spring/how-do-you-implement-caching-with-spring-and-how-do-you-keep-the-cache-c/"><small>← Previous</small><span>How do you implement caching with Spring, and how do you keep the cache consistent?</span></a>
+    <a class="next" href="/spring-boot/spring/how-does-spring-aop-work-explain-jdk-dynamic-proxies-vs-cglib-and-the-se/"><small>Next →</small><span>How does Spring AOP work? Explain JDK dynamic proxies vs CGLIB and the self-invocation problem.</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring</h2><ul class="lessons"><li><a href="/spring-boot/spring/explain-ioc-and-dependency-injection-in-spring-how-does-spring-decide-wh/"><span class="li-title">Explain IoC and dependency injection in Spring. How does Spring decide which bean to inject?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/explain-spring-bean-scopes-how-do-you-inject-a-prototype-bean-into-a-sin/"><span class="li-title">Explain Spring bean scopes. How do you inject a prototype bean into a singleton? Are singletons thread-safe?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/what-happens-when-an-http-request-reaches-a-spring-mvc-application/"><span class="li-title">What happens when an HTTP request reaches a Spring MVC application?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/how-do-spring-application-events-and-async-work-and-what-are-the-pitfall/"><span class="li-title">How do Spring application events and @Async work, and what are the pitfalls?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/how-do-you-implement-caching-with-spring-and-how-do-you-keep-the-cache-c/"><span class="li-title">How do you implement caching with Spring, and how do you keep the cache consistent?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring/how-does-spring-aop-work-explain-jdk-dynamic-proxies-vs-cglib-and-the-se/"><span class="li-title">How does Spring AOP work? Explain JDK dynamic proxies vs CGLIB and the self-invocation problem.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

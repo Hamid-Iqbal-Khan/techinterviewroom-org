@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you find and fix a slow query? Explain EXPLAIN plans. | SQL Fundamentals interview guide</title>
+<meta name="description" content="1. Find the slow queries: slow query log (MySQL), pg_stat_statements (PostgreSQL), AWR/ASH reports (Oracle), Query Insights (Cloud SQL), or APM traces. 2." />
+<link rel="canonical" href="https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-find-and-fix-a-slow-query-explain-explain-plans/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you find and fix a slow query? Explain EXPLAIN plans. | SQL Fundamentals interview guide" />
+<meta property="og:description" content="1. Find the slow queries: slow query log (MySQL), pg_stat_statements (PostgreSQL), AWR/ASH reports (Oracle), Query Insights (Cloud SQL), or APM traces. 2." />
+<meta property="og:url" content="https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-find-and-fix-a-slow-query-explain-explain-plans/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you find and fix a slow query? Explain EXPLAIN plans.","description":"1. Find the slow queries: slow query log (MySQL), pg_stat_statements (PostgreSQL), AWR/ASH reports (Oracle), Query Insights (Cloud SQL), or APM traces. 2.","proficiencyLevel":"Beginner","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-find-and-fix-a-slow-query-explain-explain-plans/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"SQL Fundamentals","item":"https://techinterviewroom.org/databases/sql-fundamentals/"},{"@type":"ListItem","position":4,"name":"How do you find and fix a slow query? Explain EXPLAIN plans.","item":"https://techinterviewroom.org/databases/sql-fundamentals/how-do-you-find-and-fix-a-slow-query-explain-explain-plans/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/databases/">SQL &amp; Databases</a></li><li><a href="/databases/sql-fundamentals/">SQL Fundamentals</a></li><li aria-current="page">How do you find and fix a slow query? Explain EXPLAIN plans.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/databases/sql-fundamentals/">SQL Fundamentals</a></p>
+    <h1>How do you find and fix a slow query? Explain EXPLAIN plans.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 7 of 8 in SQL Fundamentals</p>
+  </header>
+  <div class="prose">
+    <h3 id="a-repeatable-process">A repeatable process</h3><ol>
+<li><strong>Find</strong> the slow queries: slow query log (MySQL), <code>pg_stat_statements</code> (PostgreSQL), AWR/ASH reports (Oracle), Query Insights (Cloud SQL), or APM traces.</li>
+<li><strong>Read the plan</strong> with <code>EXPLAIN</code> (estimated) and <code>EXPLAIN ANALYZE</code> (actual rows and time; it runs the query).</li>
+<li><strong>Look for</strong>: full scans on large tables, a big gap between estimated and actual rows (stale statistics), nested loops over many rows, sorts or hashes spilling to disk, and filters applied after reading many rows.</li>
+<li><strong>Fix</strong>, then measure again.</li>
+</ol>
+<h3 id="common-fixes">Common fixes</h3><ul>
+<li>Add or adjust an index (composite in the right order, covering, partial).</li>
+<li>Make predicates <strong>sargable</strong>: no functions on indexed columns, matching data types.</li>
+<li>Select only needed columns; avoid <code>SELECT *</code> in hot paths.</li>
+<li>Paginate with <strong>keyset pagination</strong> (<code>WHERE id &gt; :last ORDER BY id LIMIT 50</code>) instead of large <code>OFFSET</code>s, which read and discard rows.</li>
+<li>Fix N+1 queries from the ORM (fetch joins, batch fetching).</li>
+<li>Update statistics (<code>ANALYZE</code>); rewrite correlated subqueries as joins; pre-aggregate.</li>
+<li>Partition very large tables by date so queries touch only relevant partitions.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs">EXPLAIN ANALYZE
+<span class="hljs-keyword">SELECT</span> o.id, o.amount
+<span class="hljs-keyword">FROM</span> orders o
+<span class="hljs-keyword">WHERE</span> o.customer_id <span class="hljs-operator">=</span> <span class="hljs-number">42</span> <span class="hljs-keyword">AND</span> o.status <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;PAID&#x27;</span>
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> o.created_at <span class="hljs-keyword">DESC</span>
+LIMIT <span class="hljs-number">20</span>;
+
+<span class="hljs-comment">-- Before: Seq Scan on orders (rows=5,000,000) + Sort  → 850 ms</span>
+<span class="hljs-comment">-- Fix:</span>
+<span class="hljs-keyword">CREATE</span> INDEX idx_orders_cust_status_created <span class="hljs-keyword">ON</span> orders (customer_id, status, created_at <span class="hljs-keyword">DESC</span>);
+<span class="hljs-comment">-- After: Index Scan using idx_orders_cust_status_created (rows=20) → 0.3 ms</span>
+
+<span class="hljs-comment">-- Keyset pagination instead of OFFSET 100000</span>
+<span class="hljs-keyword">SELECT</span> id, amount, created_at <span class="hljs-keyword">FROM</span> orders
+<span class="hljs-keyword">WHERE</span> customer_id <span class="hljs-operator">=</span> <span class="hljs-number">42</span> <span class="hljs-keyword">AND</span> (created_at, id) <span class="hljs-operator">&lt;</span> (:last_created_at, :last_id)
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> created_at <span class="hljs-keyword">DESC</span>, id <span class="hljs-keyword">DESC</span>
+LIMIT <span class="hljs-number">20</span>;</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why is EXPLAIN ANALYZE dangerous on an UPDATE?</summary><div><p>It actually executes the statement. Wrap it in a transaction and roll back (<code>BEGIN; EXPLAIN ANALYZE UPDATE ...; ROLLBACK;</code>), or use plain <code>EXPLAIN</code> for the estimated plan.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/"><small>← Previous</small><span>Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to break the rules.</span></a>
+    <a class="next" href="/databases/sql-fundamentals/how-do-you-scale-a-relational-database-replication-partitioning-and-shar/"><small>Next →</small><span>How do you scale a relational database? Replication, partitioning and sharding.</span></a>
+  </nav>
+  <section class="related"><h2>More in SQL Fundamentals</h2><ul class="lessons"><li><a href="/databases/sql-fundamentals/what-are-the-different-sql-joins-explain-with-an-example/"><span class="li-title">What are the different SQL joins? Explain with an example.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/where-vs-having-and-in-what-order-does-sql-evaluate-a-query/"><span class="li-title">WHERE vs HAVING, and in what order does SQL evaluate a query?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/what-are-window-functions-solve-top-n-per-group-and-running-totals/"><span class="li-title">What are window functions? Solve &quot;top N per group&quot; and running totals.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/how-do-indexes-work-when-does-a-database-not-use-an-index/"><span class="li-title">How do indexes work? When does a database not use an index?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/explain-acid-transaction-isolation-levels-and-the-anomalies-they-prevent/"><span class="li-title">Explain ACID, transaction isolation levels and the anomalies they prevent.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/"><span class="li-title">Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to break the rules.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

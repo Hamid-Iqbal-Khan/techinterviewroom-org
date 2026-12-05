@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design search autocomplete (typeahead) for a search box. | System Design interview guide</title>
+<meta name="description" content="Return the top 5–10 suggestions for a prefix as the user types, ranked by popularity (and optionally personalisation and freshness)." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design search autocomplete (typeahead) for a search box. | System Design interview guide" />
+<meta property="og:description" content="Return the top 5–10 suggestions for a prefix as the user types, ranked by popularity (and optionally personalisation and freshness)." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design search autocomplete (typeahead) for a search box.","description":"Return the top 5–10 suggestions for a prefix as the user types, ranked by popularity (and optionally personalisation and freshness).","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design search autocomplete (typeahead) for a search box.","item":"https://techinterviewroom.org/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design search autocomplete (typeahead) for a search box.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design search autocomplete (typeahead) for a search box.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read · Lesson 7 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">⌨️</span><div><small>Design at a glance</small><p>Precompute the top answers for every prefix, so each keystroke is just a lookup.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>&lt; 100 ms</b><span>end to end per keystroke</span></div><div class="bp-num"><b>100–150 ms</b><span>client debounce</span></div><div class="bp-num"><b>top 5–10</b><span>suggestions per prefix</span></div><div class="bp-num"><b>hourly</b><span>trie rebuild</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Search box (debounced)</span><i>→</i><span>CDN for popular prefixes</span><i>→</i><span>Suggestion Service with in-memory trie</span><i>→</i><span>Kafka search logs</span><i>→</i><span>Trie builder</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Store the top-k completions at every trie node, built offline from query logs, so a lookup never sorts at request time.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Offline rebuild: simple and fast reads, trends appear after the next build</div><span>vs</span><div>Real-time updates: fresh trends, complex concurrent trie writes</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Precompute top-k per prefix</li><li>Build offline from logs, swap snapshots atomically</li><li>Cache popular prefixes at the edge and in the browser</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Return the top 5–10 suggestions for a prefix as the user types, ranked by popularity (and optionally personalisation and freshness).</li>
+<li>Very low latency: under 50–100 ms end to end, since it runs on every keystroke.</li>
+<li>Handles billions of queries per day; suggestions update hourly or faster for trends; filter offensive terms.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-prefix-query-on-the-database">Stage 1: prefix query on the database</h3><figure class="diagram"><figcaption>Stage 1: LIKE 'prefix%' on every keystroke</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Search box</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET /suggest?q=jav</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Suggest API</span></div></div><div class="dg-edge"><span>↓</span><em>2. SELECT query FROM queries WHERE query LIKE 'jav%' ORDER BY count DESC LIMIT 10</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Query counts table</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Each keystroke sends the prefix.</li>
+<li>The database scans matching rows and sorts by popularity.</li>
+</ol>
+<p><strong>Problem:</strong> billions of keystrokes per day; sorting on every request is too slow for a 50 ms budget.</p>
+<h3 id="stage-2-an-in-memory-trie-with-precomputed-top-k">Stage 2: an in-memory trie with precomputed top-k</h3><figure class="diagram"><figcaption>Stage 2: trie in memory</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Search box (debounced)</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET /suggest?q=jav</em></div><div class="dg-tier"><span class="dg-label">Serving</span><div class="dg-nodes"><span class="dg-node k-box">+Suggestion Service (trie with top-k per node)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The service walks down the trie to the node for &quot;jav&quot; and returns the top-10 list stored at that node. No sorting at request time: lookup is proportional to the prefix length.</li>
+</ol>
+<p><strong>Problem:</strong> how is the trie built and refreshed, and what happens when it no longer fits in one machine?</p>
+<h3 id="stage-3-offline-building-from-search-logs">Stage 3: offline building from search logs</h3><figure class="diagram"><figcaption>Stage 3: logs to aggregates to trie snapshots</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Search box</span></div></div><div class="dg-edge dashed"><span>↓</span><em>1. search events</em></div><div class="dg-tier"><span class="dg-label">Data</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka search logs</span><span class="dg-node k-box">+[db] Query frequency table</span></div></div><div class="dg-edge"><span>↓</span><em>2. hourly aggregation and build</em></div><div class="dg-tier"><span class="dg-label">Build</span><div class="dg-nodes"><span class="dg-node k-box">+[svc] Trie builder (Spark)</span><span class="dg-node k-box">+[storage] Trie snapshots in S3</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. load new snapshot and swap</em></div><div class="dg-tier"><span class="dg-label">Serving</span><div class="dg-nodes"><span class="dg-node k-box">Suggestion Service</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Completed searches are logged to Kafka.</li>
+<li>A batch job aggregates frequencies with time decay, removes blocked terms and builds an immutable trie snapshot.</li>
+<li>Serving nodes load the new snapshot and swap it atomically.</li>
+</ol>
+<p><strong>Problem:</strong> one node cannot hold or serve everything, and the shortest prefixes are extremely hot.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Search box (debounced)</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET /suggest?q=jav</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+CDN (cache popular prefixes)</span><span class="dg-node k-box">API Gateway</span></div></div><div class="dg-edge"><span>↓</span><em>2. route by prefix range</em></div><div class="dg-tier"><span class="dg-label">Serving</span><div class="dg-nodes"><span class="dg-node k-box">Suggestion Service (in-memory trie shards + replicas)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. hourly snapshot load</em></div><div class="dg-tier"><span class="dg-label">Build</span><div class="dg-nodes"><span class="dg-node k-storage">Trie snapshots in S3</span><span class="dg-node k-svc">⚙️ Trie builder (Spark)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. aggregated query counts</em></div><div class="dg-tier"><span class="dg-label">Data</span><div class="dg-nodes"><span class="dg-node k-box">Kafka search logs</span><span class="dg-node k-db">🗄️ Query frequency table</span></div></div></figure><p><strong>End-to-end:</strong></p>
+<ol>
+<li>The client debounces typing and cancels stale requests.</li>
+<li>Short, popular prefixes are answered by the CDN or a cache; others are routed to the shard owning that prefix range (replicated for throughput).
+3–4. Snapshots are rebuilt hourly from logs, with a small real-time layer for trending queries, and personal recent searches are blended in at request time.</li>
+</ol>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Data structure</strong>: a <strong>trie</strong> of normalised queries where <strong>each node stores its precomputed top-k completions</strong>. A lookup walks down the prefix (O(length of prefix)) and returns the stored list, with no subtree traversal at query time.</li>
+<li><strong>Building</strong>: search logs flow through Kafka; a batch or streaming job aggregates query frequencies with time decay (recent searches weigh more), filters out rare and blocked queries, and builds the trie offline. The serving tier loads new immutable snapshots and swaps them atomically. Never update the serving trie per query.</li>
+<li><strong>Sharding</strong>: shard the trie by prefix range (a–f, g–m, ...) adjusted for skew, with replicas of each shard; the service routes by the first characters.</li>
+<li><strong>Caching</strong>: cache responses for short prefixes, which are few and extremely popular, at the CDN or in Redis with a short TTL; browsers cache too.</li>
+<li><strong>Client side</strong>: debounce keystrokes (around 100–150 ms), cancel in-flight requests, and prefetch the next likely prefix.</li>
+<li><strong>Freshness</strong>: for trending queries, merge a small real-time layer (counts from the last hour, streamed) with the hourly trie.</li>
+<li><strong>Personalisation</strong>: blend the user&#39;s recent searches (stored per user) with global suggestions at request time.</li>
+<li>Alternatives: Elasticsearch&#39;s completion suggester (FST-based) or edge-ngram indexes for smaller scale.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you keep the trie small enough to fit in memory?</summary><div><p>Only include queries above a frequency threshold, cap query length, store top-k lists as references to a shared query table rather than full strings, compress chains of single-child nodes (radix tree), and shard by prefix across machines. A few hundred million distinct popular queries fit comfortably across a modest cluster.</p>
+</div></details><details class="fu"><summary>How would you support typo tolerance?</summary><div><p>Add fuzzy matching within a small edit distance for prefixes longer than a few characters: generate candidates with a Levenshtein automaton over the trie or FST (as Lucene does), or index common misspellings learned from logs (&quot;query → corrected query&quot; when users rephrase). Rank exact prefix matches above fuzzy ones.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><small>← Previous</small><span>Design a notification system that sends push, SMS and email.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-proximity-service-like-yelp-or-google-nearby-places/"><small>Next →</small><span>Design a proximity service like Yelp or Google &quot;nearby places&quot;.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

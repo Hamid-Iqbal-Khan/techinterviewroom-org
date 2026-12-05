@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 8 Streams interview problems on an Employee list. | Java Streams interview guide</title>
+<meta name="description" content="Given List&lt;Employee&gt; with name, department, salary, age, gender and joining date, answer the classic questions asked in Java interviews with streams." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-streams/java-8-streams-interview-problems-on-an-employee-list/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 8 Streams interview problems on an Employee list. | Java Streams interview guide" />
+<meta property="og:description" content="Given List&lt;Employee&gt; with name, department, salary, age, gender and joining date, answer the classic questions asked in Java interviews with streams." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-streams/java-8-streams-interview-problems-on-an-employee-list/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8 Streams interview problems on an Employee list.","description":"Given List<Employee> with name, department, salary, age, gender and joining date, answer the classic questions asked in Java interviews with streams.","proficiencyLevel":"Beginner","about":"Java Streams","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-streams/java-8-streams-interview-problems-on-an-employee-list/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java Streams","item":"https://techinterviewroom.org/java/java-streams/"},{"@type":"ListItem","position":4,"name":"Java 8 Streams interview problems on an Employee list.","item":"https://techinterviewroom.org/java/java-streams/java-8-streams-interview-problems-on-an-employee-list/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-streams/">Java Streams</a></li><li aria-current="page">Java 8 Streams interview problems on an Employee list.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-streams/">Java Streams</a></p>
+    <h1>Java 8 Streams interview problems on an Employee list.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 4 in Java Streams</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Given <code>List&lt;Employee&gt;</code> with name, department, salary, age, gender and joining date, answer the classic questions asked in Java interviews with streams.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.util.Comparator;
+<span class="hljs-keyword">import</span> java.util.DoubleSummaryStatistics;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.Optional;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Employee</span><span class="hljs-params">(String name, String dept, <span class="hljs-type">double</span> salary, <span class="hljs-type">int</span> age, String gender, LocalDate joined)</span> {}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">EmployeeStreams</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">List</span>&lt;Employee&gt; <span class="hljs-variable">emps</span> <span class="hljs-operator">=</span> List.of(
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Employee</span>(<span class="hljs-string">&quot;Asha&quot;</span>, <span class="hljs-string">&quot;Engineering&quot;</span>, <span class="hljs-number">220_000</span>, <span class="hljs-number">34</span>, <span class="hljs-string">&quot;F&quot;</span>, LocalDate.of(<span class="hljs-number">2016</span>, <span class="hljs-number">3</span>, <span class="hljs-number">1</span>)),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Employee</span>(<span class="hljs-string">&quot;Ravi&quot;</span>, <span class="hljs-string">&quot;Engineering&quot;</span>, <span class="hljs-number">180_000</span>, <span class="hljs-number">29</span>, <span class="hljs-string">&quot;M&quot;</span>, LocalDate.of(<span class="hljs-number">2019</span>, <span class="hljs-number">7</span>, <span class="hljs-number">15</span>)),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Employee</span>(<span class="hljs-string">&quot;Meera&quot;</span>, <span class="hljs-string">&quot;Finance&quot;</span>, <span class="hljs-number">150_000</span>, <span class="hljs-number">41</span>, <span class="hljs-string">&quot;F&quot;</span>, LocalDate.of(<span class="hljs-number">2012</span>, <span class="hljs-number">1</span>, <span class="hljs-number">9</span>)),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Employee</span>(<span class="hljs-string">&quot;John&quot;</span>, <span class="hljs-string">&quot;Finance&quot;</span>, <span class="hljs-number">150_000</span>, <span class="hljs-number">38</span>, <span class="hljs-string">&quot;M&quot;</span>, LocalDate.of(<span class="hljs-number">2015</span>, <span class="hljs-number">5</span>, <span class="hljs-number">20</span>)),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Employee</span>(<span class="hljs-string">&quot;Karan&quot;</span>, <span class="hljs-string">&quot;HR&quot;</span>, <span class="hljs-number">90_000</span>, <span class="hljs-number">26</span>, <span class="hljs-string">&quot;M&quot;</span>, LocalDate.of(<span class="hljs-number">2022</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>)));
+
+        <span class="hljs-comment">// 1. Count employees per department</span>
+        <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-variable">countByDept</span> <span class="hljs-operator">=</span> emps.stream()
+            .collect(Collectors.groupingBy(Employee::dept, TreeMap::<span class="hljs-keyword">new</span>, Collectors.counting()));
+
+        <span class="hljs-comment">// 2. Average salary per department</span>
+        <span class="hljs-type">Map</span>&lt;String, Double&gt; <span class="hljs-variable">avgSalary</span> <span class="hljs-operator">=</span> emps.stream()
+            .collect(Collectors.groupingBy(Employee::dept, TreeMap::<span class="hljs-keyword">new</span>, Collectors.averagingDouble(Employee::salary)));
+
+        <span class="hljs-comment">// 3. Highest paid employee in each department</span>
+        <span class="hljs-type">Map</span>&lt;String, Optional&lt;Employee&gt;&gt; <span class="hljs-variable">topPaid</span> <span class="hljs-operator">=</span> emps.stream()
+            .collect(Collectors.groupingBy(Employee::dept, TreeMap::<span class="hljs-keyword">new</span>,
+                     Collectors.maxBy(Comparator.comparingDouble(Employee::salary))));
+
+        <span class="hljs-comment">// 4. Second highest distinct salary</span>
+        <span class="hljs-type">Optional</span>&lt;Double&gt; <span class="hljs-variable">secondHighest</span> <span class="hljs-operator">=</span> emps.stream()
+            .map(Employee::salary).distinct()
+            .sorted(Comparator.reverseOrder())
+            .skip(<span class="hljs-number">1</span>).findFirst();
+
+        <span class="hljs-comment">// 5. Names of employees who joined before 2016, sorted</span>
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">veterans</span> <span class="hljs-operator">=</span> emps.stream()
+            .filter(e -&gt; e.joined().isBefore(LocalDate.of(<span class="hljs-number">2016</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>)))
+            .map(Employee::name).sorted().toList();
+
+        <span class="hljs-comment">// 6. Partition by salary above 150k</span>
+        <span class="hljs-type">Map</span>&lt;Boolean, List&lt;String&gt;&gt; <span class="hljs-variable">partition</span> <span class="hljs-operator">=</span> emps.stream()
+            .collect(Collectors.partitioningBy(e -&gt; e.salary() &gt; <span class="hljs-number">150_000</span>,
+                     Collectors.mapping(Employee::name, Collectors.toList())));
+
+        <span class="hljs-comment">// 7. Salary statistics in one pass</span>
+        <span class="hljs-type">DoubleSummaryStatistics</span> <span class="hljs-variable">stats</span> <span class="hljs-operator">=</span> emps.stream().mapToDouble(Employee::salary).summaryStatistics();
+
+        <span class="hljs-comment">// 8. Department with the highest total salary</span>
+        <span class="hljs-type">String</span> <span class="hljs-variable">costliestDept</span> <span class="hljs-operator">=</span> emps.stream()
+            .collect(Collectors.groupingBy(Employee::dept, Collectors.summingDouble(Employee::salary)))
+            .entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElseThrow();
+
+        <span class="hljs-comment">// 9. Comma-separated names by gender</span>
+        <span class="hljs-type">Map</span>&lt;String, String&gt; <span class="hljs-variable">namesByGender</span> <span class="hljs-operator">=</span> emps.stream()
+            .collect(Collectors.groupingBy(Employee::gender, TreeMap::<span class="hljs-keyword">new</span>,
+                     Collectors.mapping(Employee::name, Collectors.joining(<span class="hljs-string">&quot;, &quot;</span>))));
+
+        <span class="hljs-comment">// 10. Sort by salary descending, then name</span>
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">ranked</span> <span class="hljs-operator">=</span> emps.stream()
+            .sorted(Comparator.comparingDouble(Employee::salary).reversed().thenComparing(Employee::name))
+            .map(Employee::name).toList();
+
+        System.out.println(countByDept);        <span class="hljs-comment">// {Engineering=2, Finance=2, HR=1}</span>
+        System.out.println(avgSalary);          <span class="hljs-comment">// {Engineering=200000.0, Finance=150000.0, HR=90000.0}</span>
+        System.out.println(topPaid.get(<span class="hljs-string">&quot;Engineering&quot;</span>).map(Employee::name).orElse(<span class="hljs-string">&quot;-&quot;</span>)); <span class="hljs-comment">// Asha</span>
+        System.out.println(secondHighest.orElse(<span class="hljs-number">0.0</span>)); <span class="hljs-comment">// 180000.0</span>
+        System.out.println(veterans);           <span class="hljs-comment">// [John, Meera]</span>
+        System.out.println(partition);          <span class="hljs-comment">// {false=[Meera, John, Karan], true=[Asha, Ravi]}</span>
+        System.out.println(stats.getMax() + <span class="hljs-string">&quot; &quot;</span> + stats.getAverage());
+        System.out.println(costliestDept);      <span class="hljs-comment">// Engineering</span>
+        System.out.println(namesByGender);      <span class="hljs-comment">// {F=Asha, Meera, M=Ravi, John, Karan}</span>
+        System.out.println(ranked);             <span class="hljs-comment">// [Asha, Ravi, John, Meera, Karan]</span>
+    }
+}</code></pre></div><h3 id="key-points-to-mention">Key points to mention</h3><ul>
+<li><code>groupingBy</code> takes an optional map factory (<code>TreeMap::new</code> for sorted keys) and a <strong>downstream collector</strong> (<code>counting</code>, <code>averagingDouble</code>, <code>maxBy</code>, <code>mapping</code>, <code>joining</code>, <code>summingDouble</code>).</li>
+<li><code>maxBy</code> returns <code>Optional</code> per group because a group could theoretically be empty; use <code>collectingAndThen(maxBy(...), Optional::get)</code> to unwrap.</li>
+<li><code>distinct()</code> before <code>skip(1)</code> matters for &quot;second highest <strong>distinct</strong> salary&quot;.</li>
+<li>Prefer primitive streams (<code>mapToDouble</code>) for numeric aggregations.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you get the highest paid employee per department without Optional in the map?</summary><div><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-type">Map</span>&lt;String, Employee&gt; <span class="hljs-variable">top</span> <span class="hljs-operator">=</span> emps.stream().collect(Collectors.toMap(
+    Employee::dept, e -&gt; e,
+    BinaryOperator.maxBy(Comparator.comparingDouble(Employee::salary))));</code></pre></div><p><code>toMap</code> with a merge function keeps the higher-paid employee when two share a department key. Alternatively <code>collectingAndThen(maxBy(...), Optional::get)</code> inside <code>groupingBy</code>.</p>
+</div></details><details class="fu"><summary>What is the difference between Collectors.toList() and Stream.toList()?</summary><div><p><code>Stream.toList()</code> (Java 16) returns an <strong>unmodifiable</strong> list and allows nulls. <code>Collectors.toList()</code> returns a list with no guaranteed type or mutability (an <code>ArrayList</code> in practice, so code often relies on mutating it). Use <code>Collectors.toCollection(ArrayList::new)</code> when you need a mutable list explicitly.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/java/java-streams/java-8-streams-interview-problems-on-strings-and-numbers/"><small>Next →</small><span>Java 8 Streams interview problems on strings and numbers.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java Streams</h2><ul class="lessons"><li><a href="/java/java-streams/java-8-streams-interview-problems-on-strings-and-numbers/"><span class="li-title">Java 8 Streams interview problems on strings and numbers.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-streams/sort-a-hashmap-by-its-values-compare-a-list-of-entries-treemap-with-a-co/"><span class="li-title">Sort a HashMap by its values. Compare a list of entries, TreeMap with a comparator, streams into a LinkedHashMap and Java 21 sequenced maps.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-streams/convert-a-list-of-objects-to-a-map-handling-duplicate-keys-compare-loops/"><span class="li-title">Convert a list of objects to a Map, handling duplicate keys. Compare loops, toMap, toMap with merge, and groupingBy.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Check whether a string is a valid palindrome (ignoring case and non… | Two Pointers interview guide</title>
+<meta name="description" content="&quot;A man, a plan, a canal: Panama&quot; → true; &quot;race a car&quot; → false. Converging two pointers: one index from each end moving inward, comparing as they go; stop…" />
+<link rel="canonical" href="https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Check whether a string is a valid palindrome (ignoring case and non… | Two Pointers interview guide" />
+<meta property="og:description" content="&quot;A man, a plan, a canal: Panama&quot; → true; &quot;race a car&quot; → false. Converging two pointers: one index from each end moving inward, comparing as they go; stop…" />
+<meta property="og:url" content="https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Check whether a string is a valid palindrome (ignoring case and non-alphanumerics). Compare StringBuilder, streams and two pointers.","description":"\"A man, a plan, a canal: Panama\" → true; \"race a car\" → false. Converging two pointers: one index from each end moving inward, comparing as they go; stop…","proficiencyLevel":"Beginner","about":"Two Pointers","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Two Pointers","item":"https://techinterviewroom.org/coding-patterns/two-pointers/"},{"@type":"ListItem","position":4,"name":"Check whether a string is a valid palindrome (ignoring ca…","item":"https://techinterviewroom.org/coding-patterns/two-pointers/check-whether-a-string-is-a-valid-palindrome-ignoring-case-and-non-alpha/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/coding-patterns/">Coding Patterns (DSA)</a></li><li><a href="/coding-patterns/two-pointers/">Two Pointers</a></li><li aria-current="page">Check whether a string is a valid palindrome (ignoring ca…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/coding-patterns/two-pointers/">Two Pointers</a></p>
+    <h1>Check whether a string is a valid palindrome (ignoring case and non-alphanumerics). Compare StringBuilder, streams and two pointers.</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 5 in Two Pointers</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p><code>&quot;A man, a plan, a canal: Panama&quot;</code> → true; <code>&quot;race a car&quot;</code> → false.</p>
+<h3 id="pattern">Pattern</h3><p><strong>Converging two pointers</strong>: one index from each end moving inward, comparing as they go; stop early on the first mismatch. Works on any symmetric check over a sequence.</p>
+<h3 id="approach-1-clean-reverse-with-stringbuilder-and-compare-feasible-o-n-tim">Approach 1: Clean, reverse with StringBuilder and compare (feasible, O(n) time, O(n) space)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">PalindromeReverse</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">isPalindrome</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">String</span> <span class="hljs-variable">cleaned</span> <span class="hljs-operator">=</span> s.toLowerCase().replaceAll(<span class="hljs-string">&quot;[^a-z0-9]&quot;</span>, <span class="hljs-string">&quot;&quot;</span>);
+        <span class="hljs-keyword">return</span> cleaned.equals(<span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>(cleaned).reverse().toString());
+    }
+}</code></pre></div><h3 id="approach-2-java-8-streams-over-half-the-cleaned-string-o-n-o-n">Approach 2: Java 8 streams over half the cleaned string (O(n), O(n))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.stream.Collectors;
+<span class="hljs-keyword">import</span> java.util.stream.IntStream;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PalindromeStreams</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">isPalindrome</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">String</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> s.chars().filter(Character::isLetterOrDigit).map(Character::toLowerCase)
+                    .mapToObj(ch -&gt; String.valueOf((<span class="hljs-type">char</span>) ch)).collect(Collectors.joining());
+        <span class="hljs-keyword">return</span> IntStream.range(<span class="hljs-number">0</span>, c.length() / <span class="hljs-number">2</span>).allMatch(i -&gt; c.charAt(i) == c.charAt(c.length() - <span class="hljs-number">1</span> - i));
+    }
+}</code></pre></div><h3 id="approach-3-two-pointers-on-the-original-string-o-n-time-o-1-space-optima">Approach 3: Two pointers on the original string (O(n) time, O(1) space) — optimal</h3><p>No cleaned copy: skip non-alphanumeric characters in place and compare lower-cased characters.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">PalindromeTwoPointers</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">isPalindrome</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">left</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>, right = s.length() - <span class="hljs-number">1</span>;
+        <span class="hljs-keyword">while</span> (left &lt; right) {
+            <span class="hljs-keyword">while</span> (left &lt; right &amp;&amp; !Character.isLetterOrDigit(s.charAt(left))) left++;
+            <span class="hljs-keyword">while</span> (left &lt; right &amp;&amp; !Character.isLetterOrDigit(s.charAt(right))) right--;
+            <span class="hljs-keyword">if</span> (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right))) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+            left++;
+            right--;
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PalindromeDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-keyword">for</span> (String s : <span class="hljs-keyword">new</span> <span class="hljs-title class_">String</span>[] {<span class="hljs-string">&quot;A man, a plan, a canal: Panama&quot;</span>, <span class="hljs-string">&quot;race a car&quot;</span>, <span class="hljs-string">&quot; &quot;</span>}) {
+            System.out.println(PalindromeReverse.isPalindrome(s) + <span class="hljs-string">&quot; &quot;</span> + PalindromeStreams.isPalindrome(s) + <span class="hljs-string">&quot; &quot;</span>
+                + PalindromeTwoPointers.isPalindrome(s));   <span class="hljs-comment">// true x3, false x3, true x3</span>
+        }
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>Reverse-and-compare and streams are O(n) but allocate a cleaned copy (and the regex is slow); two pointers are O(n) time with O(1) space and stop at the first mismatch.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related (same pattern): valid palindrome II (you may delete at most one character).</summary><div><p>Run the two pointers; at the first mismatch, try skipping either the left or the right character and check whether the remaining range <code>[left+1..right]</code> or <code>[left..right-1]</code> is a palindrome with the same helper. O(n) time, O(1) space.</p>
+</div></details><details class="fu"><summary>Related (same pattern): reverse a string, reverse vowels, or reverse only letters in place.</summary><div><p>Swap <code>chars[left]</code> and <code>chars[right]</code> while moving inward; for &quot;reverse only vowels/letters&quot;, advance each pointer until it lands on a qualifying character before swapping. O(n), O(1) extra besides the char array.</p>
+</div></details><details class="fu"><summary>Related (same pattern): is a linked list a palindrome?</summary><div><p>You cannot walk backwards in a singly linked list, so use fast/slow pointers to find the middle, reverse the second half, compare the halves node by node, then (politely) reverse it back. O(n) time, O(1) space.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/coding-patterns/two-pointers/remove-duplicates-from-a-sorted-array-in-place-and-move-zeroes-compare-n/"><small>Next →</small><span>Remove duplicates from a sorted array in place (and move zeroes). Compare new collections, streams and read/write pointers.</span></a>
+  </nav>
+  <section class="related"><h2>More in Two Pointers</h2><ul class="lessons"><li><a href="/coding-patterns/two-pointers/remove-duplicates-from-a-sorted-array-in-place-and-move-zeroes-compare-n/"><span class="li-title">Remove duplicates from a sorted array in place (and move zeroes). Compare new collections, streams and read/write pointers.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/coding-patterns/two-pointers/3sum-find-all-unique-triplets-that-sum-to-zero-show-brute-force-hashset/"><span class="li-title">3Sum: find all unique triplets that sum to zero. Show brute force, HashSet and sort + two pointers.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/two-pointers/container-with-most-water-why-does-moving-the-shorter-line-work/"><span class="li-title">Container with most water. Why does moving the shorter line work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/two-pointers/trapping-rain-water/"><span class="li-title">Trapping rain water.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

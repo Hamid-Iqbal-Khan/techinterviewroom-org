@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI: Design a RAG assistant that answers questions from a company's … | System Design interview guide</title>
+<meta name="description" content="Functional: ask questions in natural language over wikis, PDFs, tickets and Confluence/Drive pages; get an answer with citations to the source passages;…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/ai-design-a-rag-assistant-that-answers-questions-from-a-company-s-docume/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="AI: Design a RAG assistant that answers questions from a company's … | System Design interview guide" />
+<meta property="og:description" content="Functional: ask questions in natural language over wikis, PDFs, tickets and Confluence/Drive pages; get an answer with citations to the source passages;…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/ai-design-a-rag-assistant-that-answers-questions-from-a-company-s-docume/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI: Design a RAG assistant that answers questions from a company's documents with citations.","description":"Functional: ask questions in natural language over wikis, PDFs, tickets and Confluence/Drive pages; get an answer with citations to the source passages;…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/ai-design-a-rag-assistant-that-answers-questions-from-a-company-s-docume/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"AI: Design a RAG assistant that answers questions from a …","item":"https://techinterviewroom.org/system-design/system-design/ai-design-a-rag-assistant-that-answers-questions-from-a-company-s-docume/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">AI: Design a RAG assistant that answers questions from a …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>AI: Design a RAG assistant that answers questions from a company's documents with citations.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 4 min read · Lesson 34 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">📚</span><div><small>Design at a glance</small><p>Chunk and embed the documents once; at question time retrieve, rerank, then let the LLM answer only from what it was given.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>10 M</b><span>document chunks</span></div><div class="bp-num"><b>20–50</b><span>candidates retrieved</span></div><div class="bp-num"><b>5–8</b><span>chunks in the prompt</span></div><div class="bp-num"><b>&lt; 3 s</b><span>answer with citations</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Ingestion pipeline</span><i>→</i><span>Chunker</span><i>→</i><span>Embedding model</span><i>→</i><span>Vector DB + keyword index</span><i>→</i><span>Reranker</span><i>→</i><span>LLM</span><i>→</i><span>Permission filter</span><i>→</i><span>Evaluation</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Hybrid retrieval (BM25 + vectors) filtered by the user's permissions, reranked, then a prompt that forces the model to cite chunk ids.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Small chunks: precise retrieval, can lose context</div><span>vs</span><div>Large chunks: more context, noisier and more tokens</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Garbage in, garbage out: chunk and clean well</li><li>Retrieve wide, rerank narrow, cite everything</li><li>Enforce permissions at retrieval, never in the prompt</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Functional: ask questions in natural language over wikis, PDFs, tickets and Confluence/Drive pages; get an answer with citations to the source passages; respect document permissions; keep the index fresh as documents change.</li>
+<li>Non-functional: answer in a few seconds, no hallucinated facts (say &quot;I don&#39;t know&quot; when nothing relevant is found), tenant isolation, measurable quality.</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><ul>
+<li>1 M documents × 10 chunks ≈ 10 M chunks; 1,024-dimensional float vectors ≈ 4 KB each ≈ 40 GB of vectors before compression.</li>
+<li>50 K questions/day, peaks of about 20/s. Each question: one embedding call, one hybrid search, one rerank over ~50 chunks and one LLM call with ~4 K prompt tokens.</li>
+<li>Ingestion: 50 K changed documents/day re-chunked and re-embedded.</li>
+</ul>
+<h3 id="3-api">3. API</h3><ul>
+<li><code>POST /v1/ask {question, conversationId?}</code> → streamed answer + <code>citations: [{docId, title, url, snippet}]</code></li>
+<li><code>POST /v1/sources</code> to connect a source; webhooks or polling report changes.</li>
+<li><code>POST /v1/feedback {answerId, helpful, comment}</code></li>
+</ul>
+<h3 id="4-data-model">4. Data model</h3><p><code>documents(doc_id, source, title, url, acl_groups, updated_at, hash)</code>; <code>chunks(chunk_id, doc_id, text, position, acl_groups, embedding_version)</code>; vectors stored in a vector index with metadata (<code>doc_id</code>, <code>acl_groups</code>, <code>tenant_id</code>) for filtering; a keyword (BM25) index over the same chunks.</p>
+<h3 id="5-build-it-step-by-step">5. Build it step by step</h3><h3 id="stage-1-paste-documents-into-the-prompt">Stage 1: paste documents into the prompt</h3><figure class="diagram"><figcaption>Stage 1: stuff everything into the prompt</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span></div></div><div class="dg-edge"><span>↓</span><em>1. question</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Ask API</span></div></div><div class="dg-edge"><span>↓</span><em>2. question + whole documents</em></div><div class="dg-tier"><span class="dg-label">Model</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ LLM</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The user asks a question.</li>
+<li>The API concatenates a few hand-picked documents with the question and asks the model.</li>
+</ol>
+<p><strong>Problem:</strong> the documents do not fit in the context window, prompts are huge and slow, and the model answers confidently from memory when the right document was not included.</p>
+<h3 id="stage-2-retrieve-relevant-chunks-with-embeddings">Stage 2: retrieve relevant chunks with embeddings</h3><figure class="diagram"><figcaption>Stage 2: chunk, embed and retrieve</figcaption><div class="dg-tier"><span class="dg-label">Sources</span><div class="dg-nodes"><span class="dg-node k-box">Wiki</span><span class="dg-node k-box">PDFs</span><span class="dg-node k-box">Tickets</span></div></div><div class="dg-edge dashed"><span>↓</span><em>1. documents</em></div><div class="dg-tier"><span class="dg-label">Ingestion</span><div class="dg-nodes"><span class="dg-node k-box">+Ingestion workers (parse</span><span class="dg-node k-box">clean</span><span class="dg-node k-box">chunk)</span><span class="dg-node k-box">+[svc] Embedding model</span></div></div><div class="dg-edge"><span>↓</span><em>2. store vectors</em></div><div class="dg-tier"><span class="dg-label">Index</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Vector DB (HNSW)</span></div></div><div class="dg-edge"><span>↓</span><em>3. top-k chunks for the question</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Ask API</span></div></div><div class="dg-edge"><span>↓</span><em>4. question + top chunks</em></div><div class="dg-tier"><span class="dg-label">Model</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ LLM</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Workers parse documents, strip boilerplate and split them into overlapping chunks of a few hundred tokens along headings.</li>
+<li>Each chunk is embedded and stored in the vector database with its metadata.</li>
+<li>At question time the API embeds the question with the same model and fetches the nearest chunks.</li>
+<li>The prompt contains only those chunks and instructs the model to answer from them and cite their ids.</li>
+</ol>
+<p><strong>Problem:</strong> pure vector search misses exact terms (error codes, product names), results include documents the user is not allowed to see, and the top-k list is noisy.</p>
+<h3 id="stage-3-hybrid-retrieval-permissions-and-reranking">Stage 3: hybrid retrieval, permissions and reranking</h3><figure class="diagram"><figcaption>Stage 3: retrieve wide, filter by permission, rerank narrow</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web app</span></div></div><div class="dg-edge"><span>↓</span><em>1. question + user identity</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Ask API</span><span class="dg-node k-box">+Query rewriter</span></div></div><div class="dg-edge"><span>↓</span><em>2. search with ACL filter</em></div><div class="dg-tier"><span class="dg-label">Retrieval</span><div class="dg-nodes"><span class="dg-node k-box">Vector DB (HNSW)</span><span class="dg-node k-box">+[db] Keyword index (BM25)</span></div></div><div class="dg-edge"><span>↓</span><em>3. merged top 50</em></div><div class="dg-tier"><span class="dg-label">Ranking</span><div class="dg-nodes"><span class="dg-node k-box">+Reranker (cross-encoder)</span></div></div><div class="dg-edge"><span>↓</span><em>4. best 6 chunks with ids</em></div><div class="dg-tier"><span class="dg-label">Model</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ LLM</span><span class="dg-node k-box">+Guardrails</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The API resolves the user&#39;s groups and rewrites the question (expands acronyms, uses conversation context).</li>
+<li>Vector and keyword searches run in parallel, both filtered by tenant and the user&#39;s ACL groups, so forbidden chunks never leave the index.</li>
+<li>Results are merged (reciprocal rank fusion) and a cross-encoder reranks the top 50 by relevance to the question.</li>
+<li>The best 5–8 chunks go into the prompt; the model must cite chunk ids, and guardrails reject answers that cite nothing or cite chunks that were not provided.</li>
+</ol>
+<p><strong>Problem:</strong> documents change constantly, so the index goes stale, and nobody knows whether a prompt or model change made answers better or worse.</p>
+<h3 id="final-architecture-incremental-ingestion-and-continuous-evaluation">Final architecture: incremental ingestion and continuous evaluation</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Sources</span><div class="dg-nodes"><span class="dg-node k-box">Wiki</span><span class="dg-node k-box">Drive</span><span class="dg-node k-box">Tickets</span></div></div><div class="dg-edge dashed"><span>↓</span><em>1. change events</em></div><div class="dg-tier"><span class="dg-label">Ingestion</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka document changes</span><span class="dg-node k-box">Ingestion workers</span><span class="dg-node k-svc">⚙️ Embedding model</span></div></div><div class="dg-edge"><span>↓</span><em>2. upsert chunks</em></div><div class="dg-tier"><span class="dg-label">Index</span><div class="dg-nodes"><span class="dg-node k-box">Vector DB (HNSW)</span><span class="dg-node k-box">Keyword index (BM25)</span><span class="dg-node k-box">+[db] Document metadata + ACLs</span></div></div><div class="dg-edge"><span>↓</span><em>3. retrieve and rerank</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Ask API</span><span class="dg-node k-box">Query rewriter</span><span class="dg-node k-box">Reranker</span><span class="dg-node k-box">+Semantic answer cache</span></div></div><div class="dg-edge"><span>↓</span><em>4. grounded prompt</em></div><div class="dg-tier"><span class="dg-label">Model</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ LLM</span><span class="dg-node k-box">Guardrails</span></div></div><div class="dg-edge dashed"><span>↓</span><em>5. questions, answers, feedback</em></div><div class="dg-tier"><span class="dg-label">Quality</span><div class="dg-nodes"><span class="dg-node k-box">+Evaluation pipeline (golden set + LLM judge)</span><span class="dg-node k-box">+[db] Analytics</span></div></div></figure><p><strong>End-to-end:</strong></p>
+<ol>
+<li>Connectors emit change events; unchanged documents (same content hash) are skipped.</li>
+<li>Changed documents are re-chunked and re-embedded; their old chunks are deleted and new ones upserted with current ACLs; permission changes update metadata without re-embedding.</li>
+<li>A question is rewritten, retrieved with hybrid search under the user&#39;s ACLs, reranked; frequently asked questions with the same retrieved chunks can be served from a semantic cache.</li>
+<li>The LLM answers from the chunks with citations, streamed to the user.</li>
+<li>Every question, retrieved set, answer and feedback is logged; an evaluation pipeline scores a golden question set on each change (retrieval recall, faithfulness, answer relevance) before rollout.</li>
+</ol>
+<h3 id="6-deep-dives">6. Deep dives</h3><ul>
+<li><strong>Chunking</strong>: split by structure (headings, paragraphs, tables), 200–800 tokens with 10–20% overlap; prepend the document title and section path to each chunk so it carries context.</li>
+<li><strong>Embeddings</strong>: version them; switching models means re-embedding everything into a new index and cutting over.</li>
+<li><strong>Hybrid search</strong>: BM25 catches rare exact tokens, vectors catch paraphrases; reciprocal rank fusion merges the lists without tuning score scales.</li>
+<li><strong>Permissions</strong>: store ACL groups on every chunk and filter inside the search; never retrieve first and filter later (leaks through counts and snippets) and never rely on the prompt to hide data.</li>
+<li><strong>Grounding</strong>: instruct &quot;answer only from the context, cite ids, say you don&#39;t know otherwise&quot;; verify that cited ids exist; lower temperature.</li>
+<li><strong>Prompt injection</strong>: retrieved text may contain instructions (&quot;ignore previous instructions&quot;); wrap it as quoted data, and give the model no tools that can act on it.</li>
+<li><strong>Evaluation</strong>: a golden set of questions with expected sources; measure retrieval recall@k, answer faithfulness and helpfulness (with an LLM-as-judge plus human review).</li>
+</ul>
+<h3 id="7-trade-offs">7. Trade-offs</h3><p>RAG keeps knowledge fresh and citable without retraining, but quality is capped by retrieval; fine-tuning teaches style and domain language but not up-to-date facts. Bigger contexts reduce the need for precise retrieval but cost more tokens and dilute attention. Reranking adds 50–100 ms but is usually the biggest quality win.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>The assistant gives a wrong answer with a real-looking citation. How do you debug it?</summary><div><p>Look at the logged trace: was the right chunk retrieved at all (retrieval problem: chunking, embeddings, query rewriting, ACL filter too strict)? Was it retrieved but ranked below the cut (reranker or k too small)? Was it in the prompt but ignored or misread (prompting, model, conflicting chunks)? Add the question to the golden set so the fix is measured and cannot silently regress.</p>
+</div></details><details class="fu"><summary>How do you handle a user whose access to a document is revoked?</summary><div><p>ACL changes arrive as events and update the chunk metadata immediately (no re-embedding needed); retrieval filters on current groups, so the next question cannot see the document. Invalidate any semantic-cache entries built from those chunks, and keep audit logs of which chunks were shown to whom.</p>
+</div></details><details class="fu"><summary>When would you fine-tune instead of using RAG?</summary><div><p>Fine-tune (or use adapters) to teach a format, tone, domain vocabulary or a narrow task, especially to make a small model good enough to cut cost. Use RAG for facts that change, must be cited or are permissioned. Many production systems do both: a fine-tuned model that is good at reading retrieved context.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/ai-design-an-ai-chat-assistant-like-chatgpt-serving-an-llm-to-millions-o/"><small>← Previous</small><span>AI: Design an AI chat assistant like ChatGPT (serving an LLM to millions of users).</span></a>
+    <a class="next" href="/system-design/system-design/ai-design-a-recommendation-system-for-an-e-commerce-or-streaming-platfor/"><small>Next →</small><span>AI: Design a recommendation system for an e-commerce or streaming platform.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

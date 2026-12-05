@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Low-level design: design a parking lot system in Java. | Design &amp; LLD interview guide</title>
+<meta name="description" content="A multi-level parking lot with spots of different sizes (motorcycle, compact, large), entry and exit gates, tickets, fees by duration and vehicle type, and…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Low-level design: design a parking lot system in Java. | Design &amp; LLD interview guide" />
+<meta property="og:description" content="A multi-level parking lot with spots of different sizes (motorcycle, compact, large), entry and exit gates, tickets, fees by duration and vehicle type, and…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Low-level design: design a parking lot system in Java.","description":"A multi-level parking lot with spots of different sizes (motorcycle, compact, large), entry and exit gates, tickets, fees by duration and vehicle type, and…","proficiencyLevel":"Expert","about":"Design & LLD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"Design & LLD","item":"https://techinterviewroom.org/system-design/design-and-lld/"},{"@type":"ListItem","position":4,"name":"Low-level design: design a parking lot system in Java.","item":"https://techinterviewroom.org/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/design-and-lld/">Design &amp; LLD</a></li><li aria-current="page">Low-level design: design a parking lot system in Java.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/design-and-lld/">Design &amp; LLD</a></p>
+    <h1>Low-level design: design a parking lot system in Java.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 3 of 3 in Design &amp; LLD</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>A multi-level parking lot with spots of different sizes (motorcycle, compact, large), entry and exit gates, tickets, fees by duration and vehicle type, and real-time availability. Interviewers assess object modelling, SOLID, patterns and concurrency.</p>
+<h3 id="design">Design</h3><ul>
+<li><strong>Entities</strong>: <code>ParkingLot</code> → <code>Level</code>s → <code>ParkingSpot</code>s; <code>Vehicle</code> types; <code>Ticket</code>.</li>
+<li><strong>Strategies</strong> (open/closed): <code>SpotAllocationStrategy</code> (nearest first, by level, by EV charging) and <code>PricingStrategy</code> (hourly, flat weekend rates) are interfaces, so new policies do not change existing classes.</li>
+<li><strong>Concurrency</strong>: two cars at two gates must not get the same spot; claim a spot atomically (here with <code>AtomicBoolean</code> compare-and-set; in a database, a conditional update).</li>
+<li>Singleton for the lot is often expected in interviews; prefer dependency injection in real code.</li>
+</ul>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.Duration;
+<span class="hljs-keyword">import</span> java.time.Instant;
+<span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.Optional;
+<span class="hljs-keyword">import</span> java.util.UUID;
+<span class="hljs-keyword">import</span> java.util.concurrent.ConcurrentHashMap;
+<span class="hljs-keyword">import</span> java.util.concurrent.atomic.AtomicBoolean;
+
+<span class="hljs-keyword">enum</span> <span class="hljs-title class_">VehicleType</span> { MOTORCYCLE, CAR, TRUCK }
+<span class="hljs-keyword">enum</span> <span class="hljs-title class_">SpotSize</span> { SMALL, MEDIUM, LARGE }
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Vehicle</span><span class="hljs-params">(String plate, VehicleType type)</span> {
+    <span class="hljs-type">SpotSize</span> <span class="hljs-title function_">requiredSize</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (type) {
+            <span class="hljs-keyword">case</span> MOTORCYCLE -&gt; SpotSize.SMALL;
+            <span class="hljs-keyword">case</span> CAR -&gt; SpotSize.MEDIUM;
+            <span class="hljs-keyword">case</span> TRUCK -&gt; SpotSize.LARGE;
+        };
+    }
+}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ParkingSpot</span> {
+    <span class="hljs-keyword">final</span> String id;
+    <span class="hljs-keyword">final</span> SpotSize size;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">AtomicBoolean</span> <span class="hljs-variable">occupied</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AtomicBoolean</span>(<span class="hljs-literal">false</span>);
+
+    ParkingSpot(String id, SpotSize size) { <span class="hljs-built_in">this</span>.id = id; <span class="hljs-built_in">this</span>.size = size; }
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">fits</span><span class="hljs-params">(Vehicle v)</span> { <span class="hljs-keyword">return</span> size.ordinal() &gt;= v.requiredSize().ordinal(); }
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">tryOccupy</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> occupied.compareAndSet(<span class="hljs-literal">false</span>, <span class="hljs-literal">true</span>); }   <span class="hljs-comment">// atomic claim</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">release</span><span class="hljs-params">()</span> { occupied.set(<span class="hljs-literal">false</span>); }
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">isFree</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> !occupied.get(); }
+}
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Ticket</span><span class="hljs-params">(String id, Vehicle vehicle, ParkingSpot spot, Instant entryTime)</span> {}
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">SpotAllocationStrategy</span> { <span class="hljs-type">Optional</span>&lt;ParkingSpot&gt; <span class="hljs-title function_">allocate</span><span class="hljs-params">(List&lt;ParkingSpot&gt; spots, Vehicle v)</span>; }
+
+<span class="hljs-comment">/** Smallest spot that fits, so large spots stay available for trucks. */</span>
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">BestFitStrategy</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">SpotAllocationStrategy</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Optional</span>&lt;ParkingSpot&gt; <span class="hljs-title function_">allocate</span><span class="hljs-params">(List&lt;ParkingSpot&gt; spots, Vehicle v)</span> {
+        <span class="hljs-keyword">for</span> (SpotSize size : SpotSize.values()) {
+            <span class="hljs-keyword">if</span> (size.ordinal() &lt; v.requiredSize().ordinal()) <span class="hljs-keyword">continue</span>;
+            <span class="hljs-keyword">for</span> (ParkingSpot s : spots) <span class="hljs-keyword">if</span> (s.size == size &amp;&amp; s.isFree() &amp;&amp; s.tryOccupy()) <span class="hljs-keyword">return</span> Optional.of(s);
+        }
+        <span class="hljs-keyword">return</span> Optional.empty();
+    }
+}
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">PricingStrategy</span> { <span class="hljs-type">long</span> <span class="hljs-title function_">feeInPaise</span><span class="hljs-params">(Ticket t, Instant exit)</span>; }
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HourlyPricing</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">PricingStrategy</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;VehicleType, Long&gt; ratePerHour;
+    HourlyPricing(Map&lt;VehicleType, Long&gt; ratePerHour) { <span class="hljs-built_in">this</span>.ratePerHour = ratePerHour; }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">long</span> <span class="hljs-title function_">feeInPaise</span><span class="hljs-params">(Ticket t, Instant exit)</span> {
+        <span class="hljs-type">long</span> <span class="hljs-variable">minutes</span> <span class="hljs-operator">=</span> Math.max(<span class="hljs-number">1</span>, Duration.between(t.entryTime(), exit).toMinutes());
+        <span class="hljs-type">long</span> <span class="hljs-variable">hours</span> <span class="hljs-operator">=</span> (minutes + <span class="hljs-number">59</span>) / <span class="hljs-number">60</span>;                       <span class="hljs-comment">// round up to whole hours</span>
+        <span class="hljs-keyword">return</span> hours * ratePerHour.get(t.vehicle().type());
+    }
+}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ParkingLot</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;ParkingSpot&gt; spots;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> SpotAllocationStrategy allocation;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> PricingStrategy pricing;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Map</span>&lt;String, Ticket&gt; <span class="hljs-variable">activeTickets</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentHashMap</span>&lt;&gt;();
+
+    ParkingLot(List&lt;ParkingSpot&gt; spots, SpotAllocationStrategy allocation, PricingStrategy pricing) {
+        <span class="hljs-built_in">this</span>.spots = List.copyOf(spots);
+        <span class="hljs-built_in">this</span>.allocation = allocation;
+        <span class="hljs-built_in">this</span>.pricing = pricing;
+    }
+
+    <span class="hljs-type">Optional</span>&lt;Ticket&gt; <span class="hljs-title function_">park</span><span class="hljs-params">(Vehicle v)</span> {
+        <span class="hljs-keyword">return</span> allocation.allocate(spots, v).map(spot -&gt; {
+            <span class="hljs-type">Ticket</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Ticket</span>(UUID.randomUUID().toString(), v, spot, Instant.now());
+            activeTickets.put(t.id(), t);
+            <span class="hljs-keyword">return</span> t;
+        });
+    }
+
+    <span class="hljs-type">long</span> <span class="hljs-title function_">exit</span><span class="hljs-params">(String ticketId, Instant exitTime)</span> {
+        <span class="hljs-type">Ticket</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> activeTickets.remove(ticketId);
+        <span class="hljs-keyword">if</span> (t == <span class="hljs-literal">null</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;Unknown or already used ticket &quot;</span> + ticketId);
+        t.spot().release();
+        <span class="hljs-keyword">return</span> pricing.feeInPaise(t, exitTime);
+    }
+
+    <span class="hljs-type">long</span> <span class="hljs-title function_">freeSpots</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> spots.stream().filter(ParkingSpot::isFree).count(); }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ParkingLotDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">List</span>&lt;ParkingSpot&gt; <span class="hljs-variable">spots</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">2</span>; i++) spots.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">ParkingSpot</span>(<span class="hljs-string">&quot;S&quot;</span> + i, SpotSize.SMALL));
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">3</span>; i++) spots.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">ParkingSpot</span>(<span class="hljs-string">&quot;M&quot;</span> + i, SpotSize.MEDIUM));
+        spots.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">ParkingSpot</span>(<span class="hljs-string">&quot;L0&quot;</span>, SpotSize.LARGE));
+
+        <span class="hljs-type">ParkingLot</span> <span class="hljs-variable">lot</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ParkingLot</span>(spots, <span class="hljs-keyword">new</span> <span class="hljs-title class_">BestFitStrategy</span>(),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">HourlyPricing</span>(Map.of(VehicleType.MOTORCYCLE, <span class="hljs-number">2000L</span>, VehicleType.CAR, <span class="hljs-number">5000L</span>, VehicleType.TRUCK, <span class="hljs-number">10000L</span>)));
+
+        <span class="hljs-type">Ticket</span> <span class="hljs-variable">car</span> <span class="hljs-operator">=</span> lot.park(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Vehicle</span>(<span class="hljs-string">&quot;KA01AB1234&quot;</span>, VehicleType.CAR)).orElseThrow();
+        <span class="hljs-type">Ticket</span> <span class="hljs-variable">truck</span> <span class="hljs-operator">=</span> lot.park(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Vehicle</span>(<span class="hljs-string">&quot;KA02CD5678&quot;</span>, VehicleType.TRUCK)).orElseThrow();
+        System.out.println(car.spot().id + <span class="hljs-string">&quot; &quot;</span> + truck.spot().id + <span class="hljs-string">&quot; free=&quot;</span> + lot.freeSpots());   <span class="hljs-comment">// M0 L0 free=4</span>
+        System.out.println(lot.park(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Vehicle</span>(<span class="hljs-string">&quot;KA03EF9999&quot;</span>, VehicleType.TRUCK)).isPresent());   <span class="hljs-comment">// false</span>
+        <span class="hljs-type">long</span> <span class="hljs-variable">fee</span> <span class="hljs-operator">=</span> lot.exit(car.id(), car.entryTime().plus(Duration.ofMinutes(<span class="hljs-number">130</span>)));
+        System.out.println(<span class="hljs-string">&quot;fee (paise) = &quot;</span> + fee + <span class="hljs-string">&quot; free=&quot;</span> + lot.freeSpots());                  <span class="hljs-comment">// 15000 free=5</span>
+    }
+}</code></pre></div><h3 id="what-to-say-about-it">What to say about it</h3><ul>
+<li>SOLID: each class has one responsibility; strategies make allocation and pricing extensible (open/closed); <code>ParkingLot</code> depends on interfaces (dependency inversion).</li>
+<li>Money in integer paise, not <code>double</code>.</li>
+<li>Concurrency: atomic spot claims plus a concurrent ticket map; in a real system the database enforces it (unique active ticket per spot).</li>
+<li>Extensions: display boards (Observer on spot changes), payments, reservations, EV charging spots, multiple entry gates.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would this change in a real distributed system with many gates?</summary><div><p>State moves to a database: <code>spot(id, level, size, status, version)</code> and <code>ticket(id, spot_id, plate, entry_time, exit_time)</code>. A gate claims a spot with a conditional update (<code>UPDATE spot SET status=&#39;OCCUPIED&#39; WHERE id=? AND status=&#39;FREE&#39;</code>) or <code>FOR UPDATE SKIP LOCKED</code> on a free spot, and a partial unique index ensures one active ticket per spot. Availability counts per level are cached and pushed to display boards via events.</p>
+</div></details><details class="fu"><summary>Which design patterns are used here, and where else would you add them?</summary><div><p>Strategy (allocation, pricing), Factory (creating vehicles or spots from configuration), Singleton (one lot instance in some interview versions), Observer (notify display boards and the mobile app when availability changes), and State (a spot or ticket moving through FREE, RESERVED, OCCUPIED, OUT_OF_SERVICE).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"><small>← Previous</small><span>Implement a simplified HashMap from scratch.</span></a>
+    <a class="next" href="/system-design/"><small>Back to</small><span>System Design learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Design &amp; LLD</h2><ul class="lessons"><li><a href="/system-design/design-and-lld/implement-an-lru-cache-with-o-1-get-and-put/"><span class="li-title">Implement an LRU cache with O(1) get and put.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"><span class="li-title">Implement a simplified HashMap from scratch.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

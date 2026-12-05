@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 17: Switch expressions. Compare if-else, classic switch, map l… | Java 17 interview guide</title>
+<meta name="description" content="Map an HTTP status code to a retry policy (RETRY, RETRY_AFTER, FAIL, OK), and decide whether a DayOfWeek is a weekend." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 17: Switch expressions. Compare if-else, classic switch, map l… | Java 17 interview guide" />
+<meta property="og:description" content="Map an HTTP status code to a retry policy (RETRY, RETRY_AFTER, FAIL, OK), and decide whether a DayOfWeek is a weekend." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.","description":"Map an HTTP status code to a retry policy (RETRY, RETRY_AFTER, FAIL, OK), and decide whether a DayOfWeek is a weekend.","proficiencyLevel":"Beginner","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 17","item":"https://techinterviewroom.org/java/java-17/"},{"@type":"ListItem","position":4,"name":"Java 17: Switch expressions. Compare if-else, classic swi…","item":"https://techinterviewroom.org/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-17/">Java 17</a></li><li aria-current="page">Java 17: Switch expressions. Compare if-else, classic swi…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-17/">Java 17</a></p>
+    <h1>Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 8 in Java 17</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Map an HTTP status code to a retry policy (<code>RETRY</code>, <code>RETRY_AFTER</code>, <code>FAIL</code>, <code>OK</code>), and decide whether a <code>DayOfWeek</code> is a weekend. Typical refactoring questions about modern Java control flow.</p>
+<h3 id="approach-1-if-else-chain-feasible">Approach 1: if-else chain (feasible)</h3><p>Readable for a few cases, but long chains hide gaps and overlaps.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">RetryIfElse</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">policy</span><span class="hljs-params">(<span class="hljs-type">int</span> status)</span> {
+        <span class="hljs-keyword">if</span> (status &gt;= <span class="hljs-number">200</span> &amp;&amp; status &lt; <span class="hljs-number">300</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;OK&quot;</span>;
+        <span class="hljs-keyword">if</span> (status == <span class="hljs-number">429</span> || status == <span class="hljs-number">503</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;RETRY_AFTER&quot;</span>;
+        <span class="hljs-keyword">if</span> (status == <span class="hljs-number">500</span> || status == <span class="hljs-number">502</span> || status == <span class="hljs-number">504</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;RETRY&quot;</span>;
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;FAIL&quot;</span>;
+    }
+}</code></pre></div><h3 id="approach-2-classic-switch-statement-java-7">Approach 2: Classic switch statement (Java 7)</h3><p>Needs <code>break</code> in every case; forgetting one causes fall-through bugs. It is a statement, so you must assign a variable in each branch.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">RetryClassicSwitch</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">policy</span><span class="hljs-params">(<span class="hljs-type">int</span> status)</span> {
+        String result;
+        <span class="hljs-keyword">switch</span> (status) {
+            <span class="hljs-keyword">case</span> <span class="hljs-number">429</span>:
+            <span class="hljs-keyword">case</span> <span class="hljs-number">503</span>:
+                result = <span class="hljs-string">&quot;RETRY_AFTER&quot;</span>;
+                <span class="hljs-keyword">break</span>;
+            <span class="hljs-keyword">case</span> <span class="hljs-number">500</span>:
+            <span class="hljs-keyword">case</span> <span class="hljs-number">502</span>:
+            <span class="hljs-keyword">case</span> <span class="hljs-number">504</span>:
+                result = <span class="hljs-string">&quot;RETRY&quot;</span>;
+                <span class="hljs-keyword">break</span>;
+            <span class="hljs-keyword">default</span>:
+                result = status / <span class="hljs-number">100</span> == <span class="hljs-number">2</span> ? <span class="hljs-string">&quot;OK&quot;</span> : <span class="hljs-string">&quot;FAIL&quot;</span>;
+        }
+        <span class="hljs-keyword">return</span> result;
+    }
+}</code></pre></div><h3 id="approach-3-map-lookup-data-instead-of-code">Approach 3: Map lookup (data instead of code)</h3><p>Good when mappings come from configuration. Lookup is O(1), but ranges (all 2xx) need special handling.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RetryMap</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Map</span>&lt;Integer, String&gt; <span class="hljs-variable">SPECIAL</span> <span class="hljs-operator">=</span> Map.of(<span class="hljs-number">429</span>, <span class="hljs-string">&quot;RETRY_AFTER&quot;</span>, <span class="hljs-number">503</span>, <span class="hljs-string">&quot;RETRY_AFTER&quot;</span>,
+                                                            <span class="hljs-number">500</span>, <span class="hljs-string">&quot;RETRY&quot;</span>, <span class="hljs-number">502</span>, <span class="hljs-string">&quot;RETRY&quot;</span>, <span class="hljs-number">504</span>, <span class="hljs-string">&quot;RETRY&quot;</span>);
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">policy</span><span class="hljs-params">(<span class="hljs-type">int</span> status)</span> {
+        <span class="hljs-keyword">return</span> SPECIAL.getOrDefault(status, status / <span class="hljs-number">100</span> == <span class="hljs-number">2</span> ? <span class="hljs-string">&quot;OK&quot;</span> : <span class="hljs-string">&quot;FAIL&quot;</span>);
+    }
+}</code></pre></div><h3 id="approach-4-switch-expression-java-14-in-java-17-lts">Approach 4: Switch expression (Java 14+, in Java 17 LTS)</h3><p>Arrow labels never fall through, several labels share one case, the switch <strong>returns a value</strong>, and <code>yield</code> returns from a block. For enums, the compiler checks that a switch expression covers every constant.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.DayOfWeek;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RetrySwitchExpression</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">policy</span><span class="hljs-params">(<span class="hljs-type">int</span> status)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (status) {
+            <span class="hljs-keyword">case</span> <span class="hljs-number">429</span>, <span class="hljs-number">503</span> -&gt; <span class="hljs-string">&quot;RETRY_AFTER&quot;</span>;
+            <span class="hljs-keyword">case</span> <span class="hljs-number">500</span>, <span class="hljs-number">502</span>, <span class="hljs-number">504</span> -&gt; <span class="hljs-string">&quot;RETRY&quot;</span>;
+            <span class="hljs-keyword">default</span> -&gt; {
+                <span class="hljs-type">int</span> <span class="hljs-variable">family</span> <span class="hljs-operator">=</span> status / <span class="hljs-number">100</span>;
+                <span class="hljs-keyword">yield</span> family == <span class="hljs-number">2</span> ? <span class="hljs-string">&quot;OK&quot;</span> : <span class="hljs-string">&quot;FAIL&quot;</span>;
+            }
+        };
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">weekend</span><span class="hljs-params">(DayOfWeek day)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (day) {                     <span class="hljs-comment">// exhaustive over the enum: no default needed</span>
+            <span class="hljs-keyword">case</span> SATURDAY, SUNDAY -&gt; <span class="hljs-literal">true</span>;
+            <span class="hljs-keyword">case</span> MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY -&gt; <span class="hljs-literal">false</span>;
+        };
+    }
+}</code></pre></div><h3 id="approach-5-enum-with-data-optimal-for-extensibility">Approach 5: Enum with data (optimal for extensibility)</h3><p>When each status carries several properties (retryable, backoff), put them on an enum and look up once. Behaviour lives with the data and adding a status is one line.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Arrays;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.function.Function;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">enum</span> <span class="hljs-title class_">HttpPolicy</span> {
+    TOO_MANY_REQUESTS(<span class="hljs-number">429</span>, <span class="hljs-string">&quot;RETRY_AFTER&quot;</span>), SERVICE_UNAVAILABLE(<span class="hljs-number">503</span>, <span class="hljs-string">&quot;RETRY_AFTER&quot;</span>),
+    INTERNAL_ERROR(<span class="hljs-number">500</span>, <span class="hljs-string">&quot;RETRY&quot;</span>), BAD_GATEWAY(<span class="hljs-number">502</span>, <span class="hljs-string">&quot;RETRY&quot;</span>), GATEWAY_TIMEOUT(<span class="hljs-number">504</span>, <span class="hljs-string">&quot;RETRY&quot;</span>);
+
+    <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> code;
+    <span class="hljs-keyword">final</span> String policy;
+    HttpPolicy(<span class="hljs-type">int</span> code, String policy) { <span class="hljs-built_in">this</span>.code = code; <span class="hljs-built_in">this</span>.policy = policy; }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Map</span>&lt;Integer, HttpPolicy&gt; <span class="hljs-variable">BY_CODE</span> <span class="hljs-operator">=</span>
+        Arrays.stream(values()).collect(Collectors.toMap(p -&gt; p.code, Function.identity()));
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">policyFor</span><span class="hljs-params">(<span class="hljs-type">int</span> status)</span> {
+        <span class="hljs-type">HttpPolicy</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> BY_CODE.get(status);
+        <span class="hljs-keyword">return</span> p != <span class="hljs-literal">null</span> ? p.policy : status / <span class="hljs-number">100</span> == <span class="hljs-number">2</span> ? <span class="hljs-string">&quot;OK&quot;</span> : <span class="hljs-string">&quot;FAIL&quot;</span>;
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RetryDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> s : <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[] {<span class="hljs-number">200</span>, <span class="hljs-number">204</span>, <span class="hljs-number">429</span>, <span class="hljs-number">500</span>, <span class="hljs-number">404</span>, <span class="hljs-number">503</span>}) {
+            System.out.println(s + <span class="hljs-string">&quot; &quot;</span> + RetryIfElse.policy(s) + <span class="hljs-string">&quot; &quot;</span> + RetryClassicSwitch.policy(s) + <span class="hljs-string">&quot; &quot;</span>
+                + RetryMap.policy(s) + <span class="hljs-string">&quot; &quot;</span> + RetrySwitchExpression.policy(s) + <span class="hljs-string">&quot; &quot;</span> + HttpPolicy.policyFor(s));
+        }
+        System.out.println(RetrySwitchExpression.weekend(java.time.DayOfWeek.SUNDAY));   <span class="hljs-comment">// true</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>All are O(1) in practice (the JVM compiles dense switches to jump tables). If-else and classic switch are feasible; the <strong>switch expression</strong> is the modern default for control flow; a <strong>map or enum</strong> is optimal when the mapping is data that grows or comes from configuration.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is the difference between a switch statement and a switch expression with arrows?</summary><div><p>A switch expression produces a value and must be exhaustive (every possible input handled, or a <code>default</code>). Arrow labels (<code>-&gt;</code>) work in both statements and expressions and never fall through; each case is a single expression, a block with <code>yield</code>, or a <code>throw</code>. Old colon labels can still be used in a switch expression, but then you need <code>yield</code> and fall-through is possible.</p>
+</div></details><details class="fu"><summary>Can you switch on strings, and how does it work internally?</summary><div><p>Yes, since Java 7. The compiler switches on <code>hashCode()</code> first, then confirms with <code>equals()</code> to handle collisions, so it is efficient. A <code>null</code> selector throws <code>NullPointerException</code> in classic switches; Java 21&#39;s pattern matching switch adds an explicit <code>case null</code>.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/"><small>← Previous</small><span>Java 17: Use records for value objects and composite keys. Compare POJO, string keys, nested maps and records.</span></a>
+    <a class="next" href="/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/"><small>Next →</small><span>Java 17: Build multi-line SQL and JSON with text blocks. Compare concatenation, StringBuilder and text blocks safely.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 17</h2><ul class="lessons"><li><a href="/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/"><span class="li-title">Java 17: Use records for value objects and composite keys. Compare POJO, string keys, nested maps and records.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/"><span class="li-title">Java 17: Build multi-line SQL and JSON with text blocks. Compare concatenation, StringBuilder and text blocks safely.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/"><span class="li-title">Java 17: Immutable and unmodifiable collections. Compare Arrays.asList, unmodifiableList, List.of, List.copyOf and Stream.toList.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-call-a-rest-api-with-the-java-11-httpclient-compare-httpurlconne/"><span class="li-title">Java 17: Call a REST API with the Java 11 HttpClient. Compare HttpURLConnection, sync, async and retrying clients.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"><span class="li-title">Java 17: Sealed classes and pattern matching for instanceof. Compare instanceof casts, polymorphism, the visitor pattern and sealed types.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"><span class="li-title">Java 17: Sum all numbers in a nested, mixed-type structure. Compare casts, pattern matching, streams and an iterative stack.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

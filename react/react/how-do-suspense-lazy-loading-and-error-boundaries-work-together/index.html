@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do Suspense, lazy loading and error boundaries work together? | React interview guide</title>
+<meta name="description" content="const Chart = lazy(() =&gt; import('./Chart')) loads the component's code only when it first renders. Wrap it in &lt;Suspense fallback={...}&gt;." />
+<link rel="canonical" href="https://techinterviewroom.org/react/react/how-do-suspense-lazy-loading-and-error-boundaries-work-together/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do Suspense, lazy loading and error boundaries work together? | React interview guide" />
+<meta property="og:description" content="const Chart = lazy(() =&gt; import('./Chart')) loads the component's code only when it first renders. Wrap it in &lt;Suspense fallback={...}&gt;." />
+<meta property="og:url" content="https://techinterviewroom.org/react/react/how-do-suspense-lazy-loading-and-error-boundaries-work-together/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do Suspense, lazy loading and error boundaries work together?","description":"const Chart = lazy(() => import('./Chart')) loads the component's code only when it first renders. Wrap it in <Suspense fallback={...}>.","proficiencyLevel":"Expert","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/how-do-suspense-lazy-loading-and-error-boundaries-work-together/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React","item":"https://techinterviewroom.org/react/react/"},{"@type":"ListItem","position":4,"name":"How do Suspense, lazy loading and error boundaries work t…","item":"https://techinterviewroom.org/react/react/how-do-suspense-lazy-loading-and-error-boundaries-work-together/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/react/">React</a></li><li><a href="/react/react/">React</a></li><li aria-current="page">How do Suspense, lazy loading and error boundaries work t…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/react/react/">React</a></p>
+    <h1>How do Suspense, lazy loading and error boundaries work together?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 13 of 14 in React</p>
+  </header>
+  <div class="prose">
+    <h3 id="code-splitting-with-lazy">Code splitting with lazy</h3><p><code>const Chart = lazy(() =&gt; import(&#39;./Chart&#39;))</code> loads the component&#39;s code only when it first renders. Wrap it in <code>&lt;Suspense fallback={...}&gt;</code>. Route-level splitting gives the biggest win.</p>
+<h3 id="suspense-for-data">Suspense for data</h3><p>A component <strong>suspends</strong> while it waits for data, and the closest <code>Suspense</code> boundary shows its fallback. Sources that support it: React 19&#39;s <code>use(promise)</code>, TanStack Query&#39;s <code>useSuspenseQuery</code>, RSC data, Relay. Nested boundaries let the page reveal progressively; boundaries also stream HTML in SSR.</p>
+<p>Important: the promise passed to <code>use()</code> must be <strong>cached or created outside render</strong> (in a loader, a server component, or a cache), otherwise every render creates a new promise and suspends forever.</p>
+<h3 id="error-boundaries">Error boundaries</h3><p>A class component with <code>static getDerivedStateFromError</code> (and <code>componentDidCatch</code> for logging) catches errors <strong>thrown during rendering</strong> of its subtree and shows a fallback UI instead of unmounting the whole app. The <code>react-error-boundary</code> package gives a function-friendly wrapper with reset support. Boundaries do <strong>not</strong> catch errors in event handlers, async code outside rendering, or SSR; handle those with <code>try/catch</code>. React 19 adds <code>onCaughtError</code> and <code>onUncaughtError</code> options on <code>createRoot</code> for reporting.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">jsx</span><pre><code class="hljs"><span class="hljs-keyword">const</span> <span class="hljs-title class_">Reports</span> = <span class="hljs-title function_">lazy</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-keyword">import</span>(<span class="hljs-string">&#x27;./Reports&#x27;</span>));
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">App</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ErrorBoundary</span> <span class="hljs-attr">fallback</span>=<span class="hljs-string">{</span>&lt;<span class="hljs-attr">p</span>&gt;</span>Something went wrong.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>}&gt;
+      <span class="hljs-tag">&lt;<span class="hljs-name">Suspense</span> <span class="hljs-attr">fallback</span>=<span class="hljs-string">{</span>&lt;<span class="hljs-attr">PageSkeleton</span> /&gt;</span>}&gt;
+        <span class="hljs-tag">&lt;<span class="hljs-name">Reports</span> /&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">Suspense</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ErrorBoundary</span>&gt;</span></span>
+  );
+}
+
+<span class="hljs-comment">// React 19 use(): the promise comes from a parent or a cache, not created in render</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Comments</span>(<span class="hljs-params">{ commentsPromise }</span>) {
+  <span class="hljs-keyword">const</span> comments = <span class="hljs-title function_">use</span>(commentsPromise);
+  <span class="hljs-keyword">return</span> comments.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">c</span> =&gt;</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">key</span>=<span class="hljs-string">{c.id}</span>&gt;</span>{c.text}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span></span>);
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ErrorBoundary</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">React.Component</span> {
+  state = { <span class="hljs-attr">hasError</span>: <span class="hljs-literal">false</span> };
+  <span class="hljs-keyword">static</span> <span class="hljs-title function_">getDerivedStateFromError</span>(<span class="hljs-params"></span>) { <span class="hljs-keyword">return</span> { <span class="hljs-attr">hasError</span>: <span class="hljs-literal">true</span> }; }
+  <span class="hljs-title function_">componentDidCatch</span>(<span class="hljs-params">error, info</span>) { <span class="hljs-title function_">reportError</span>(error, info.<span class="hljs-property">componentStack</span>); }
+  <span class="hljs-title function_">render</span>(<span class="hljs-params"></span>) { <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">state</span>.<span class="hljs-property">hasError</span> ? <span class="hljs-variable language_">this</span>.<span class="hljs-property">props</span>.<span class="hljs-property">fallback</span> : <span class="hljs-variable language_">this</span>.<span class="hljs-property">props</span>.<span class="hljs-property">children</span>; }
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Where should you place Suspense and error boundaries?</summary><div><p>Around independent regions that can fail or load separately (a sidebar, a feed, a chart), so one slow or broken widget does not blank the page. Avoid one boundary per tiny component (spinner soup) and avoid only one at the root (the whole page waits).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/react/react/what-are-react-server-components-and-server-actions-how-do-they-differ-f/"><small>← Previous</small><span>What are React Server Components and Server Actions? How do they differ from SSR?</span></a>
+    <a class="next" href="/react/react/how-do-you-find-and-fix-performance-problems-in-a-large-react-app/"><small>Next →</small><span>How do you find and fix performance problems in a large React app?</span></a>
+  </nav>
+  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/explain-useeffect-dependencies-cleanup-and-when-you-should-not-use-it/"><span class="li-title">Explain useEffect: dependencies, cleanup, and when you should not use it.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/when-do-usememo-usecallback-and-react-memo-actually-help-what-does-the-r/"><span class="li-title">When do useMemo, useCallback and React.memo actually help? What does the React Compiler change?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/"><span class="li-title">How do you share state across components? Lifting state, Context, and when to use a store.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

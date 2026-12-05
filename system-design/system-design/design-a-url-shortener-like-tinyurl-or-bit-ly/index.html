@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a URL shortener like TinyURL or bit.ly. | System Design interview guide</title>
+<meta name="description" content="Functional: create a short link for a long URL (optional custom alias and expiry); redirect short → long; basic click analytics." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a URL shortener like TinyURL or bit.ly. | System Design interview guide" />
+<meta property="og:description" content="Functional: create a short link for a long URL (optional custom alias and expiry); redirect short → long; basic click analytics." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a URL shortener like TinyURL or bit.ly.","description":"Functional: create a short link for a long URL (optional custom alias and expiry); redirect short → long; basic click analytics.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a URL shortener like TinyURL or bit.ly.","item":"https://techinterviewroom.org/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a URL shortener like TinyURL or bit.ly.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a URL shortener like TinyURL or bit.ly.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read · Lesson 3 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🔗</span><div><small>Design at a glance</small><p>A tiny key to a long address: read it from cache, count it later.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>40/s</b><span>new links</span></div><div class="bp-num"><b>40K/s</b><span>peak redirects</span></div><div class="bp-num"><b>100:1</b><span>reads to writes</span></div><div class="bp-num"><b>3 TB</b><span>5 years of links</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>CDN</span><i>→</i><span>Redirect Service</span><i>→</i><span>Redis cache</span><i>→</i><span>DynamoDB</span><i>→</i><span>Kafka clicks</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Codes are base62 of ids leased in blocks of 1,000: no collisions and no coordination per request.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>301 redirect: cached by browsers, least load</div><span>vs</span><div>302 redirect: every click reaches you for analytics</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Split the read path from the write path</li><li>Cache at three layers: CDN, Redis, local</li><li>Analytics goes async through Kafka</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Functional: create a short link for a long URL (optional custom alias and expiry); redirect short → long; basic click analytics.</li>
+<li>Non-functional: very low redirect latency (p99 under 50 ms), high availability for redirects, links never collide, read-heavy (about 100:1).</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><ul>
+<li>100 M new links per month ≈ 40 writes/s on average, a few hundred at peak.</li>
+<li>10 B redirects per month ≈ 4,000 reads/s average, 20–40 K/s at peak.</li>
+<li>5 years × 1.2 B links × ~500 bytes ≈ 3 TB of mappings.</li>
+<li>7 base62 characters give 62⁷ ≈ 3.5 trillion codes, plenty.</li>
+</ul>
+<h3 id="3-api">3. API</h3><ul>
+<li><code>POST /api/links {longUrl, alias?, expiresAt?}</code> → <code>201 {shortUrl}</code></li>
+<li><code>GET /{code}</code> → <code>301</code> or <code>302</code> with <code>Location</code></li>
+<li><code>GET /api/links/{code}/stats</code></li>
+</ul>
+<h3 id="4-data-model">4. Data model</h3><p><code>links(code PK, long_url, user_id, created_at, expires_at)</code>. A key-value access pattern, so DynamoDB or Cassandra fit well; PostgreSQL also works at this size with a primary key lookup.</p>
+<h3 id="5-build-it-step-by-step">5. Build it step by step</h3><p>We start with the smallest design that works and add one component per stage. Each stage shows the diagram (new parts are marked <strong>NEW</strong>), the numbered request flow, and the problem that forces the next stage.</p>
+<h3 id="stage-1-one-service-and-one-database">Stage 1: one service and one database</h3><figure class="diagram"><figcaption>Stage 1: a single service with a database</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /api/links or GET /{code}</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ URL Service (create + redirect)</span></div></div><div class="dg-edge"><span>↓</span><em>2. insert or look up code</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ PostgreSQL links table</span></div></div></figure><p><strong>Create flow:</strong></p>
+<ol>
+<li>The client sends the long URL.</li>
+<li>The service generates a code (for example base62 of the row&#39;s auto-increment id), inserts <code>(code, long_url)</code> and returns <code>https://sho.rt/{code}</code>.</li>
+</ol>
+<p><strong>Redirect flow:</strong></p>
+<ol>
+<li>The browser requests <code>/{code}</code>.</li>
+<li>The service looks up the code by primary key.</li>
+<li>It answers <code>302 Location: long_url</code>.</li>
+</ol>
+<p><strong>Problem:</strong> at 20–40K redirects per second one database and one server are overwhelmed, and the server is a single point of failure.</p>
+<h3 id="stage-2-scale-the-stateless-service-and-cache-hot-links">Stage 2: scale the stateless service and cache hot links</h3><figure class="diagram"><figcaption>Stage 2: load balancer, many instances and a cache</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET /{code}</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+Load balancer</span></div></div><div class="dg-edge"><span>↓</span><em>2. any instance</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">URL Service x N (stateless)</span></div></div><div class="dg-edge"><span>↓</span><em>3. cache first</em></div><div class="dg-tier"><span class="dg-label">Cache</span><div class="dg-nodes"><span class="dg-node k-box">+Redis cache (code to long URL)</span></div></div><div class="dg-edge"><span>↓</span><em>4. on miss only</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ PostgreSQL links table</span></div></div></figure><p><strong>Flow:</strong>
+1–2. The load balancer spreads redirects across identical instances.
+3. Each instance checks Redis; popular links (a small share of codes gets most clicks) are served from memory.
+4. Misses read the database and fill the cache with a TTL.</p>
+<p><strong>Problem:</strong> a single auto-increment sequence on one database still limits link creation and does not scale to billions of rows; the database is also the only copy of the data.</p>
+<h3 id="stage-3-separate-read-and-write-paths-and-generate-ids-without-a-central">Stage 3: separate read and write paths, and generate ids without a central bottleneck</h3><figure class="diagram"><figcaption>Stage 3: split read and write paths, distributed id ranges</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">API clients</span></div></div><div class="dg-edge"><span>↓</span><em>1. create via /api/links, redirect via /{code}</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">Load balancer</span></div></div><div class="dg-edge"><span>↓</span><em>2. route by path</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Redirect Service (read path)</span><span class="dg-node k-box">+Link Service (write path)</span></div></div><div class="dg-edge"><span>↓</span><em>3. lease id blocks of 1,000</em></div><div class="dg-tier"><span class="dg-label">Ids</span><div class="dg-nodes"><span class="dg-node k-box">+Id range allocator (DB sequence or ZooKeeper)</span></div></div><div class="dg-edge"><span>↓</span><em>4. store and look up</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">Redis cache</span><span class="dg-node k-box">+DynamoDB or Cassandra (partitioned by code)</span></div></div></figure><p><strong>Create flow:</strong>
+1–2. Creation goes to the Link Service.
+3. Each instance leases a block of ids and encodes the next one in base62, so no per-request coordination.
+4. It writes the mapping to a horizontally partitioned key-value store.</p>
+<p><strong>Redirect flow:</strong> cache, then the key-value store, scaled independently of creation.</p>
+<p><strong>Problem:</strong> every click still hits our servers, and click analytics written synchronously would slow redirects down.</p>
+<h3 id="final-architecture-cdn-at-the-edge-and-asynchronous-analytics">Final architecture: CDN at the edge and asynchronous analytics</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. GET /{code}</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+CDN (caches popular redirects)</span><span class="dg-node k-box">Load balancer</span></div></div><div class="dg-edge"><span>↓</span><em>2. cache miss</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Redirect Service (read path)</span><span class="dg-node k-box">Link Service (write path)</span></div></div><div class="dg-edge"><span>↓</span><em>3. lookup and store</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">Redis cache (hot codes)</span><span class="dg-node k-db">🗄️ DynamoDB or Cassandra links</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. click events</em></div><div class="dg-tier"><span class="dg-label">Analytics</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka clicks topic</span><span class="dg-node k-box">+Stream aggregator</span><span class="dg-node k-box">+[db] ClickHouse stats</span></div></div></figure><p><strong>End-to-end redirect:</strong></p>
+<ol>
+<li>The CDN answers the most popular links at the edge.</li>
+<li>Misses reach a Redirect Service instance.</li>
+<li>It reads Redis, then the key-value store, and returns the redirect.</li>
+<li>In parallel it publishes a click event to Kafka without waiting; a stream job aggregates clicks per minute into ClickHouse for the stats API.</li>
+</ol>
+<p><strong>End-to-end create:</strong> Link Service validates the URL, takes the next id from its leased range, writes the mapping (conditional insert for custom aliases) and returns the short link.</p>
+<h3 id="6-deep-dives">6. Deep dives</h3><ul>
+<li><strong>Code generation</strong>: options are (a) hash the URL (MD5 → first 7 base62 characters) and resolve collisions by rehashing, which costs an extra read per write; (b) a <strong>unique counter encoded in base62</strong>. Use a distributed ID source: each Link Service instance leases a range of 1,000 ids from a counter (a database sequence, ZooKeeper or a Redis <code>INCRBY</code>), so there is no coordination per request. Sequential codes are guessable; if that matters, shuffle the id with a reversible permutation (for example a Feistel cipher) before encoding.</li>
+<li><strong>Custom aliases</strong>: conditional insert (<code>attribute_not_exists(code)</code>) so two users cannot claim the same alias.</li>
+<li><strong>Redirect path</strong>: Redis cache-aside with LRU eviction; the top 20% of links take most traffic. The CDN can cache 301 responses at the edge.</li>
+<li><strong>301 vs 302</strong>: 301 (permanent) is cached by browsers, which reduces load but hides repeat clicks from analytics; use 302 when every click must be counted.</li>
+<li><strong>Analytics</strong>: never write per click to the main database; publish an event to Kafka asynchronously and aggregate per minute into an OLAP store.</li>
+<li><strong>Expiry</strong>: TTL attribute in DynamoDB, plus a check on read.</li>
+<li><strong>Abuse</strong>: rate limit link creation per user/IP and scan destination URLs against malware and phishing lists.</li>
+</ul>
+<h3 id="7-trade-offs">7. Trade-offs</h3><p>Counter-based ids are collision-free and fast but need a coordinated range allocator; hashing is stateless but needs collision handling. A KV store scales horizontally with no joins needed; a relational DB is simpler to operate at moderate scale.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you prevent the counter from being a single point of failure?</summary><div><p>Allocate <strong>ranges</strong> rather than single ids: each instance fetches a block (say 10,000 ids) and serves from memory, so the allocator is called rarely and a short outage does not stop writes. Run the allocator on a replicated store (a database sequence with HA, ZooKeeper or etcd). Losing an instance only wastes the unused part of its range, which is harmless. Alternatively use Snowflake-style ids with no central allocator at all.</p>
+</div></details><details class="fu"><summary>How would you handle a link that suddenly receives millions of clicks per minute?</summary><div><p>It will already sit in every layer of cache: the CDN edge (301s, or 302s with a short <code>Cache-Control</code>), Redis, and an in-process cache in the redirect service. Hot-key problems in Redis can be solved by replicating hot keys to several Redis keys or relying on the local cache. Click analytics stays asynchronous through Kafka, so the burst does not hit the database.</p>
+</div></details><details class="fu"><summary>How would you support deleting or editing a link?</summary><div><p>Update the database, then <strong>invalidate</strong> the Redis key and purge the CDN path (or keep CDN TTLs short for editable links). Avoid 301 for editable links because browsers cache it indefinitely; use 302 or 307 with explicit cache headers.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><small>← Previous</small><span>Start here: what are the building blocks of system design, and when do you use each?</span></a>
+    <a class="next" href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><small>Next →</small><span>Design a distributed rate limiter for an API platform.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"><span class="li-title">Design search autocomplete (typeahead) for a search box.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

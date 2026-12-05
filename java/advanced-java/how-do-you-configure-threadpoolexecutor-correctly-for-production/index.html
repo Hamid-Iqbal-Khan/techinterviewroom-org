@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you configure ThreadPoolExecutor correctly for production? | Advanced Java interview guide</title>
+<meta name="description" content="new ThreadPoolExecutor(core, max, keepAlive, unit, queue, threadFactory, rejectionHandler) 1. Fewer than core threads running → start a new thread. 2." />
+<link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you configure ThreadPoolExecutor correctly for production? | Advanced Java interview guide" />
+<meta property="og:description" content="new ThreadPoolExecutor(core, max, keepAlive, unit, queue, threadFactory, rejectionHandler) 1. Fewer than core threads running → start a new thread. 2." />
+<meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you configure ThreadPoolExecutor correctly for production?","description":"new ThreadPoolExecutor(core, max, keepAlive, unit, queue, threadFactory, rejectionHandler) 1. Fewer than core threads running → start a new thread. 2.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"How do you configure ThreadPoolExecutor correctly for pro…","item":"https://techinterviewroom.org/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/advanced-java/">Advanced Java</a></li><li aria-current="page">How do you configure ThreadPoolExecutor correctly for pro…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/advanced-java/">Advanced Java</a></p>
+    <h1>How do you configure ThreadPoolExecutor correctly for production?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 10 in Advanced Java</p>
+  </header>
+  <div class="prose">
+    <h3 id="parameters-and-how-a-task-is-placed">Parameters and how a task is placed</h3><p><code>new ThreadPoolExecutor(core, max, keepAlive, unit, queue, threadFactory, rejectionHandler)</code></p>
+<ol>
+<li>Fewer than <code>core</code> threads running → start a new thread.</li>
+<li>Otherwise → put the task in the <strong>queue</strong>.</li>
+<li>Queue full → start threads up to <code>max</code>.</li>
+<li>At <code>max</code> with a full queue → <strong>rejection policy</strong>.</li>
+</ol>
+<p>So with an unbounded queue, <code>max</code> is never used and the queue grows until <code>OutOfMemoryError</code>.</p>
+<h3 id="choosing-the-queue">Choosing the queue</h3><ul>
+<li><strong>Bounded <code>ArrayBlockingQueue</code></strong>: the safe default; gives back-pressure.</li>
+<li><code>LinkedBlockingQueue</code> without a capacity: unbounded (this is what <code>Executors.newFixedThreadPool</code> uses).</li>
+<li><code>SynchronousQueue</code>: no buffering; hands off directly or creates a thread (<code>newCachedThreadPool</code>, which can create unbounded threads).</li>
+</ul>
+<h3 id="rejection-policies">Rejection policies</h3><p><code>AbortPolicy</code> (throw, the default), <code>CallerRunsPolicy</code> (the submitting thread runs the task, which naturally slows producers), <code>DiscardPolicy</code>, <code>DiscardOldestPolicy</code>, or a custom handler that records a metric and returns a 503.</p>
+<h3 id="sizing">Sizing</h3><ul>
+<li>CPU-bound: about <code>Ncpu</code> (or <code>Ncpu + 1</code>).</li>
+<li>I/O-bound: <code>Ncpu × (1 + wait time / compute time)</code>. With 8 cores and tasks that wait 90 ms for every 10 ms of CPU, that is 8 × 10 = 80 threads.</li>
+<li>Validate with load tests and metrics (active threads, queue size, task latency). Also respect downstream limits: 200 threads against a 20-connection DB pool just moves the queue.</li>
+</ul>
+<h3 id="operational-hygiene">Operational hygiene</h3><p>Name threads with a <code>ThreadFactory</code>, expose metrics (Micrometer&#39;s <code>ExecutorServiceMetrics</code>), propagate context (MDC, trace IDs, security) with decorators, and shut down gracefully: <code>shutdown()</code>, <code>awaitTermination</code>, then <code>shutdownNow()</code>.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-type">ThreadPoolExecutor</span> <span class="hljs-variable">pool</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ThreadPoolExecutor</span>(
+    <span class="hljs-number">16</span>, <span class="hljs-number">32</span>, <span class="hljs-number">60</span>, TimeUnit.SECONDS,
+    <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayBlockingQueue</span>&lt;&gt;(<span class="hljs-number">500</span>),
+    Thread.ofPlatform().name(<span class="hljs-string">&quot;report-worker-&quot;</span>, <span class="hljs-number">0</span>).factory(),
+    <span class="hljs-keyword">new</span> <span class="hljs-title class_">ThreadPoolExecutor</span>.CallerRunsPolicy());</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why are the Executors factory methods discouraged in production?</summary><div><p><code>newFixedThreadPool</code> and <code>newSingleThreadExecutor</code> use an <strong>unbounded</strong> <code>LinkedBlockingQueue</code>, so a slow consumer leads to unbounded memory growth and latency. <code>newCachedThreadPool</code> allows <code>Integer.MAX_VALUE</code> threads, so a burst can create thousands of threads and exhaust memory. Constructing <code>ThreadPoolExecutor</code> explicitly forces you to choose bounds and a rejection policy.</p>
+</div></details><details class="fu"><summary>What is ForkJoinPool and work stealing?</summary><div><p><code>ForkJoinPool</code> gives each worker its own deque. A worker pushes subtasks it forks onto its own deque and pops from the same end (LIFO, good locality); idle workers <strong>steal</strong> from the other end of busy workers&#39; deques. It suits recursive divide-and-conquer CPU work. The common pool (size <code>Ncpu - 1</code>) backs parallel streams and default <code>CompletableFuture</code> async methods, so never block in it.</p>
+</div></details><details class="fu"><summary>What happens to exceptions thrown inside a task?</summary><div><p>With <code>execute()</code>, an uncaught exception kills the worker thread (the pool replaces it) and goes to the thread&#39;s <code>UncaughtExceptionHandler</code>. With <code>submit()</code>, the exception is captured in the returned <code>Future</code> and is <strong>silently lost</strong> unless someone calls <code>get()</code>. Always handle errors inside the task or inspect the <code>Future</code>; you can also override <code>afterExecute</code> to log failures.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"><small>← Previous</small><span>How does ConcurrentHashMap work internally in Java 8+?</span></a>
+    <a class="next" href="/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/"><small>Next →</small><span>How do you compose asynchronous work with CompletableFuture, including errors and timeouts?</span></a>
+  </nav>
+  <section class="related"><h2>More in Advanced Java</h2><ul class="lessons"><li><a href="/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/"><span class="li-title">Explain the Java Memory Model, happens-before and the volatile keyword.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/"><span class="li-title">Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"><span class="li-title">How does ConcurrentHashMap work internally in Java 8+?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/"><span class="li-title">How do you compose asynchronous work with CompletableFuture, including errors and timeouts?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"><span class="li-title">What are virtual threads, when should you use them and what are the pitfalls?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/describe-the-jvm-memory-areas-and-the-class-loading-process/"><span class="li-title">Describe the JVM memory areas and the class-loading process.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

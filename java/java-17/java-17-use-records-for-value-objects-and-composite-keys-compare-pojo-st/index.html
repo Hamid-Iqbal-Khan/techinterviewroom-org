@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 17: Use records for value objects and composite keys. Compare … | Java 17 interview guide</title>
+<meta name="description" content="Count orders per customer and month (a composite key), and model Money as an immutable value object that validates itself." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 17: Use records for value objects and composite keys. Compare … | Java 17 interview guide" />
+<meta property="og:description" content="Count orders per customer and month (a composite key), and model Money as an immutable value object that validates itself." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Use records for value objects and composite keys. Compare POJO, string keys, nested maps and records.","description":"Count orders per customer and month (a composite key), and model Money as an immutable value object that validates itself.","proficiencyLevel":"Beginner","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 17","item":"https://techinterviewroom.org/java/java-17/"},{"@type":"ListItem","position":4,"name":"Java 17: Use records for value objects and composite keys…","item":"https://techinterviewroom.org/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-17/">Java 17</a></li><li aria-current="page">Java 17: Use records for value objects and composite keys…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-17/">Java 17</a></p>
+    <h1>Java 17: Use records for value objects and composite keys. Compare POJO, string keys, nested maps and records.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 8 in Java 17</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Count orders per <strong>customer and month</strong> (a composite key), and model <code>Money</code> as an immutable value object that validates itself. Records (final in Java 16, part of the Java 17 LTS) target exactly this.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.LocalDate;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Purchase</span> {
+    <span class="hljs-keyword">final</span> String customerId;
+    <span class="hljs-keyword">final</span> LocalDate date;
+    Purchase(String customerId, LocalDate date) { <span class="hljs-built_in">this</span>.customerId = customerId; <span class="hljs-built_in">this</span>.date = date; }
+}</code></pre></div><h3 id="approach-1-hand-written-key-class-java-8-pojo">Approach 1: Hand-written key class (Java 8 POJO)</h3><p>Correct, but around 30 lines of boilerplate that must be kept in sync: forget a field in <code>equals</code> or <code>hashCode</code> and grouping silently breaks.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.YearMonth;
+<span class="hljs-keyword">import</span> java.util.Objects;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">CustomerMonthPojo</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String customerId;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> YearMonth month;
+
+    CustomerMonthPojo(String customerId, YearMonth month) { <span class="hljs-built_in">this</span>.customerId = customerId; <span class="hljs-built_in">this</span>.month = month; }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">customerId</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> customerId; }
+    <span class="hljs-type">YearMonth</span> <span class="hljs-title function_">month</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> month; }
+
+    <span class="hljs-meta">@Override</span> <span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">equals</span><span class="hljs-params">(Object o)</span> {
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">this</span> == o) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+        <span class="hljs-keyword">if</span> (!(o <span class="hljs-keyword">instanceof</span> CustomerMonthPojo)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        <span class="hljs-type">CustomerMonthPojo</span> <span class="hljs-variable">other</span> <span class="hljs-operator">=</span> (CustomerMonthPojo) o;
+        <span class="hljs-keyword">return</span> customerId.equals(other.customerId) &amp;&amp; month.equals(other.month);
+    }
+    <span class="hljs-meta">@Override</span> <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">hashCode</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> Objects.hash(customerId, month); }
+    <span class="hljs-meta">@Override</span> <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">toString</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> customerId + <span class="hljs-string">&quot;@&quot;</span> + month; }
+}</code></pre></div><h3 id="approach-2-string-concatenation-key-quick-hack">Approach 2: String concatenation key (quick hack)</h3><p><code>customerId + &quot;|&quot; + month</code> works until an id contains the separator, and every consumer has to parse the string back. Avoid in real code.</p>
+<h3 id="approach-3-nested-maps">Approach 3: Nested maps</h3><p><code>Map&lt;String, Map&lt;YearMonth, Long&gt;&gt;</code> avoids a key class but makes every lookup and iteration two-level and awkward.</p>
+<h3 id="approach-4-a-record-key-java-16-even-declared-locally-inside-the-method">Approach 4: A record key (Java 16+), even declared locally inside the method</h3><p>One line gives final fields, a canonical constructor, accessors, and correct <code>equals</code>, <code>hashCode</code> and <code>toString</code>.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.YearMonth;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PurchaseStats</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;CustomerMonthPojo, Long&gt; <span class="hljs-title function_">withPojo</span><span class="hljs-params">(List&lt;Purchase&gt; purchases)</span> {
+        <span class="hljs-keyword">return</span> purchases.stream().collect(Collectors.groupingBy(
+            p -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">CustomerMonthPojo</span>(p.customerId, YearMonth.from(p.date)), Collectors.counting()));
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-title function_">withStringKey</span><span class="hljs-params">(List&lt;Purchase&gt; purchases)</span> {
+        <span class="hljs-keyword">return</span> purchases.stream().collect(Collectors.groupingBy(
+            p -&gt; p.customerId + <span class="hljs-string">&quot;|&quot;</span> + YearMonth.from(p.date), TreeMap::<span class="hljs-keyword">new</span>, Collectors.counting()));
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Map&lt;YearMonth, Long&gt;&gt; <span class="hljs-title function_">withNestedMaps</span><span class="hljs-params">(List&lt;Purchase&gt; purchases)</span> {
+        <span class="hljs-keyword">return</span> purchases.stream().collect(Collectors.groupingBy(p -&gt; p.customerId, TreeMap::<span class="hljs-keyword">new</span>,
+            Collectors.groupingBy(p -&gt; YearMonth.from(p.date), TreeMap::<span class="hljs-keyword">new</span>, Collectors.counting())));
+    }
+
+    <span class="hljs-keyword">record</span> <span class="hljs-title class_">CustomerMonth</span><span class="hljs-params">(String customerId, YearMonth month)</span> {}
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;CustomerMonth, Long&gt; <span class="hljs-title function_">withRecord</span><span class="hljs-params">(List&lt;Purchase&gt; purchases)</span> {
+        <span class="hljs-keyword">return</span> purchases.stream().collect(Collectors.groupingBy(
+            p -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">CustomerMonth</span>(p.customerId, YearMonth.from(p.date)), Collectors.counting()));
+    }
+}</code></pre></div><h3 id="records-as-validated-value-objects">Records as validated value objects</h3><p>A <strong>compact constructor</strong> validates and normalises before fields are assigned. Records are shallowly immutable, so copy mutable components.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.math.BigDecimal;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Objects;
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Money</span><span class="hljs-params">(BigDecimal amount, String currency)</span> {
+    Money {
+        Objects.requireNonNull(amount, <span class="hljs-string">&quot;amount&quot;</span>);
+        <span class="hljs-keyword">if</span> (amount.signum() &lt; <span class="hljs-number">0</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;negative amount: &quot;</span> + amount);
+        <span class="hljs-keyword">if</span> (currency == <span class="hljs-literal">null</span> || !currency.matches(<span class="hljs-string">&quot;[A-Z]{3}&quot;</span>)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;bad currency: &quot;</span> + currency);
+        amount = amount.setScale(<span class="hljs-number">2</span>, java.math.RoundingMode.HALF_EVEN);   <span class="hljs-comment">// normalise so 5 and 5.00 are equal</span>
+    }
+    <span class="hljs-type">Money</span> <span class="hljs-title function_">plus</span><span class="hljs-params">(Money other)</span> {
+        <span class="hljs-keyword">if</span> (!currency.equals(other.currency)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;currency mismatch&quot;</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Money</span>(amount.add(other.amount), currency);
+    }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Money</span> <span class="hljs-title function_">of</span><span class="hljs-params">(String amount, String currency)</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Money</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">BigDecimal</span>(amount), currency); }
+}
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Basket</span><span class="hljs-params">(String id, List&lt;String&gt; skus)</span> {
+    Basket { skus = List.copyOf(skus); }     <span class="hljs-comment">// defensive, unmodifiable copy</span>
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RecordDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">List</span>&lt;Purchase&gt; <span class="hljs-variable">ps</span> <span class="hljs-operator">=</span> List.of(
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Purchase</span>(<span class="hljs-string">&quot;c1&quot;</span>, java.time.LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">10</span>, <span class="hljs-number">3</span>)), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Purchase</span>(<span class="hljs-string">&quot;c1&quot;</span>, java.time.LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">10</span>, <span class="hljs-number">20</span>)),
+            <span class="hljs-keyword">new</span> <span class="hljs-title class_">Purchase</span>(<span class="hljs-string">&quot;c1&quot;</span>, java.time.LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">1</span>)), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Purchase</span>(<span class="hljs-string">&quot;c2&quot;</span>, java.time.LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">10</span>, <span class="hljs-number">9</span>)));
+        System.out.println(PurchaseStats.withStringKey(ps));        <span class="hljs-comment">// {c1|2026-10=2, c1|2026-11=1, c2|2026-10=1}</span>
+        System.out.println(PurchaseStats.withNestedMaps(ps));       <span class="hljs-comment">// {c1={2026-10=2, 2026-11=1}, c2={2026-10=1}}</span>
+        System.out.println(PurchaseStats.withRecord(ps).get(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PurchaseStats</span>.CustomerMonth(<span class="hljs-string">&quot;c1&quot;</span>, java.time.YearMonth.of(<span class="hljs-number">2026</span>, <span class="hljs-number">10</span>))));  <span class="hljs-comment">// 2</span>
+        System.out.println(PurchaseStats.withPojo(ps).size() == PurchaseStats.withRecord(ps).size());     <span class="hljs-comment">// true</span>
+        System.out.println(Money.of(<span class="hljs-string">&quot;5&quot;</span>, <span class="hljs-string">&quot;INR&quot;</span>).equals(Money.of(<span class="hljs-string">&quot;5.00&quot;</span>, <span class="hljs-string">&quot;INR&quot;</span>)));                          <span class="hljs-comment">// true</span>
+        System.out.println(Money.of(<span class="hljs-string">&quot;10.50&quot;</span>, <span class="hljs-string">&quot;INR&quot;</span>).plus(Money.of(<span class="hljs-string">&quot;2.25&quot;</span>, <span class="hljs-string">&quot;INR&quot;</span>)));                        <span class="hljs-comment">// Money[amount=12.75, currency=INR]</span>
+        <span class="hljs-keyword">try</span> { Money.of(<span class="hljs-string">&quot;-1&quot;</span>, <span class="hljs-string">&quot;INR&quot;</span>); } <span class="hljs-keyword">catch</span> (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+        java.util.<span class="hljs-type">ArrayList</span>&lt;String&gt; <span class="hljs-variable">skus</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.ArrayList&lt;&gt;(List.of(<span class="hljs-string">&quot;a&quot;</span>));
+        <span class="hljs-type">Basket</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Basket</span>(<span class="hljs-string">&quot;b1&quot;</span>, skus);
+        skus.add(<span class="hljs-string">&quot;b&quot;</span>);
+        System.out.println(b.skus());                                                                      <span class="hljs-comment">// [a]</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>String keys work but are fragile; nested maps work but are clumsy; a hand-written POJO is correct but verbose and error-prone. A record is the optimal modern answer: same performance as the POJO, no boilerplate, and correct by construction.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Can a record be a JPA entity?</summary><div><p>Not well. JPA needs a no-arg constructor, mutable (non-final) fields for dirty checking, and proxies by subclassing, which final records forbid. Use records for DTOs, projections (<code>select new com.x.OrderView(...)</code> or Spring Data interface/record projections), request and response bodies, events and value objects (<code>@Embeddable</code> records are supported since Hibernate 6.2).</p>
+</div></details><details class="fu"><summary>What can and can't you add to a record?</summary><div><p>You can add static fields and methods, instance methods, nested types, extra constructors that delegate to the canonical one, and implement interfaces. You cannot add instance fields beyond the components, extend another class, or make components non-final. Accessors are <code>amount()</code>, not <code>getAmount()</code>, which matters for some older frameworks (Jackson supports records since 2.12).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"><small>Next →</small><span>Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 17</h2><ul class="lessons"><li><a href="/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"><span class="li-title">Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/"><span class="li-title">Java 17: Build multi-line SQL and JSON with text blocks. Compare concatenation, StringBuilder and text blocks safely.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/"><span class="li-title">Java 17: Immutable and unmodifiable collections. Compare Arrays.asList, unmodifiableList, List.of, List.copyOf and Stream.toList.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-call-a-rest-api-with-the-java-11-httpclient-compare-httpurlconne/"><span class="li-title">Java 17: Call a REST API with the Java 11 HttpClient. Compare HttpURLConnection, sync, async and retrying clients.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"><span class="li-title">Java 17: Sealed classes and pattern matching for instanceof. Compare instanceof casts, polymorphism, the visitor pattern and sealed types.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"><span class="li-title">Java 17: Sum all numbers in a nested, mixed-type structure. Compare casts, pattern matching, streams and an iterative stack.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

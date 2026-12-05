@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explain ACID, transaction isolation levels and the anomalies they p… | SQL Fundamentals interview guide</title>
+<meta name="description" content="Atomicity: all statements in a transaction succeed or none do (rollback). Consistency: constraints (keys, checks, foreign keys) hold before and after." />
+<link rel="canonical" href="https://techinterviewroom.org/databases/sql-fundamentals/explain-acid-transaction-isolation-levels-and-the-anomalies-they-prevent/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Explain ACID, transaction isolation levels and the anomalies they p… | SQL Fundamentals interview guide" />
+<meta property="og:description" content="Atomicity: all statements in a transaction succeed or none do (rollback). Consistency: constraints (keys, checks, foreign keys) hold before and after." />
+<meta property="og:url" content="https://techinterviewroom.org/databases/sql-fundamentals/explain-acid-transaction-isolation-levels-and-the-anomalies-they-prevent/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain ACID, transaction isolation levels and the anomalies they prevent.","description":"Atomicity: all statements in a transaction succeed or none do (rollback). Consistency: constraints (keys, checks, foreign keys) hold before and after.","proficiencyLevel":"Beginner","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/explain-acid-transaction-isolation-levels-and-the-anomalies-they-prevent/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"SQL Fundamentals","item":"https://techinterviewroom.org/databases/sql-fundamentals/"},{"@type":"ListItem","position":4,"name":"Explain ACID, transaction isolation levels and the anomal…","item":"https://techinterviewroom.org/databases/sql-fundamentals/explain-acid-transaction-isolation-levels-and-the-anomalies-they-prevent/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/databases/">SQL &amp; Databases</a></li><li><a href="/databases/sql-fundamentals/">SQL Fundamentals</a></li><li aria-current="page">Explain ACID, transaction isolation levels and the anomal…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/databases/sql-fundamentals/">SQL Fundamentals</a></p>
+    <h1>Explain ACID, transaction isolation levels and the anomalies they prevent.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 8 in SQL Fundamentals</p>
+  </header>
+  <div class="prose">
+    <h3 id="acid">ACID</h3><ul>
+<li><strong>Atomicity</strong>: all statements in a transaction succeed or none do (rollback).</li>
+<li><strong>Consistency</strong>: constraints (keys, checks, foreign keys) hold before and after.</li>
+<li><strong>Isolation</strong>: concurrent transactions do not see each other&#39;s intermediate states, to a configurable degree.</li>
+<li><strong>Durability</strong>: once committed, data survives a crash (write-ahead log, redo log).</li>
+</ul>
+<h3 id="read-anomalies">Read anomalies</h3><ul>
+<li><strong>Dirty read</strong>: reading another transaction&#39;s uncommitted change.</li>
+<li><strong>Non-repeatable read</strong>: reading the same row twice gives different values because someone committed in between.</li>
+<li><strong>Phantom read</strong>: re-running a query returns new rows that someone inserted.</li>
+<li><strong>Lost update / write skew</strong>: two transactions read, then both write based on stale data.</li>
+</ul>
+<h3 id="isolation-levels-sql-standard">Isolation levels (SQL standard)</h3><ul>
+<li><strong>Read Uncommitted</strong>: allows dirty reads (PostgreSQL treats it as Read Committed).</li>
+<li><strong>Read Committed</strong>: no dirty reads. Default in <strong>PostgreSQL, Oracle and SQL Server</strong>.</li>
+<li><strong>Repeatable Read</strong>: no non-repeatable reads. Default in <strong>MySQL InnoDB</strong>, which also blocks most phantoms with next-key locks; PostgreSQL&#39;s Repeatable Read is snapshot isolation.</li>
+<li><strong>Serializable</strong>: behaves as if transactions ran one at a time. PostgreSQL implements it with SSI and aborts conflicting transactions, so the application must <strong>retry</strong>.</li>
+</ul>
+<p>Most databases use <strong>MVCC</strong> (multi-version concurrency control): readers see a consistent snapshot and do not block writers.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-comment">-- Preventing a lost update when two users buy the last item</span>
+<span class="hljs-keyword">BEGIN</span>;
+<span class="hljs-keyword">SELECT</span> stock <span class="hljs-keyword">FROM</span> products <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">7</span> <span class="hljs-keyword">FOR</span> <span class="hljs-keyword">UPDATE</span>;   <span class="hljs-comment">-- locks the row until commit</span>
+<span class="hljs-keyword">UPDATE</span> products <span class="hljs-keyword">SET</span> stock <span class="hljs-operator">=</span> stock <span class="hljs-operator">-</span> <span class="hljs-number">1</span> <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">7</span> <span class="hljs-keyword">AND</span> stock <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>;
+<span class="hljs-keyword">INSERT INTO</span> order_items (order_id, product_id, qty) <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">1001</span>, <span class="hljs-number">7</span>, <span class="hljs-number">1</span>);
+<span class="hljs-keyword">COMMIT</span>;
+
+<span class="hljs-comment">-- Alternative without explicit locks: optimistic concurrency with a version column</span>
+<span class="hljs-keyword">UPDATE</span> products
+<span class="hljs-keyword">SET</span> stock <span class="hljs-operator">=</span> stock <span class="hljs-operator">-</span> <span class="hljs-number">1</span>, version <span class="hljs-operator">=</span> version <span class="hljs-operator">+</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">7</span> <span class="hljs-keyword">AND</span> version <span class="hljs-operator">=</span> <span class="hljs-number">12</span> <span class="hljs-keyword">AND</span> stock <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span>;   <span class="hljs-comment">-- 0 rows updated means someone else won: retry</span></code></pre></div><p>In Spring, the second pattern is JPA&#39;s <code>@Version</code> optimistic locking, and the first is <code>@Lock(PESSIMISTIC_WRITE)</code>.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is a deadlock and how do you avoid one?</summary><div><p>Two transactions each hold a lock the other needs, so neither can continue; the database detects it and aborts one (which must retry). Avoid deadlocks by acquiring locks in a consistent order (for example by ascending id), keeping transactions short, and indexing foreign keys and the columns in <code>WHERE</code> clauses so fewer rows are locked.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/databases/sql-fundamentals/how-do-indexes-work-when-does-a-database-not-use-an-index/"><small>← Previous</small><span>How do indexes work? When does a database not use an index?</span></a>
+    <a class="next" href="/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/"><small>Next →</small><span>Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to break the rules.</span></a>
+  </nav>
+  <section class="related"><h2>More in SQL Fundamentals</h2><ul class="lessons"><li><a href="/databases/sql-fundamentals/what-are-the-different-sql-joins-explain-with-an-example/"><span class="li-title">What are the different SQL joins? Explain with an example.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/where-vs-having-and-in-what-order-does-sql-evaluate-a-query/"><span class="li-title">WHERE vs HAVING, and in what order does SQL evaluate a query?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/what-are-window-functions-solve-top-n-per-group-and-running-totals/"><span class="li-title">What are window functions? Solve &quot;top N per group&quot; and running totals.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/how-do-indexes-work-when-does-a-database-not-use-an-index/"><span class="li-title">How do indexes work? When does a database not use an index?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/"><span class="li-title">Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to break the rules.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/how-do-you-find-and-fix-a-slow-query-explain-explain-plans/"><span class="li-title">How do you find and fix a slow query? Explain EXPLAIN plans.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

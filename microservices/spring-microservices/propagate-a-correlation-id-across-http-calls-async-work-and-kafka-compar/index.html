@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Propagate a correlation id across HTTP calls, async work and Kafka.… | Spring Microservices interview guide</title>
+<meta name="description" content="A request enters the API gateway, calls two services and publishes a Kafka event. Every log line along the way must share one id so support can trace a…" />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Propagate a correlation id across HTTP calls, async work and Kafka.… | Spring Microservices interview guide" />
+<meta property="og:description" content="A request enters the API gateway, calls two services and publishes a Kafka event. Every log line along the way must share one id so support can trace a…" />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Propagate a correlation id across HTTP calls, async work and Kafka. Compare manual logging, a filter with MDC, and Micrometer Tracing.","description":"A request enters the API gateway, calls two services and publishes a Kafka event. Every log line along the way must share one id so support can trace a…","proficiencyLevel":"Beginner","about":"Spring Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Spring Microservices","item":"https://techinterviewroom.org/microservices/spring-microservices/"},{"@type":"ListItem","position":4,"name":"Propagate a correlation id across HTTP calls, async work …","item":"https://techinterviewroom.org/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/spring-microservices/">Spring Microservices</a></li><li aria-current="page">Propagate a correlation id across HTTP calls, async work …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/spring-microservices/">Spring Microservices</a></p>
+    <h1>Propagate a correlation id across HTTP calls, async work and Kafka. Compare manual logging, a filter with MDC, and Micrometer Tracing.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 5 in Spring Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>A request enters the API gateway, calls two services and publishes a Kafka event. Every log line along the way must share one id so support can trace a customer complaint end to end.</p>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">Client</span><div class="dg-nodes"><span class="dg-node k-client">Browser</span></div></div><div class="dg-edge"><span>↓</span><em>1. X-Correlation-Id or traceparent header</em></div><div class="dg-tier"><span class="dg-label">Service A</span><div class="dg-nodes"><span class="dg-node k-box">CorrelationIdFilter (MDC)</span><span class="dg-node k-box">RestClient interceptor</span><span class="dg-node k-box">KafkaTemplate (observation)</span></div></div><div class="dg-edge"><span>↓</span><em>2. header propagated</em></div><div class="dg-tier"><span class="dg-label">Service B</span><div class="dg-nodes"><span class="dg-node k-box">Same filter (reads the incoming id)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. Kafka header propagated</em></div><div class="dg-tier"><span class="dg-label">Consumer</span><div class="dg-nodes"><span class="dg-node k-box">Kafka listener (id restored into MDC)</span></div></div></figure><h3 id="approach-1-pass-an-id-manually-to-every-log-statement-feasible-error-pro">Approach 1: Pass an id manually to every log statement (feasible, error-prone)</h3><p>Every method signature grows a <code>requestId</code> parameter and developers forget it in half the code paths. Do not do this.</p>
+<h3 id="approach-2-a-servlet-filter-mdc-propagation-helpers">Approach 2: A servlet filter + MDC + propagation helpers</h3><p>The filter reads or creates the id, puts it in the SLF4J <strong>MDC</strong> (so a logging pattern like <code>%X{correlationId}</code> prints it on every line), returns it to the client, and cleans up. Interceptors copy it to outgoing HTTP requests; a <code>TaskDecorator</code> copies the MDC to <code>@Async</code> threads.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> jakarta.servlet.FilterChain;
+<span class="hljs-keyword">import</span> jakarta.servlet.ServletException;
+<span class="hljs-keyword">import</span> jakarta.servlet.http.HttpServletRequest;
+<span class="hljs-keyword">import</span> jakarta.servlet.http.HttpServletResponse;
+<span class="hljs-keyword">import</span> java.io.IOException;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.UUID;
+<span class="hljs-keyword">import</span> org.slf4j.MDC;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Configuration;
+<span class="hljs-keyword">import</span> org.springframework.core.Ordered;
+<span class="hljs-keyword">import</span> org.springframework.core.annotation.Order;
+<span class="hljs-keyword">import</span> org.springframework.core.task.TaskDecorator;
+<span class="hljs-keyword">import</span> org.springframework.http.client.ClientHttpRequestInterceptor;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Component;
+<span class="hljs-keyword">import</span> org.springframework.web.filter.OncePerRequestFilter;
+
+<span class="hljs-meta">@Component</span>
+<span class="hljs-meta">@Order(Ordered.HIGHEST_PRECEDENCE)</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CorrelationIdFilter</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">OncePerRequestFilter</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-variable">HEADER</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;X-Correlation-Id&quot;</span>;
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-variable">MDC_KEY</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;correlationId&quot;</span>;
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-keyword">protected</span> <span class="hljs-type">void</span> <span class="hljs-title function_">doFilterInternal</span><span class="hljs-params">(HttpServletRequest request, HttpServletResponse response, FilterChain chain)</span>
+            <span class="hljs-keyword">throws</span> ServletException, IOException {
+        <span class="hljs-type">String</span> <span class="hljs-variable">id</span> <span class="hljs-operator">=</span> request.getHeader(HEADER);
+        <span class="hljs-keyword">if</span> (id == <span class="hljs-literal">null</span> || id.isBlank() || id.length() &gt; <span class="hljs-number">64</span>) id = UUID.randomUUID().toString();   <span class="hljs-comment">// never trust unbounded input</span>
+        MDC.put(MDC_KEY, id);
+        response.setHeader(HEADER, id);
+        <span class="hljs-keyword">try</span> {
+            chain.doFilter(request, response);
+        } <span class="hljs-keyword">finally</span> {
+            MDC.remove(MDC_KEY);                                  <span class="hljs-comment">// threads are pooled: always clean up</span>
+        }
+    }
+}
+
+<span class="hljs-meta">@Configuration</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CorrelationPropagationConfig</span> {
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">ClientHttpRequestInterceptor</span> <span class="hljs-title function_">correlationIdInterceptor</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> (request, body, execution) -&gt; {
+            <span class="hljs-type">String</span> <span class="hljs-variable">id</span> <span class="hljs-operator">=</span> MDC.get(CorrelationIdFilter.MDC_KEY);
+            <span class="hljs-keyword">if</span> (id != <span class="hljs-literal">null</span>) request.getHeaders().set(CorrelationIdFilter.HEADER, id);
+            <span class="hljs-keyword">return</span> execution.execute(request, body);
+        };
+    }
+
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">TaskDecorator</span> <span class="hljs-title function_">mdcTaskDecorator</span><span class="hljs-params">()</span> {                            <span class="hljs-comment">// apply to the @Async executor</span>
+        <span class="hljs-keyword">return</span> task -&gt; {
+            <span class="hljs-type">Map</span>&lt;String, String&gt; <span class="hljs-variable">context</span> <span class="hljs-operator">=</span> MDC.getCopyOfContextMap();
+            <span class="hljs-keyword">return</span> () -&gt; {
+                <span class="hljs-keyword">if</span> (context != <span class="hljs-literal">null</span>) MDC.setContextMap(context);
+                <span class="hljs-keyword">try</span> { task.run(); } <span class="hljs-keyword">finally</span> { MDC.clear(); }
+            };
+        };
+    }
+}</code></pre></div><p>For Kafka, add the id as a record header in the producer and restore it in the listener:</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.nio.charset.StandardCharsets;
+<span class="hljs-keyword">import</span> org.apache.kafka.clients.producer.ProducerRecord;
+<span class="hljs-keyword">import</span> org.slf4j.MDC;
+<span class="hljs-keyword">import</span> org.springframework.kafka.annotation.KafkaListener;
+<span class="hljs-keyword">import</span> org.springframework.kafka.core.KafkaTemplate;
+<span class="hljs-keyword">import</span> org.springframework.messaging.handler.annotation.Payload;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Component;
+
+<span class="hljs-meta">@Component</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CorrelatedKafka</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> KafkaTemplate&lt;String, String&gt; kafka;
+    CorrelatedKafka(KafkaTemplate&lt;String, String&gt; kafka) { <span class="hljs-built_in">this</span>.kafka = kafka; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">send</span><span class="hljs-params">(String topic, String key, String payload)</span> {
+        <span class="hljs-type">ProducerRecord</span>&lt;String, String&gt; <span class="hljs-variable">record</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ProducerRecord</span>&lt;&gt;(topic, key, payload);
+        <span class="hljs-type">String</span> <span class="hljs-variable">id</span> <span class="hljs-operator">=</span> MDC.get(CorrelationIdFilter.MDC_KEY);
+        <span class="hljs-keyword">if</span> (id != <span class="hljs-literal">null</span>) record.headers().add(CorrelationIdFilter.HEADER, id.getBytes(StandardCharsets.UTF_8));
+        kafka.send(record);
+    }
+
+    <span class="hljs-meta">@KafkaListener(topics = &quot;order-events&quot;, groupId = &quot;notifications&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">listen</span><span class="hljs-params">(<span class="hljs-meta">@Payload</span> String payload,
+                       <span class="hljs-meta">@org</span>.springframework.messaging.handler.annotation.Header(name = CorrelationIdFilter.HEADER, required = <span class="hljs-literal">false</span>)</span> <span class="hljs-type">byte</span>[] correlationId) {
+        <span class="hljs-keyword">if</span> (correlationId != <span class="hljs-literal">null</span>) MDC.put(CorrelationIdFilter.MDC_KEY, <span class="hljs-keyword">new</span> <span class="hljs-title class_">String</span>(correlationId, StandardCharsets.UTF_8));
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-comment">// handle payload; every log line now carries the original id</span>
+        } <span class="hljs-keyword">finally</span> {
+            MDC.remove(CorrelationIdFilter.MDC_KEY);
+        }
+    }
+}</code></pre></div><h3 id="approach-3-micrometer-tracing-opentelemetry-optimal">Approach 3: Micrometer Tracing / OpenTelemetry (optimal)</h3><p>Spring Boot 3 instruments incoming requests, <code>RestClient</code>/<code>WebClient</code>, Kafka and <code>@Async</code> through the Observation API. It propagates the W3C <code>traceparent</code> header, puts <code>traceId</code> and <code>spanId</code> into the MDC, and exports spans to Zipkin, Jaeger or Tempo, giving you correlated logs <strong>and</strong> timing for each hop. Add <code>micrometer-tracing-bridge-otel</code> plus an exporter, then enable observation where Spring does not do it by default:</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Configuration;
+<span class="hljs-keyword">import</span> org.springframework.core.task.support.ContextPropagatingTaskDecorator;
+<span class="hljs-keyword">import</span> org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
+<span class="hljs-keyword">import</span> org.springframework.kafka.core.ConsumerFactory;
+<span class="hljs-keyword">import</span> org.springframework.kafka.core.KafkaTemplate;
+<span class="hljs-keyword">import</span> org.springframework.kafka.core.ProducerFactory;
+
+<span class="hljs-meta">@Configuration</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TracingConfig</span> {
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">KafkaTemplate</span>&lt;String, String&gt; <span class="hljs-title function_">tracedKafkaTemplate</span><span class="hljs-params">(ProducerFactory&lt;String, String&gt; producerFactory)</span> {
+        <span class="hljs-type">KafkaTemplate</span>&lt;String, String&gt; <span class="hljs-variable">template</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">KafkaTemplate</span>&lt;&gt;(producerFactory);
+        template.setObservationEnabled(<span class="hljs-literal">true</span>);                     <span class="hljs-comment">// adds traceparent to record headers</span>
+        <span class="hljs-keyword">return</span> template;
+    }
+
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">ConcurrentKafkaListenerContainerFactory</span>&lt;String, String&gt; <span class="hljs-title function_">tracedListenerFactory</span><span class="hljs-params">(ConsumerFactory&lt;String, String&gt; consumerFactory)</span> {
+        <span class="hljs-type">ConcurrentKafkaListenerContainerFactory</span>&lt;String, String&gt; <span class="hljs-variable">factory</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentKafkaListenerContainerFactory</span>&lt;&gt;();
+        factory.setConsumerFactory(consumerFactory);
+        factory.getContainerProperties().setObservationEnabled(<span class="hljs-literal">true</span>);   <span class="hljs-comment">// continues the trace in the consumer</span>
+        <span class="hljs-keyword">return</span> factory;
+    }
+
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">ContextPropagatingTaskDecorator</span> <span class="hljs-title function_">contextPropagatingTaskDecorator</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ContextPropagatingTaskDecorator</span>();             <span class="hljs-comment">// trace + MDC across @Async threads</span>
+    }
+}</code></pre></div><p>With <code>logging.pattern.correlation=[${spring.application.name:},%X{traceId:-},%X{spanId:-}]</code> (Boot 3.2+ adds it by default when tracing is present) every log line carries the trace id.</p>
+<h3 id="feasible-optimal">Feasible → optimal</h3><p>Manual ids are fragile; a filter + MDC + interceptors works without extra infrastructure; Micrometer Tracing gives standard propagation, automatic instrumentation of clients and messaging, and latency per hop. Many teams use tracing ids as the correlation id and still echo a request id header to clients.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related: why must the MDC be cleared in a finally block?</summary><div><p>MDC is backed by a <code>ThreadLocal</code>. Servlet containers and executors reuse threads, so a value left behind leaks into the next, unrelated request, producing misleading logs. Always remove what you set (or restore the previous value) in <code>finally</code>.</p>
+</div></details><details class="fu"><summary>Related: how do you correlate logs in a reactive WebFlux service?</summary><div><p>There is no fixed thread per request, so <code>ThreadLocal</code> MDC does not work directly. Use Micrometer&#39;s context propagation with Reactor (<code>Hooks.enableAutomaticContextPropagation()</code> in Reactor 3.5.3+), which restores trace context and MDC around operators, or store the id in the Reactor <code>Context</code> and read it explicitly.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/"><small>Next →</small><span>Secure a microservice with the Spring Security filter chain and JWT. Compare an interceptor, a custom JWT filter and the built-in resource server.</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Microservices</h2><ul class="lessons"><li><a href="/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/"><span class="li-title">Secure a microservice with the Spring Security filter chain and JWT. Compare an interceptor, a custom JWT filter and the built-in resource server.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/"><span class="li-title">Call another microservice reliably. Compare RestTemplate, WebClient, RestClient and declarative HTTP interfaces with Resilience4j.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/"><span class="li-title">Publish and consume events asynchronously with Kafka. Compare @Async, publishing directly after the database write, and the transactional outbox with an idempotent consumer.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/"><span class="li-title">Make a payment or order POST endpoint idempotent. Compare no protection, a unique business key, and an Idempotency-Key store.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

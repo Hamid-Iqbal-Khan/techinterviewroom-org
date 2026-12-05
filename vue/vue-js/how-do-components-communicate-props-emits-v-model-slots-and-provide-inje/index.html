@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do components communicate? Props, emits, v-model, slots and pro… | Vue.js interview guide</title>
+<meta name="description" content="Declared with defineProps. Props are one-way: a child must not mutate them; it emits an event or keeps a local copy." />
+<link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do components communicate? Props, emits, v-model, slots and pro… | Vue.js interview guide" />
+<meta property="og:description" content="Declared with defineProps. Props are one-way: a child must not mutate them; it emits an event or keeps a local copy." />
+<meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do components communicate? Props, emits, v-model, slots and provide/inject.","description":"Declared with defineProps. Props are one-way: a child must not mutate them; it emits an event or keeps a local copy.","proficiencyLevel":"Beginner","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"How do components communicate? Props, emits, v-model, slo…","item":"https://techinterviewroom.org/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/vue/">Vue.js</a></li><li><a href="/vue/vue-js/">Vue.js</a></li><li aria-current="page">How do components communicate? Props, emits, v-model, slo…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
+    <h1>How do components communicate? Props, emits, v-model, slots and provide/inject.</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 3 of 12 in Vue.js</p>
+  </header>
+  <div class="prose">
+    <h3 id="parent-to-child-props">Parent to child: props</h3><p>Declared with <code>defineProps</code>. Props are <strong>one-way</strong>: a child must not mutate them; it emits an event or keeps a local copy.</p>
+<h3 id="child-to-parent-emits">Child to parent: emits</h3><p>Declared with <code>defineEmits</code> and fired with <code>emit(&#39;save&#39;, payload)</code>. The parent listens with <code>@save</code>.</p>
+<h3 id="two-way-binding-v-model-on-components">Two-way binding: v-model on components</h3><p><code>defineModel()</code> (Vue 3.4+) returns a ref linked to the parent&#39;s <code>v-model</code>; writing it emits <code>update:modelValue</code> for you. Named models (<code>v-model:title</code>) allow several.</p>
+<h3 id="content-slots">Content: slots</h3><p>The parent passes markup into <code>&lt;slot /&gt;</code>. <strong>Named slots</strong> (<code>&lt;slot name=&quot;footer&quot; /&gt;</code>, used with <code>&lt;template #footer&gt;</code>) place content in several spots. <strong>Scoped slots</strong> pass data back to the parent&#39;s template (<code>&lt;slot :item=&quot;item&quot; /&gt;</code>, used as <code>&lt;template #default=&quot;{ item }&quot;&gt;</code>), which is how flexible list and table components are built.</p>
+<h3 id="deep-descendants-provide-inject">Deep descendants: provide / inject</h3><p>An ancestor <code>provide</code>s a value; any descendant <code>inject</code>s it, skipping the layers in between. Good for themes, form contexts and component libraries. Provide a ref to keep it reactive and a typed <code>InjectionKey</code> in TypeScript.</p>
+<h3 id="app-wide-state">App-wide state</h3><p>For state shared by unrelated parts of the app, use <strong>Pinia</strong>.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">vue</span><pre><code class="hljs"><span class="hljs-comment">&lt;!-- QuantityInput.vue --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">const</span> qty = <span class="hljs-title function_">defineModel</span>({ <span class="hljs-attr">type</span>: <span class="hljs-title class_">Number</span>, <span class="hljs-attr">default</span>: <span class="hljs-number">1</span> });
+<span class="hljs-keyword">const</span> props = <span class="hljs-title function_">defineProps</span>({ <span class="hljs-attr">max</span>: { <span class="hljs-attr">type</span>: <span class="hljs-title class_">Number</span>, <span class="hljs-attr">default</span>: <span class="hljs-number">10</span> } });
+<span class="hljs-keyword">const</span> emit = <span class="hljs-title function_">defineEmits</span>([<span class="hljs-string">&#x27;limit&#x27;</span>]);
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">inc</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">if</span> (qty.<span class="hljs-property">value</span> &gt;= props.<span class="hljs-property">max</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">emit</span>(<span class="hljs-string">&#x27;limit&#x27;</span>, props.<span class="hljs-property">max</span>);
+  qty.<span class="hljs-property">value</span>++;
+}
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">button</span> @<span class="hljs-attr">click</span>=<span class="hljs-string">&quot;qty--&quot;</span> <span class="hljs-attr">:disabled</span>=<span class="hljs-string">&quot;qty &lt;= 1&quot;</span>&gt;</span>−<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">span</span>&gt;</span>{{ qty }}<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">button</span> @<span class="hljs-attr">click</span>=<span class="hljs-string">&quot;inc&quot;</span>&gt;</span>+<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- DataList.vue: a scoped slot --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-title function_">defineProps</span>({ <span class="hljs-attr">items</span>: <span class="hljs-title class_">Array</span> });
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">v-for</span>=<span class="hljs-string">&quot;item in items&quot;</span> <span class="hljs-attr">:key</span>=<span class="hljs-string">&quot;item.id&quot;</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">slot</span> <span class="hljs-attr">:item</span>=<span class="hljs-string">&quot;item&quot;</span>&gt;</span>{{ item.name }}<span class="hljs-tag">&lt;/<span class="hljs-name">slot</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">footer</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">slot</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;footer&quot;</span> /&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">footer</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Parent.vue --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">import</span> { ref } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;vue&#x27;</span>;
+<span class="hljs-keyword">const</span> quantity = <span class="hljs-title function_">ref</span>(<span class="hljs-number">1</span>);
+<span class="hljs-keyword">const</span> users = <span class="hljs-title function_">ref</span>([{ <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;Asha&#x27;</span>, <span class="hljs-attr">role</span>: <span class="hljs-string">&#x27;Admin&#x27;</span> }]);
+<span class="hljs-keyword">const</span> notice = <span class="hljs-title function_">ref</span>(<span class="hljs-string">&#x27;&#x27;</span>);
+<span class="hljs-keyword">const</span> <span class="hljs-title function_">onLimit</span> = max =&gt; { notice.<span class="hljs-property">value</span> = <span class="hljs-string">`You can order at most <span class="hljs-subst">${max}</span>`</span>; };
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">QuantityInput</span> <span class="hljs-attr">v-model</span>=<span class="hljs-string">&quot;quantity&quot;</span> <span class="hljs-attr">:max</span>=<span class="hljs-string">&quot;5&quot;</span> @<span class="hljs-attr">limit</span>=<span class="hljs-string">&quot;onLimit&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;notice&quot;</span>&gt;</span>{{ notice }}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">DataList</span> <span class="hljs-attr">:items</span>=<span class="hljs-string">&quot;users&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">template</span> #<span class="hljs-attr">default</span>=<span class="hljs-string">&quot;{ item }&quot;</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">strong</span>&gt;</span>{{ item.name }}<span class="hljs-tag">&lt;/<span class="hljs-name">strong</span>&gt;</span> · {{ item.role }}<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">template</span> #<span class="hljs-attr">footer</span>&gt;</span>{{ users.length }} users<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">DataList</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What are fallthrough attributes?</summary><div><p>Attributes and listeners passed to a component but not declared as props or emits (such as <code>class</code>, <code>id</code>, <code>aria-*</code> or <code>@click</code>) are added to the component&#39;s <strong>root element</strong> automatically. Set <code>defineOptions({ inheritAttrs: false })</code> and bind <code>v-bind=&quot;$attrs&quot;</code> (or <code>useAttrs()</code>) to place them on an inner element, for example the real <code>&lt;input&gt;</code> inside a wrapper.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><small>← Previous</small><span>Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span></a>
+    <a class="next" href="/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"><small>Next →</small><span>How does Vue 3 reactivity work? ref vs reactive.</span></a>
+  </nav>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"><span class="li-title">How does Vue 3 reactivity work? ref vs reactive.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/"><span class="li-title">computed vs watch vs watchEffect: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-component-lifecycle-hooks-in-vue-3/"><span class="li-title">Explain the component lifecycle hooks in Vue 3.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-are-composables-write-one-and-compare-it-with-mixins/"><span class="li-title">What are composables? Write one and compare it with mixins.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

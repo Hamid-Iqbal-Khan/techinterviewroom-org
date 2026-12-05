@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a ride-hailing service like Uber or Ola. | System Design interview guide</title>
+<meta name="description" content="Riders request a ride; the system matches a nearby available driver; both see each other's live location; trip lifecycle, fare calculation, payment, ratings." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a ride-hailing service like Uber or Ola. | System Design interview guide" />
+<meta property="og:description" content="Riders request a ride; the system matches a nearby available driver; both see each other's live location; trip lifecycle, fare calculation, payment, ratings." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a ride-hailing service like Uber or Ola.","description":"Riders request a ride; the system matches a nearby available driver; both see each other's live location; trip lifecycle, fare calculation, payment, ratings.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a ride-hailing service like Uber or Ola.","item":"https://techinterviewroom.org/system-design/system-design/design-a-ride-hailing-service-like-uber-or-ola/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a ride-hailing service like Uber or Ola.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a ride-hailing service like Uber or Ola.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 17 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🚕</span><div><small>Design at a glance</small><p>Drivers ping where they are, riders get the nearest free driver, the trip is a state machine.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>5 M</b><span>active drivers</span></div><div class="bp-num"><b>1.25 M/s</b><span>location writes</span></div><div class="bp-num"><b>every 4 s</b><span>driver ping</span></div><div class="bp-num"><b>20 M</b><span>trips per day</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Driver and rider apps</span><i>→</i><span>Location Service</span><i>→</i><span>Redis geo index (H3 cells)</span><i>→</i><span>Matching/Dispatch Service</span><i>→</i><span>Trip Service</span><i>→</i><span>Surge pricing</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Live locations live only in an in-memory geo index keyed by cell; the database stores trips, not every ping.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Nearest driver: simple, fast pickup for this rider</div><span>vs</span><div>Batched global matching: better overall, adds a few seconds</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Locations in memory by geo cell, history to Cassandra</li><li>Offer a trip to one driver at a time with an atomic claim</li><li>Partition everything by city</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Riders request a ride; the system matches a nearby available driver; both see each other&#39;s live location; trip lifecycle, fare calculation, payment, ratings.</li>
+<li>Matching within seconds; location updates every 4–5 s from drivers; high availability (a city must not go dark).</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><p>5 M active drivers sending a location every 4 s ≈ 1.25 M location writes/s globally; 20 M trips/day.</p>
+<h3 id="3-build-it-step-by-step">3. Build it step by step</h3><h3 id="stage-1-request-a-ride-from-a-database-of-drivers">Stage 1: request a ride from a database of drivers</h3><figure class="diagram"><figcaption>Stage 1: simple REST and SQL</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Rider app</span><span class="dg-node k-box">Driver app</span></div></div><div class="dg-edge"><span>↓</span><em>1. driver posts location, rider requests a ride</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Ride Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. find nearest available driver</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Drivers table (lat</span><span class="dg-node k-box">lng</span><span class="dg-node k-box">status)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Drivers post their location; a rider requests a ride.</li>
+<li>The service runs a distance query over available drivers and assigns the nearest.</li>
+</ol>
+<p><strong>Problem:</strong> 1.25 million location updates per second would crush a relational table, and a latitude/longitude range scan is slow.</p>
+<h3 id="stage-2-in-memory-geospatial-index-for-live-locations">Stage 2: in-memory geospatial index for live locations</h3><figure class="diagram"><figcaption>Stage 2: live locations in a geo index</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Driver app</span></div></div><div class="dg-edge"><span>↓</span><em>1. location every 4 s (WebSocket)</em></div><div class="dg-tier"><span class="dg-label">Gateway</span><div class="dg-nodes"><span class="dg-node k-box">+Realtime gateway</span></div></div><div class="dg-edge"><span>↓</span><em>2. update latest position</em></div><div class="dg-tier"><span class="dg-label">Location</span><div class="dg-nodes"><span class="dg-node k-box">+Location Service</span><span class="dg-node k-box">+Redis geo index (by H3 cell)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. history asynchronously</em></div><div class="dg-tier"><span class="dg-label">History</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka</span><span class="dg-node k-box">+[db] Location history (Cassandra)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Drivers stream locations over a persistent connection.</li>
+<li>The Location Service keeps only the latest position per driver in an in-memory geospatial index (geohash or H3 cells).</li>
+<li>History is written asynchronously for tracking and analytics.</li>
+</ol>
+<p><strong>Problem:</strong> matching must be fast, fair and must never assign one driver to two riders.</p>
+<h3 id="stage-3-dispatch-with-atomic-assignment">Stage 3: dispatch with atomic assignment</h3><figure class="diagram"><figcaption>Stage 3: matching service</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Rider app</span></div></div><div class="dg-edge"><span>↓</span><em>1. request ride</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Trip Service</span><span class="dg-node k-box">+Dispatch Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. nearby available drivers in cell + neighbours</em></div><div class="dg-tier"><span class="dg-label">Location</span><div class="dg-nodes"><span class="dg-node k-box">Redis geo index</span></div></div><div class="dg-edge"><span>↓</span><em>3. ETA ranking, then atomic claim AVAILABLE to OFFERED</em></div><div class="dg-tier"><span class="dg-label">Drivers</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Driver state store</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The Trip Service creates a trip in <code>REQUESTED</code>.</li>
+<li>Dispatch queries the rider&#39;s cell and neighbouring rings for available drivers.</li>
+<li>It ranks them by road-network ETA and offers the trip to the best one with a conditional update, so only one dispatcher can claim a driver; if the driver declines or times out, the next is offered.</li>
+</ol>
+<p><strong>Problem:</strong> pricing under demand spikes, payments, live tracking for the rider, and scaling across cities.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Rider app</span><span class="dg-node k-box">Driver app</span></div></div><div class="dg-edge"><span>↓</span><em>1. WebSocket and REST</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">API Gateway</span><span class="dg-node k-box">Realtime Gateway (WebSockets)</span></div></div><div class="dg-edge"><span>↓</span><em>2. requests and location updates</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Trip Service</span><span class="dg-node k-box">Matching/Dispatch Service</span><span class="dg-node k-box">Location Service</span><span class="dg-node k-box">+Pricing (surge) Service</span><span class="dg-node k-box">+Payment Service</span></div></div><div class="dg-edge"><span>↓</span><em>3. geo lookups</em></div><div class="dg-tier"><span class="dg-label">Realtime data</span><div class="dg-nodes"><span class="dg-node k-box">Redis geo index (driver locations by H3 cell)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. trip and location events</em></div><div class="dg-tier"><span class="dg-label">Streaming</span><div class="dg-nodes"><span class="dg-node k-box">Kafka</span><span class="dg-node k-box">+[svc] Surge calculator (Flink)</span></div></div><div class="dg-edge"><span>↓</span><em>5. durable trips</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Trips DB (sharded by city)</span><span class="dg-node k-db">🗄️ Location history (Cassandra)</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. Driver locations stream in; a rider sees a price from the Pricing Service (base fare times the surge multiplier for the cell).
+3. Dispatch matches a driver atomically.
+4. Trip state changes are events; the rider&#39;s app receives the driver&#39;s position over its WebSocket.
+5. At trip end the Payment Service charges with an idempotency key. Everything is partitioned by city, so a problem in one region does not affect others.</p>
+<h3 id="4-deep-dives">4. Deep dives</h3><ul>
+<li><strong>Location ingestion</strong>: drivers stream updates to the realtime gateway; the Location Service keeps only the <strong>latest position in memory</strong> (Redis or an in-memory sharded service) keyed by geospatial cell, and writes history asynchronously to Kafka → Cassandra for tracking and analytics.</li>
+<li><strong>Geospatial indexing</strong>: divide the map into cells, <strong>geohash</strong> or Uber&#39;s hexagonal <strong>H3</strong>. A &quot;nearby drivers&quot; query looks up the rider&#39;s cell and its neighbouring rings. Redis <code>GEOSEARCH</code> works for moderate scale; at large scale shard the location index by cell.</li>
+<li><strong>Matching</strong>: find available drivers within a radius, compute ETAs with the routing engine (road network, not straight-line distance), rank by ETA, rating and acceptance probability, offer the trip to one driver at a time with a short timeout (or batch-match many requests together to optimise globally). Lock the driver (conditional update <code>status = AVAILABLE → OFFERED</code>) so two riders cannot get the same driver.</li>
+<li><strong>Trip state machine</strong>: requested → driver assigned → arrived → in progress → completed/cancelled, persisted with optimistic concurrency; every transition is an event.</li>
+<li><strong>Surge pricing</strong>: streaming job compares demand (requests) and supply (available drivers) per cell per minute and sets multipliers.</li>
+<li><strong>Sharding by geography</strong>: cities are naturally independent, so shard services and data by region/city for scale and fault isolation.</li>
+<li><strong>Payment</strong>: charged asynchronously at trip end through the payment service with idempotency keys.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you prevent two riders from being matched to the same driver?</summary><div><p>Make the assignment an atomic conditional update on the driver&#39;s state: <code>UPDATE driver SET status=&#39;OFFERED&#39;, trip_id=? WHERE id=? AND status=&#39;AVAILABLE&#39;</code> (or a Redis Lua script / <code>SET NX</code> lock with a TTL). Only one dispatcher succeeds; the others pick the next candidate. Partitioning dispatch by geographic cell so one dispatcher instance owns a cell also removes most contention.</p>
+</div></details><details class="fu"><summary>How would you show the driver's car moving smoothly on the rider's map?</summary><div><p>The rider&#39;s app subscribes to the trip&#39;s location channel; the server pushes each new driver position over the WebSocket (fan-out is small: one rider per driver). The app interpolates between updates and snaps positions to the road, so the car moves smoothly even though updates arrive only every few seconds.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-file-storage-and-sync-service-like-dropbox-or-google-drive/"><small>← Previous</small><span>Design a file storage and sync service like Dropbox or Google Drive.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/"><small>Next →</small><span>Design a food delivery platform like Swiggy, Zomato or DoorDash.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Implement an LRU cache with O(1) get and put. | Design &amp; LLD interview guide</title>
+<meta name="description" content="Design a cache with a fixed capacity. get(key) returns the value (or -1) and marks the key as most recently used; put(key, value) inserts or updates and,…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/design-and-lld/implement-an-lru-cache-with-o-1-get-and-put/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Implement an LRU cache with O(1) get and put. | Design &amp; LLD interview guide" />
+<meta property="og:description" content="Design a cache with a fixed capacity. get(key) returns the value (or -1) and marks the key as most recently used; put(key, value) inserts or updates and,…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/design-and-lld/implement-an-lru-cache-with-o-1-get-and-put/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement an LRU cache with O(1) get and put.","description":"Design a cache with a fixed capacity. get(key) returns the value (or -1) and marks the key as most recently used; put(key, value) inserts or updates and,…","proficiencyLevel":"Beginner","about":"Design & LLD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/design-and-lld/implement-an-lru-cache-with-o-1-get-and-put/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"Design & LLD","item":"https://techinterviewroom.org/system-design/design-and-lld/"},{"@type":"ListItem","position":4,"name":"Implement an LRU cache with O(1) get and put.","item":"https://techinterviewroom.org/system-design/design-and-lld/implement-an-lru-cache-with-o-1-get-and-put/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/design-and-lld/">Design &amp; LLD</a></li><li aria-current="page">Implement an LRU cache with O(1) get and put.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/design-and-lld/">Design &amp; LLD</a></p>
+    <h1>Implement an LRU cache with O(1) get and put.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 3 in Design &amp; LLD</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Design a cache with a fixed capacity. <code>get(key)</code> returns the value (or -1) and marks the key as most recently used; <code>put(key, value)</code> inserts or updates and, when over capacity, evicts the least recently used key. Both must run in O(1).</p>
+<h3 id="approach">Approach</h3><p>Combine a <strong>HashMap</strong> (key → node, O(1) lookup) with a <strong>doubly linked list</strong> ordered by recency (O(1) move and removal given the node). The head side holds the most recent entry; the tail side the least recent. Sentinel head and tail nodes remove null checks.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">LRUCache</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Node</span> {
+        <span class="hljs-type">int</span> key, value;
+        Node prev, next;
+        Node(<span class="hljs-type">int</span> key, <span class="hljs-type">int</span> value) { <span class="hljs-built_in">this</span>.key = key; <span class="hljs-built_in">this</span>.value = value; }
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> capacity;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Map</span>&lt;Integer, Node&gt; <span class="hljs-variable">map</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Node</span> <span class="hljs-variable">head</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Node</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>), tail = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Node</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+
+    LRUCache(<span class="hljs-type">int</span> capacity) {
+        <span class="hljs-built_in">this</span>.capacity = capacity;
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    <span class="hljs-type">int</span> <span class="hljs-title function_">get</span><span class="hljs-params">(<span class="hljs-type">int</span> key)</span> {
+        <span class="hljs-type">Node</span> <span class="hljs-variable">node</span> <span class="hljs-operator">=</span> map.get(key);
+        <span class="hljs-keyword">if</span> (node == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> -<span class="hljs-number">1</span>;
+        moveToFront(node);
+        <span class="hljs-keyword">return</span> node.value;
+    }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">put</span><span class="hljs-params">(<span class="hljs-type">int</span> key, <span class="hljs-type">int</span> value)</span> {
+        <span class="hljs-type">Node</span> <span class="hljs-variable">node</span> <span class="hljs-operator">=</span> map.get(key);
+        <span class="hljs-keyword">if</span> (node != <span class="hljs-literal">null</span>) {
+            node.value = value;
+            moveToFront(node);
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-keyword">if</span> (map.size() == capacity) {
+            <span class="hljs-type">Node</span> <span class="hljs-variable">lru</span> <span class="hljs-operator">=</span> tail.prev;
+            unlink(lru);
+            map.remove(lru.key);
+        }
+        node = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Node</span>(key, value);
+        map.put(key, node);
+        addFirst(node);
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-type">void</span> <span class="hljs-title function_">moveToFront</span><span class="hljs-params">(Node n)</span> { unlink(n); addFirst(n); }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-type">void</span> <span class="hljs-title function_">unlink</span><span class="hljs-params">(Node n)</span> {
+        n.prev.next = n.next;
+        n.next.prev = n.prev;
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-type">void</span> <span class="hljs-title function_">addFirst</span><span class="hljs-params">(Node n)</span> {
+        n.next = head.next;
+        n.prev = head;
+        head.next.prev = n;
+        head.next = n;
+    }
+}</code></pre></div><h3 id="complexity">Complexity</h3><p>O(1) time for <code>get</code> and <code>put</code>; O(capacity) space.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you make it thread-safe?</summary><div><p>The simplest correct option is a single <code>ReentrantLock</code> (or <code>synchronized</code>) around <code>get</code> and <code>put</code>, since even <code>get</code> mutates the list. For high concurrency, use <strong>Caffeine</strong>, which records accesses in lock-free ring buffers and replays them on the eviction policy in batches, or stripe the cache into N independent segments by key hash (each with its own lock), accepting approximate global LRU.</p>
+</div></details><details class="fu"><summary>How would you do it in two lines with the JDK?</summary><div><p>Extend <code>LinkedHashMap</code> with <code>accessOrder = true</code> and override <code>removeEldestEntry</code> to return <code>size() &gt; capacity</code>. Interviewers usually want the manual version to see that you understand the data structures, but mentioning this shows practical knowledge.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"><small>Next →</small><span>Implement a simplified HashMap from scratch.</span></a>
+  </nav>
+  <section class="related"><h2>More in Design &amp; LLD</h2><ul class="lessons"><li><a href="/system-design/design-and-lld/implement-a-simplified-hashmap-from-scratch/"><span class="li-title">Implement a simplified HashMap from scratch.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/system-design/design-and-lld/low-level-design-design-a-parking-lot-system-in-java/"><span class="li-title">Low-level design: design a parking lot system in Java.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

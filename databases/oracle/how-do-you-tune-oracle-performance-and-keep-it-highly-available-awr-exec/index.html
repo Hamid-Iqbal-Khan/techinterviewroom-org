@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you tune Oracle performance and keep it highly available? AW… | Oracle interview guide</title>
+<meta name="description" content="AWR (Automatic Workload Repository) snapshots database statistics; an AWR report for a time window shows top SQL by elapsed time, CPU and I/O, and the top…" />
+<link rel="canonical" href="https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you tune Oracle performance and keep it highly available? AW… | Oracle interview guide" />
+<meta property="og:description" content="AWR (Automatic Workload Repository) snapshots database statistics; an AWR report for a time window shows top SQL by elapsed time, CPU and I/O, and the top…" />
+<meta property="og:url" content="https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you tune Oracle performance and keep it highly available? AWR, execution plans, partitioning, RAC and Data Guard.","description":"AWR (Automatic Workload Repository) snapshots database statistics; an AWR report for a time window shows top SQL by elapsed time, CPU and I/O, and the top…","proficiencyLevel":"Expert","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"Oracle","item":"https://techinterviewroom.org/databases/oracle/"},{"@type":"ListItem","position":4,"name":"How do you tune Oracle performance and keep it highly ava…","item":"https://techinterviewroom.org/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/databases/">SQL &amp; Databases</a></li><li><a href="/databases/oracle/">Oracle</a></li><li aria-current="page">How do you tune Oracle performance and keep it highly ava…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/databases/oracle/">Oracle</a></p>
+    <h1>How do you tune Oracle performance and keep it highly available? AWR, execution plans, partitioning, RAC and Data Guard.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 5 in Oracle</p>
+  </header>
+  <div class="prose">
+    <h3 id="finding-problems">Finding problems</h3><ul>
+<li><strong>AWR</strong> (Automatic Workload Repository) snapshots database statistics; an <strong>AWR report</strong> for a time window shows top SQL by elapsed time, CPU and I/O, and the top <strong>wait events</strong> (what sessions spent time waiting on). Requires the Diagnostics Pack licence.</li>
+<li><strong>ASH</strong> (Active Session History) samples active sessions every second for drilling into short spikes.</li>
+<li><strong>ADDM</strong> analyses AWR data and suggests fixes; <strong>SQL Tuning Advisor</strong> proposes indexes, profiles and rewrites.</li>
+<li><code>DBMS_XPLAN.DISPLAY_CURSOR</code> shows the actual plan with row counts (<code>/*+ GATHER_PLAN_STATISTICS */</code>).</li>
+</ul>
+<h3 id="common-fixes">Common fixes</h3><p>Up-to-date optimiser statistics (<code>DBMS_STATS</code>), the right indexes (B-tree, bitmap for low-cardinality columns in warehouses, function-based), bind variables, <strong>partitioning</strong> (range, list, hash, interval) with partition pruning and local indexes, and <strong>SQL Plan Management</strong> (baselines) to lock in good plans across upgrades.</p>
+<h3 id="high-availability">High availability</h3><ul>
+<li><strong>RAC</strong>: several instances on different servers share one database on shared storage; if a node fails, sessions fail over to the others (with Application Continuity or TAF). Scales reads and writes for well-designed applications.</li>
+<li><strong>Data Guard</strong>: a <strong>standby database</strong> kept in sync by shipping redo, in another data centre or region. Modes: Maximum Protection, Maximum Availability (synchronous) and Maximum Performance (asynchronous). <strong>Active Data Guard</strong> opens the standby read-only for reports. <strong>Switchover</strong> is planned; <strong>failover</strong> happens after a disaster.</li>
+<li><strong>RMAN</strong> for backups and point-in-time recovery; <strong>GoldenGate</strong> for logical replication and zero-downtime migrations.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-comment">-- Actual execution plan with estimated vs actual rows</span>
+<span class="hljs-keyword">SELECT</span> <span class="hljs-comment">/*+ GATHER_PLAN_STATISTICS */</span> o.order_id, o.amount
+<span class="hljs-keyword">FROM</span> orders o
+<span class="hljs-keyword">WHERE</span> o.customer_id <span class="hljs-operator">=</span> :cust <span class="hljs-keyword">AND</span> o.created_at <span class="hljs-operator">&gt;=</span> <span class="hljs-type">DATE</span> <span class="hljs-string">&#x27;2026-01-01&#x27;</span>;
+
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> <span class="hljs-keyword">TABLE</span>(DBMS_XPLAN.DISPLAY_CURSOR(<span class="hljs-keyword">NULL</span>, <span class="hljs-keyword">NULL</span>, <span class="hljs-string">&#x27;ALLSTATS LAST&#x27;</span>));
+
+<span class="hljs-comment">-- Interval partitioning: a new monthly partition is created automatically</span>
+<span class="hljs-keyword">CREATE TABLE</span> events (
+  event_id   NUMBER GENERATED ALWAYS <span class="hljs-keyword">AS</span> <span class="hljs-keyword">IDENTITY</span>,
+  created_at <span class="hljs-type">DATE</span> <span class="hljs-keyword">NOT NULL</span>,
+  payload    <span class="hljs-type">CLOB</span>
+)
+<span class="hljs-keyword">PARTITION</span> <span class="hljs-keyword">BY</span> <span class="hljs-keyword">RANGE</span> (created_at) <span class="hljs-type">INTERVAL</span> (NUMTOYMINTERVAL(<span class="hljs-number">1</span>, <span class="hljs-string">&#x27;MONTH&#x27;</span>))
+(<span class="hljs-keyword">PARTITION</span> p_start <span class="hljs-keyword">VALUES</span> LESS THAN (<span class="hljs-type">DATE</span> <span class="hljs-string">&#x27;2026-01-01&#x27;</span>));
+
+<span class="hljs-comment">-- Refresh statistics for a table and its indexes</span>
+<span class="hljs-keyword">EXEC</span> DBMS_STATS.GATHER_TABLE_STATS(ownname <span class="hljs-operator">=</span><span class="hljs-operator">&gt;</span> <span class="hljs-string">&#x27;SHOP&#x27;</span>, tabname <span class="hljs-operator">=</span><span class="hljs-operator">&gt;</span> <span class="hljs-string">&#x27;ORDERS&#x27;</span>, cascade <span class="hljs-operator">=</span><span class="hljs-operator">&gt;</span> <span class="hljs-literal">TRUE</span>);</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you migrate an Oracle schema to PostgreSQL?</summary><div><p>Assess with tools (ora2pg, AWS Schema Conversion Tool, Google Database Migration Service), convert types (<code>NUMBER</code> → <code>numeric</code>/<code>bigint</code>, <code>VARCHAR2</code> → <code>varchar</code>, <code>DATE</code> includes time → <code>timestamp</code>), rewrite PL/SQL packages as PL/pgSQL functions or move logic to the application, replace sequences, synonyms and hints, then migrate data with CDC to keep downtime short. Note Oracle treats <code>&#39;&#39;</code> as <code>NULL</code>, PostgreSQL does not.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/databases/oracle/explain-pl-sql-procedures-functions-packages-and-bulk-processing/"><small>← Previous</small><span>Explain PL/SQL: procedures, functions, packages, and bulk processing.</span></a>
+    <a class="next" href="/databases/"><small>Back to</small><span>SQL &amp; Databases learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Oracle</h2><ul class="lessons"><li><a href="/databases/oracle/explain-oracle-database-architecture-instance-database-sga-pga-and-backg/"><span class="li-title">Explain Oracle Database architecture: instance, database, SGA, PGA and background processes.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/"><span class="li-title">How does Oracle provide read consistency? Explain undo, SCN and ORA-01555.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/oracle/what-are-bind-variables-hard-vs-soft-parsing-and-why-do-they-matter-for/"><span class="li-title">What are bind variables, hard vs soft parsing, and why do they matter for Java applications?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/oracle/explain-pl-sql-procedures-functions-packages-and-bulk-processing/"><span class="li-title">Explain PL/SQL: procedures, functions, packages, and bulk processing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

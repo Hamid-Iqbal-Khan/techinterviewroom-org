@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>With a database per service, how do you query across services? Expl… | Microservices interview guide</title>
+<meta name="description" content="Each service owns its schema; others access the data only through its API or events." />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/with-a-database-per-service-how-do-you-query-across-services-explain-cqr/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="With a database per service, how do you query across services? Expl… | Microservices interview guide" />
+<meta property="og:description" content="Each service owns its schema; others access the data only through its API or events." />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/with-a-database-per-service-how-do-you-query-across-services-explain-cqr/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"With a database per service, how do you query across services? Explain CQRS and event sourcing.","description":"Each service owns its schema; others access the data only through its API or events.","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/with-a-database-per-service-how-do-you-query-across-services-explain-cqr/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"With a database per service, how do you query across serv…","item":"https://techinterviewroom.org/microservices/microservices/with-a-database-per-service-how-do-you-query-across-services-explain-cqr/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/microservices/">Microservices</a></li><li aria-current="page">With a database per service, how do you query across serv…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/microservices/">Microservices</a></p>
+    <h1>With a database per service, how do you query across services? Explain CQRS and event sourcing.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 8 of 10 in Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="database-per-service">Database per service</h3><p>Each service owns its schema; others access the data only through its API or events. This preserves autonomy (schema changes, technology choice, scaling) but removes cross-service joins and ACID transactions.</p>
+<h3 id="querying-across-services">Querying across services</h3><ol>
+<li><strong>API composition</strong>: a composer (gateway, BFF or service) calls several services and joins in memory. Simple; fine for small result sets; latency and availability depend on all callees.</li>
+<li><strong>CQRS read model</strong>: services publish events; a query service subscribes and maintains a <strong>denormalised view</strong> (in Elasticsearch, a document store or SQL tables) optimised for the query, for example an &quot;order history&quot; view combining orders, payments and shipments. Fast and independent, but <strong>eventually consistent</strong> and more moving parts.</li>
+</ol>
+<h3 id="cqrs-command-query-responsibility-segregation">CQRS (Command Query Responsibility Segregation)</h3><p>Separate the write model (commands, validation, invariants, normalised) from one or more read models (queries, denormalised, possibly different stores). Use it when read and write needs differ a lot (complex domain writes, high-volume searches). Do not apply it everywhere; it adds complexity.</p>
+<h3 id="event-sourcing">Event sourcing</h3><p>Instead of storing current state, store the <strong>sequence of events</strong> (<code>AccountOpened</code>, <code>MoneyDeposited</code>, <code>MoneyWithdrawn</code>); current state is derived by replaying them. Benefits: complete audit trail, temporal queries (&quot;balance on 1 March&quot;), natural event publication, rebuilding new read models from history. Costs: event schema evolution, snapshotting for long streams, eventual consistency of projections, a steep learning curve. Suits ledgers, audit-heavy and collaborative domains; overkill for CRUD.</p>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">Write side</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">Payment Service</span><span class="dg-node k-box">Shipping Service</span></div></div><div class="dg-edge dashed"><span>↓</span><em>domain events</em></div><div class="dg-tier"><span class="dg-label">Broker</span><div class="dg-nodes"><span class="dg-node k-box">Kafka</span></div></div><div class="dg-edge dashed"><span>↓</span><em>projections consume events</em></div><div class="dg-tier"><span class="dg-label">Read side</span><div class="dg-nodes"><span class="dg-node k-box">Order History Projector</span></div></div><div class="dg-edge"><span>↓</span><em>denormalised view</em></div><div class="dg-tier"><span class="dg-label">Query store</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Elasticsearch order_history</span></div></div><div class="dg-edge"><span>↓</span><em>fast reads</em></div><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Customer app</span></div></div></figure>
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you deal with eventual consistency in the user experience?</summary><div><p>Return the command&#39;s result directly to the user who made the change (read-your-own-writes from the write model), show pending states (&quot;Payment processing&quot;), use optimistic UI updates, include a version or timestamp so the client can poll until the read model catches up, and push updates via WebSocket or SSE. Measure and alert on projection lag.</p>
+</div></details><details class="fu"><summary>How do snapshots work in event sourcing?</summary><div><p>Replaying thousands of events per load is slow, so every N events (or periodically) the current state is saved as a snapshot with the version it reflects. Loading reads the latest snapshot and replays only the later events. Snapshots are a cache and can be discarded and rebuilt; when the aggregate&#39;s structure changes, version the snapshot format or rebuild snapshots from events.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/microservices/microservices/which-resilience-patterns-do-you-apply-to-service-to-service-calls-and-h/"><small>← Previous</small><span>Which resilience patterns do you apply to service-to-service calls, and how do you configure them?</span></a>
+    <a class="next" href="/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/"><small>Next →</small><span>Explain Kafka partitions, consumer groups, ordering and delivery guarantees.</span></a>
+  </nav>
+  <section class="related"><h2>More in Microservices</h2><ul class="lessons"><li><a href="/microservices/microservices/how-should-microservices-communicate-rest-grpc-or-messaging-choreography/"><span class="li-title">How should microservices communicate: REST, gRPC or messaging? Choreography or orchestration?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/what-does-an-api-gateway-do-and-how-does-service-discovery-work/"><span class="li-title">What does an API gateway do, and how does service discovery work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/how-do-you-implement-observability-across-microservices/"><span class="li-title">How do you implement observability across microservices?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/"><span class="li-title">When would you choose microservices over a monolith, and how do you decompose a system?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/"><span class="li-title">How do you handle a transaction that spans several microservices? Explain the Saga pattern.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/"><span class="li-title">What is the transactional outbox pattern, and how do you build idempotent consumers?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

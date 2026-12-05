@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How does Oracle provide read consistency? Explain undo, SCN and ORA… | Oracle interview guide</title>
+<meta name="description" content="Oracle uses multi-version read consistency based on undo: Every change records the old values in undo segments (in the UNDO tablespace)." />
+<link rel="canonical" href="https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How does Oracle provide read consistency? Explain undo, SCN and ORA… | Oracle interview guide" />
+<meta property="og:description" content="Oracle uses multi-version read consistency based on undo: Every change records the old values in undo segments (in the UNDO tablespace)." />
+<meta property="og:url" content="https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does Oracle provide read consistency? Explain undo, SCN and ORA-01555.","description":"Oracle uses multi-version read consistency based on undo: Every change records the old values in undo segments (in the UNDO tablespace).","proficiencyLevel":"Beginner","about":"Oracle","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"Oracle","item":"https://techinterviewroom.org/databases/oracle/"},{"@type":"ListItem","position":4,"name":"How does Oracle provide read consistency? Explain undo, S…","item":"https://techinterviewroom.org/databases/oracle/how-does-oracle-provide-read-consistency-explain-undo-scn-and-ora-01555/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/databases/">SQL &amp; Databases</a></li><li><a href="/databases/oracle/">Oracle</a></li><li aria-current="page">How does Oracle provide read consistency? Explain undo, S…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/databases/oracle/">Oracle</a></p>
+    <h1>How does Oracle provide read consistency? Explain undo, SCN and ORA-01555.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 2 of 5 in Oracle</p>
+  </header>
+  <div class="prose">
+    <p>Oracle uses <strong>multi-version read consistency</strong> based on <strong>undo</strong>:</p>
+<ul>
+<li>Every change records the old values in <strong>undo segments</strong> (in the UNDO tablespace).</li>
+<li>Every committed change has an <strong>SCN</strong> (System Change Number), a logical clock.</li>
+<li>A query sees data as of the SCN at which it started (statement-level consistency by default; the whole transaction for <code>SERIALIZABLE</code> or read-only transactions). When it reads a block changed after its SCN, Oracle reconstructs the older version from undo.</li>
+</ul>
+<p>Result: <strong>readers never block writers and writers never block readers</strong>, and there are no dirty reads. Oracle&#39;s default isolation is <strong>Read Committed</strong>.</p>
+<h3 id="ora-01555-and-quot-snapshot-too-old-and-quot">ORA-01555 &quot;snapshot too old&quot;</h3><p>A long query needs undo to rebuild an old version of a block, but that undo was already overwritten because the undo space was reused. Causes: long queries combined with heavy updates, a small UNDO tablespace or low <code>UNDO_RETENTION</code>, and fetching across commits (committing inside a loop over an open cursor).</p>
+<p>Fixes: size the undo tablespace and set <code>UNDO_RETENTION</code> (with autoextend or <code>RETENTION GUARANTEE</code>), shorten long queries, avoid fetch-across-commit, run reports on a standby (Active Data Guard).</p>
+<h3 id="bonus-features-from-undo">Bonus features from undo</h3><p><strong>Flashback Query</strong> (<code>AS OF TIMESTAMP</code>) reads past data, <strong>Flashback Table</strong> restores it, and <strong>Flashback Database</strong> rewinds the whole database (with flashback logs).</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-comment">-- See a row as it was 15 minutes ago (undo still available)</span>
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> orders <span class="hljs-keyword">AS</span> <span class="hljs-keyword">OF</span> <span class="hljs-type">TIMESTAMP</span> (SYSTIMESTAMP <span class="hljs-operator">-</span> <span class="hljs-type">INTERVAL</span> <span class="hljs-string">&#x27;15&#x27;</span> <span class="hljs-keyword">MINUTE</span>)
+<span class="hljs-keyword">WHERE</span> order_id <span class="hljs-operator">=</span> <span class="hljs-number">1001</span>;
+
+<span class="hljs-comment">-- Undo an accidental delete</span>
+<span class="hljs-keyword">INSERT INTO</span> orders
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> orders <span class="hljs-keyword">AS</span> <span class="hljs-keyword">OF</span> <span class="hljs-type">TIMESTAMP</span> (SYSTIMESTAMP <span class="hljs-operator">-</span> <span class="hljs-type">INTERVAL</span> <span class="hljs-string">&#x27;15&#x27;</span> <span class="hljs-keyword">MINUTE</span>)
+<span class="hljs-keyword">WHERE</span> order_id <span class="hljs-operator">=</span> <span class="hljs-number">1001</span>;
+
+<span class="hljs-comment">-- Current SCN and undo settings</span>
+<span class="hljs-keyword">SELECT</span> current_scn <span class="hljs-keyword">FROM</span> v$database;
+<span class="hljs-keyword">SHOW</span> <span class="hljs-keyword">PARAMETER</span> undo_retention;</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How is this different from PostgreSQL's MVCC?</summary><div><p>Both give consistent snapshots without read locks. PostgreSQL keeps old row versions in the table itself and needs VACUUM to remove them; Oracle updates rows in place and keeps old versions in separate undo segments, so there is no table bloat from updates, but long queries can hit ORA-01555 when undo is recycled.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/databases/oracle/explain-oracle-database-architecture-instance-database-sga-pga-and-backg/"><small>← Previous</small><span>Explain Oracle Database architecture: instance, database, SGA, PGA and background processes.</span></a>
+    <a class="next" href="/databases/oracle/what-are-bind-variables-hard-vs-soft-parsing-and-why-do-they-matter-for/"><small>Next →</small><span>What are bind variables, hard vs soft parsing, and why do they matter for Java applications?</span></a>
+  </nav>
+  <section class="related"><h2>More in Oracle</h2><ul class="lessons"><li><a href="/databases/oracle/explain-oracle-database-architecture-instance-database-sga-pga-and-backg/"><span class="li-title">Explain Oracle Database architecture: instance, database, SGA, PGA and background processes.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/oracle/what-are-bind-variables-hard-vs-soft-parsing-and-why-do-they-matter-for/"><span class="li-title">What are bind variables, hard vs soft parsing, and why do they matter for Java applications?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/oracle/explain-pl-sql-procedures-functions-packages-and-bulk-processing/"><span class="li-title">Explain PL/SQL: procedures, functions, packages, and bulk processing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/oracle/how-do-you-tune-oracle-performance-and-keep-it-highly-available-awr-exec/"><span class="li-title">How do you tune Oracle performance and keep it highly available? AWR, execution plans, partitioning, RAC and Data Guard.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

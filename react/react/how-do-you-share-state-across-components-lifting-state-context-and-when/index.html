@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you share state across components? Lifting state, Context, a… | React interview guide</title>
+<meta name="description" content="Move state to the closest common parent and pass it down with props and callbacks. Always try this first." />
+<link rel="canonical" href="https://techinterviewroom.org/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you share state across components? Lifting state, Context, a… | React interview guide" />
+<meta property="og:description" content="Move state to the closest common parent and pass it down with props and callbacks. Always try this first." />
+<meta property="og:url" content="https://techinterviewroom.org/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you share state across components? Lifting state, Context, and when to use a store.","description":"Move state to the closest common parent and pass it down with props and callbacks. Always try this first.","proficiencyLevel":"Beginner","about":"React","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"React","item":"https://techinterviewroom.org/react/"},{"@type":"ListItem","position":3,"name":"React","item":"https://techinterviewroom.org/react/react/"},{"@type":"ListItem","position":4,"name":"How do you share state across components? Lifting state, …","item":"https://techinterviewroom.org/react/react/how-do-you-share-state-across-components-lifting-state-context-and-when/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/react/">React</a></li><li><a href="/react/react/">React</a></li><li aria-current="page">How do you share state across components? Lifting state, …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/react/react/">React</a></p>
+    <h1>How do you share state across components? Lifting state, Context, and when to use a store.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 6 of 14 in React</p>
+  </header>
+  <div class="prose">
+    <h3 id="1-lift-state-up">1. Lift state up</h3><p>Move state to the closest common parent and pass it down with props and callbacks. Always try this first.</p>
+<h3 id="2-composition">2. Composition</h3><p>Instead of drilling props through layers that do not use them, pass components as <code>children</code> or slot props, so the top component renders the deep child directly.</p>
+<h3 id="3-context">3. Context</h3><p><code>createContext</code> + a provider + <code>useContext</code> (or <code>use(Context)</code> in React 19) gives any descendant access without prop drilling. Good for values that <strong>change rarely</strong>: theme, locale, current user, feature flags. Every consumer re-renders when the value changes, so do not put rapidly changing data in one big context.</p>
+<h3 id="4-external-stores">4. External stores</h3><p>For complex, frequently updated, app-wide client state, use a store with <strong>selectors</strong> so components re-render only for the slice they read: Zustand, Redux Toolkit, Jotai.</p>
+<h3 id="5-server-state-is-different">5. Server state is different</h3><p>Data that comes from an API (users, products) is a cache of the server, not client state. TanStack Query or SWR handle caching, deduplication, refetching and invalidation; do not copy it into Redux by hand.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">jsx</span><pre><code class="hljs"><span class="hljs-keyword">const</span> <span class="hljs-title class_">ThemeContext</span> = <span class="hljs-title function_">createContext</span>(<span class="hljs-literal">null</span>);
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">ThemeProvider</span>(<span class="hljs-params">{ children }</span>) {
+  <span class="hljs-keyword">const</span> [theme, setTheme] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&#x27;light&#x27;</span>);
+  <span class="hljs-keyword">const</span> value = <span class="hljs-title function_">useMemo</span>(<span class="hljs-function">() =&gt;</span> ({ theme, <span class="hljs-attr">toggle</span>: <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">setTheme</span>(<span class="hljs-function"><span class="hljs-params">t</span> =&gt;</span> (t === <span class="hljs-string">&#x27;light&#x27;</span> ? <span class="hljs-string">&#x27;dark&#x27;</span> : <span class="hljs-string">&#x27;light&#x27;</span>)) }), [theme]);
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">ThemeContext</span> <span class="hljs-attr">value</span>=<span class="hljs-string">{value}</span>&gt;</span>{children}<span class="hljs-tag">&lt;/<span class="hljs-name">ThemeContext</span>&gt;</span></span>;   <span class="hljs-comment">// React 19: no .Provider needed</span>
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">useTheme</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> ctx = <span class="hljs-title function_">useContext</span>(<span class="hljs-title class_">ThemeContext</span>);
+  <span class="hljs-keyword">if</span> (!ctx) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&#x27;useTheme must be used inside ThemeProvider&#x27;</span>);
+  <span class="hljs-keyword">return</span> ctx;
+}
+
+<span class="hljs-comment">// Zustand: components subscribe to the slice they need</span>
+<span class="hljs-keyword">const</span> useCart = <span class="hljs-title function_">create</span>(<span class="hljs-function"><span class="hljs-params">set</span> =&gt;</span> ({
+  <span class="hljs-attr">items</span>: [],
+  <span class="hljs-attr">add</span>: <span class="hljs-function"><span class="hljs-params">item</span> =&gt;</span> <span class="hljs-title function_">set</span>(<span class="hljs-function"><span class="hljs-params">s</span> =&gt;</span> ({ <span class="hljs-attr">items</span>: [...s.<span class="hljs-property">items</span>, item] })),
+}));
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">CartBadge</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> count = <span class="hljs-title function_">useCart</span>(<span class="hljs-function"><span class="hljs-params">s</span> =&gt;</span> s.<span class="hljs-property">items</span>.<span class="hljs-property">length</span>);   <span class="hljs-comment">// re-renders only when the count changes</span>
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">span</span>&gt;</span>{count}<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span></span>;
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Redux Toolkit vs Zustand?</summary><div><p>Redux Toolkit gives strict structure (slices, actions, reducers), excellent DevTools with time travel, middleware, and RTK Query; it suits large teams that want conventions. Zustand is tiny, has almost no boilerplate and no provider; it suits small and medium apps. Both use selectors; both work with <code>useSyncExternalStore</code> under the hood.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/react/react/when-do-usememo-usecallback-and-react-memo-actually-help-what-does-the-r/"><small>← Previous</small><span>When do useMemo, useCallback and React.memo actually help? What does the React Compiler change?</span></a>
+    <a class="next" href="/react/react/what-are-custom-hooks-write-one-and-explain-the-rules-of-hooks/"><small>Next →</small><span>What are custom hooks? Write one and explain the Rules of Hooks.</span></a>
+  </nav>
+  <section class="related"><h2>More in React</h2><ul class="lessons"><li><a href="/react/react/what-is-react-and-what-are-jsx-components-and-props/"><span class="li-title">What is React, and what are JSX, components and props?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/how-does-usestate-work-why-is-state-not-updated-immediately-after-setsta/"><span class="li-title">How does useState work? Why is state not updated immediately after setState?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/why-do-lists-need-keys-what-goes-wrong-with-index-keys/"><span class="li-title">Why do lists need keys? What goes wrong with index keys?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/react/react/explain-useeffect-dependencies-cleanup-and-when-you-should-not-use-it/"><span class="li-title">Explain useEffect: dependencies, cleanup, and when you should not use it.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/when-do-usememo-usecallback-and-react-memo-actually-help-what-does-the-r/"><span class="li-title">When do useMemo, useCallback and React.memo actually help? What does the React Compiler change?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/react/react/what-are-custom-hooks-write-one-and-explain-the-rules-of-hooks/"><span class="li-title">What are custom hooks? Write one and explain the Rules of Hooks.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

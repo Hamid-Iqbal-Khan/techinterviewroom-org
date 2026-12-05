@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequent… | Java 21 interview guide</title>
+<meta name="description" content="A service must call a slow dependency (about 50 ms per call, mostly waiting on the network) for 1,000 items." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequent… | Java 21 interview guide" />
+<meta property="og:description" content="A service must call a slow dependency (about 50 ms per call, mostly waiting on the network) for 1,000 items." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.","description":"A service must call a slow dependency (about 50 ms per call, mostly waiting on the network) for 1,000 items.","proficiencyLevel":"Expert","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 21","item":"https://techinterviewroom.org/java/java-21/"},{"@type":"ListItem","position":4,"name":"Java 21: Run 1,000 blocking I/O tasks concurrently. Compa…","item":"https://techinterviewroom.org/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-21/">Java 21</a></li><li aria-current="page">Java 21: Run 1,000 blocking I/O tasks concurrently. Compa…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-21/">Java 21</a></p>
+    <h1>Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 2 of 8 in Java 21</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>A service must call a slow dependency (about 50 ms per call, mostly waiting on the network) for 1,000 items. How do you finish quickly without exhausting threads? This is the headline Java 21 feature (JEP 444).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.ThreadLocalRandom;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SlowIo</span> {
+    <span class="hljs-comment">// Simulates a blocking network call: the thread waits, it does not compute</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">call</span><span class="hljs-params">(<span class="hljs-type">int</span> id)</span> {
+        <span class="hljs-keyword">try</span> { Thread.sleep(<span class="hljs-number">50</span>); } <span class="hljs-keyword">catch</span> (InterruptedException e) { Thread.currentThread().interrupt(); }
+        <span class="hljs-keyword">return</span> id % <span class="hljs-number">7</span>;
+    }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">ms</span><span class="hljs-params">(<span class="hljs-type">long</span> startNanos)</span> { <span class="hljs-keyword">return</span> (System.nanoTime() - startNanos) / <span class="hljs-number">1_000_000</span>; }
+}</code></pre></div><h3 id="approach-1-sequential-feasible-for-a-handful-of-calls">Approach 1: Sequential (feasible for a handful of calls)</h3><p>Total time = n × 50 ms. For 1,000 tasks that is 50 seconds, so the demo runs only 20.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">IoSequential</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">run</span><span class="hljs-params">(<span class="hljs-type">int</span> n)</span> {
+        <span class="hljs-type">long</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; n; i++) sum += SlowIo.call(i);
+        <span class="hljs-keyword">return</span> sum;
+    }
+}</code></pre></div><h3 id="approach-2-fixed-platform-thread-pool-java-5">Approach 2: Fixed platform-thread pool (Java 5)</h3><p>Concurrency is capped by the pool size: with 100 threads, 1,000 tasks take about 10 rounds × 50 ms = 500 ms. Each platform thread costs about 1 MB of stack and an OS thread, so you cannot simply make the pool 10,000 threads.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+<span class="hljs-keyword">import</span> java.util.concurrent.Future;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IoFixedPool</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">run</span><span class="hljs-params">(<span class="hljs-type">int</span> n, <span class="hljs-type">int</span> threads)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">ExecutorService</span> <span class="hljs-variable">pool</span> <span class="hljs-operator">=</span> Executors.newFixedThreadPool(threads);
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-type">List</span>&lt;Future&lt;Integer&gt;&gt; <span class="hljs-variable">futures</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; n; i++) { <span class="hljs-type">int</span> <span class="hljs-variable">id</span> <span class="hljs-operator">=</span> i; futures.add(pool.submit(() -&gt; SlowIo.call(id))); }
+            <span class="hljs-type">long</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span> (Future&lt;Integer&gt; f : futures) sum += f.get();
+            <span class="hljs-keyword">return</span> sum;
+        } <span class="hljs-keyword">finally</span> {
+            pool.shutdown();
+        }
+    }
+}</code></pre></div><h3 id="approach-3-completablefuture-on-the-same-pool-java-8">Approach 3: CompletableFuture on the same pool (Java 8)</h3><p>Nicer composition, but the same limit: the work still blocks pool threads.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.concurrent.CompletableFuture;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+<span class="hljs-keyword">import</span> java.util.stream.IntStream;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IoCompletable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">run</span><span class="hljs-params">(<span class="hljs-type">int</span> n, <span class="hljs-type">int</span> threads)</span> {
+        <span class="hljs-type">ExecutorService</span> <span class="hljs-variable">pool</span> <span class="hljs-operator">=</span> Executors.newFixedThreadPool(threads);
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-type">List</span>&lt;CompletableFuture&lt;Integer&gt;&gt; <span class="hljs-variable">all</span> <span class="hljs-operator">=</span> IntStream.range(<span class="hljs-number">0</span>, n)
+                .mapToObj(i -&gt; CompletableFuture.supplyAsync(() -&gt; SlowIo.call(i), pool)).toList();
+            <span class="hljs-keyword">return</span> all.stream().mapToLong(CompletableFuture::join).sum();
+        } <span class="hljs-keyword">finally</span> {
+            pool.shutdown();
+        }
+    }
+}</code></pre></div><h3 id="approach-4-virtual-threads-one-per-task-java-21">Approach 4: Virtual threads, one per task (Java 21)</h3><p>A virtual thread is cheap (a few hundred bytes to a few KB, created in about a microsecond). When it blocks in <code>sleep</code>, socket I/O or a <code>BlockingQueue</code>, the JVM unmounts it and the carrier thread runs another one. All 1,000 calls wait at the same time, so the total is roughly one call&#39;s latency. <code>ExecutorService</code> is <code>AutoCloseable</code> since Java 19: <code>close()</code> waits for all tasks.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+<span class="hljs-keyword">import</span> java.util.concurrent.Future;
+<span class="hljs-keyword">import</span> java.util.stream.IntStream;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IoVirtual</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">run</span><span class="hljs-params">(<span class="hljs-type">int</span> n)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-keyword">try</span> (<span class="hljs-type">ExecutorService</span> <span class="hljs-variable">executor</span> <span class="hljs-operator">=</span> Executors.newVirtualThreadPerTaskExecutor()) {
+            <span class="hljs-type">List</span>&lt;Future&lt;Integer&gt;&gt; <span class="hljs-variable">futures</span> <span class="hljs-operator">=</span> IntStream.range(<span class="hljs-number">0</span>, n)
+                .mapToObj(i -&gt; executor.submit(() -&gt; SlowIo.call(i))).toList();
+            <span class="hljs-type">long</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span> (Future&lt;Integer&gt; f : futures) sum += f.get();     <span class="hljs-comment">// blocking get is fine on virtual threads</span>
+            <span class="hljs-keyword">return</span> sum;
+        }
+    }
+
+    <span class="hljs-comment">// Other ways to start virtual threads</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">otherStyles</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        <span class="hljs-type">Thread</span> <span class="hljs-variable">t1</span> <span class="hljs-operator">=</span> Thread.ofVirtual().name(<span class="hljs-string">&quot;worker-&quot;</span>, <span class="hljs-number">0</span>).start(() -&gt; SlowIo.call(<span class="hljs-number">1</span>));
+        <span class="hljs-type">Thread</span> <span class="hljs-variable">t2</span> <span class="hljs-operator">=</span> Thread.startVirtualThread(() -&gt; SlowIo.call(<span class="hljs-number">2</span>));
+        t1.join();
+        t2.join();
+    }
+}</code></pre></div><h3 id="approach-5-virtual-threads-a-semaphore-to-protect-the-downstream-product">Approach 5: Virtual threads + a Semaphore to protect the downstream (production answer)</h3><p>Virtual threads remove the <strong>thread</strong> limit, not the dependency&#39;s limit. If the partner allows 100 concurrent calls (or your DB pool has 20 connections), bound concurrency with a <code>Semaphore</code>. Never pool virtual threads to limit concurrency.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+<span class="hljs-keyword">import</span> java.util.concurrent.Future;
+<span class="hljs-keyword">import</span> java.util.concurrent.Semaphore;
+<span class="hljs-keyword">import</span> java.util.stream.IntStream;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IoVirtualBounded</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">run</span><span class="hljs-params">(<span class="hljs-type">int</span> n, <span class="hljs-type">int</span> maxConcurrent)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">Semaphore</span> <span class="hljs-variable">permits</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Semaphore</span>(maxConcurrent);
+        <span class="hljs-keyword">try</span> (<span class="hljs-type">ExecutorService</span> <span class="hljs-variable">executor</span> <span class="hljs-operator">=</span> Executors.newVirtualThreadPerTaskExecutor()) {
+            <span class="hljs-type">List</span>&lt;Future&lt;Integer&gt;&gt; <span class="hljs-variable">futures</span> <span class="hljs-operator">=</span> IntStream.range(<span class="hljs-number">0</span>, n).mapToObj(i -&gt; executor.submit(() -&gt; {
+                <span class="hljs-keyword">permits</span>.acquire();                     <span class="hljs-comment">// virtual thread parks cheaply while waiting</span>
+                <span class="hljs-keyword">try</span> { <span class="hljs-keyword">return</span> SlowIo.call(i); } <span class="hljs-keyword">finally</span> { <span class="hljs-keyword">permits</span>.release(); }
+            })).toList();
+            <span class="hljs-type">long</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span> (Future&lt;Integer&gt; f : futures) sum += f.get();
+            <span class="hljs-keyword">return</span> sum;
+        }
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IoDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">long</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> System.nanoTime();
+        System.out.println(<span class="hljs-string">&quot;sequential (20 tasks): &quot;</span> + IoSequential.run(<span class="hljs-number">20</span>) + <span class="hljs-string">&quot; in &quot;</span> + SlowIo.ms(t) + <span class="hljs-string">&quot; ms&quot;</span>);    <span class="hljs-comment">// ~1000 ms</span>
+        t = System.nanoTime();
+        System.out.println(<span class="hljs-string">&quot;fixed pool 100:        &quot;</span> + IoFixedPool.run(<span class="hljs-number">1000</span>, <span class="hljs-number">100</span>) + <span class="hljs-string">&quot; in &quot;</span> + SlowIo.ms(t) + <span class="hljs-string">&quot; ms&quot;</span>);   <span class="hljs-comment">// ~500 ms</span>
+        t = System.nanoTime();
+        System.out.println(<span class="hljs-string">&quot;CompletableFuture 100: &quot;</span> + IoCompletable.run(<span class="hljs-number">1000</span>, <span class="hljs-number">100</span>) + <span class="hljs-string">&quot; in &quot;</span> + SlowIo.ms(t) + <span class="hljs-string">&quot; ms&quot;</span>);
+        t = System.nanoTime();
+        System.out.println(<span class="hljs-string">&quot;virtual threads:       &quot;</span> + IoVirtual.run(<span class="hljs-number">1000</span>) + <span class="hljs-string">&quot; in &quot;</span> + SlowIo.ms(t) + <span class="hljs-string">&quot; ms&quot;</span>);          <span class="hljs-comment">// ~60-100 ms</span>
+        t = System.nanoTime();
+        System.out.println(<span class="hljs-string">&quot;virtual + max 250:     &quot;</span> + IoVirtualBounded.run(<span class="hljs-number">1000</span>, <span class="hljs-number">250</span>) + <span class="hljs-string">&quot; in &quot;</span> + SlowIo.ms(t) + <span class="hljs-string">&quot; ms&quot;</span>); <span class="hljs-comment">// ~200 ms</span>
+        IoVirtual.otherStyles();
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ol>
+<li>Sequential: O(n) latency; only for tiny n.</li>
+<li>Fixed pool / CompletableFuture: latency ≈ n / poolSize × call time; memory grows with pool size.</li>
+<li>Virtual threads: latency ≈ one call; simple blocking code; scales to hundreds of thousands of tasks.</li>
+<li>Virtual threads + <code>Semaphore</code>: the production pattern: maximum useful concurrency without overloading dependencies.
+Virtual threads give <strong>no</strong> speed-up for CPU-bound work, which is still limited by the number of cores.</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you enable virtual threads in Spring Boot?</summary><div><p>On Spring Boot 3.2+ with Java 21, set <code>spring.threads.virtual.enabled=true</code>. Tomcat (or Jetty) then handles each request on a virtual thread, and <code>@Async</code>, <code>@Scheduled</code>, Kafka and RabbitMQ listeners use virtual-thread executors too. Keep the HikariCP pool sized for the database, because the database is now the limit, and check libraries for pinning on Java 21.</p>
+</div></details><details class="fu"><summary>What is pinning, and did Java 24 change it?</summary><div><p>On Java 21, a virtual thread that blocks while inside a <code>synchronized</code> block (or a native call) cannot unmount, so it <strong>pins</strong> its carrier thread; a few pinned threads can stall the whole carrier pool. Diagnose with <code>-Djdk.tracePinnedThreads=full</code> or JFR&#39;s <code>jdk.VirtualThreadPinned</code> event, and prefer <code>ReentrantLock</code> around blocking calls. JDK 24 (JEP 491) lets virtual threads unmount inside <code>synchronized</code>, removing most pinning; native frames still pin.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"><small>← Previous</small><span>Java 21: Keep a &quot;recently viewed&quot; list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.</span></a>
+    <a class="next" href="/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"><small>Next →</small><span>Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 21</h2><ul class="lessons"><li><a href="/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"><span class="li-title">Java 21: Keep a &quot;recently viewed&quot; list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"><span class="li-title">Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"><span class="li-title">Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/"><span class="li-title">Java 21: Fan out to several suppliers with a timeout and pick the cheapest quote. Compare CompletableFuture, invokeAll on virtual threads and structured concurrency.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-build-a-thread-safe-request-counter-under-100-000-virtual-thread/"><span class="li-title">Java 21: Build a thread-safe request counter under 100,000 virtual threads. Compare unsynchronised, synchronized, ReentrantLock, AtomicLong and LongAdder.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-handle-validation-errors-without-exceptions-for-control-flow-com/"><span class="li-title">Java 21: Handle validation errors without exceptions for control flow. Compare exceptions, Optional and a sealed Result type with pattern matching.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

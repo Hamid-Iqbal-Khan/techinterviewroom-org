@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you design for high availability and disaster recovery on AWS? | AWS interview guide</title>
+<meta name="description" content="RTO (recovery time objective): how long you may be down. RPO (recovery point objective): how much data you may lose." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you design for high availability and disaster recovery on AWS? | AWS interview guide" />
+<meta property="og:description" content="RTO (recovery time objective): how long you may be down. RPO (recovery point objective): how much data you may lose." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you design for high availability and disaster recovery on AWS?","description":"RTO (recovery time objective): how long you may be down. RPO (recovery point objective): how much data you may lose.","proficiencyLevel":"Expert","about":"AWS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"AWS","item":"https://techinterviewroom.org/cloud-devops/aws/"},{"@type":"ListItem","position":4,"name":"How do you design for high availability and disaster reco…","item":"https://techinterviewroom.org/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/aws/">AWS</a></li><li aria-current="page">How do you design for high availability and disaster reco…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/aws/">AWS</a></p>
+    <h1>How do you design for high availability and disaster recovery on AWS?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 7 in AWS</p>
+  </header>
+  <div class="prose">
+    <h3 id="concepts">Concepts</h3><ul>
+<li><strong>RTO</strong> (recovery time objective): how long you may be down. <strong>RPO</strong> (recovery point objective): how much data you may lose.</li>
+<li><strong>High availability</strong> handles component and AZ failures automatically within a region; <strong>disaster recovery</strong> handles losing a region or a catastrophic event (including deletion or ransomware).</li>
+</ul>
+<h3 id="within-a-region-ha">Within a region (HA)</h3><p>Run every tier across <strong>at least two, preferably three AZs</strong>: ALB across AZs, Auto Scaling groups or Kubernetes nodes spread across AZs, Multi-AZ RDS or Aurora, ElastiCache with replicas and automatic failover, MSK across three AZs. Stateless services, health checks and automatic replacement.</p>
+<h3 id="dr-strategies-cost-rises-rto-rpo-fall">DR strategies (cost rises, RTO/RPO fall)</h3><ol>
+<li><strong>Backup and restore</strong>: backups (AWS Backup, snapshots) copied to another region and account; infrastructure re-created from Terraform. RTO hours, RPO hours.</li>
+<li><strong>Pilot light</strong>: core data replicated live to the DR region (Aurora Global Database, S3 Cross-Region Replication, DynamoDB global tables); compute scaled to zero and started during failover. RTO tens of minutes.</li>
+<li><strong>Warm standby</strong>: a scaled-down but running copy of the full stack in the DR region; scale up and shift traffic. RTO minutes.</li>
+<li><strong>Multi-site active-active</strong>: full capacity in two or more regions serving traffic simultaneously (Route 53 latency or geolocation routing, DynamoDB global tables). RTO near zero; requires handling multi-region writes and conflicts; the most expensive and complex.</li>
+</ol>
+<h3 id="make-dr-real">Make DR real</h3><p>Automate failover runbooks, keep infrastructure as code for both regions, protect backups in a separate account with immutability (Vault Lock, S3 Object Lock), and <strong>test failover regularly</strong> (game days). An untested DR plan is an assumption.</p>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">DNS</span><div class="dg-nodes"><span class="dg-node k-edge">Route 53 (health checks and failover)</span></div></div><div class="dg-edge"><span>↓</span><em>primary traffic</em></div><div class="dg-tier"><span class="dg-label">Primary region</span><div class="dg-nodes"><span class="dg-node k-box">ALB + services (3 AZs)</span><span class="dg-node k-box">Aurora writer</span></div></div><div class="dg-edge dashed"><span>↓</span><em>async replication under 1 s</em></div><div class="dg-tier"><span class="dg-label">DR region</span><div class="dg-nodes"><span class="dg-node k-box">ALB + scaled-down services</span><span class="dg-node k-box">Aurora Global secondary</span></div></div><div class="dg-edge dashed"><span>↓</span><em>backups copied</em></div><div class="dg-tier"><span class="dg-label">Backup account</span><div class="dg-nodes"><span class="dg-node k-storage">AWS Backup vault (locked)</span></div></div></figure>
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How does Route 53 failover work?</summary><div><p>Create primary and secondary records with <strong>failover routing</strong> and attach a health check (an HTTP check on a deep health endpoint, or a CloudWatch alarm) to the primary. When the check fails, Route 53 answers with the secondary record. Keep TTLs low (for example 60 s), remember clients may cache DNS longer, and promote the DR database before or as part of switching traffic. Route 53 Application Recovery Controller adds readiness checks and safe manual routing controls.</p>
+</div></details><details class="fu"><summary>What breaks first in active-active multi-region designs?</summary><div><p>Data. Writes to the same record in two regions conflict (DynamoDB global tables use last-writer-wins), uniqueness constraints and counters cannot be enforced globally without coordination, and cross-region latency makes synchronous consistency expensive. Common solutions: partition users to a &quot;home&quot; region for writes, design idempotent and commutative operations, and accept eventual consistency where the business allows it.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/cloud-devops/aws/explain-iam-users-roles-policies-least-privilege-and-how-workloads-get-c/"><small>← Previous</small><span>Explain IAM: users, roles, policies, least privilege and how workloads get credentials.</span></a>
+    <a class="next" href="/cloud-devops/"><small>Back to</small><span>Cloud &amp; DevOps learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in AWS</h2><ul class="lessons"><li><a href="/cloud-devops/aws/how-do-you-choose-between-ec2-ecs-eks-fargate-and-lambda-for-a-java-serv/"><span class="li-title">How do you choose between EC2, ECS, EKS, Fargate and Lambda for a Java service?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/when-do-you-use-sqs-sns-eventbridge-kinesis-or-msk/"><span class="li-title">When do you use SQS, SNS, EventBridge, Kinesis or MSK?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/explain-s3-storage-classes-consistency-presigned-urls-and-using-cloudfro/"><span class="li-title">Explain S3 storage classes, consistency, presigned URLs and using CloudFront.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/design-a-vpc-for-a-three-tier-application-explain-subnets-nat-security-g/"><span class="li-title">Design a VPC for a three-tier application. Explain subnets, NAT, security groups and NACLs.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/"><span class="li-title">How do you choose between RDS/Aurora, DynamoDB and ElastiCache? How do you design DynamoDB keys?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/explain-iam-users-roles-policies-least-privilege-and-how-workloads-get-c/"><span class="li-title">Explain IAM: users, roles, policies, least privilege and how workloads get credentials.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

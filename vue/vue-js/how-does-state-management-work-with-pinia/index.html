@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How does state management work with Pinia? | Vue.js interview guide</title>
+<meta name="description" content="Pinia is Vue's official state library (it replaced Vuex). A store is a reactive object with: state: the data. getters: computed values from state." />
+<link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/how-does-state-management-work-with-pinia/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How does state management work with Pinia? | Vue.js interview guide" />
+<meta property="og:description" content="Pinia is Vue's official state library (it replaced Vuex). A store is a reactive object with: state: the data. getters: computed values from state." />
+<meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/how-does-state-management-work-with-pinia/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does state management work with Pinia?","description":"Pinia is Vue's official state library (it replaced Vuex). A store is a reactive object with: state: the data. getters: computed values from state.","proficiencyLevel":"Beginner","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/how-does-state-management-work-with-pinia/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"How does state management work with Pinia?","item":"https://techinterviewroom.org/vue/vue-js/how-does-state-management-work-with-pinia/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/vue/">Vue.js</a></li><li><a href="/vue/vue-js/">Vue.js</a></li><li aria-current="page">How does state management work with Pinia?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
+    <h1>How does state management work with Pinia?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 8 of 12 in Vue.js</p>
+  </header>
+  <div class="prose">
+    <p><strong>Pinia</strong> is Vue&#39;s official state library (it replaced Vuex). A <strong>store</strong> is a reactive object with:</p>
+<ul>
+<li><strong>state</strong>: the data.</li>
+<li><strong>getters</strong>: computed values from state.</li>
+<li><strong>actions</strong>: methods (sync or async) that change state. There are no mutations as in Vuex.</li>
+</ul>
+<h3 id="two-styles">Two styles</h3><ul>
+<li><strong>Options store</strong>: <code>defineStore(&#39;cart&#39;, { state, getters, actions })</code>.</li>
+<li><strong>Setup store</strong>: <code>defineStore(&#39;cart&#39;, () =&gt; { ...refs, computeds, functions; return {...} })</code>, written like a composable.</li>
+</ul>
+<h3 id="using-a-store">Using a store</h3><p><code>const cart = useCartStore()</code> in a component. Do not destructure state directly (it loses reactivity); use <code>storeToRefs(cart)</code> for state and getters, and destructure actions normally.</p>
+<h3 id="why-pinia-over-vuex">Why Pinia over Vuex</h3><p>Full TypeScript inference without wrappers, no mutations boilerplate, modular stores by design (no nested modules), DevTools support with time travel, and plugins (for example persisting to localStorage). It works with SSR (one store instance per request).</p>
+<h3 id="what-belongs-in-a-store">What belongs in a store</h3><p>Global client state: the logged-in user, cart, UI preferences, cross-page wizards. Server data is often better handled by TanStack Query for Vue or Nuxt&#39;s <code>useFetch</code>, which cache and refetch for you.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-comment">// stores/cart.js</span>
+<span class="hljs-keyword">import</span> { defineStore } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;pinia&#x27;</span>;
+<span class="hljs-keyword">import</span> { ref, computed } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;vue&#x27;</span>;
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> useCartStore = <span class="hljs-title function_">defineStore</span>(<span class="hljs-string">&#x27;cart&#x27;</span>, <span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-keyword">const</span> items = <span class="hljs-title function_">ref</span>([]);
+  <span class="hljs-keyword">const</span> count = <span class="hljs-title function_">computed</span>(<span class="hljs-function">() =&gt;</span> items.<span class="hljs-property">value</span>.<span class="hljs-title function_">reduce</span>(<span class="hljs-function">(<span class="hljs-params">n, i</span>) =&gt;</span> n + i.<span class="hljs-property">qty</span>, <span class="hljs-number">0</span>));
+  <span class="hljs-keyword">const</span> total = <span class="hljs-title function_">computed</span>(<span class="hljs-function">() =&gt;</span> items.<span class="hljs-property">value</span>.<span class="hljs-title function_">reduce</span>(<span class="hljs-function">(<span class="hljs-params">s, i</span>) =&gt;</span> s + i.<span class="hljs-property">qty</span> * i.<span class="hljs-property">price</span>, <span class="hljs-number">0</span>));
+
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">add</span>(<span class="hljs-params">product</span>) {
+    <span class="hljs-keyword">const</span> line = items.<span class="hljs-property">value</span>.<span class="hljs-title function_">find</span>(<span class="hljs-function"><span class="hljs-params">i</span> =&gt;</span> i.<span class="hljs-property">id</span> === product.<span class="hljs-property">id</span>);
+    line ? line.<span class="hljs-property">qty</span>++ : items.<span class="hljs-property">value</span>.<span class="hljs-title function_">push</span>({ ...product, <span class="hljs-attr">qty</span>: <span class="hljs-number">1</span> });
+  }
+  <span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">checkout</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&#x27;/api/orders&#x27;</span>, { <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;POST&#x27;</span>, <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(items.<span class="hljs-property">value</span>) });
+    items.<span class="hljs-property">value</span> = [];
+  }
+  <span class="hljs-keyword">return</span> { items, count, total, add, checkout };
+});</code></pre></div><div class="code"><span class="code-lang">vue</span><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">import</span> { storeToRefs } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;pinia&#x27;</span>;
+<span class="hljs-keyword">import</span> { useCartStore } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;@/stores/cart&#x27;</span>;
+<span class="hljs-keyword">const</span> cart = <span class="hljs-title function_">useCartStore</span>();
+<span class="hljs-keyword">const</span> { count, total } = <span class="hljs-title function_">storeToRefs</span>(cart);   <span class="hljs-comment">// keeps reactivity</span>
+<span class="hljs-keyword">const</span> { add } = cart;                         <span class="hljs-comment">// actions can be destructured</span>
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>🛒 {{ count }} · ₹{{ total }}<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you test a Pinia store?</summary><div><p>Create a fresh Pinia per test with <code>setActivePinia(createPinia())</code>, then call actions and assert state; mock <code>fetch</code> with MSW or <code>vi.fn()</code>. For component tests, <code>createTestingPinia()</code> from <code>@pinia/testing</code> stubs actions and lets you set the initial state.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/vue/vue-js/what-are-composables-write-one-and-compare-it-with-mixins/"><small>← Previous</small><span>What are composables? Write one and compare it with mixins.</span></a>
+    <a class="next" href="/vue/vue-js/how-does-routing-work-with-vue-router-explain-navigation-guards-and-lazy/"><small>Next →</small><span>How does routing work with Vue Router? Explain navigation guards and lazy loading.</span></a>
+  </nav>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"><span class="li-title">Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"><span class="li-title">How does Vue 3 reactivity work? ref vs reactive.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/"><span class="li-title">computed vs watch vs watchEffect: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-component-lifecycle-hooks-in-vue-3/"><span class="li-title">Explain the component lifecycle hooks in Vue 3.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 8: Date and time problems with java.time (age, business days, … | Java 8 interview guide</title>
+<meta name="description" content="1. Compute a person's age in years from their birth date. 2. Count business days (Monday to Friday) between two dates. 3." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 8: Date and time problems with java.time (age, business days, … | Java 8 interview guide" />
+<meta property="og:description" content="1. Compute a person's age in years from their birth date. 2. Count business days (Monday to Friday) between two dates. 3." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Date and time problems with java.time (age, business days, time zones). Compare legacy and modern solutions.","description":"1. Compute a person's age in years from their birth date. 2. Count business days (Monday to Friday) between two dates. 3.","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: Date and time problems with java.time (age, busin…","item":"https://techinterviewroom.org/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-8/">Java 8</a></li><li aria-current="page">Java 8: Date and time problems with java.time (age, busin…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-8/">Java 8</a></p>
+    <h1>Java 8: Date and time problems with java.time (age, business days, time zones). Compare legacy and modern solutions.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 7 of 10 in Java 8</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><ol>
+<li>Compute a person&#39;s age in years from their birth date.</li>
+<li>Count business days (Monday to Friday) between two dates.</li>
+<li>Convert a meeting at 10:00 in Mumbai to New York time on a given date.</li>
+</ol>
+<h3 id="approach-1-legacy-date-and-calendar-what-not-to-do">Approach 1: Legacy Date and Calendar (what not to do)</h3><p>Mutable, months start at 0, not thread-safe (<code>SimpleDateFormat</code> especially), and time zones are easy to get wrong.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Calendar;
+<span class="hljs-keyword">import</span> java.util.GregorianCalendar;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">AgeLegacy</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">age</span><span class="hljs-params">(<span class="hljs-type">int</span> year, <span class="hljs-type">int</span> monthZeroBased, <span class="hljs-type">int</span> day, Calendar today)</span> {
+        <span class="hljs-type">Calendar</span> <span class="hljs-variable">birth</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">GregorianCalendar</span>(year, monthZeroBased, day);   <span class="hljs-comment">// month 0 = January!</span>
+        <span class="hljs-type">int</span> <span class="hljs-variable">age</span> <span class="hljs-operator">=</span> today.get(Calendar.YEAR) - birth.get(Calendar.YEAR);
+        birth.add(Calendar.YEAR, age);                                        <span class="hljs-comment">// mutates birth</span>
+        <span class="hljs-keyword">if</span> (birth.after(today)) age--;
+        <span class="hljs-keyword">return</span> age;
+    }
+}</code></pre></div><h3 id="approach-2-java-time-period-and-chronounit-java-8">Approach 2: java.time Period and ChronoUnit (Java 8)</h3><p>Immutable, thread-safe, ISO calendar with sensible month numbers. <code>Period.between</code> gives years, months and days; <code>ChronoUnit</code> counts a single unit.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.time.Period;
+<span class="hljs-keyword">import</span> java.time.temporal.ChronoUnit;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">AgeModern</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">age</span><span class="hljs-params">(LocalDate birth, LocalDate today)</span> {
+        <span class="hljs-keyword">return</span> Period.between(birth, today).getYears();
+    }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">daysUntilBirthday</span><span class="hljs-params">(LocalDate birth, LocalDate today)</span> {
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">next</span> <span class="hljs-operator">=</span> birth.withYear(today.getYear());
+        <span class="hljs-keyword">if</span> (next.isBefore(today) || next.isEqual(today)) next = next.plusYears(<span class="hljs-number">1</span>);
+        <span class="hljs-keyword">return</span> ChronoUnit.DAYS.between(today, next);
+    }
+}</code></pre></div><h3 id="approach-3-business-days-three-ways-loop-stream-o-1-arithmetic">Approach 3: Business days three ways (loop, stream, O(1) arithmetic)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.DayOfWeek;
+<span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.time.temporal.ChronoUnit;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">BusinessDays</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">weekday</span><span class="hljs-params">(LocalDate d)</span> {
+        <span class="hljs-keyword">return</span> d.getDayOfWeek() != DayOfWeek.SATURDAY &amp;&amp; d.getDayOfWeek() != DayOfWeek.SUNDAY;
+    }
+
+    <span class="hljs-comment">// 1. Loop day by day: O(days). Fine for short ranges.</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">loop</span><span class="hljs-params">(LocalDate start, LocalDate endExclusive)</span> {
+        <span class="hljs-type">long</span> <span class="hljs-variable">count</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">LocalDate</span> <span class="hljs-variable">d</span> <span class="hljs-operator">=</span> start; d.isBefore(endExclusive); d = d.plusDays(<span class="hljs-number">1</span>)) <span class="hljs-keyword">if</span> (weekday(d)) count++;
+        <span class="hljs-keyword">return</span> count;
+    }
+
+    <span class="hljs-comment">// 2. Stream (Java 9 datesUntil): O(days), declarative; easy to add a holiday filter.</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">stream</span><span class="hljs-params">(LocalDate start, LocalDate endExclusive, java.util.Set&lt;LocalDate&gt; holidays)</span> {
+        <span class="hljs-keyword">return</span> start.datesUntil(endExclusive).filter(BusinessDays::weekday).filter(d -&gt; !holidays.contains(d)).count();
+    }
+
+    <span class="hljs-comment">// 3. Arithmetic: O(1). Whole weeks contribute 5 days each; at most 6 leftover days are checked.</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">formula</span><span class="hljs-params">(LocalDate start, LocalDate endExclusive)</span> {
+        <span class="hljs-type">long</span> <span class="hljs-variable">days</span> <span class="hljs-operator">=</span> ChronoUnit.DAYS.between(start, endExclusive);
+        <span class="hljs-type">long</span> <span class="hljs-variable">weeks</span> <span class="hljs-operator">=</span> days / <span class="hljs-number">7</span>;
+        <span class="hljs-type">long</span> <span class="hljs-variable">count</span> <span class="hljs-operator">=</span> weeks * <span class="hljs-number">5</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">LocalDate</span> <span class="hljs-variable">d</span> <span class="hljs-operator">=</span> start.plusDays(weeks * <span class="hljs-number">7</span>); d.isBefore(endExclusive); d = d.plusDays(<span class="hljs-number">1</span>)) <span class="hljs-keyword">if</span> (weekday(d)) count++;
+        <span class="hljs-keyword">return</span> count;
+    }
+}</code></pre></div><h3 id="approach-4-time-zones-with-zoneddatetime-dst-handled-for-you">Approach 4: Time zones with ZonedDateTime (DST handled for you)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.time.LocalTime;
+<span class="hljs-keyword">import</span> java.time.ZoneId;
+<span class="hljs-keyword">import</span> java.time.ZonedDateTime;
+<span class="hljs-keyword">import</span> java.time.format.DateTimeFormatter;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">MeetingTime</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">DateTimeFormatter</span> <span class="hljs-variable">FMT</span> <span class="hljs-operator">=</span> DateTimeFormatter.ofPattern(<span class="hljs-string">&quot;yyyy-MM-dd HH:mm z&quot;</span>);   <span class="hljs-comment">// immutable, thread-safe</span>
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">convert</span><span class="hljs-params">(LocalDate date, LocalTime time, String fromZone, String toZone)</span> {
+        <span class="hljs-type">ZonedDateTime</span> <span class="hljs-variable">from</span> <span class="hljs-operator">=</span> ZonedDateTime.of(date, time, ZoneId.of(fromZone));
+        <span class="hljs-keyword">return</span> from.withZoneSameInstant(ZoneId.of(toZone)).format(FMT);
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">DateDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">today</span> <span class="hljs-operator">=</span> LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">1</span>), birth = LocalDate.of(<span class="hljs-number">1990</span>, <span class="hljs-number">11</span>, <span class="hljs-number">2</span>);
+        System.out.println(AgeLegacy.age(<span class="hljs-number">1990</span>, <span class="hljs-number">10</span>, <span class="hljs-number">2</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.GregorianCalendar(<span class="hljs-number">2026</span>, <span class="hljs-number">10</span>, <span class="hljs-number">1</span>)) + <span class="hljs-string">&quot; &quot;</span> + AgeModern.age(birth, today)); <span class="hljs-comment">// 35 35</span>
+        System.out.println(AgeModern.daysUntilBirthday(birth, today));                  <span class="hljs-comment">// 1</span>
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">2</span>), e = LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">1</span>);
+        System.out.println(BusinessDays.loop(s, e) + <span class="hljs-string">&quot; &quot;</span> + BusinessDays.formula(s, e) + <span class="hljs-string">&quot; &quot;</span>
+            + BusinessDays.stream(s, e, java.util.Collections.singleton(LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">26</span>))));   <span class="hljs-comment">// 21 21 20</span>
+        System.out.println(MeetingTime.convert(LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">3</span>), java.time.LocalTime.of(<span class="hljs-number">10</span>, <span class="hljs-number">0</span>), <span class="hljs-string">&quot;Asia/Kolkata&quot;</span>, <span class="hljs-string">&quot;America/New_York&quot;</span>));
+    }
+}</code></pre></div><h3 id="which-type-to-use">Which type to use</h3><ul>
+<li><code>LocalDate</code> / <code>LocalTime</code> / <code>LocalDateTime</code>: no zone, for birthdays, business dates, opening hours.</li>
+<li><code>Instant</code>: a point on the UTC timeline, for timestamps stored in databases and logs.</li>
+<li><code>ZonedDateTime</code>: a local time in a named zone with DST rules, for scheduling and display.</li>
+<li><code>OffsetDateTime</code>: a fixed offset, common in APIs and JSON.</li>
+<li><code>Duration</code> (seconds and nanos) vs <code>Period</code> (years, months, days).</li>
+</ul>
+<h3 id="feasible-optimal">Feasible → optimal</h3><p>Legacy <code>Calendar</code> works but is error-prone. <code>java.time</code> is correct by construction. For business days, the loop and stream are O(days) and easy to extend with holidays; the arithmetic version is O(1) and best for very long ranges.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why is SimpleDateFormat dangerous in a web application?</summary><div><p>It keeps parsing state in instance fields, so sharing one instance (for example as a <code>static</code> field) between request threads corrupts results or throws random exceptions. The fixes were per-thread instances (<code>ThreadLocal</code>) or synchronisation; the real fix is <code>DateTimeFormatter</code>, which is immutable and thread-safe.</p>
+</div></details><details class="fu"><summary>How should timestamps be stored and transferred?</summary><div><p>Store instants in UTC (<code>Instant</code>, or <code>TIMESTAMP WITH TIME ZONE</code> in PostgreSQL), transfer them as ISO-8601 strings with an offset (<code>2026-11-01T09:30:00Z</code>), and convert to the user&#39;s zone only for display. Store the user&#39;s zone id (<code>Asia/Kolkata</code>) separately when you need to schedule future local events, because offsets change with DST and politics.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"><small>← Previous</small><span>Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</span></a>
+    <a class="next" href="/java/java-8/java-8-compute-revenue-per-product-from-orders-flatmap-groupingby-reduce/"><small>Next →</small><span>Java 8: Compute revenue per product from orders (flatMap, groupingBy, reduce). Compare loop and stream solutions.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 8</h2><ul class="lessons"><li><a href="/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/"><span class="li-title">Java 8: Count word frequencies in a text. How many ways can you solve it, from feasible to optimal?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><span class="li-title">Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/"><span class="li-title">Java 8: Find the first non-repeating character in a string. Compare all approaches.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><span class="li-title">Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"><span class="li-title">Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"><span class="li-title">Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

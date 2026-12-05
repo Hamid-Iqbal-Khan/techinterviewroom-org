@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do G1, ZGC and Parallel GC differ, and how do you tune garbage … | Advanced Java interview guide</title>
+<meta name="description" content="GC finds objects unreachable from GC roots (thread stacks, static fields, JNI references) and reclaims them." />
+<link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do G1, ZGC and Parallel GC differ, and how do you tune garbage … | Advanced Java interview guide" />
+<meta property="og:description" content="GC finds objects unreachable from GC roots (thread stacks, static fields, JNI references) and reclaims them." />
+<meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do G1, ZGC and Parallel GC differ, and how do you tune garbage collection?","description":"GC finds objects unreachable from GC roots (thread stacks, static fields, JNI references) and reclaims them.","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"How do G1, ZGC and Parallel GC differ, and how do you tun…","item":"https://techinterviewroom.org/java/advanced-java/how-do-g1-zgc-and-parallel-gc-differ-and-how-do-you-tune-garbage-collect/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/advanced-java/">Advanced Java</a></li><li aria-current="page">How do G1, ZGC and Parallel GC differ, and how do you tun…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/advanced-java/">Advanced Java</a></p>
+    <h1>How do G1, ZGC and Parallel GC differ, and how do you tune garbage collection?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 8 of 10 in Advanced Java</p>
+  </header>
+  <div class="prose">
+    <h3 id="basics">Basics</h3><p>GC finds objects unreachable from <strong>GC roots</strong> (thread stacks, static fields, JNI references) and reclaims them. Most objects die young (the generational hypothesis), so collectors scan the young generation frequently and cheaply and the old generation rarely.</p>
+<h3 id="collectors">Collectors</h3><ul>
+<li><strong>Parallel GC</strong>: stop-the-world, multi-threaded; maximises throughput; pauses grow with heap size. Good for batch jobs.</li>
+<li><strong>G1</strong> (default since Java 9): heap divided into equal regions; collects the regions with the most garbage first; targets a pause goal (<code>-XX:MaxGCPauseMillis=200</code> by default). Young collections are stop-the-world, old-generation marking is mostly concurrent, followed by mixed collections. A balanced default for services with heaps of a few to tens of GB.</li>
+<li><strong>ZGC</strong> (production-ready since Java 15, generational since Java 21): concurrent marking and relocation using coloured pointers and load barriers; pauses typically under a millisecond regardless of heap size (up to terabytes). Costs some throughput and CPU. Choose it for latency-sensitive services with strict p99 SLOs or very large heaps.</li>
+<li><strong>Shenandoah</strong>: similar goals to ZGC (in OpenJDK builds from Red Hat and others).</li>
+<li><strong>Serial</strong>: single-threaded; the JVM picks it automatically in containers with less than 2 CPUs or under about 1.8 GB of memory, which surprises people.</li>
+</ul>
+<h3 id="how-to-tune-in-order">How to tune, in order</h3><ol>
+<li>Define the goal: throughput, p99 latency or footprint.</li>
+<li>Enable GC logging: <code>-Xlog:gc*:file=gc.log:time,uptime,level,tags</code>, and analyse with GCeasy or JDK Mission Control.</li>
+<li>Right-size the heap first (<code>-Xms</code> equal to <code>-Xmx</code> avoids resizing in servers), then pick the collector.</li>
+<li>Reduce allocation in the code (it is often the real fix): avoid needless boxing, giant temporary collections and string building in hot paths.</li>
+<li>Change one flag at a time and re-measure under realistic load.</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What does a stop-the-world pause mean and why does it matter?</summary><div><p>All application threads are halted at a safepoint while the collector does work that cannot run concurrently. During the pause no requests are served, so pauses show up directly as latency spikes and can trigger client timeouts, failed health checks or leader re-elections. Low-pause collectors move most work to run concurrently with the application.</p>
+</div></details><details class="fu"><summary>Your service has p99 latency spikes every few minutes. How do you check whether GC is the cause?</summary><div><p>Correlate request latency with GC events: look at GC logs or the <code>jvm.gc.pause</code> Micrometer metric for pauses matching the spikes. Check for long young pauses (too much surviving data, often from caches), mixed or full GCs (old generation filling up, humongous allocations in G1) and allocation rate. Fixes range from resizing generations or the heap, raising the pause target, fixing allocation-heavy code and avoiding humongous objects, to switching to ZGC.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/advanced-java/describe-the-jvm-memory-areas-and-the-class-loading-process/"><small>← Previous</small><span>Describe the JVM memory areas and the class-loading process.</span></a>
+    <a class="next" href="/java/advanced-java/how-do-you-troubleshoot-high-cpu-a-memory-leak-or-a-hung-application-in/"><small>Next →</small><span>How do you troubleshoot high CPU, a memory leak or a hung application in production?</span></a>
+  </nav>
+  <section class="related"><h2>More in Advanced Java</h2><ul class="lessons"><li><a href="/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/"><span class="li-title">Explain the Java Memory Model, happens-before and the volatile keyword.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/"><span class="li-title">Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"><span class="li-title">How does ConcurrentHashMap work internally in Java 8+?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/"><span class="li-title">How do you configure ThreadPoolExecutor correctly for production?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/"><span class="li-title">How do you compose asynchronous work with CompletableFuture, including errors and timeouts?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"><span class="li-title">What are virtual threads, when should you use them and what are the pitfalls?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

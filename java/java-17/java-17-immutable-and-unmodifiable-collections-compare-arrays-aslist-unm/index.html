@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 17: Immutable and unmodifiable collections. Compare Arrays.asL… | Java 17 interview guide</title>
+<meta name="description" content="Your class receives a list and must expose it without letting callers (or the original owner) change it." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 17: Immutable and unmodifiable collections. Compare Arrays.asL… | Java 17 interview guide" />
+<meta property="og:description" content="Your class receives a list and must expose it without letting callers (or the original owner) change it." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Immutable and unmodifiable collections. Compare Arrays.asList, unmodifiableList, List.of, List.copyOf and Stream.toList.","description":"Your class receives a list and must expose it without letting callers (or the original owner) change it.","proficiencyLevel":"Beginner","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 17","item":"https://techinterviewroom.org/java/java-17/"},{"@type":"ListItem","position":4,"name":"Java 17: Immutable and unmodifiable collections. Compare …","item":"https://techinterviewroom.org/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-17/">Java 17</a></li><li aria-current="page">Java 17: Immutable and unmodifiable collections. Compare …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-17/">Java 17</a></p>
+    <h1>Java 17: Immutable and unmodifiable collections. Compare Arrays.asList, unmodifiableList, List.of, List.copyOf and Stream.toList.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 8 in Java 17</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Your class receives a list and must expose it without letting callers (or the original owner) change it. Interviewers expect you to know exactly how each factory behaves.</p>
+<h3 id="approach-1-legacy-wrappers-arrays-aslist-and-collections-unmodifiablelis">Approach 1: Legacy wrappers, Arrays.asList and Collections.unmodifiableList (Java 1.2)</h3><p><code>Arrays.asList</code> is <strong>fixed-size but writable</strong> (<code>set</code> works and writes through to the array). <code>unmodifiableList</code> is a read-only <strong>view</strong>: it blocks your writes, but changes to the underlying list still show through.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.Arrays;
+<span class="hljs-keyword">import</span> java.util.Collections;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">LegacyWrappers</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">attempt</span><span class="hljs-params">(Runnable r)</span> {
+        <span class="hljs-keyword">try</span> { r.run(); <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;allowed&quot;</span>; }
+        <span class="hljs-keyword">catch</span> (UnsupportedOperationException e) { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;UnsupportedOperation&quot;</span>; }
+        <span class="hljs-keyword">catch</span> (NullPointerException e) { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;NullPointer&quot;</span>; }
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">show</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">asList</span> <span class="hljs-operator">=</span> Arrays.asList(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;b&quot;</span>);
+        System.out.println(<span class="hljs-string">&quot;asList.set: &quot;</span> + attempt(() -&gt; asList.set(<span class="hljs-number">0</span>, <span class="hljs-string">&quot;x&quot;</span>)) + <span class="hljs-string">&quot;, asList.add: &quot;</span> + attempt(() -&gt; asList.add(<span class="hljs-string">&quot;c&quot;</span>)));
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">source</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(List.of(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;b&quot;</span>));
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">view</span> <span class="hljs-operator">=</span> Collections.unmodifiableList(source);
+        System.out.println(<span class="hljs-string">&quot;view.add: &quot;</span> + attempt(() -&gt; view.add(<span class="hljs-string">&quot;c&quot;</span>)));
+        source.add(<span class="hljs-string">&quot;c&quot;</span>);
+        System.out.println(<span class="hljs-string">&quot;view sees the source change: &quot;</span> + view);          <span class="hljs-comment">// [a, b, c]</span>
+    }
+}</code></pre></div><h3 id="approach-2-immutable-factories-list-of-and-list-copyof-java-9-and-10">Approach 2: Immutable factories, List.of and List.copyOf (Java 9 and 10)</h3><p>Truly immutable, compact, and <strong>null-hostile</strong>: nulls are rejected on creation and even <code>contains(null)</code> throws. <code>copyOf</code> copies, so later changes to the source do not leak in, and it returns the same instance if the input is already immutable.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ImmutableFactories</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">show</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">source</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(List.of(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;b&quot;</span>));
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">copy</span> <span class="hljs-operator">=</span> List.copyOf(source);
+        source.add(<span class="hljs-string">&quot;c&quot;</span>);
+        System.out.println(<span class="hljs-string">&quot;copy unaffected: &quot;</span> + copy);                                                 <span class="hljs-comment">// [a, b]</span>
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">of</span> <span class="hljs-operator">=</span> List.of(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;b&quot;</span>);
+        System.out.println(<span class="hljs-string">&quot;of.add: &quot;</span> + LegacyWrappers.attempt(() -&gt; of.add(<span class="hljs-string">&quot;c&quot;</span>)));                     <span class="hljs-comment">// UnsupportedOperation</span>
+        System.out.println(<span class="hljs-string">&quot;of.contains(null): &quot;</span> + LegacyWrappers.attempt(() -&gt; of.contains(<span class="hljs-literal">null</span>)));    <span class="hljs-comment">// NullPointer</span>
+        System.out.println(<span class="hljs-string">&quot;List.of(null): &quot;</span> + LegacyWrappers.attempt(() -&gt; List.of((String) <span class="hljs-literal">null</span>)));   <span class="hljs-comment">// NullPointer</span>
+        System.out.println(<span class="hljs-string">&quot;copyOf(immutable) is same instance: &quot;</span> + (List.copyOf(of) == of));          <span class="hljs-comment">// true</span>
+    }
+}</code></pre></div><h3 id="approach-3-collecting-streams-collectors-tounmodifiablelist-vs-stream-to">Approach 3: Collecting streams, Collectors.toUnmodifiableList vs Stream.toList (Java 10 and 16)</h3><p><code>toUnmodifiableList()</code> rejects nulls like <code>List.of</code>; <code>Stream.toList()</code> is unmodifiable but <strong>allows nulls</strong>; <code>Collectors.toList()</code> gives a mutable list (in practice an <code>ArrayList</code>).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+<span class="hljs-keyword">import</span> java.util.stream.Stream;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">StreamCollectors</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">show</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">withNull</span> <span class="hljs-operator">=</span> Stream.of(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-literal">null</span>).toList();
+        System.out.println(<span class="hljs-string">&quot;Stream.toList with null: &quot;</span> + withNull);                                           <span class="hljs-comment">// [a, null]</span>
+        System.out.println(<span class="hljs-string">&quot;toUnmodifiableList with null: &quot;</span>
+            + LegacyWrappers.attempt(() -&gt; Stream.of(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-literal">null</span>).collect(Collectors.toUnmodifiableList())));  <span class="hljs-comment">// NullPointer</span>
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">unmodifiable</span> <span class="hljs-operator">=</span> Stream.of(<span class="hljs-string">&quot;a&quot;</span>, <span class="hljs-string">&quot;b&quot;</span>).collect(Collectors.toUnmodifiableList());
+        System.out.println(<span class="hljs-string">&quot;toUnmodifiableList.add: &quot;</span> + LegacyWrappers.attempt(() -&gt; unmodifiable.add(<span class="hljs-string">&quot;z&quot;</span>)));   <span class="hljs-comment">// UnsupportedOperation</span>
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">mutable</span> <span class="hljs-operator">=</span> Stream.of(<span class="hljs-string">&quot;a&quot;</span>).collect(Collectors.toList());
+        mutable.add(<span class="hljs-string">&quot;b&quot;</span>);
+        System.out.println(<span class="hljs-string">&quot;Collectors.toList is mutable: &quot;</span> + mutable);                                       <span class="hljs-comment">// [a, b]</span>
+    }
+}</code></pre></div><h3 id="approach-4-a-defensive-getter-in-your-own-class-the-design-answer">Approach 4: A defensive getter in your own class (the design answer)</h3><p>Copy once on the way in with <code>List.copyOf</code>, then return the field directly: O(1), safe, and nulls rejected early. Compare with copying on every call or returning a view.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.Collections;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Team</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;String&gt; members;
+
+    Team(List&lt;String&gt; members) {
+        <span class="hljs-built_in">this</span>.members = List.copyOf(members);                 <span class="hljs-comment">// optimal: immutable snapshot, rejects nulls</span>
+    }
+
+    <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-title function_">membersCopyEachTime</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(members); }               <span class="hljs-comment">// feasible: O(n) per call</span>
+    <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-title function_">membersView</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> Collections.unmodifiableList(members); }         <span class="hljs-comment">// safe here only because members is private</span>
+    <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-title function_">members</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> members; }                                           <span class="hljs-comment">// optimal: already immutable, O(1)</span>
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CollectionDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        LegacyWrappers.show();
+        ImmutableFactories.show();
+        StreamCollectors.show();
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">input</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(List.of(<span class="hljs-string">&quot;asha&quot;</span>, <span class="hljs-string">&quot;ravi&quot;</span>));
+        <span class="hljs-type">Team</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Team</span>(input);
+        input.add(<span class="hljs-string">&quot;intruder&quot;</span>);
+        System.out.println(t.members() + <span class="hljs-string">&quot; &quot;</span> + t.membersCopyEachTime() + <span class="hljs-string">&quot; &quot;</span> + t.membersView());   <span class="hljs-comment">// [asha, ravi] x3</span>
+        <span class="hljs-keyword">try</span> { t.members().add(<span class="hljs-string">&quot;x&quot;</span>); } <span class="hljs-keyword">catch</span> (UnsupportedOperationException e) { System.out.println(<span class="hljs-string">&quot;immutable&quot;</span>); }
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ul>
+<li>Returning a fresh <code>ArrayList</code> each time is safe but costs O(n) per call.</li>
+<li><code>Collections.unmodifiableList</code> is O(1) but only a <strong>view</strong>: if anyone still holds the original list, they can change what you expose.</li>
+<li><code>List.copyOf</code> in the constructor plus returning the field is optimal: one O(n) copy, then O(1) safe access, and nulls rejected early.</li>
+<li><code>Stream.toList()</code> for stream results when nulls may occur; <code>Collectors.toList()</code> when you need a mutable list.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Are List.of collections deeply immutable?</summary><div><p>No. The list structure cannot change, but the elements themselves can, if they are mutable objects (<code>List.of(new StringBuilder())</code>). Deep immutability requires immutable element types such as <code>String</code>, records with immutable components, or <code>java.time</code> values.</p>
+</div></details><details class="fu"><summary>Why does List.of reject null?</summary><div><p>Nulls in collections are a common source of bugs, and banning them lets the implementations be compact and fast and makes <code>contains(null)</code> meaningless (it throws). If you need nulls, use <code>Arrays.asList</code>, <code>Stream.toList()</code> or a mutable list, but usually it is better to represent absence explicitly.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/"><small>← Previous</small><span>Java 17: Build multi-line SQL and JSON with text blocks. Compare concatenation, StringBuilder and text blocks safely.</span></a>
+    <a class="next" href="/java/java-17/java-17-call-a-rest-api-with-the-java-11-httpclient-compare-httpurlconne/"><small>Next →</small><span>Java 17: Call a REST API with the Java 11 HttpClient. Compare HttpURLConnection, sync, async and retrying clients.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 17</h2><ul class="lessons"><li><a href="/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/"><span class="li-title">Java 17: Use records for value objects and composite keys. Compare POJO, string keys, nested maps and records.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"><span class="li-title">Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/"><span class="li-title">Java 17: Build multi-line SQL and JSON with text blocks. Compare concatenation, StringBuilder and text blocks safely.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-call-a-rest-api-with-the-java-11-httpclient-compare-httpurlconne/"><span class="li-title">Java 17: Call a REST API with the Java 11 HttpClient. Compare HttpURLConnection, sync, async and retrying clients.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"><span class="li-title">Java 17: Sealed classes and pattern matching for instanceof. Compare instanceof casts, polymorphism, the visitor pattern and sealed types.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"><span class="li-title">Java 17: Sum all numbers in a nested, mixed-type structure. Compare casts, pattern matching, streams and an iterative stack.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

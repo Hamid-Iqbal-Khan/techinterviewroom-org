@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Implement a thread-safe in-memory cache with per-entry TTL. | Concurrency interview guide</title>
+<meta name="description" content="Build put(key, value, ttl), get(key) (returns empty if expired) and remove(key) safe for concurrent use, cleaning up expired entries so memory does not grow…" />
+<link rel="canonical" href="https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Implement a thread-safe in-memory cache with per-entry TTL. | Concurrency interview guide" />
+<meta property="og:description" content="Build put(key, value, ttl), get(key) (returns empty if expired) and remove(key) safe for concurrent use, cleaning up expired entries so memory does not grow…" />
+<meta property="og:url" content="https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement a thread-safe in-memory cache with per-entry TTL.","description":"Build put(key, value, ttl), get(key) (returns empty if expired) and remove(key) safe for concurrent use, cleaning up expired entries so memory does not grow…","proficiencyLevel":"Expert","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Concurrency","item":"https://techinterviewroom.org/java/concurrency/"},{"@type":"ListItem","position":4,"name":"Implement a thread-safe in-memory cache with per-entry TTL.","item":"https://techinterviewroom.org/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/concurrency/">Concurrency</a></li><li aria-current="page">Implement a thread-safe in-memory cache with per-entry TTL.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/concurrency/">Concurrency</a></p>
+    <h1>Implement a thread-safe in-memory cache with per-entry TTL.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 5 in Concurrency</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Build <code>put(key, value, ttl)</code>, <code>get(key)</code> (returns empty if expired) and <code>remove(key)</code> safe for concurrent use, cleaning up expired entries so memory does not grow forever. A common senior-level exercise testing concurrency and design.</p>
+<h3 id="approach">Approach</h3><ul>
+<li>Store entries in a <code>ConcurrentHashMap&lt;K, Entry&lt;V&gt;&gt;</code> where each entry holds the value and its expiry time (from <code>System.nanoTime()</code>, monotonic).</li>
+<li><strong>Lazy expiry</strong> on <code>get</code>: if expired, remove it (conditionally, so a fresh value written concurrently is not deleted) and return empty.</li>
+<li><strong>Active cleanup</strong>: a scheduled task periodically removes expired entries, so keys that are never read again do not leak.</li>
+<li>Use an injectable clock for testability. Bound the size in production (or use Caffeine, which provides <code>expireAfterWrite</code>, variable expiry and size bounds).</li>
+</ul>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.Duration;
+<span class="hljs-keyword">import</span> java.util.Optional;
+<span class="hljs-keyword">import</span> java.util.concurrent.ConcurrentHashMap;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+<span class="hljs-keyword">import</span> java.util.concurrent.ScheduledExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.TimeUnit;
+<span class="hljs-keyword">import</span> java.util.function.LongSupplier;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TtlCache</span>&lt;K, V&gt; <span class="hljs-keyword">implements</span> <span class="hljs-title class_">AutoCloseable</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">Entry</span>&lt;V&gt;(V value, <span class="hljs-type">long</span> expiresAtNanos) {
+        <span class="hljs-type">boolean</span> <span class="hljs-title function_">expired</span><span class="hljs-params">(<span class="hljs-type">long</span> now)</span> { <span class="hljs-keyword">return</span> now - expiresAtNanos &gt;= <span class="hljs-number">0</span>; }
+    }
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">ConcurrentHashMap</span>&lt;K, Entry&lt;V&gt;&gt; <span class="hljs-variable">map</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentHashMap</span>&lt;&gt;();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> LongSupplier clock;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ScheduledExecutorService cleaner;
+
+    TtlCache(Duration cleanupInterval) { <span class="hljs-built_in">this</span>(cleanupInterval, System::nanoTime); }
+
+    TtlCache(Duration cleanupInterval, LongSupplier clock) {
+        <span class="hljs-built_in">this</span>.clock = clock;
+        <span class="hljs-built_in">this</span>.cleaner = Executors.newSingleThreadScheduledExecutor(r -&gt; {
+            <span class="hljs-type">Thread</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(r, <span class="hljs-string">&quot;ttl-cache-cleaner&quot;</span>);
+            t.setDaemon(<span class="hljs-literal">true</span>);
+            <span class="hljs-keyword">return</span> t;
+        });
+        <span class="hljs-type">long</span> <span class="hljs-variable">ms</span> <span class="hljs-operator">=</span> cleanupInterval.toMillis();
+        cleaner.scheduleAtFixedRate(<span class="hljs-built_in">this</span>::evictExpired, ms, ms, TimeUnit.MILLISECONDS);
+    }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">put</span><span class="hljs-params">(K key, V value, Duration ttl)</span> {
+        map.put(key, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Entry</span>&lt;&gt;(value, clock.getAsLong() + ttl.toNanos()));
+    }
+
+    <span class="hljs-type">Optional</span>&lt;V&gt; <span class="hljs-title function_">get</span><span class="hljs-params">(K key)</span> {
+        <span class="hljs-type">Entry</span>&lt;V&gt; <span class="hljs-variable">e</span> <span class="hljs-operator">=</span> map.get(key);
+        <span class="hljs-keyword">if</span> (e == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> Optional.empty();
+        <span class="hljs-keyword">if</span> (e.expired(clock.getAsLong())) {
+            map.remove(key, e);            <span class="hljs-comment">// remove only this exact entry, not a newer one</span>
+            <span class="hljs-keyword">return</span> Optional.empty();
+        }
+        <span class="hljs-keyword">return</span> Optional.of(e.value());
+    }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">remove</span><span class="hljs-params">(K key)</span> { map.remove(key); }
+
+    <span class="hljs-type">int</span> <span class="hljs-title function_">size</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> map.size(); }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">evictExpired</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">long</span> <span class="hljs-variable">now</span> <span class="hljs-operator">=</span> clock.getAsLong();
+        map.entrySet().removeIf(en -&gt; en.getValue().expired(now));   <span class="hljs-comment">// weakly consistent iteration, safe concurrently</span>
+    }
+
+    <span class="hljs-meta">@Override</span> <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">close</span><span class="hljs-params">()</span> { cleaner.shutdownNow(); }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">long</span>[] <span class="hljs-variable">fakeNow</span> <span class="hljs-operator">=</span> {<span class="hljs-number">0</span>};
+        <span class="hljs-keyword">try</span> (<span class="hljs-type">TtlCache</span>&lt;String, String&gt; <span class="hljs-variable">cache</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TtlCache</span>&lt;&gt;(Duration.ofHours(<span class="hljs-number">1</span>), () -&gt; fakeNow[<span class="hljs-number">0</span>])) {
+            cache.put(<span class="hljs-string">&quot;session:42&quot;</span>, <span class="hljs-string">&quot;alice&quot;</span>, Duration.ofSeconds(<span class="hljs-number">30</span>));
+            cache.put(<span class="hljs-string">&quot;session:43&quot;</span>, <span class="hljs-string">&quot;bob&quot;</span>, Duration.ofSeconds(<span class="hljs-number">5</span>));
+            fakeNow[<span class="hljs-number">0</span>] += Duration.ofSeconds(<span class="hljs-number">10</span>).toNanos();           <span class="hljs-comment">// advance the fake clock</span>
+            System.out.println(cache.get(<span class="hljs-string">&quot;session:42&quot;</span>).orElse(<span class="hljs-string">&quot;expired&quot;</span>));  <span class="hljs-comment">// alice</span>
+            System.out.println(cache.get(<span class="hljs-string">&quot;session:43&quot;</span>).orElse(<span class="hljs-string">&quot;expired&quot;</span>));  <span class="hljs-comment">// expired</span>
+            cache.evictExpired();
+            System.out.println(<span class="hljs-string">&quot;size = &quot;</span> + cache.size());                   <span class="hljs-comment">// 1</span>
+        }
+    }
+}</code></pre></div><h3 id="complexity">Complexity</h3><p><code>put</code>, <code>get</code>, <code>remove</code>: O(1) average. Cleanup: O(n) per sweep; with very large caches, use a time-ordered structure (a <code>DelayQueue</code> or timing wheel of keys) so each sweep touches only expired entries.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why use System.nanoTime() instead of System.currentTimeMillis() for expiry?</summary><div><p><code>currentTimeMillis()</code> is wall-clock time and can jump backwards or forwards (NTP corrections, manual changes, leap-second smearing), which would make entries expire early or live too long. <code>nanoTime()</code> is monotonic and meant for measuring elapsed time; compare with <code>now - expiresAt &gt;= 0</code> (not <code>now &gt;= expiresAt</code>) to stay correct even if the counter overflows.</p>
+</div></details><details class="fu"><summary>How would you prevent a thundering herd when a hot key expires?</summary><div><p>Add a loading API (<code>get(key, loader)</code>) that uses <code>map.compute</code> or a per-key <code>CompletableFuture</code> so only one thread loads the value while others wait for the same future (request coalescing), and optionally refresh entries in the background shortly before expiry (refresh-ahead) while still serving the old value. Caffeine&#39;s <code>refreshAfterWrite</code> does exactly this.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"><small>← Previous</small><span>Implement a thread-safe token bucket rate limiter.</span></a>
+    <a class="next" href="/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/"><small>Next →</small><span>Sum a large array using multiple threads. Compare single-threaded, ExecutorService chunks, ForkJoin, parallel streams and virtual threads.</span></a>
+  </nav>
+  <section class="related"><h2>More in Concurrency</h2><ul class="lessons"><li><a href="/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/"><span class="li-title">Implement producer-consumer with a bounded buffer, both with BlockingQueue and with wait/notify.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/"><span class="li-title">Print numbers 1 to N alternately from two threads (odd and even).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"><span class="li-title">Implement a thread-safe token bucket rate limiter.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/"><span class="li-title">Sum a large array using multiple threads. Compare single-threaded, ExecutorService chunks, ForkJoin, parallel streams and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 8: Find the first non-repeating character in a string. Compare… | Java 8 interview guide</title>
+<meta name="description" content="&quot;swiss&quot; → 'w', &quot;aabb&quot; → none. One of the most frequently asked Java string questions. A character is unique if its first and last positions are the same." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 8: Find the first non-repeating character in a string. Compare… | Java 8 interview guide" />
+<meta property="og:description" content="&quot;swiss&quot; → 'w', &quot;aabb&quot; → none. One of the most frequently asked Java string questions. A character is unique if its first and last positions are the same." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Find the first non-repeating character in a string. Compare all approaches.","description":"\"swiss\" → 'w', \"aabb\" → none. One of the most frequently asked Java string questions. A character is unique if its first and last positions are the same.","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: Find the first non-repeating character in a strin…","item":"https://techinterviewroom.org/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-8/">Java 8</a></li><li aria-current="page">Java 8: Find the first non-repeating character in a strin…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-8/">Java 8</a></p>
+    <h1>Java 8: Find the first non-repeating character in a string. Compare all approaches.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 10 in Java 8</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p><code>&quot;swiss&quot;</code> → <code>&#39;w&#39;</code>, <code>&quot;aabb&quot;</code> → none. One of the most frequently asked Java string questions.</p>
+<h3 id="approach-1-indexof-equals-lastindexof-feasible-o-n">Approach 1: indexOf equals lastIndexOf (feasible, O(n²))</h3><p>A character is unique if its first and last positions are the same. One line, but each check scans the string.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">FirstUniqueBrute</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Character</span> <span class="hljs-title function_">find</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; s.length(); i++) {
+            <span class="hljs-type">char</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> s.charAt(i);
+            <span class="hljs-keyword">if</span> (s.indexOf(c) == s.lastIndexOf(c)) <span class="hljs-keyword">return</span> c;
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+}</code></pre></div><h3 id="approach-2-linkedhashmap-of-counts-o-n-any-unicode-character">Approach 2: LinkedHashMap of counts (O(n), any Unicode character)</h3><p>Count in insertion order, then return the first entry with count one.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.LinkedHashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">FirstUniqueMap</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Character</span> <span class="hljs-title function_">find</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">Map</span>&lt;Character, Integer&gt; <span class="hljs-variable">counts</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedHashMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">char</span> c : s.toCharArray()) counts.merge(c, <span class="hljs-number">1</span>, Integer::sum);
+        <span class="hljs-keyword">for</span> (Map.Entry&lt;Character, Integer&gt; e : counts.entrySet()) {
+            <span class="hljs-keyword">if</span> (e.getValue() == <span class="hljs-number">1</span>) <span class="hljs-keyword">return</span> e.getKey();
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+}</code></pre></div><h3 id="approach-3-int-counts-two-passes-o-n-o-1-space-optimal-for-ascii-latin-1">Approach 3: int[] counts, two passes (O(n), O(1) space: optimal for ASCII/Latin-1)</h3><p>An array indexed by character code replaces hashing and boxing. The second pass walks the string, not the map, so order is free.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">FirstUniqueArray</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Character</span> <span class="hljs-title function_">find</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">int</span>[] <span class="hljs-variable">counts</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[<span class="hljs-number">256</span>];
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; s.length(); i++) counts[s.charAt(i) &amp; <span class="hljs-number">0xFF</span>]++;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; s.length(); i++) {
+            <span class="hljs-keyword">if</span> (counts[s.charAt(i) &amp; <span class="hljs-number">0xFF</span>] == <span class="hljs-number">1</span>) <span class="hljs-keyword">return</span> s.charAt(i);
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+}</code></pre></div><p>For full Unicode use <code>int[65536]</code> or the map version.</p>
+<h3 id="approach-4-java-8-streams-o-n-declarative">Approach 4: Java 8 Streams (O(n), declarative)</h3><p>Group characters into a <code>LinkedHashMap</code> with counts, then find the first entry with count one.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.LinkedHashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.function.Function;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">FirstUniqueStreams</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Character</span> <span class="hljs-title function_">find</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-keyword">return</span> s.chars()
+            .mapToObj(c -&gt; (<span class="hljs-type">char</span>) c)
+            .collect(Collectors.groupingBy(Function.identity(), LinkedHashMap::<span class="hljs-keyword">new</span>, Collectors.counting()))
+            .entrySet().stream()
+            .filter(e -&gt; e.getValue() == <span class="hljs-number">1</span>)
+            .map(Map.Entry::getKey)
+            .findFirst()
+            .orElse(<span class="hljs-literal">null</span>);
+    }
+}</code></pre></div><h3 id="approach-5-one-pass-with-first-index-tracking-o-n-alphabet-good-for-very">Approach 5: One pass with first-index tracking (O(n + alphabet), good for very long strings or streams)</h3><p>Store the first index of each character, or a marker once it repeats; the answer is the smallest stored index. You never re-read the input, which matters when it arrives as a stream you cannot rewind.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Arrays;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">FirstUniqueOnePass</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">REPEATED</span> <span class="hljs-operator">=</span> -<span class="hljs-number">2</span>, UNSEEN = -<span class="hljs-number">1</span>;
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Character</span> <span class="hljs-title function_">find</span><span class="hljs-params">(CharSequence input)</span> {
+        <span class="hljs-type">int</span>[] <span class="hljs-variable">first</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">int</span>[<span class="hljs-number">256</span>];
+        Arrays.fill(first, UNSEEN);
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; i &lt; input.length(); i++) {
+            <span class="hljs-type">int</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> input.charAt(i) &amp; <span class="hljs-number">0xFF</span>;
+            first[c] = first[c] == UNSEEN ? i : REPEATED;
+        }
+        <span class="hljs-type">int</span> <span class="hljs-variable">best</span> <span class="hljs-operator">=</span> Integer.MAX_VALUE;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> idx : first) <span class="hljs-keyword">if</span> (idx &gt;= <span class="hljs-number">0</span> &amp;&amp; idx &lt; best) best = idx;
+        <span class="hljs-keyword">return</span> best == Integer.MAX_VALUE ? <span class="hljs-literal">null</span> : input.charAt(best);
+    }
+}</code></pre></div><h3 id="run-all-approaches">Run all approaches</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">FirstUniqueDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-keyword">for</span> (String s : <span class="hljs-keyword">new</span> <span class="hljs-title class_">String</span>[] {<span class="hljs-string">&quot;swiss&quot;</span>, <span class="hljs-string">&quot;programming&quot;</span>, <span class="hljs-string">&quot;aabb&quot;</span>}) {
+            System.out.println(s + <span class="hljs-string">&quot; -&gt; &quot;</span> + FirstUniqueBrute.find(s) + <span class="hljs-string">&quot; &quot;</span> + FirstUniqueMap.find(s) + <span class="hljs-string">&quot; &quot;</span>
+                + FirstUniqueArray.find(s) + <span class="hljs-string">&quot; &quot;</span> + FirstUniqueStreams.find(s) + <span class="hljs-string">&quot; &quot;</span> + FirstUniqueOnePass.find(s));
+        }
+        <span class="hljs-comment">// swiss -&gt; w w w w w ; programming -&gt; p p p p p ; aabb -&gt; null null null null null</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ol>
+<li><code>indexOf == lastIndexOf</code>: O(n²), shortest to write.</li>
+<li><code>LinkedHashMap</code> or Streams <code>groupingBy</code>: O(n), handles any character, boxing overhead.</li>
+<li><code>int[]</code> counts with two passes: O(n), O(1) space, fastest for a known alphabet.</li>
+<li>One pass with first-index array: O(n + alphabet), single read of the input.</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you find the first non-repeating character in a live stream of characters, at any moment?</summary><div><p>Keep counts in an array and a queue (or a <code>LinkedHashSet</code>) of characters seen exactly once. On each new character, increment its count; if it becomes 1 add it to the queue, if it becomes 2 remove it. The answer at any time is the head of the queue: O(1) per character.</p>
+</div></details><details class="fu"><summary>What changes for emoji and other characters outside the BMP?</summary><div><p><code>charAt</code> and <code>chars()</code> work on UTF-16 code units, so an emoji is two surrogate <code>char</code>s and would be counted as two characters. Use <code>s.codePoints()</code> and a <code>Map&lt;Integer, Long&gt;</code> keyed by code point, or <code>BreakIterator</code> for user-perceived characters such as flags.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><small>← Previous</small><span>Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span></a>
+    <a class="next" href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><small>Next →</small><span>Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 8</h2><ul class="lessons"><li><a href="/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/"><span class="li-title">Java 8: Count word frequencies in a text. How many ways can you solve it, from feasible to optimal?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><span class="li-title">Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><span class="li-title">Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"><span class="li-title">Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"><span class="li-title">Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/"><span class="li-title">Java 8: Date and time problems with java.time (age, business days, time zones). Compare legacy and modern solutions.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

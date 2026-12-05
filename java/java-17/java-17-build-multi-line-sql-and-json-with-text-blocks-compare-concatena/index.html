@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 17: Build multi-line SQL and JSON with text blocks. Compare co… | Java 17 interview guide</title>
+<meta name="description" content="Embed a multi-line SQL query and a JSON payload template in code. Interviewers check text block rules and, importantly, that you do not create SQL injection." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 17: Build multi-line SQL and JSON with text blocks. Compare co… | Java 17 interview guide" />
+<meta property="og:description" content="Embed a multi-line SQL query and a JSON payload template in code. Interviewers check text block rules and, importantly, that you do not create SQL injection." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 17: Build multi-line SQL and JSON with text blocks. Compare concatenation, StringBuilder and text blocks safely.","description":"Embed a multi-line SQL query and a JSON payload template in code. Interviewers check text block rules and, importantly, that you do not create SQL injection.","proficiencyLevel":"Beginner","about":"Java 17","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 17","item":"https://techinterviewroom.org/java/java-17/"},{"@type":"ListItem","position":4,"name":"Java 17: Build multi-line SQL and JSON with text blocks. …","item":"https://techinterviewroom.org/java/java-17/java-17-build-multi-line-sql-and-json-with-text-blocks-compare-concatena/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-17/">Java 17</a></li><li aria-current="page">Java 17: Build multi-line SQL and JSON with text blocks. …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-17/">Java 17</a></p>
+    <h1>Java 17: Build multi-line SQL and JSON with text blocks. Compare concatenation, StringBuilder and text blocks safely.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 8 in Java 17</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Embed a multi-line SQL query and a JSON payload template in code. Interviewers check text block rules and, importantly, that you do not create SQL injection.</p>
+<h3 id="approach-1-concatenation-with-n-java-8">Approach 1: Concatenation with \n (Java 8)</h3><p>Noisy quotes and escapes; easy to lose a space between lines.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">SqlConcat</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-variable">QUERY</span> <span class="hljs-operator">=</span>
+        <span class="hljs-string">&quot;SELECT o.id, o.total, c.name\n&quot;</span> +
+        <span class="hljs-string">&quot;FROM orders o\n&quot;</span> +
+        <span class="hljs-string">&quot;JOIN customer c ON c.id = o.customer_id\n&quot;</span> +
+        <span class="hljs-string">&quot;WHERE o.status = ? AND o.created_at &gt; ?\n&quot;</span> +
+        <span class="hljs-string">&quot;ORDER BY o.created_at DESC&quot;</span>;
+}</code></pre></div><h3 id="approach-2-string-join-or-stringbuilder">Approach 2: String.join or StringBuilder</h3><p>Cleaner for dynamic pieces, still not readable as SQL.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">SqlJoin</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-variable">QUERY</span> <span class="hljs-operator">=</span> String.join(<span class="hljs-string">&quot;\n&quot;</span>,
+        <span class="hljs-string">&quot;SELECT o.id, o.total, c.name&quot;</span>,
+        <span class="hljs-string">&quot;FROM orders o&quot;</span>,
+        <span class="hljs-string">&quot;JOIN customer c ON c.id = o.customer_id&quot;</span>,
+        <span class="hljs-string">&quot;WHERE o.status = ? AND o.created_at &gt; ?&quot;</span>,
+        <span class="hljs-string">&quot;ORDER BY o.created_at DESC&quot;</span>);
+}</code></pre></div><h3 id="approach-3-text-block-java-15-in-java-17-lts">Approach 3: Text block (Java 15+, in Java 17 LTS)</h3><p><code>&quot;&quot;&quot;</code> starts on its own line; incidental indentation (the common leading whitespace) is stripped automatically; the closing delimiter&#39;s position controls indentation and trailing newline. Escapes: <code>\</code> at end of line joins lines, <code>\s</code> keeps a trailing space, <code>\&quot;&quot;&quot;</code> embeds triple quotes.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">SqlTextBlock</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-variable">QUERY</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;
+        SELECT o.id, o.total, c.name
+        FROM orders o
+        JOIN customer c ON c.id = o.customer_id
+        WHERE o.status = ? AND o.created_at &gt; ?
+        ORDER BY o.created_at DESC&quot;&quot;&quot;</span>;   <span class="hljs-comment">// closing quotes on the last line: no trailing newline</span>
+
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-variable">ONE_LINE</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;
+        This is one long sentence \
+        written over two lines.&quot;&quot;&quot;</span>;
+
+    <span class="hljs-comment">// Template with placeholders filled by formatted() (Java 15)</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-variable">WELCOME_EMAIL</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;
+        Hi %s,
+        Your order %s is confirmed.
+        Total: %s
+        &quot;&quot;&quot;</span>;
+}</code></pre></div><h3 id="approach-4-text-block-plus-safe-parameters-the-correct-production-answer">Approach 4: Text block plus safe parameters (the correct production answer)</h3><p>Never <code>formatted()</code> or concatenate <strong>user input</strong> into SQL or JSON. Keep <code>?</code> placeholders and bind values with <code>PreparedStatement</code> (or <code>NamedParameterJdbcTemplate</code>, JPA parameters), and build JSON with a library (Jackson) or at least escape values.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.LocalDate;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TextBlockDemo</span> {
+    <span class="hljs-comment">// Minimal JSON string escaping for the demo; in real code use Jackson&#x27;s ObjectMapper</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">json</span><span class="hljs-params">(String s)</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;\&quot;&quot;</span> + s.replace(<span class="hljs-string">&quot;\\&quot;</span>, <span class="hljs-string">&quot;\\\\&quot;</span>).replace(<span class="hljs-string">&quot;\&quot;&quot;</span>, <span class="hljs-string">&quot;\\\&quot;&quot;</span>) + <span class="hljs-string">&quot;\&quot;&quot;</span>; }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">orderJson</span><span class="hljs-params">(String id, String customer, <span class="hljs-type">long</span> totalPaise)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;&quot;
+            {
+              &quot;id&quot;: %s,
+              &quot;customer&quot;: %s,
+              &quot;totalPaise&quot;: %d
+            }&quot;&quot;&quot;</span>.formatted(json(id), json(customer), totalPaise);
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        System.out.println(SqlConcat.QUERY.equals(SqlTextBlock.QUERY) &amp;&amp; SqlJoin.QUERY.equals(SqlTextBlock.QUERY));   <span class="hljs-comment">// true</span>
+        System.out.println(SqlTextBlock.ONE_LINE);
+        System.out.print(SqlTextBlock.WELCOME_EMAIL.formatted(<span class="hljs-string">&quot;Asha&quot;</span>, <span class="hljs-string">&quot;o-17&quot;</span>, <span class="hljs-string">&quot;INR 1,250&quot;</span>));
+        System.out.println(orderJson(<span class="hljs-string">&quot;o-17&quot;</span>, <span class="hljs-string">&quot;Asha \&quot;AK\&quot; Kumar&quot;</span>, <span class="hljs-number">125000</span>));
+        <span class="hljs-comment">// With JDBC the values are bound, never concatenated:</span>
+        <span class="hljs-comment">// try (PreparedStatement ps = conn.prepareStatement(SqlTextBlock.QUERY)) {</span>
+        <span class="hljs-comment">//     ps.setString(1, &quot;PAID&quot;); ps.setObject(2, LocalDate.now().minusDays(30)); ...</span>
+        <span class="hljs-comment">// }</span>
+        System.out.println(LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">1</span>).minusDays(<span class="hljs-number">30</span>));
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>Concatenation and <code>String.join</code> are feasible; text blocks are the readable default for embedded SQL, JSON, HTML or test fixtures. Correctness and security come from parameter binding and proper serialisation, not from the string syntax.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How does the compiler decide the indentation of a text block?</summary><div><p>It finds the minimum indentation across all non-blank content lines <strong>and</strong> the closing delimiter line, then removes that much from every line (&quot;incidental whitespace&quot;). Moving the closing <code>&quot;&quot;&quot;</code> left adds indentation to the content; putting it at the end of the last content line removes the trailing newline. <code>stripIndent()</code> and <code>translateEscapes()</code> expose the same algorithms as methods.</p>
+</div></details><details class="fu"><summary>Why is `&quot;... WHERE name = '%s'&quot;.formatted(name)` dangerous?</summary><div><p>If <code>name</code> is <code>x&#39; OR &#39;1&#39;=&#39;1</code>, the query&#39;s meaning changes: classic SQL injection. Placeholders send the SQL and the values separately to the database, so values can never be interpreted as SQL. The same applies to JSON or HTML templates (injection and XSS), so use proper encoders.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"><small>← Previous</small><span>Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.</span></a>
+    <a class="next" href="/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/"><small>Next →</small><span>Java 17: Immutable and unmodifiable collections. Compare Arrays.asList, unmodifiableList, List.of, List.copyOf and Stream.toList.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 17</h2><ul class="lessons"><li><a href="/java/java-17/java-17-use-records-for-value-objects-and-composite-keys-compare-pojo-st/"><span class="li-title">Java 17: Use records for value objects and composite keys. Compare POJO, string keys, nested maps and records.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-switch-expressions-compare-if-else-classic-switch-map-lookups-sw/"><span class="li-title">Java 17: Switch expressions. Compare if-else, classic switch, map lookups, switch expressions and enums.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-immutable-and-unmodifiable-collections-compare-arrays-aslist-unm/"><span class="li-title">Java 17: Immutable and unmodifiable collections. Compare Arrays.asList, unmodifiableList, List.of, List.copyOf and Stream.toList.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-call-a-rest-api-with-the-java-11-httpclient-compare-httpurlconne/"><span class="li-title">Java 17: Call a REST API with the Java 11 HttpClient. Compare HttpURLConnection, sync, async and retrying clients.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sealed-classes-and-pattern-matching-for-instanceof-compare-insta/"><span class="li-title">Java 17: Sealed classes and pattern matching for instanceof. Compare instanceof casts, polymorphism, the visitor pattern and sealed types.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-17/java-17-sum-all-numbers-in-a-nested-mixed-type-structure-compare-casts-p/"><span class="li-title">Java 17: Sum all numbers in a nested, mixed-type structure. Compare casts, pattern matching, streams and an iterative stack.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

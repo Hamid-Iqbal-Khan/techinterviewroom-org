@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a distributed key-value store like Amazon Dynamo or Cassandra. | System Design interview guide</title>
+<meta name="description" content="put(key, value), get(key); values up to about 1 MB; petabytes of data. Always writable (high availability), tunable consistency, horizontal scalability,…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-distributed-key-value-store-like-amazon-dynamo-or-cassandra/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a distributed key-value store like Amazon Dynamo or Cassandra. | System Design interview guide" />
+<meta property="og:description" content="put(key, value), get(key); values up to about 1 MB; petabytes of data. Always writable (high availability), tunable consistency, horizontal scalability,…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-distributed-key-value-store-like-amazon-dynamo-or-cassandra/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a distributed key-value store like Amazon Dynamo or Cassandra.","description":"put(key, value), get(key); values up to about 1 MB; petabytes of data. Always writable (high availability), tunable consistency, horizontal scalability,…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-key-value-store-like-amazon-dynamo-or-cassandra/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a distributed key-value store like Amazon Dynamo o…","item":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-key-value-store-like-amazon-dynamo-or-cassandra/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a distributed key-value store like Amazon Dynamo o…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a distributed key-value store like Amazon Dynamo or Cassandra.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 11 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🗂️</span><div><small>Design at a glance</small><p>A ring of nodes, three copies of every key, and quorums that overlap.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>N</b><span>3 = replicas per key</span></div><div class="bp-num"><b>W</b><span>2, R = 2 = quorum (R + W &gt; N)</span></div><div class="bp-num"><b>1/N</b><span>keys moved when a node joins</span></div><div class="bp-num"><b>ms</b><span>single-digit reads and writes</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Coordinator node</span><i>→</i><span>Consistent-hash ring with virtual nodes</span><i>→</i><span>Commit log + memtable + SSTables</span><i>→</i><span>Gossip + repair</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Leaderless replication with tunable quorums: R + W &gt; N gives read-your-writes without a single primary.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Availability (AP): accept writes during partitions and reconcile later</div><span>vs</span><div>Consistency (CP): reject writes when a quorum is unreachable</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Partition with consistent hashing and virtual nodes</li><li>Replicate N times, read and write with quorums</li><li>Repair with hinted handoff, read repair and Merkle trees</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li><code>put(key, value)</code>, <code>get(key)</code>; values up to about 1 MB; petabytes of data.</li>
+<li>Always writable (high availability), tunable consistency, horizontal scalability, tolerate node and rack failures, low latency.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-a-single-node-with-a-log-structured-store">Stage 1: a single node with a log-structured store</h3><figure class="diagram"><figcaption>Stage 1: one storage node</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Application services</span></div></div><div class="dg-edge"><span>↓</span><em>1. put / get</em></div><div class="dg-tier"><span class="dg-label">Node</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ KV node (commit log + memtable + SSTables)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>A <code>put</code> appends to the commit log (durability) and updates the in-memory memtable; when full, the memtable is flushed to an immutable sorted SSTable. A <code>get</code> checks the memtable, then SSTables (Bloom filters skip files that cannot contain the key).</li>
+</ol>
+<p><strong>Problem:</strong> capacity and throughput of one machine; no availability if it fails.</p>
+<h3 id="stage-2-partition-with-consistent-hashing">Stage 2: partition with consistent hashing</h3><figure class="diagram"><figcaption>Stage 2: data spread over a ring</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Application services</span></div></div><div class="dg-edge"><span>↓</span><em>1. hash(key) on the ring</em></div><div class="dg-tier"><span class="dg-label">Nodes</span><div class="dg-nodes"><span class="dg-node k-box">KV node A</span><span class="dg-node k-box">+KV node B</span><span class="dg-node k-box">+KV node C</span><span class="dg-node k-box">+KV node D</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The key&#39;s hash picks a position; the next node clockwise owns it. Virtual nodes spread load evenly, and adding a node moves only its share of keys.</li>
+</ol>
+<p><strong>Problem:</strong> each key has a single copy, so one node failure loses data.</p>
+<h3 id="stage-3-replicate-n-times-with-quorums">Stage 3: replicate N times with quorums</h3><figure class="diagram"><figcaption>Stage 3: N=3 replicas, W=2, R=2</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Application services</span></div></div><div class="dg-edge"><span>↓</span><em>1. send to a coordinator</em></div><div class="dg-tier"><span class="dg-label">Coordinator</span><div class="dg-nodes"><span class="dg-node k-box">+Node A (coordinator for this request)</span></div></div><div class="dg-edge"><span>↓</span><em>2. replicate to the next 3 nodes, wait for W=2 acks</em></div><div class="dg-tier"><span class="dg-label">Replicas</span><div class="dg-nodes"><span class="dg-node k-box">Node B (replica 1)</span><span class="dg-node k-box">Node C (replica 2)</span><span class="dg-node k-box">Node D (replica 3)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Any node can coordinate.</li>
+<li>A write goes to N=3 replicas (across racks/zones) and succeeds when W=2 acknowledge; a read asks R=2 replicas and returns the newest version. Because R + W &gt; N, reads see the latest acknowledged write.</li>
+</ol>
+<p><strong>Problem:</strong> temporary failures, conflicting concurrent writes and replicas drifting apart.</p>
+<h3 id="final-architecture-self-healing-replication">Final architecture: self-healing replication</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Application services</span></div></div><div class="dg-edge"><span>↓</span><em>1. any node can coordinate</em></div><div class="dg-tier"><span class="dg-label">Coordinators</span><div class="dg-nodes"><span class="dg-node k-box">Node A (coordinator for this request)</span></div></div><div class="dg-edge"><span>↓</span><em>2. replicate to N=3 on the ring (sloppy quorum + hinted handoff)</em></div><div class="dg-tier"><span class="dg-label">Replicas</span><div class="dg-nodes"><span class="dg-node k-box">Node B (replica 1)</span><span class="dg-node k-box">Node C (replica 2)</span><span class="dg-node k-box">Node D (replica 3)</span></div></div><div class="dg-edge"><span>↓</span><em>3. commit log + memtable, flushed to SSTables</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Commit log</span><span class="dg-node k-db">🗄️ SSTables on local SSD</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. gossip membership, read repair, Merkle-tree anti-entropy</em></div><div class="dg-tier"><span class="dg-label">Control</span><div class="dg-nodes"><span class="dg-node k-box">+[svc] Gossip + repair processes</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. A write is coordinated to the N replicas; if one is down, a neighbour stores it with a hint and forwards it later.
+3. Each replica appends to its log and memtable.
+4. Reads repair stale replicas they notice, background anti-entropy compares Merkle trees to sync ranges, and gossip spreads node health. Conflicts are resolved by last-write-wins timestamps or vector clocks/CRDTs.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Partitioning</strong>: consistent hashing with virtual nodes; the key&#39;s hash picks its position on the ring.</li>
+<li><strong>Replication</strong>: each key is stored on <strong>N</strong> nodes (the next N distinct nodes on the ring), placed across racks and availability zones.</li>
+<li><strong>Tunable consistency (quorums)</strong>: a write waits for <strong>W</strong> acknowledgements, a read queries <strong>R</strong> replicas. If <code>R + W &gt; N</code> (for example N=3, W=2, R=2) reads overlap the latest acknowledged write. <code>W=1, R=1</code> maximises speed and availability with eventual consistency.</li>
+<li><strong>Conflict resolution</strong>: concurrent writes to different replicas conflict. Last-write-wins by timestamp (Cassandra; simple, can lose updates under clock skew), vector clocks with client-side merging (original Dynamo), or CRDTs (counters, sets that merge automatically).</li>
+<li><strong>Failure handling</strong>: <strong>sloppy quorum and hinted handoff</strong> (if a replica is down, another node stores the write with a hint and forwards it later), <strong>read repair</strong> (fix stale replicas found during reads), <strong>anti-entropy</strong> with <strong>Merkle trees</strong> to find and sync divergent ranges cheaply.</li>
+<li><strong>Membership</strong>: gossip protocol spreads node state; failure detection with phi-accrual detectors.</li>
+<li><strong>Storage engine</strong>: <strong>LSM tree</strong>. Writes append to a commit log and an in-memory memtable (fast sequential I/O); memtables flush to immutable sorted <strong>SSTables</strong>; background <strong>compaction</strong> merges them; <strong>Bloom filters</strong> skip SSTables that cannot contain a key. Deletes write <strong>tombstones</strong>.</li>
+</ul>
+<h3 id="4-trade-offs">4. Trade-offs</h3><p>Choosing availability (AP in CAP terms) means accepting temporary inconsistency and conflict resolution. LSM trees favour write throughput over read latency (reads may check several SSTables); compaction strategy (size-tiered vs leveled) trades write amplification against read amplification.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Explain the CAP theorem and PACELC using this design.</summary><div><p>During a network <strong>P</strong>artition, a replicated system must choose <strong>A</strong>vailability (keep accepting reads and writes on both sides, as Dynamo does, and reconcile later) or <strong>C</strong>onsistency (refuse requests that cannot reach a quorum). PACELC adds: <strong>E</strong>lse, when there is no partition, you still trade <strong>L</strong>atency against <strong>C</strong>onsistency, since waiting for more replicas (higher R and W) is slower. Dynamo-style stores let you pick per request.</p>
+</div></details><details class="fu"><summary>Why are LSM trees fast for writes but slower for reads than B-trees?</summary><div><p>Writes are sequential appends to a log and an in-memory table with no in-place updates, so they avoid random disk I/O. Reads may need to check the memtable and several SSTables before finding the newest version of a key; Bloom filters, caches and compaction limit that cost. B-trees update pages in place (random writes) but read a key with a single tree traversal.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-distributed-cache-like-redis-cluster-or-memcached-at-scale/"><small>← Previous</small><span>Design a distributed cache like Redis Cluster or Memcached at scale.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-chat-application-like-whatsapp-or-slack/"><small>Next →</small><span>Design a chat application like WhatsApp or Slack.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

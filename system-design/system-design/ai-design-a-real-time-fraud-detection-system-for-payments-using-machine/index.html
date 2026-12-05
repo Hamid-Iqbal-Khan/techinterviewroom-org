@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI: Design a real-time fraud detection system for payments using ma… | System Design interview guide</title>
+<meta name="description" content="Functional: decide allow, challenge or block for every payment, card add and login; explain the main reasons; analysts review doubtful cases; rules can be…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/ai-design-a-real-time-fraud-detection-system-for-payments-using-machine/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="AI: Design a real-time fraud detection system for payments using ma… | System Design interview guide" />
+<meta property="og:description" content="Functional: decide allow, challenge or block for every payment, card add and login; explain the main reasons; analysts review doubtful cases; rules can be…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/ai-design-a-real-time-fraud-detection-system-for-payments-using-machine/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AI: Design a real-time fraud detection system for payments using machine learning.","description":"Functional: decide allow, challenge or block for every payment, card add and login; explain the main reasons; analysts review doubtful cases; rules can be…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/ai-design-a-real-time-fraud-detection-system-for-payments-using-machine/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"AI: Design a real-time fraud detection system for payment…","item":"https://techinterviewroom.org/system-design/system-design/ai-design-a-real-time-fraud-detection-system-for-payments-using-machine/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">AI: Design a real-time fraud detection system for payment…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>AI: Design a real-time fraud detection system for payments using machine learning.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 4 min read · Lesson 36 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🕵️</span><div><small>Design at a glance</small><p>Score every payment in under 100 ms with fresh behaviour features, block the worst, review the doubtful, learn from chargebacks.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>10K/s</b><span>payments to score</span></div><div class="bp-num"><b>&lt; 100 ms</b><span>decision budget</span></div><div class="bp-num"><b>0.1%</b><span>typical fraud rate</span></div><div class="bp-num"><b>weeks</b><span>chargeback label delay</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Payment API</span><i>→</i><span>Fraud decision service</span><i>→</i><span>Rules engine</span><i>→</i><span>ML model server</span><i>→</i><span>Feature store (streaming features)</span><i>→</i><span>Case review queue</span><i>→</i><span>Training pipeline</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Rules for known patterns plus an ML score from streaming velocity features, combined into allow, challenge (3-D Secure/OTP) or block.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Block more: less fraud loss, more good customers declined</div><span>vs</span><div>Block less: happier customers, more chargebacks</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Velocity features from streams: counts per card, device, IP</li><li>Three outcomes: allow, challenge, block</li><li>Labels arrive late: chargebacks and analyst decisions feed retraining</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Functional: decide allow, challenge or block for every payment, card add and login; explain the main reasons; analysts review doubtful cases; rules can be changed without deploys.</li>
+<li>Non-functional: under 100 ms added to the payment path at p99, never lose a decision, fail safe (fall back to rules if the model is down), auditability.</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><ul>
+<li>10 K payments/s at peak; each needs ~200 features computed from history (velocity of card, device, IP, merchant).</li>
+<li>Fraud is about 0.1% of transactions, so data is heavily imbalanced: 10 M payments/day ≈ 10 K fraud cases.</li>
+<li>Feature reads: 10 K/s × a handful of keys in one batched call to the online store.</li>
+</ul>
+<h3 id="3-api">3. API</h3><ul>
+<li><code>POST /v1/risk/score {paymentId, amount, currency, cardToken, deviceId, ip, merchantId, userId}</code> → <code>{decision: allow|challenge|block, score, reasons[]}</code></li>
+<li><code>POST /v1/risk/feedback {paymentId, label: fraud|legit, source: chargeback|analyst}</code></li>
+</ul>
+<h3 id="4-data-model">4. Data model</h3><p>Decisions log <code>(payment_id, ts, features_snapshot, score, model_version, decision, reasons)</code>; online features in Redis keyed by entity (<code>card:{token}</code>, <code>device:{id}</code>, <code>ip:{addr}</code>); labels table joined later for training; rules in a versioned rules store.</p>
+<h3 id="5-build-it-step-by-step">5. Build it step by step</h3><h3 id="stage-1-hard-coded-rules-in-the-payment-service">Stage 1: hard-coded rules in the payment service</h3><figure class="diagram"><figcaption>Stage 1: rules inside the payment flow</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Checkout</span></div></div><div class="dg-edge"><span>↓</span><em>1. pay</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Payment Service (if amount &gt; X and country != Y ...)</span></div></div><div class="dg-edge"><span>↓</span><em>2. approved payments</em></div><div class="dg-tier"><span class="dg-label">External</span><div class="dg-nodes"><span class="dg-node k-ext">🌐 Acquirer</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>A payment arrives.</li>
+<li>Hard-coded checks (amount limits, blocked countries) run inline before the acquirer is called.</li>
+</ol>
+<p><strong>Problem:</strong> fraudsters adapt within days, every rule change needs a deploy, and simple thresholds both miss fraud and decline good customers.</p>
+<h3 id="stage-2-a-separate-fraud-service-with-a-rules-engine-and-an-ml-model">Stage 2: a separate fraud service with a rules engine and an ML model</h3><figure class="diagram"><figcaption>Stage 2: a dedicated decision service</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Checkout</span></div></div><div class="dg-edge"><span>↓</span><em>1. pay</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Payment Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. score request (100 ms budget)</em></div><div class="dg-tier"><span class="dg-label">Risk</span><div class="dg-nodes"><span class="dg-node k-box">+Fraud decision service</span><span class="dg-node k-box">+Rules engine (versioned rules)</span><span class="dg-node k-box">+[svc] ML model server</span></div></div><div class="dg-edge"><span>↓</span><em>3. allow, challenge or block</em></div><div class="dg-tier"><span class="dg-label">External</span><div class="dg-nodes"><span class="dg-node k-ext">🌐 Acquirer</span><span class="dg-node k-box">+[ext] 3-D Secure / OTP challenge</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The payment service calls the fraud service synchronously with a strict timeout.</li>
+<li>The rules engine and a trained model (gradient boosting on payment attributes) both run.</li>
+<li>The decision combines them: allow → acquirer; challenge → 3-D Secure or OTP; block → decline with a reason code.</li>
+</ol>
+<p><strong>Problem:</strong> the model only sees the current payment, not behaviour (&quot;this card was used in 5 countries in the last hour&quot;), which is where most fraud signal is.</p>
+<h3 id="stage-3-streaming-velocity-features-in-a-feature-store">Stage 3: streaming velocity features in a feature store</h3><figure class="diagram"><figcaption>Stage 3: fresh behaviour features</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Checkout</span></div></div><div class="dg-edge"><span>↓</span><em>1. pay</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Payment Service</span><span class="dg-node k-box">Fraud decision service</span></div></div><div class="dg-edge"><span>↓</span><em>2. batch feature lookup</em></div><div class="dg-tier"><span class="dg-label">Features</span><div class="dg-nodes"><span class="dg-node k-box">+Feature store (Redis online)</span></div></div><div class="dg-edge"><span>↓</span><em>3. features + payment</em></div><div class="dg-tier"><span class="dg-label">Risk</span><div class="dg-nodes"><span class="dg-node k-box">Rules engine</span><span class="dg-node k-svc">⚙️ ML model server</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. payment events</em></div><div class="dg-tier"><span class="dg-label">Streaming</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka payment events</span><span class="dg-node k-box">+Stream processor (Flink windows)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The fraud service receives the payment.</li>
+<li>It reads features for the card, device, IP and merchant in one batched call (counts and amounts in the last 1 minute, 1 hour, 24 hours, distinct countries, failed attempts).</li>
+<li>Rules and the model score the payment with those features.</li>
+<li>Every payment event also flows through Kafka into Flink, which updates the windowed counters in the feature store within seconds.</li>
+</ol>
+<p><strong>Problem:</strong> the model goes stale as fraud patterns change, labels (chargebacks) arrive weeks later, and doubtful cases need human judgement.</p>
+<h3 id="final-architecture-review-labels-and-continuous-retraining">Final architecture: review, labels and continuous retraining</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Checkout</span></div></div><div class="dg-edge"><span>↓</span><em>1. pay</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Payment Service</span><span class="dg-node k-box">Fraud decision service</span></div></div><div class="dg-edge"><span>↓</span><em>2. features and score</em></div><div class="dg-tier"><span class="dg-label">Risk</span><div class="dg-nodes"><span class="dg-node k-box">Feature store (Redis online)</span><span class="dg-node k-box">Rules engine</span><span class="dg-node k-svc">⚙️ ML model server</span><span class="dg-node k-box">+Graph features (shared devices and cards)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. decisions and events</em></div><div class="dg-tier"><span class="dg-label">Streaming</span><div class="dg-nodes"><span class="dg-node k-box">Kafka payment events</span><span class="dg-node k-box">Stream processor (Flink windows)</span><span class="dg-node k-box">+[db] Decision log</span></div></div><div class="dg-edge"><span>↓</span><em>4. doubtful cases</em></div><div class="dg-tier"><span class="dg-label">Review</span><div class="dg-nodes"><span class="dg-node k-box">+Case review queue (analysts)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>5. labels</em></div><div class="dg-tier"><span class="dg-label">Learning</span><div class="dg-nodes"><span class="dg-node k-box">+Chargeback and analyst labels</span><span class="dg-node k-box">+Training pipeline and model registry</span></div></div></figure><p><strong>End-to-end:</strong></p>
+<ol>
+<li>Checkout calls the payment service, which calls the fraud service with a 100 ms budget.</li>
+<li>Features (including graph features such as &quot;this device was used by 12 cards today&quot;) are read in one batch; rules and the model score the payment.</li>
+<li>The decision, its features and the model version are written to an immutable decision log; events update the streaming features.</li>
+<li>Scores in the grey zone go to an analyst queue (or a challenge), whose verdicts become fast labels.</li>
+<li>Chargebacks and analyst labels join the decision log for retraining; new models are shadow-scored on live traffic and compared before they take over.</li>
+</ol>
+<h3 id="6-deep-dives">6. Deep dives</h3><ul>
+<li><strong>Velocity features</strong>: sliding-window counts and sums per entity computed by Flink (event time, watermarks) and stored with TTLs; also &quot;first time seen&quot; flags (new device for this account, new shipping address).</li>
+<li><strong>Latency budget</strong>: one batched feature read (<del>5 ms), model inference on CPU (</del>5–10 ms), rules (~1 ms); if the model times out, fall back to rules only and log the fallback.</li>
+<li><strong>Imbalanced data</strong>: train with class weights or down-sampling of legitimate payments; evaluate with precision/recall and cost curves rather than accuracy (99.9% accuracy means nothing).</li>
+<li><strong>Thresholds by cost</strong>: pick block and challenge thresholds by expected cost: fraud loss × probability versus the revenue and goodwill lost by declining a good customer; different per merchant category.</li>
+<li><strong>Delayed labels</strong>: chargebacks arrive weeks later; use analyst labels and challenge outcomes as fast signals, and train on matured windows.</li>
+<li><strong>Explainability</strong>: return top contributing features (for example SHAP values) as reason codes for analysts and for regulatory audit.</li>
+<li><strong>Adversaries adapt</strong>: monitor score distributions and feature drift, keep rules for fast response, retrain frequently.</li>
+</ul>
+<h3 id="7-trade-offs">7. Trade-offs</h3><p>Rules are transparent and change in minutes but are easy to evade; models catch subtle patterns but need data, monitoring and explanation. A synchronous call protects every payment but adds latency and a dependency, so it must fail safe. Stricter thresholds cut fraud but decline good customers, which often costs more than the fraud itself.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>The fraud service is down. What happens to payments?</summary><div><p>The payment service uses a tight timeout and a circuit breaker; on failure it falls back to a local, conservative rule set (for example challenge high-risk amounts, allow low ones) and marks those decisions for later review. It never blocks all payments because of a dependency failure, and it never silently allows everything either.</p>
+</div></details><details class="fu"><summary>How do you test a new model without risking real customers?</summary><div><p>Shadow mode: score live traffic with both models, act only on the current one, and compare the new model&#39;s decisions against later labels and analyst outcomes. Then ramp it on a small share of traffic or low-risk segments, with automatic rollback if decline rates or fraud losses move outside agreed limits.</p>
+</div></details><details class="fu"><summary>Why use graph features?</summary><div><p>Fraud rings share resources: devices, cards, addresses, IPs. A graph of these links reveals clusters that look innocent one payment at a time (&quot;this new account uses a device linked to 20 charged-back cards&quot;). Compute graph features (connected-component size, links to known fraud) in batch or near real time and serve them from the feature store like any other feature.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/ai-design-a-recommendation-system-for-an-e-commerce-or-streaming-platfor/"><small>← Previous</small><span>AI: Design a recommendation system for an e-commerce or streaming platform.</span></a>
+    <a class="next" href="/system-design/"><small>Back to</small><span>System Design learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

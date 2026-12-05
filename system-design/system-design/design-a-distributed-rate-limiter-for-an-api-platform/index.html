@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a distributed rate limiter for an API platform. | System Design interview guide</title>
+<meta name="description" content="Limit requests per client (API key, user or IP) per rule, for example 100 requests/minute per key and 1,000/day per plan; different limits per endpoint." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a distributed rate limiter for an API platform. | System Design interview guide" />
+<meta property="og:description" content="Limit requests per client (API key, user or IP) per rule, for example 100 requests/minute per key and 1,000/day per plan; different limits per endpoint." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a distributed rate limiter for an API platform.","description":"Limit requests per client (API key, user or IP) per rule, for example 100 requests/minute per key and 1,000/day per plan; different limits per endpoint.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a distributed rate limiter for an API platform.","item":"https://techinterviewroom.org/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a distributed rate limiter for an API platform.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a distributed rate limiter for an API platform.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read · Lesson 4 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🚦</span><div><small>Design at a glance</small><p>A bucket of tokens per client, refilled drip by drip, checked in one atomic Redis call.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>&lt; 2 ms</b><span>added latency</span></div><div class="bp-num"><b>1</b><span>Redis round trip per request</span></div><div class="bp-num"><b>429</b><span>with Retry-After</span></div><div class="bp-num"><b>5 ms</b><span>timeout, then fail open</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>API Gateway</span><i>→</i><span>Rate-limit filter</span><i>→</i><span>Redis Cluster token buckets</span><i>→</i><span>Rules service</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>Token bucket per client key, updated by one Lua script so check-and-decrement is atomic across gateway instances.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Fail open: Redis down means no limits, but the API stays up</div><span>vs</span><div>Fail closed: Redis down means every request gets 429</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Local limits drift, so share the counters in Redis</li><li>One Lua script avoids the read-modify-write race</li><li>Cache rules locally, shard keys by client</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Limit requests per client (API key, user or IP) per rule, for example 100 requests/minute per key and 1,000/day per plan; different limits per endpoint.</li>
+<li>Works across many gateway instances; adds under 2 ms latency; returns <code>429 Too Many Requests</code> with <code>Retry-After</code> and <code>X-RateLimit-*</code> headers.</li>
+<li>Highly available: if the limiter fails, <strong>fail open</strong> (allow traffic) for most APIs rather than taking the platform down.</li>
+</ul>
+<h3 id="2-algorithms">2. Algorithms</h3><ul>
+<li><strong>Token bucket</strong>: a bucket of capacity B refills at rate R; each request takes a token. Allows short bursts up to B while enforcing the average rate. Store <code>tokens</code> and <code>last_refill</code>. The most common choice (AWS API Gateway, Stripe).</li>
+<li><strong>Leaky bucket</strong>: a queue drained at a constant rate; smooths traffic, adds latency.</li>
+<li><strong>Fixed window counter</strong>: <code>INCR key:minute</code>; simple but allows up to 2× the limit at window boundaries.</li>
+<li><strong>Sliding window log</strong>: store each timestamp; exact but memory-heavy.</li>
+<li><strong>Sliding window counter</strong>: weighted combination of the current and previous window counts; a good approximation with O(1) memory.</li>
+</ul>
+<h3 id="3-build-it-step-by-step">3. Build it step by step</h3><h3 id="stage-1-an-in-memory-limiter-inside-each-server">Stage 1: an in-memory limiter inside each server</h3><figure class="diagram"><figcaption>Stage 1: local token buckets per instance</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">API consumers</span></div></div><div class="dg-edge"><span>↓</span><em>1. request with API key</em></div><div class="dg-tier"><span class="dg-label">Gateway</span><div class="dg-nodes"><span class="dg-node k-box">Gateway instance A (local buckets)</span><span class="dg-node k-box">Gateway instance B (local buckets)</span></div></div><div class="dg-edge"><span>↓</span><em>2. allowed requests only</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Backend services</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>A request arrives at any gateway instance.</li>
+<li>The instance looks up the client&#39;s token bucket in its own memory, refills it based on elapsed time and takes a token; if empty it returns <code>429</code>.</li>
+<li>Allowed requests are forwarded.</li>
+</ol>
+<p><strong>Problem:</strong> with N instances each client effectively gets N times the limit, and limits reset whenever an instance restarts.</p>
+<h3 id="stage-2-a-shared-counter-store">Stage 2: a shared counter store</h3><figure class="diagram"><figcaption>Stage 2: shared buckets in Redis</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">API consumers</span></div></div><div class="dg-edge"><span>↓</span><em>1. request</em></div><div class="dg-tier"><span class="dg-label">Gateway</span><div class="dg-nodes"><span class="dg-node k-box">Gateway instances (stateless)</span></div></div><div class="dg-edge"><span>↓</span><em>2. check and decrement bucket</em></div><div class="dg-tier"><span class="dg-label">Counters</span><div class="dg-nodes"><span class="dg-node k-box">+Redis (one bucket per client key)</span></div></div><div class="dg-edge"><span>↓</span><em>3. allowed requests only</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Backend services</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Any instance receives the request.</li>
+<li>It reads the client&#39;s bucket from Redis, computes the refill and writes back the new token count.</li>
+<li>Allowed requests continue; others get <code>429</code> with <code>Retry-After</code>.</li>
+</ol>
+<p><strong>Problem:</strong> read-then-write from several instances is a race: two gateways can read the same token and both allow the request. Also every request now costs a Redis round trip.</p>
+<h3 id="stage-3-atomic-checks-sharded-counters-and-central-rules">Stage 3: atomic checks, sharded counters and central rules</h3><figure class="diagram"><figcaption>Stage 3: atomic Lua script, Redis Cluster, rule service</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">API consumers</span></div></div><div class="dg-edge"><span>↓</span><em>1. request</em></div><div class="dg-tier"><span class="dg-label">Gateway</span><div class="dg-nodes"><span class="dg-node k-box">Gateway instances (rules cached locally)</span></div></div><div class="dg-edge"><span>↓</span><em>2. one atomic Lua call (refill + take)</em></div><div class="dg-tier"><span class="dg-label">Counters</span><div class="dg-nodes"><span class="dg-node k-box">+Redis Cluster (sharded by client key)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. rule changes pushed</em></div><div class="dg-tier"><span class="dg-label">Rules</span><div class="dg-nodes"><span class="dg-node k-box">+[svc] Rule admin service</span><span class="dg-node k-box">+[db] Rules store</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The gateway finds the matching rule (per plan, per endpoint) in its local cache.</li>
+<li>It runs a Lua script in Redis that refills and decrements in one atomic step, using Redis server time to avoid clock skew.</li>
+<li>Rule changes are pushed to gateways without restarts. Redis Cluster spreads client keys across shards.</li>
+</ol>
+<p><strong>Problem:</strong> if Redis is slow or down, every API request is affected; very hot keys still cost one Redis call per request.</p>
+<h3 id="final-architecture-layered-limits-and-graceful-failure">Final architecture: layered limits and graceful failure</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">API consumers</span></div></div><div class="dg-edge"><span>↓</span><em>1. coarse limits per IP</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+CDN / WAF (abuse protection)</span></div></div><div class="dg-edge"><span>↓</span><em>2. per-key quotas</em></div><div class="dg-tier"><span class="dg-label">Gateway</span><div class="dg-nodes"><span class="dg-node k-box">API Gateway instances (rate-limit filter + local cache)</span></div></div><div class="dg-edge"><span>↓</span><em>3. atomic Lua check, 5 ms timeout, fail open</em></div><div class="dg-tier"><span class="dg-label">Counters</span><div class="dg-nodes"><span class="dg-node k-box">Redis Cluster (token buckets by key)</span></div></div><div class="dg-edge"><span>↓</span><em>4. allowed requests only</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Backend services (+ concurrency limits / bulkheads)</span></div></div><div class="dg-edge dashed"><span>↓</span><em>rule changes pushed</em></div><div class="dg-tier"><span class="dg-label">Config</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Rules store</span><span class="dg-node k-svc">⚙️ Rule admin service</span></div></div></figure><p><strong>End-to-end:</strong></p>
+<ol>
+<li>The CDN/WAF blocks floods per IP before they reach you.</li>
+<li>The gateway applies per-API-key quotas from cached rules.</li>
+<li>It calls Redis with a short timeout; if Redis does not answer, it falls back to conservative local limits (fail open) and alerts.</li>
+<li>Services protect themselves further with concurrency limits. Responses include <code>X-RateLimit-Remaining</code> and <code>Retry-After</code>.</li>
+</ol>
+<h3 id="4-deep-dives">4. Deep dives</h3><ul>
+<li><strong>Atomicity</strong>: read-refill-decrement must be one atomic step, otherwise concurrent gateways overspend. Use a <strong>Redis Lua script</strong> (or a Redis function) that computes the refill from timestamps and decrements in one round trip. Use the Redis server&#39;s time (<code>TIME</code>) to avoid gateway clock skew.</li>
+<li><strong>Sharding</strong>: Redis Cluster shards keys by hash slot, so load spreads across nodes; one key always lives on one shard, so a single very hot key is bounded by one shard&#39;s throughput (around 100K ops/s), which is fine for a per-client limit.</li>
+<li><strong>Latency</strong>: the limiter call is in the request path; co-locate Redis with gateways, use pipelining, and set aggressive timeouts (5 ms) with fail-open.</li>
+<li><strong>Local pre-limiting</strong>: for very high-volume keys, each gateway can hold a small local token allowance and sync with Redis in batches, trading a little accuracy for far fewer Redis calls.</li>
+<li><strong>Rules</strong>: stored centrally and cached in gateways, updated through a config push.</li>
+<li><strong>Multi-region</strong>: limit per region (simplest), or replicate counts asynchronously and accept slight overshoot.</li>
+<li><strong>Layering</strong>: coarse IP limits at the CDN/WAF for abuse, per-key quotas at the gateway, and concurrency limits (bulkheads) inside services to protect themselves.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">lua</span><pre><code class="hljs"><span class="hljs-comment">-- KEYS[1] = bucket key, ARGV = capacity, refill_per_sec, now_ms, cost</span>
+<span class="hljs-keyword">local</span> b = redis.call(<span class="hljs-string">&#x27;HMGET&#x27;</span>, KEYS[<span class="hljs-number">1</span>], <span class="hljs-string">&#x27;tokens&#x27;</span>, <span class="hljs-string">&#x27;ts&#x27;</span>)
+<span class="hljs-keyword">local</span> cap, rate, now, cost = <span class="hljs-built_in">tonumber</span>(ARGV[<span class="hljs-number">1</span>]), <span class="hljs-built_in">tonumber</span>(ARGV[<span class="hljs-number">2</span>]), <span class="hljs-built_in">tonumber</span>(ARGV[<span class="hljs-number">3</span>]), <span class="hljs-built_in">tonumber</span>(ARGV[<span class="hljs-number">4</span>])
+<span class="hljs-keyword">local</span> tokens = <span class="hljs-built_in">tonumber</span>(b[<span class="hljs-number">1</span>]) <span class="hljs-keyword">or</span> cap
+<span class="hljs-keyword">local</span> ts = <span class="hljs-built_in">tonumber</span>(b[<span class="hljs-number">2</span>]) <span class="hljs-keyword">or</span> now
+tokens = <span class="hljs-built_in">math</span>.<span class="hljs-built_in">min</span>(cap, tokens + (now - ts) / <span class="hljs-number">1000</span> * rate)
+<span class="hljs-keyword">local</span> allowed = tokens &gt;= cost
+<span class="hljs-keyword">if</span> allowed <span class="hljs-keyword">then</span> tokens = tokens - cost <span class="hljs-keyword">end</span>
+redis.call(<span class="hljs-string">&#x27;HSET&#x27;</span>, KEYS[<span class="hljs-number">1</span>], <span class="hljs-string">&#x27;tokens&#x27;</span>, tokens, <span class="hljs-string">&#x27;ts&#x27;</span>, now)
+redis.call(<span class="hljs-string">&#x27;PEXPIRE&#x27;</span>, KEYS[<span class="hljs-number">1</span>], <span class="hljs-built_in">math</span>.<span class="hljs-built_in">ceil</span>(cap / rate * <span class="hljs-number">1000</span>) * <span class="hljs-number">2</span>)
+<span class="hljs-keyword">return</span> { allowed <span class="hljs-keyword">and</span> <span class="hljs-number">1</span> <span class="hljs-keyword">or</span> <span class="hljs-number">0</span>, tokens }</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Fail open or fail closed when Redis is unavailable?</summary><div><p>For most public APIs, fail open with local, in-memory fallback limits per gateway instance (roughly <code>limit / number_of_instances</code>), and alert. Failing closed turns a limiter outage into a full platform outage. Fail closed only where exceeding the limit is dangerous or costly, such as SMS sending, login attempts or expensive partner calls.</p>
+</div></details><details class="fu"><summary>How do you rate limit by user across multiple regions?</summary><div><p>Options: give each region its own budget (simple, but a user hitting two regions gets more); route each user to a home region; or replicate counter deltas asynchronously between regions (CRDT counters) and accept brief overshoot. Exactly global limits require cross-region synchronous calls, which are usually too slow for the request path.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><small>← Previous</small><span>Design a URL shortener like TinyURL or bit.ly.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><small>Next →</small><span>Design a unique ID generator for a distributed system (like Twitter Snowflake).</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"><span class="li-title">Design search autocomplete (typeahead) for a search box.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

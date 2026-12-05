@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Machine coding: build an accessible autocomplete (typeahead) in React. | Frontend Coding interview guide</title>
+<meta name="description" content="Fetch suggestions as the user types, show them in a dropdown, choose with mouse or keyboard, and handle loading, empty and error states." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/frontend-coding/machine-coding-build-an-accessible-autocomplete-typeahead-in-react/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Machine coding: build an accessible autocomplete (typeahead) in React. | Frontend Coding interview guide" />
+<meta property="og:description" content="Fetch suggestions as the user types, show them in a dropdown, choose with mouse or keyboard, and handle loading, empty and error states." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/frontend-coding/machine-coding-build-an-accessible-autocomplete-typeahead-in-react/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Machine coding: build an accessible autocomplete (typeahead) in React.","description":"Fetch suggestions as the user types, show them in a dropdown, choose with mouse or keyboard, and handle loading, empty and error states.","proficiencyLevel":"Expert","about":"Frontend Coding","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/frontend-coding/machine-coding-build-an-accessible-autocomplete-typeahead-in-react/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"Frontend Coding","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/"},{"@type":"ListItem","position":4,"name":"Machine coding: build an accessible autocomplete (typeahe…","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/machine-coding-build-an-accessible-autocomplete-typeahead-in-react/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></li><li aria-current="page">Machine coding: build an accessible autocomplete (typeahe…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></p>
+    <h1>Machine coding: build an accessible autocomplete (typeahead) in React.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 10 of 10 in Frontend Coding</p>
+  </header>
+  <div class="prose">
+    <h3 id="requirements-usually-given">Requirements usually given</h3><p>Fetch suggestions as the user types, show them in a dropdown, choose with mouse or keyboard, and handle loading, empty and error states. Time box: 45 to 60 minutes.</p>
+<h3 id="what-interviewers-evaluate">What interviewers evaluate</h3><ol>
+<li><strong>Debounced</strong> requests (300 ms) and a minimum query length.</li>
+<li><strong>Race conditions</strong>: a slow response for &quot;re&quot; must not overwrite results for &quot;react&quot;. Abort the previous request with <code>AbortController</code>, or ignore responses whose query is stale.</li>
+<li><strong>Caching</strong> previous queries in a <code>Map</code> so backspacing is instant.</li>
+<li><strong>Keyboard</strong>: ArrowDown/ArrowUp move the active option, Enter selects, Escape closes.</li>
+<li><strong>Accessibility</strong>: the WAI-ARIA combobox pattern: <code>role=&quot;combobox&quot;</code>, <code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-activedescendant</code> on the input; <code>role=&quot;listbox&quot;</code> and <code>role=&quot;option&quot;</code> with <code>aria-selected</code> on the list. Focus stays in the input.</li>
+<li><strong>Highlight</strong> the matched text, <strong>close on outside click</strong>, and clean up on unmount.</li>
+<li>Clear component structure and state, ideally with a custom hook for data.</li>
+</ol>
+<div class="code"><span class="code-lang">jsx</span><pre><code class="hljs"><span class="hljs-keyword">import</span> { useEffect, useId, useRef, useState } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;react&#x27;</span>;
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">useSuggestions</span>(<span class="hljs-params">query, fetcher, delay = <span class="hljs-number">300</span></span>) {
+  <span class="hljs-keyword">const</span> [state, setState] = <span class="hljs-title function_">useState</span>({ <span class="hljs-attr">status</span>: <span class="hljs-string">&#x27;idle&#x27;</span>, <span class="hljs-attr">items</span>: [] });
+  <span class="hljs-keyword">const</span> cache = <span class="hljs-title function_">useRef</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>());
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">const</span> q = query.<span class="hljs-title function_">trim</span>();
+    <span class="hljs-keyword">if</span> (q.<span class="hljs-property">length</span> &lt; <span class="hljs-number">2</span>) { <span class="hljs-title function_">setState</span>({ <span class="hljs-attr">status</span>: <span class="hljs-string">&#x27;idle&#x27;</span>, <span class="hljs-attr">items</span>: [] }); <span class="hljs-keyword">return</span>; }
+    <span class="hljs-keyword">if</span> (cache.<span class="hljs-property">current</span>.<span class="hljs-title function_">has</span>(q)) { <span class="hljs-title function_">setState</span>({ <span class="hljs-attr">status</span>: <span class="hljs-string">&#x27;success&#x27;</span>, <span class="hljs-attr">items</span>: cache.<span class="hljs-property">current</span>.<span class="hljs-title function_">get</span>(q) }); <span class="hljs-keyword">return</span>; }
+
+    <span class="hljs-keyword">const</span> controller = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AbortController</span>();
+    <span class="hljs-keyword">const</span> timer = <span class="hljs-built_in">setTimeout</span>(<span class="hljs-title function_">async</span> () =&gt; {
+      <span class="hljs-title function_">setState</span>(<span class="hljs-function"><span class="hljs-params">s</span> =&gt;</span> ({ ...s, <span class="hljs-attr">status</span>: <span class="hljs-string">&#x27;loading&#x27;</span> }));
+      <span class="hljs-keyword">try</span> {
+        <span class="hljs-keyword">const</span> items = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetcher</span>(q, controller.<span class="hljs-property">signal</span>);
+        cache.<span class="hljs-property">current</span>.<span class="hljs-title function_">set</span>(q, items);
+        <span class="hljs-title function_">setState</span>({ <span class="hljs-attr">status</span>: <span class="hljs-string">&#x27;success&#x27;</span>, items });
+      } <span class="hljs-keyword">catch</span> (e) {
+        <span class="hljs-keyword">if</span> (e.<span class="hljs-property">name</span> !== <span class="hljs-string">&#x27;AbortError&#x27;</span>) <span class="hljs-title function_">setState</span>({ <span class="hljs-attr">status</span>: <span class="hljs-string">&#x27;error&#x27;</span>, <span class="hljs-attr">items</span>: [] });
+      }
+    }, delay);
+    <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> { <span class="hljs-built_in">clearTimeout</span>(timer); controller.<span class="hljs-title function_">abort</span>(); };   <span class="hljs-comment">// debounce + no stale responses</span>
+  }, [query, fetcher, delay]);
+
+  <span class="hljs-keyword">return</span> state;
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Highlight</span>(<span class="hljs-params">{ text, query }</span>) {
+  <span class="hljs-keyword">const</span> i = text.<span class="hljs-title function_">toLowerCase</span>().<span class="hljs-title function_">indexOf</span>(query.<span class="hljs-title function_">toLowerCase</span>());
+  <span class="hljs-keyword">if</span> (i &lt; <span class="hljs-number">0</span> || !query) <span class="hljs-keyword">return</span> text;
+  <span class="hljs-keyword">return</span> <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>{text.slice(0, i)}<span class="hljs-tag">&lt;<span class="hljs-name">mark</span>&gt;</span>{text.slice(i, i + query.length)}<span class="hljs-tag">&lt;/<span class="hljs-name">mark</span>&gt;</span>{text.slice(i + query.length)}<span class="hljs-tag">&lt;/&gt;</span></span>;
+}
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">Autocomplete</span>(<span class="hljs-params">{ label, fetcher, onSelect }</span>) {
+  <span class="hljs-keyword">const</span> [query, setQuery] = <span class="hljs-title function_">useState</span>(<span class="hljs-string">&#x27;&#x27;</span>);
+  <span class="hljs-keyword">const</span> [open, setOpen] = <span class="hljs-title function_">useState</span>(<span class="hljs-literal">false</span>);
+  <span class="hljs-keyword">const</span> [active, setActive] = <span class="hljs-title function_">useState</span>(-<span class="hljs-number">1</span>);
+  <span class="hljs-keyword">const</span> { status, items } = <span class="hljs-title function_">useSuggestions</span>(query, fetcher);
+  <span class="hljs-keyword">const</span> listId = <span class="hljs-title function_">useId</span>();
+  <span class="hljs-keyword">const</span> rootRef = <span class="hljs-title function_">useRef</span>(<span class="hljs-literal">null</span>);
+
+  <span class="hljs-title function_">useEffect</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">onDown</span> = e =&gt; { <span class="hljs-keyword">if</span> (!rootRef.<span class="hljs-property">current</span>?.<span class="hljs-title function_">contains</span>(e.<span class="hljs-property">target</span>)) <span class="hljs-title function_">setOpen</span>(<span class="hljs-literal">false</span>); };
+    <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;pointerdown&#x27;</span>, onDown);
+    <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">removeEventListener</span>(<span class="hljs-string">&#x27;pointerdown&#x27;</span>, onDown);
+  }, []);
+
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">choose</span>(<span class="hljs-params">item</span>) {
+    <span class="hljs-title function_">setQuery</span>(item.<span class="hljs-property">label</span>);
+    <span class="hljs-title function_">setOpen</span>(<span class="hljs-literal">false</span>);
+    <span class="hljs-title function_">setActive</span>(-<span class="hljs-number">1</span>);
+    <span class="hljs-title function_">onSelect</span>(item);
+  }
+
+  <span class="hljs-keyword">function</span> <span class="hljs-title function_">onKeyDown</span>(<span class="hljs-params">e</span>) {
+    <span class="hljs-keyword">if</span> (e.<span class="hljs-property">key</span> === <span class="hljs-string">&#x27;ArrowDown&#x27;</span>) { e.<span class="hljs-title function_">preventDefault</span>(); <span class="hljs-title function_">setOpen</span>(<span class="hljs-literal">true</span>); <span class="hljs-title function_">setActive</span>(<span class="hljs-function"><span class="hljs-params">a</span> =&gt;</span> <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">min</span>(a + <span class="hljs-number">1</span>, items.<span class="hljs-property">length</span> - <span class="hljs-number">1</span>)); }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (e.<span class="hljs-property">key</span> === <span class="hljs-string">&#x27;ArrowUp&#x27;</span>) { e.<span class="hljs-title function_">preventDefault</span>(); <span class="hljs-title function_">setActive</span>(<span class="hljs-function"><span class="hljs-params">a</span> =&gt;</span> <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(a - <span class="hljs-number">1</span>, <span class="hljs-number">0</span>)); }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (e.<span class="hljs-property">key</span> === <span class="hljs-string">&#x27;Enter&#x27;</span> &amp;&amp; open &amp;&amp; active &gt;= <span class="hljs-number">0</span>) { e.<span class="hljs-title function_">preventDefault</span>(); <span class="hljs-title function_">choose</span>(items[active]); }
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (e.<span class="hljs-property">key</span> === <span class="hljs-string">&#x27;Escape&#x27;</span>) <span class="hljs-title function_">setOpen</span>(<span class="hljs-literal">false</span>);
+  }
+
+  <span class="hljs-keyword">const</span> showList = open &amp;&amp; query.<span class="hljs-title function_">trim</span>().<span class="hljs-property">length</span> &gt;= <span class="hljs-number">2</span>;
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">{rootRef}</span> <span class="hljs-attr">className</span>=<span class="hljs-string">&quot;autocomplete&quot;</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">htmlFor</span>=<span class="hljs-string">{</span>`${<span class="hljs-attr">listId</span>}<span class="hljs-attr">-input</span>`}&gt;</span>{label}<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span>
+        <span class="hljs-attr">id</span>=<span class="hljs-string">{</span>`${<span class="hljs-attr">listId</span>}<span class="hljs-attr">-input</span>`}
+        <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;combobox&quot;</span>
+        <span class="hljs-attr">aria-autocomplete</span>=<span class="hljs-string">&quot;list&quot;</span>
+        <span class="hljs-attr">aria-expanded</span>=<span class="hljs-string">{showList}</span>
+        <span class="hljs-attr">aria-controls</span>=<span class="hljs-string">{listId}</span>
+        <span class="hljs-attr">aria-activedescendant</span>=<span class="hljs-string">{active</span> &gt;</span>= 0 ? `${listId}-${active}` : undefined}
+        value={query}
+        onChange={e =&gt; { setQuery(e.target.value); setOpen(true); setActive(-1); }}
+        onKeyDown={onKeyDown}
+        onFocus={() =&gt; setOpen(true)}
+        autoComplete=&quot;off&quot;
+      /&gt;
+      {showList &amp;&amp; (
+        <span class="hljs-tag">&lt;<span class="hljs-name">ul</span> <span class="hljs-attr">id</span>=<span class="hljs-string">{listId}</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;listbox&quot;</span>&gt;</span>
+          {status === &#x27;loading&#x27; &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">aria-live</span>=<span class="hljs-string">&quot;polite&quot;</span>&gt;</span>Searching…<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>}
+          {status === &#x27;error&#x27; &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;alert&quot;</span>&gt;</span>Could not load suggestions<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>}
+          {status === &#x27;success&#x27; &amp;&amp; items.length === 0 &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span>No results<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>}
+          {items.map((item, i) =&gt; (
+            <span class="hljs-tag">&lt;<span class="hljs-name">li</span>
+              <span class="hljs-attr">key</span>=<span class="hljs-string">{item.id}</span>
+              <span class="hljs-attr">id</span>=<span class="hljs-string">{</span>`${<span class="hljs-attr">listId</span>}<span class="hljs-attr">-</span>${<span class="hljs-attr">i</span>}`}
+              <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;option&quot;</span>
+              <span class="hljs-attr">aria-selected</span>=<span class="hljs-string">{i</span> === <span class="hljs-string">active}</span>
+              <span class="hljs-attr">onPointerDown</span>=<span class="hljs-string">{e</span> =&gt;</span> e.preventDefault()}   // keep focus in the input
+              onClick={() =&gt; choose(item)}
+              onMouseEnter={() =&gt; setActive(i)}
+            &gt;
+              <span class="hljs-tag">&lt;<span class="hljs-name">Highlight</span> <span class="hljs-attr">text</span>=<span class="hljs-string">{item.label}</span> <span class="hljs-attr">query</span>=<span class="hljs-string">{query.trim()}</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+          ))}
+        <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+      )}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span>
+  );
+}</code></pre></div>
+    <h2 id="example">Example</h2><p>Using it with a real API; the fetcher is defined outside the component so it is stable and does not retrigger the effect:</p>
+<div class="code"><span class="code-lang">jsx</span><pre><code class="hljs"><span class="hljs-keyword">const</span> <span class="hljs-title function_">searchCities</span> = <span class="hljs-keyword">async</span> (<span class="hljs-params">q, signal</span>) =&gt; {
+  <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">`/api/cities?q=<span class="hljs-subst">${<span class="hljs-built_in">encodeURIComponent</span>(q)}</span>`</span>, { signal });
+  <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">ok</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`HTTP <span class="hljs-subst">${res.status}</span>`</span>);
+  <span class="hljs-keyword">return</span> (<span class="hljs-keyword">await</span> res.<span class="hljs-title function_">json</span>()).<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">c</span> =&gt;</span> ({ <span class="hljs-attr">id</span>: c.<span class="hljs-property">id</span>, <span class="hljs-attr">label</span>: <span class="hljs-string">`<span class="hljs-subst">${c.name}</span>, <span class="hljs-subst">${c.country}</span>`</span> }));
+};
+
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">App</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> [city, setCity] = <span class="hljs-title function_">useState</span>(<span class="hljs-literal">null</span>);
+  <span class="hljs-keyword">return</span> (
+    <span class="language-xml"><span class="hljs-tag">&lt;&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">Autocomplete</span> <span class="hljs-attr">label</span>=<span class="hljs-string">&quot;City&quot;</span> <span class="hljs-attr">fetcher</span>=<span class="hljs-string">{searchCities}</span> <span class="hljs-attr">onSelect</span>=<span class="hljs-string">{setCity}</span> /&gt;</span>
+      {city &amp;&amp; <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Selected: {city.label}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>}
+    <span class="hljs-tag">&lt;/&gt;</span></span>
+  );
+}</code></pre></div><p><code>encodeURIComponent</code> matters: without it, a query containing <code>&amp;</code> or <code>#</code> would break the URL.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How would you test this component?</summary><div><p>With React Testing Library and fake timers: type into <code>getByRole(&#39;combobox&#39;)</code>, advance timers by 300 ms, mock the fetcher (or MSW) to return results, assert <code>getAllByRole(&#39;option&#39;)</code>, press ArrowDown and Enter with <code>user-event</code>, and check <code>onSelect</code> was called. Add a race test: resolve the first request after the second and assert that the newer results are shown.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/frontend-coding/run-async-tasks-with-a-concurrency-limit-retries-and-exponential-backoff/"><small>← Previous</small><span>Run async tasks with a concurrency limit, retries and exponential backoff.</span></a>
+    <a class="next" href="/javascript-typescript/"><small>Back to</small><span>JavaScript &amp; TypeScript learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Frontend Coding</h2><ul class="lessons"><li><a href="/javascript-typescript/frontend-coding/implement-an-eventemitter-pub-sub-with-on-off-once-and-emit/"><span class="li-title">Implement an EventEmitter (pub/sub) with on, off, once and emit.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/"><span class="li-title">Write polyfills for Array.prototype.map, filter, reduce and Function.prototype.bind.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-debounce-and-throttle-when-do-you-use-each/"><span class="li-title">Implement debounce and throttle. When do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-promise-all-promise-allsettled-and-promise-any-from-scratch/"><span class="li-title">Implement Promise.all, Promise.allSettled and Promise.any from scratch.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/"><span class="li-title">Implement deep clone and deep equal, handling Dates, Maps, Sets and circular references.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-curry-compose-and-pipe/"><span class="li-title">Implement curry, compose and pipe.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

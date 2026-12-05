@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Implement deep clone and deep equal, handling Dates, Maps, Sets and… | Frontend Coding interview guide</title>
+<meta name="description" content="Primitives and functions are returned as they are. Date, RegExp, Map and Set need special handling." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Implement deep clone and deep equal, handling Dates, Maps, Sets and… | Frontend Coding interview guide" />
+<meta property="og:description" content="Primitives and functions are returned as they are. Date, RegExp, Map and Set need special handling." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement deep clone and deep equal, handling Dates, Maps, Sets and circular references.","description":"Primitives and functions are returned as they are. Date, RegExp, Map and Set need special handling.","proficiencyLevel":"Beginner","about":"Frontend Coding","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"Frontend Coding","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/"},{"@type":"ListItem","position":4,"name":"Implement deep clone and deep equal, handling Dates, Maps…","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></li><li aria-current="page">Implement deep clone and deep equal, handling Dates, Maps…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></p>
+    <h1>Implement deep clone and deep equal, handling Dates, Maps, Sets and circular references.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 10 in Frontend Coding</p>
+  </header>
+  <div class="prose">
+    <h3 id="deepclone">deepClone</h3><ul>
+<li>Primitives and functions are returned as they are.</li>
+<li><code>Date</code>, <code>RegExp</code>, <code>Map</code> and <code>Set</code> need special handling.</li>
+<li>Arrays and plain objects are copied key by key, recursively.</li>
+<li>A <code>WeakMap</code> from original to copy handles <strong>circular references</strong> and shared references (the same object referenced twice stays one object in the copy).</li>
+<li>Preserve the prototype with <code>Object.create(Object.getPrototypeOf(obj))</code> if class instances matter.</li>
+</ul>
+<h3 id="deepequal">deepEqual</h3><ul>
+<li>Same reference or <code>Object.is</code> equal → true.</li>
+<li>Different types or constructors → false.</li>
+<li>Compare Dates by time, RegExps by source and flags, Maps and Sets by entries, objects by <strong>own keys</strong> (same count, each value deep equal).</li>
+<li>Track visited pairs to stop infinite recursion on cycles.</li>
+</ul>
+<p>In production, <code>structuredClone</code> (built in) and <code>lodash.isEqual</code> cover most needs; interviewers ask for these to test recursion and edge-case thinking.</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">deepClone</span>(<span class="hljs-params">value, seen = <span class="hljs-keyword">new</span> <span class="hljs-built_in">WeakMap</span>()</span>) {
+  <span class="hljs-keyword">if</span> (value === <span class="hljs-literal">null</span> || <span class="hljs-keyword">typeof</span> value !== <span class="hljs-string">&#x27;object&#x27;</span>) <span class="hljs-keyword">return</span> value;   <span class="hljs-comment">// primitives and functions</span>
+  <span class="hljs-keyword">if</span> (seen.<span class="hljs-title function_">has</span>(value)) <span class="hljs-keyword">return</span> seen.<span class="hljs-title function_">get</span>(value);                     <span class="hljs-comment">// cycles and shared refs</span>
+
+  <span class="hljs-keyword">if</span> (value <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Date</span>) <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Date</span>(value.<span class="hljs-title function_">getTime</span>());
+  <span class="hljs-keyword">if</span> (value <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">RegExp</span>) <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">RegExp</span>(value.<span class="hljs-property">source</span>, value.<span class="hljs-property">flags</span>);
+  <span class="hljs-keyword">if</span> (value <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Map</span>) {
+    <span class="hljs-keyword">const</span> copy = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>();
+    seen.<span class="hljs-title function_">set</span>(value, copy);
+    value.<span class="hljs-title function_">forEach</span>(<span class="hljs-function">(<span class="hljs-params">v, k</span>) =&gt;</span> copy.<span class="hljs-title function_">set</span>(<span class="hljs-title function_">deepClone</span>(k, seen), <span class="hljs-title function_">deepClone</span>(v, seen)));
+    <span class="hljs-keyword">return</span> copy;
+  }
+  <span class="hljs-keyword">if</span> (value <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Set</span>) {
+    <span class="hljs-keyword">const</span> copy = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>();
+    seen.<span class="hljs-title function_">set</span>(value, copy);
+    value.<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">v</span> =&gt;</span> copy.<span class="hljs-title function_">add</span>(<span class="hljs-title function_">deepClone</span>(v, seen)));
+    <span class="hljs-keyword">return</span> copy;
+  }
+  <span class="hljs-keyword">const</span> copy = <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(value) ? [] : <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">getPrototypeOf</span>(value));
+  seen.<span class="hljs-title function_">set</span>(value, copy);
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> key <span class="hljs-keyword">of</span> <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">ownKeys</span>(value)) copy[key] = <span class="hljs-title function_">deepClone</span>(value[key], seen);
+  <span class="hljs-keyword">return</span> copy;
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">deepEqual</span>(<span class="hljs-params">a, b, seen = <span class="hljs-keyword">new</span> <span class="hljs-built_in">Map</span>()</span>) {
+  <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">is</span>(a, b)) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+  <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> a !== <span class="hljs-string">&#x27;object&#x27;</span> || <span class="hljs-keyword">typeof</span> b !== <span class="hljs-string">&#x27;object&#x27;</span> || a === <span class="hljs-literal">null</span> || b === <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+  <span class="hljs-keyword">if</span> (a.<span class="hljs-property">constructor</span> !== b.<span class="hljs-property">constructor</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+  <span class="hljs-keyword">if</span> (seen.<span class="hljs-title function_">get</span>(a) === b) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;                                <span class="hljs-comment">// already comparing this pair</span>
+  seen.<span class="hljs-title function_">set</span>(a, b);
+
+  <span class="hljs-keyword">if</span> (a <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Date</span>) <span class="hljs-keyword">return</span> a.<span class="hljs-title function_">getTime</span>() === b.<span class="hljs-title function_">getTime</span>();
+  <span class="hljs-keyword">if</span> (a <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">RegExp</span>) <span class="hljs-keyword">return</span> a.<span class="hljs-property">source</span> === b.<span class="hljs-property">source</span> &amp;&amp; a.<span class="hljs-property">flags</span> === b.<span class="hljs-property">flags</span>;
+  <span class="hljs-keyword">if</span> (a <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Map</span>) {
+    <span class="hljs-keyword">if</span> (a.<span class="hljs-property">size</span> !== b.<span class="hljs-property">size</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [k, v] <span class="hljs-keyword">of</span> a) <span class="hljs-keyword">if</span> (!b.<span class="hljs-title function_">has</span>(k) || !<span class="hljs-title function_">deepEqual</span>(v, b.<span class="hljs-title function_">get</span>(k), seen)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+  }
+  <span class="hljs-keyword">if</span> (a <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Set</span>) {
+    <span class="hljs-keyword">if</span> (a.<span class="hljs-property">size</span> !== b.<span class="hljs-property">size</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> v <span class="hljs-keyword">of</span> a) <span class="hljs-keyword">if</span> (!b.<span class="hljs-title function_">has</span>(v)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+  }
+  <span class="hljs-keyword">const</span> keysA = <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">ownKeys</span>(a);
+  <span class="hljs-keyword">const</span> keysB = <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">ownKeys</span>(b);
+  <span class="hljs-keyword">if</span> (keysA.<span class="hljs-property">length</span> !== keysB.<span class="hljs-property">length</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+  <span class="hljs-keyword">return</span> keysA.<span class="hljs-title function_">every</span>(<span class="hljs-function"><span class="hljs-params">k</span> =&gt;</span> <span class="hljs-title class_">Object</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>.<span class="hljs-property">hasOwnProperty</span>.<span class="hljs-title function_">call</span>(b, k) &amp;&amp; <span class="hljs-title function_">deepEqual</span>(a[k], b[k], seen));
+}
+
+<span class="hljs-comment">// Demo</span>
+<span class="hljs-keyword">const</span> original = { <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;cart&#x27;</span>, <span class="hljs-attr">created</span>: <span class="hljs-keyword">new</span> <span class="hljs-title class_">Date</span>(<span class="hljs-number">0</span>), <span class="hljs-attr">tags</span>: <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>([<span class="hljs-string">&#x27;a&#x27;</span>]), <span class="hljs-attr">prices</span>: <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>([[<span class="hljs-string">&#x27;x&#x27;</span>, <span class="hljs-number">10</span>]]), <span class="hljs-attr">items</span>: [{ <span class="hljs-attr">id</span>: <span class="hljs-number">1</span> }] };
+original.<span class="hljs-property">self</span> = original;                                            <span class="hljs-comment">// circular</span>
+
+<span class="hljs-keyword">const</span> copy = <span class="hljs-title function_">deepClone</span>(original);
+assert.<span class="hljs-title function_">notEqual</span>(copy, original);
+assert.<span class="hljs-title function_">equal</span>(copy.<span class="hljs-property">self</span>, copy);                                       <span class="hljs-comment">// cycle preserved in the copy</span>
+assert.<span class="hljs-title function_">notEqual</span>(copy.<span class="hljs-property">items</span>[<span class="hljs-number">0</span>], original.<span class="hljs-property">items</span>[<span class="hljs-number">0</span>]);                  <span class="hljs-comment">// nested objects are new</span>
+assert.<span class="hljs-title function_">ok</span>(copy.<span class="hljs-property">created</span> <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Date</span> &amp;&amp; copy.<span class="hljs-property">created</span> !== original.<span class="hljs-property">created</span>);
+assert.<span class="hljs-title function_">ok</span>(<span class="hljs-title function_">deepEqual</span>(copy, original));
+
+copy.<span class="hljs-property">items</span>[<span class="hljs-number">0</span>].<span class="hljs-property">id</span> = <span class="hljs-number">2</span>;
+assert.<span class="hljs-title function_">ok</span>(!<span class="hljs-title function_">deepEqual</span>(copy, original));
+assert.<span class="hljs-title function_">ok</span>(<span class="hljs-title function_">deepEqual</span>([<span class="hljs-number">1</span>, { <span class="hljs-attr">a</span>: <span class="hljs-title class_">NaN</span> }], [<span class="hljs-number">1</span>, { <span class="hljs-attr">a</span>: <span class="hljs-title class_">NaN</span> }]));
+assert.<span class="hljs-title function_">ok</span>(!<span class="hljs-title function_">deepEqual</span>({ <span class="hljs-attr">a</span>: <span class="hljs-number">1</span> }, { <span class="hljs-attr">a</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">b</span>: <span class="hljs-literal">undefined</span> }));
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;deepClone and deepEqual handle dates, maps, sets and cycles&#x27;</span>);</code></pre></div>
+    <h2 id="example">Example</h2><p>A shallow equality check is what React&#39;s <code>memo</code> and many selectors use; it is the &quot;one level&quot; version of the same idea:</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">shallowEqual</span>(<span class="hljs-params">a, b</span>) {
+  <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">is</span>(a, b)) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+  <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> a !== <span class="hljs-string">&#x27;object&#x27;</span> || <span class="hljs-keyword">typeof</span> b !== <span class="hljs-string">&#x27;object&#x27;</span> || !a || !b) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+  <span class="hljs-keyword">const</span> ka = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">keys</span>(a), kb = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">keys</span>(b);
+  <span class="hljs-keyword">return</span> ka.<span class="hljs-property">length</span> === kb.<span class="hljs-property">length</span> &amp;&amp; ka.<span class="hljs-title function_">every</span>(<span class="hljs-function"><span class="hljs-params">k</span> =&gt;</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">hasOwn</span>(b, k) &amp;&amp; <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">is</span>(a[k], b[k]));
+}
+assert.<span class="hljs-title function_">ok</span>(<span class="hljs-title function_">shallowEqual</span>({ <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">tag</span>: <span class="hljs-string">&#x27;x&#x27;</span> }, { <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">tag</span>: <span class="hljs-string">&#x27;x&#x27;</span> }));
+assert.<span class="hljs-title function_">ok</span>(!<span class="hljs-title function_">shallowEqual</span>({ <span class="hljs-attr">list</span>: [<span class="hljs-number">1</span>] }, { <span class="hljs-attr">list</span>: [<span class="hljs-number">1</span>] }));   <span class="hljs-comment">// different array references</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why does the Set comparison above use has() instead of deep comparison?</summary><div><p><code>Set.has</code> uses SameValueZero, so two different objects with the same contents are not found. Deep comparison of Sets of objects needs a matching step (for each item in <code>a</code>, find an unused deep-equal item in <code>b</code>), which is O(n²). Mention the trade-off; most interviewers accept the simpler version for primitives.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/frontend-coding/implement-promise-all-promise-allsettled-and-promise-any-from-scratch/"><small>← Previous</small><span>Implement Promise.all, Promise.allSettled and Promise.any from scratch.</span></a>
+    <a class="next" href="/javascript-typescript/frontend-coding/implement-curry-compose-and-pipe/"><small>Next →</small><span>Implement curry, compose and pipe.</span></a>
+  </nav>
+  <section class="related"><h2>More in Frontend Coding</h2><ul class="lessons"><li><a href="/javascript-typescript/frontend-coding/implement-an-eventemitter-pub-sub-with-on-off-once-and-emit/"><span class="li-title">Implement an EventEmitter (pub/sub) with on, off, once and emit.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/"><span class="li-title">Write polyfills for Array.prototype.map, filter, reduce and Function.prototype.bind.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-debounce-and-throttle-when-do-you-use-each/"><span class="li-title">Implement debounce and throttle. When do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-promise-all-promise-allsettled-and-promise-any-from-scratch/"><span class="li-title">Implement Promise.all, Promise.allSettled and Promise.any from scratch.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-curry-compose-and-pipe/"><span class="li-title">Implement curry, compose and pipe.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/flatten-a-nested-array-to-a-given-depth-and-flatten-a-nested-object-into/"><span class="li-title">Flatten a nested array to a given depth and flatten a nested object into dot paths.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

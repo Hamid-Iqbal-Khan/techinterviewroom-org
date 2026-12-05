@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a stock exchange or order matching engine. | System Design interview guide</title>
+<meta name="description" content="Accept buy/sell limit and market orders, match them by price-time priority, publish trades and market data, cancel orders." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-stock-exchange-or-order-matching-engine/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a stock exchange or order matching engine. | System Design interview guide" />
+<meta property="og:description" content="Accept buy/sell limit and market orders, match them by price-time priority, publish trades and market data, cancel orders." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-stock-exchange-or-order-matching-engine/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a stock exchange or order matching engine.","description":"Accept buy/sell limit and market orders, match them by price-time priority, publish trades and market data, cancel orders.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-stock-exchange-or-order-matching-engine/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a stock exchange or order matching engine.","item":"https://techinterviewroom.org/system-design/system-design/design-a-stock-exchange-or-order-matching-engine/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a stock exchange or order matching engine.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a stock exchange or order matching engine.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 23 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">📈</span><div><small>Design at a glance</small><p>One sequencer orders everything, one thread per symbol matches in memory, the journal replays it all.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>µs</b><span>matching latency</span></div><div class="bp-num"><b>1</b><span>thread per order book</span></div><div class="bp-num"><b>100%</b><span>deterministic replay</span></div><div class="bp-num"><b>2</b><span>engines (primary + hot standby)</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Order gateway</span><i>→</i><span>Risk checks</span><i>→</i><span>Sequencer + event journal</span><i>→</i><span>Matching engine (in-memory order books)</span><i>→</i><span>Market data publisher</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>A sequencer gives every order a total order and journals it; the single-threaded matcher is deterministic, so a standby replays to the same state.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Single-threaded per symbol: no locks, deterministic</div><span>vs</span><div>Multi-threaded: more throughput in theory, nondeterministic and slower in practice</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Price-time priority in an in-memory order book</li><li>Sequence and journal every input before matching</li><li>Hot standby replays the journal for failover</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Accept buy/sell limit and market orders, match them by <strong>price-time priority</strong>, publish trades and market data, cancel orders.</li>
+<li>Very low latency (microseconds to low milliseconds), deterministic, strictly fair ordering, extremely high reliability and recoverability, full audit trail.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-orders-in-a-database">Stage 1: orders in a database</h3><figure class="diagram"><figcaption>Stage 1: SQL-based matching</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Trading apps</span></div></div><div class="dg-edge"><span>↓</span><em>1. place order</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. insert, then query best opposite price and match</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Orders table</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>A buy order arrives.</li>
+<li>The service queries the best sell orders, matches, and updates rows.</li>
+</ol>
+<p><strong>Problem:</strong> milliseconds of database latency per order, locks between concurrent orders, and no strict fairness: two orders processed concurrently can be matched out of arrival order.</p>
+<h3 id="stage-2-an-in-memory-single-threaded-matching-engine">Stage 2: an in-memory, single-threaded matching engine</h3><figure class="diagram"><figcaption>Stage 2: order book in memory</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Brokers (FIX gateway)</span><span class="dg-node k-box">Trading apps</span></div></div><div class="dg-edge"><span>↓</span><em>1. orders</em></div><div class="dg-tier"><span class="dg-label">Gateway</span><div class="dg-nodes"><span class="dg-node k-box">+Order Gateway (auth</span><span class="dg-node k-box">validation)</span></div></div><div class="dg-edge"><span>↓</span><em>2. one thread per instrument</em></div><div class="dg-tier"><span class="dg-label">Matching</span><div class="dg-nodes"><span class="dg-node k-box">+Matching engine (in-memory order books)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Orders are validated at the gateway.</li>
+<li>For each instrument a single thread processes orders one at a time against an in-memory book (bids descending, asks ascending, FIFO at each price), producing trades in microseconds with no locks.</li>
+</ol>
+<p><strong>Problem:</strong> if the process crashes, the order book in memory is lost, and there is no audit trail.</p>
+<h3 id="final-architecture-sequencer-journal-and-hot-standby">Final architecture: sequencer, journal and hot standby</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Brokers (FIX gateway)</span><span class="dg-node k-box">Trading apps</span></div></div><div class="dg-edge"><span>↓</span><em>1. orders</em></div><div class="dg-tier"><span class="dg-label">Gateway</span><div class="dg-nodes"><span class="dg-node k-box">Order Gateway (auth</span><span class="dg-node k-box">validation)</span><span class="dg-node k-box">+Risk checks (pre-trade limits)</span></div></div><div class="dg-edge"><span>↓</span><em>2. sequenced input</em></div><div class="dg-tier"><span class="dg-label">Sequencer</span><div class="dg-nodes"><span class="dg-node k-box">+[svc] Sequencer (total order + journal)</span></div></div><div class="dg-edge"><span>↓</span><em>3. single-threaded per instrument</em></div><div class="dg-tier"><span class="dg-label">Matching</span><div class="dg-nodes"><span class="dg-node k-box">Matching engine (in-memory order books)</span><span class="dg-node k-box">+[svc] Hot standby replica</span></div></div><div class="dg-edge dashed"><span>↓</span><em>4. executions and book updates</em></div><div class="dg-tier"><span class="dg-label">Output</span><div class="dg-nodes"><span class="dg-node k-box">+Market data publisher (multicast)</span><span class="dg-node k-box">+Trade reporting</span><span class="dg-node k-box">+Clearing + settlement</span></div></div><div class="dg-edge"><span>↓</span><em>5. durable log</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Event journal (replicated)</span><span class="dg-node k-box">+[db] Trades DB</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. After pre-trade risk checks, the sequencer gives every input a sequence number and writes it to a replicated journal.
+3. The deterministic engine (and an identical hot standby) consumes the same sequence.
+4. Executions go out as market data and to clearing.
+5. On a crash, the standby takes over instantly, or the state is rebuilt from the latest snapshot plus journal replay.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Order book</strong>: per instrument, two sides: bids sorted by price descending and asks by price ascending; at each price level, a FIFO queue of orders (time priority). Implement with a sorted map of price → linked queue (a <code>TreeMap&lt;Long, ArrayDeque&lt;Order&gt;&gt;</code> conceptually), plus an <code>id → order</code> map for O(1) cancels. Prices are integers in ticks.</li>
+<li><strong>Matching</strong>: an incoming buy limit order at price P matches the best asks while <code>bestAsk &lt;= P</code>, filling oldest orders first at each level, generating trades; any remainder rests on the book.</li>
+<li><strong>Single-threaded determinism</strong>: one thread per instrument (or partition of instruments) processes events in sequence, with no locks; this is both fast and deterministic. The LMAX Disruptor pattern (a ring buffer between stages) is the classic Java approach.</li>
+<li><strong>Sequencer and journal</strong>: every input is assigned a sequence number and written to a replicated journal before processing. The engine is a pure state machine: replaying the journal reproduces the exact state, which gives recovery and hot standbys (the replica consumes the same sequenced stream and can take over instantly).</li>
+<li><strong>Latency engineering</strong>: keep everything in memory, avoid allocation and GC in the hot path (object pooling, primitive collections), pin threads to cores, kernel-bypass networking, binary protocols (SBE), colocated clients.</li>
+<li><strong>Market data</strong>: incremental book updates and trades published via UDP multicast with sequence numbers; snapshots for late joiners.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why process each order book on a single thread instead of using locks?</summary><div><p>Matching is inherently sequential: every order changes the book that the next order sees, and fairness requires a strict total order. A single thread with all state in CPU cache avoids lock contention, context switches and non-determinism, and it can process millions of events per second. Scaling comes from partitioning instruments across threads or machines, not from parallelising one book.</p>
+</div></details><details class="fu"><summary>How do you recover the engine after a crash?</summary><div><p>Load the latest snapshot of the order books (taken periodically at a known sequence number), then replay the journal from that sequence number; because the engine is deterministic, the result is identical to the pre-crash state. In practice a hot standby has already applied the same stream and takes over in milliseconds, while the primary recovers.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/"><small>← Previous</small><span>Design a ticket booking system like BookMyShow or Ticketmaster.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-distributed-message-queue-like-kafka/"><small>Next →</small><span>Design a distributed message queue like Kafka.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

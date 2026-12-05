@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 8: Call three slow services and combine the results. Compare s… | Java 8 interview guide</title>
+<meta name="description" content="A product page needs price, stock and reviews from three services that each take about 300 ms." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-call-three-slow-services-and-combine-the-results-compare-sequenti/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 8: Call three slow services and combine the results. Compare s… | Java 8 interview guide" />
+<meta property="og:description" content="A product page needs price, stock and reviews from three services that each take about 300 ms." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-call-three-slow-services-and-combine-the-results-compare-sequenti/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Call three slow services and combine the results. Compare sequential, Future and CompletableFuture solutions.","description":"A product page needs price, stock and reviews from three services that each take about 300 ms.","proficiencyLevel":"Expert","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-call-three-slow-services-and-combine-the-results-compare-sequenti/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: Call three slow services and combine the results.…","item":"https://techinterviewroom.org/java/java-8/java-8-call-three-slow-services-and-combine-the-results-compare-sequenti/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-8/">Java 8</a></li><li aria-current="page">Java 8: Call three slow services and combine the results.…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-8/">Java 8</a></p>
+    <h1>Java 8: Call three slow services and combine the results. Compare sequential, Future and CompletableFuture solutions.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 9 of 10 in Java 8</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>A product page needs price, stock and reviews from three services that each take about 300 ms. Build the page as fast as possible, and survive a slow or failing service.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.ThreadLocalRandom;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Services</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">pause</span><span class="hljs-params">(<span class="hljs-type">long</span> ms)</span> {
+        <span class="hljs-keyword">try</span> { Thread.sleep(ms); } <span class="hljs-keyword">catch</span> (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">price</span><span class="hljs-params">(String sku)</span>   { pause(<span class="hljs-number">300</span>); <span class="hljs-keyword">return</span> <span class="hljs-number">999</span>; }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">stock</span><span class="hljs-params">(String sku)</span>   { pause(<span class="hljs-number">300</span>); <span class="hljs-keyword">return</span> <span class="hljs-number">42</span>; }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">reviews</span><span class="hljs-params">(String sku)</span> { pause(<span class="hljs-number">300</span>); <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;4.6 stars&quot;</span>; }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">flakyReviews</span><span class="hljs-params">(String sku)</span> {
+        pause(<span class="hljs-number">100</span>);
+        <span class="hljs-keyword">if</span> (ThreadLocalRandom.current().nextBoolean()) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalStateException</span>(<span class="hljs-string">&quot;reviews down&quot;</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;4.6 stars&quot;</span>;
+    }
+}</code></pre></div><h3 id="approach-1-sequential-calls-feasible-900-ms">Approach 1: Sequential calls (feasible, ~900 ms)</h3><p>Simple, but latency is the sum of all calls.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">PageSequential</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">build</span><span class="hljs-params">(String sku)</span> {
+        <span class="hljs-keyword">return</span> Services.price(sku) + <span class="hljs-string">&quot; | &quot;</span> + Services.stock(sku) + <span class="hljs-string">&quot; | &quot;</span> + Services.reviews(sku);
+    }
+}</code></pre></div><h3 id="approach-2-executorservice-future-java-5-300-ms">Approach 2: ExecutorService + Future (Java 5, ~300 ms)</h3><p>Calls run in parallel, but <code>Future.get()</code> blocks the caller and there is no way to compose or chain results without blocking.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Future;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PageFutures</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">build</span><span class="hljs-params">(String sku, ExecutorService pool)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">Future</span>&lt;Integer&gt; <span class="hljs-variable">price</span> <span class="hljs-operator">=</span> pool.submit(() -&gt; Services.price(sku));
+        <span class="hljs-type">Future</span>&lt;Integer&gt; <span class="hljs-variable">stock</span> <span class="hljs-operator">=</span> pool.submit(() -&gt; Services.stock(sku));
+        <span class="hljs-type">Future</span>&lt;String&gt; <span class="hljs-variable">reviews</span> <span class="hljs-operator">=</span> pool.submit(() -&gt; Services.reviews(sku));
+        <span class="hljs-keyword">return</span> price.get() + <span class="hljs-string">&quot; | &quot;</span> + stock.get() + <span class="hljs-string">&quot; | &quot;</span> + reviews.get();   <span class="hljs-comment">// blocks three times</span>
+    }
+}</code></pre></div><h3 id="approach-3-completablefuture-composition-java-8-300-ms-non-blocking">Approach 3: CompletableFuture composition (Java 8, ~300 ms, non-blocking)</h3><p><code>supplyAsync</code> starts each call; <code>thenCombine</code> merges results as they complete. Always pass a dedicated executor for I/O instead of the common <code>ForkJoinPool</code>.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.CompletableFuture;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executor;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PageCompletable</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">CompletableFuture</span>&lt;String&gt; <span class="hljs-title function_">build</span><span class="hljs-params">(String sku, Executor io)</span> {
+        <span class="hljs-type">CompletableFuture</span>&lt;Integer&gt; <span class="hljs-variable">price</span> <span class="hljs-operator">=</span> CompletableFuture.supplyAsync(() -&gt; Services.price(sku), io);
+        <span class="hljs-type">CompletableFuture</span>&lt;Integer&gt; <span class="hljs-variable">stock</span> <span class="hljs-operator">=</span> CompletableFuture.supplyAsync(() -&gt; Services.stock(sku), io);
+        <span class="hljs-type">CompletableFuture</span>&lt;String&gt; <span class="hljs-variable">reviews</span> <span class="hljs-operator">=</span> CompletableFuture.supplyAsync(() -&gt; Services.reviews(sku), io);
+        <span class="hljs-keyword">return</span> price.thenCombine(stock, (p, s) -&gt; p + <span class="hljs-string">&quot; | &quot;</span> + s)
+                    .thenCombine(reviews, (ps, r) -&gt; ps + <span class="hljs-string">&quot; | &quot;</span> + r);
+    }
+}</code></pre></div><h3 id="approach-4-resilient-version-with-fallbacks-and-timeouts-java-8-java-9-t">Approach 4: Resilient version with fallbacks and timeouts (Java 8 + Java 9 timeout APIs)</h3><p>A failing or slow optional service should degrade the page, not break it. <code>exceptionally</code> supplies a fallback; Java 9&#39;s <code>completeOnTimeout</code> caps waiting time (in Java 8 you would schedule a timeout yourself).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.CompletableFuture;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executor;
+<span class="hljs-keyword">import</span> java.util.concurrent.TimeUnit;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PageResilient</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">CompletableFuture</span>&lt;String&gt; <span class="hljs-title function_">build</span><span class="hljs-params">(String sku, Executor io)</span> {
+        <span class="hljs-type">CompletableFuture</span>&lt;Integer&gt; <span class="hljs-variable">price</span> <span class="hljs-operator">=</span> CompletableFuture.supplyAsync(() -&gt; Services.price(sku), io);
+        <span class="hljs-type">CompletableFuture</span>&lt;Integer&gt; <span class="hljs-variable">stock</span> <span class="hljs-operator">=</span> CompletableFuture.supplyAsync(() -&gt; Services.stock(sku), io)
+            .completeOnTimeout(-<span class="hljs-number">1</span>, <span class="hljs-number">500</span>, TimeUnit.MILLISECONDS);                  <span class="hljs-comment">// Java 9+</span>
+        <span class="hljs-type">CompletableFuture</span>&lt;String&gt; <span class="hljs-variable">reviews</span> <span class="hljs-operator">=</span> CompletableFuture.supplyAsync(() -&gt; Services.flakyReviews(sku), io)
+            .exceptionally(ex -&gt; <span class="hljs-string">&quot;reviews unavailable&quot;</span>);                          <span class="hljs-comment">// Java 8 fallback</span>
+        <span class="hljs-keyword">return</span> CompletableFuture.allOf(price, stock, reviews)
+            .thenApply(v -&gt; price.join() + <span class="hljs-string">&quot; | &quot;</span> + (stock.join() &lt; <span class="hljs-number">0</span> ? <span class="hljs-string">&quot;stock unknown&quot;</span> : stock.join()) + <span class="hljs-string">&quot; | &quot;</span> + reviews.join());
+    }
+}</code></pre></div><h3 id="run-all-approaches">Run all approaches</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="hljs-keyword">import</span> java.util.concurrent.Executors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PageDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">ExecutorService</span> <span class="hljs-variable">io</span> <span class="hljs-operator">=</span> Executors.newFixedThreadPool(<span class="hljs-number">8</span>);
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-type">long</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> System.nanoTime();
+            System.out.println(PageSequential.build(<span class="hljs-string">&quot;sku-1&quot;</span>) + <span class="hljs-string">&quot;  in &quot;</span> + ms(t) + <span class="hljs-string">&quot; ms&quot;</span>);     <span class="hljs-comment">// ~900 ms</span>
+            t = System.nanoTime();
+            System.out.println(PageFutures.build(<span class="hljs-string">&quot;sku-1&quot;</span>, io) + <span class="hljs-string">&quot;  in &quot;</span> + ms(t) + <span class="hljs-string">&quot; ms&quot;</span>);    <span class="hljs-comment">// ~300 ms</span>
+            t = System.nanoTime();
+            System.out.println(PageCompletable.build(<span class="hljs-string">&quot;sku-1&quot;</span>, io).join() + <span class="hljs-string">&quot;  in &quot;</span> + ms(t) + <span class="hljs-string">&quot; ms&quot;</span>);
+            t = System.nanoTime();
+            System.out.println(PageResilient.build(<span class="hljs-string">&quot;sku-1&quot;</span>, io).join() + <span class="hljs-string">&quot;  in &quot;</span> + ms(t) + <span class="hljs-string">&quot; ms&quot;</span>);
+        } <span class="hljs-keyword">finally</span> {
+            io.shutdown();
+        }
+    }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">ms</span><span class="hljs-params">(<span class="hljs-type">long</span> start)</span> { <span class="hljs-keyword">return</span> (System.nanoTime() - start) / <span class="hljs-number">1_000_000</span>; }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ol>
+<li>Sequential: latency = sum of calls (900 ms).</li>
+<li><code>Future</code>: latency = slowest call (300 ms), but blocking and hard to compose.</li>
+<li><code>CompletableFuture</code>: same latency, non-blocking composition, the Java 8 answer.</li>
+<li>With fallbacks and timeouts: production-grade, because the page latency is bounded and one failure does not fail the page.
+On Java 21, virtual threads make Approach 2&#39;s blocking style cheap again (see the Java 21 questions).</li>
+</ol>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why should you avoid the default common ForkJoinPool for these calls?</summary><div><p><code>supplyAsync</code> without an executor uses <code>ForkJoinPool.commonPool()</code>, sized to CPU cores minus one and shared by the whole JVM (parallel streams use it too). Blocking I/O inside it starves every other user of the pool and caps concurrency at a handful of calls. Use a dedicated, bounded executor for I/O, or a virtual-thread executor on Java 21.</p>
+</div></details><details class="fu"><summary>What is the difference between thenApply, thenCompose and thenCombine?</summary><div><p><code>thenApply</code> transforms the result synchronously (map). <code>thenCompose</code> chains another asynchronous call that depends on the result and flattens the nested future (flatMap): <code>getUser(id).thenCompose(u -&gt; getOrders(u))</code>. <code>thenCombine</code> joins two independent futures when both complete.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-8/java-8-compute-revenue-per-product-from-orders-flatmap-groupingby-reduce/"><small>← Previous</small><span>Java 8: Compute revenue per product from orders (flatMap, groupingBy, reduce). Compare loop and stream solutions.</span></a>
+    <a class="next" href="/java/java-8/java-8-find-the-second-highest-salary-in-each-department-show-sorting-st/"><small>Next →</small><span>Java 8: Find the second highest salary in each department. Show sorting, streams and the optimal single pass.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 8</h2><ul class="lessons"><li><a href="/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/"><span class="li-title">Java 8: Count word frequencies in a text. How many ways can you solve it, from feasible to optimal?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><span class="li-title">Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/"><span class="li-title">Java 8: Find the first non-repeating character in a string. Compare all approaches.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><span class="li-title">Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"><span class="li-title">Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"><span class="li-title">Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

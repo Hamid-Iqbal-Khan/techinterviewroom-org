@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is the difference between == and ===? What are truthy and fals… | JavaScript interview guide</title>
+<meta name="description" content="=== (strict equality) compares type and value with no conversion. == (loose equality) converts the operands to a common type first, which gives surprising…" />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is the difference between == and ===? What are truthy and fals… | JavaScript interview guide" />
+<meta property="og:description" content="=== (strict equality) compares type and value with no conversion. == (loose equality) converts the operands to a common type first, which gives surprising…" />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is the difference between == and ===? What are truthy and falsy values?","description":"=== (strict equality) compares type and value with no conversion. == (loose equality) converts the operands to a common type first, which gives surprising…","proficiencyLevel":"Beginner","about":"JavaScript","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"JavaScript","item":"https://techinterviewroom.org/javascript-typescript/javascript/"},{"@type":"ListItem","position":4,"name":"What is the difference between == and ===? What are truth…","item":"https://techinterviewroom.org/javascript-typescript/javascript/what-is-the-difference-between-and-what-are-truthy-and-falsy-values/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/javascript/">JavaScript</a></li><li aria-current="page">What is the difference between == and ===? What are truth…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/javascript/">JavaScript</a></p>
+    <h1>What is the difference between == and ===? What are truthy and falsy values?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 3 of 12 in JavaScript</p>
+  </header>
+  <div class="prose">
+    <ul>
+<li><code>===</code> (strict equality) compares type and value with <strong>no conversion</strong>.</li>
+<li><code>==</code> (loose equality) converts the operands to a common type first, which gives surprising results.</li>
+<li><code>Object.is</code> is like <code>===</code> but treats <code>NaN</code> as equal to <code>NaN</code> and <code>+0</code> as different from <code>-0</code>. React uses it to compare state.</li>
+</ul>
+<h3 id="surprising-results">Surprising == results</h3><ul>
+<li><code>0 == &#39;&#39;</code> is true, <code>&#39;0&#39; == false</code> is true, but <code>&#39;&#39; == &#39;0&#39;</code> is false.</li>
+<li><code>null == undefined</code> is true, but neither equals <code>0</code> or <code>false</code>.</li>
+<li><code>[] == false</code> is true, because <code>[]</code> becomes <code>&#39;&#39;</code> and then <code>0</code>.</li>
+</ul>
+<p>Rule: always use <code>===</code>. The one accepted exception is <code>x == null</code>, which checks for both <code>null</code> and <code>undefined</code>.</p>
+<h3 id="falsy-values">Falsy values</h3><p>There are exactly eight: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>&#39;&#39;</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is truthy, including <code>&#39;0&#39;</code>, <code>&#39;false&#39;</code>, <code>[]</code> and <code>{}</code>.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-title class_">NaN</span> === <span class="hljs-title class_">NaN</span>, <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">is</span>(<span class="hljs-title class_">NaN</span>, <span class="hljs-title class_">NaN</span>));   <span class="hljs-comment">// false true</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>([] ? <span class="hljs-string">&#x27;truthy&#x27;</span> : <span class="hljs-string">&#x27;falsy&#x27;</span>);            <span class="hljs-comment">// truthy</span>
+<span class="hljs-keyword">const</span> count = <span class="hljs-number">0</span>;
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(count || <span class="hljs-number">10</span>);                        <span class="hljs-comment">// 10: 0 is falsy, so the default wins</span>
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(count ?? <span class="hljs-number">10</span>);                        <span class="hljs-comment">// 0: ?? only replaces null and undefined</span>
+<span class="hljs-keyword">const</span> user = <span class="hljs-literal">null</span>;
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(user?.<span class="hljs-property">address</span>?.<span class="hljs-property">city</span> ?? <span class="hljs-string">&#x27;unknown&#x27;</span>);   <span class="hljs-comment">// unknown</span></code></pre></div><p><code>??</code> (nullish coalescing) and <code>?.</code> (optional chaining) avoid the classic bug where a valid <code>0</code> or <code>&#39;&#39;</code> is replaced by a default.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why does a React component render 0 on screen with {count &amp;&amp; &lt;List/&gt;}?</summary><div><p><code>&amp;&amp;</code> returns the left operand when it is falsy, so with <code>count === 0</code> the expression is <code>0</code>, and React renders numbers. Write <code>{count &gt; 0 &amp;&amp; &lt;List/&gt;}</code> or use a ternary.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><small>← Previous</small><span>What is a closure? Give a practical use.</span></a>
+    <a class="next" href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><small>Next →</small><span>What is event delegation and how do bubbling and capturing work?</span></a>
+  </nav>
+  <section class="related"><h2>More in JavaScript</h2><ul class="lessons"><li><a href="/javascript-typescript/javascript/what-is-the-difference-between-var-let-and-const/"><span class="li-title">What is the difference between var, let and const?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-a-closure-give-a-practical-use/"><span class="li-title">What is a closure? Give a practical use.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/what-is-event-delegation-and-how-do-bubbling-and-capturing-work/"><span class="li-title">What is event delegation and how do bubbling and capturing work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/explain-the-event-loop-the-call-stack-microtasks-and-macrotasks/"><span class="li-title">Explain the event loop, the call stack, microtasks and macrotasks.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/how-does-this-work-in-javascript/"><span class="li-title">How does `this` work in JavaScript?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/javascript/explain-prototypes-and-prototypal-inheritance-how-do-es6-classes-relate/"><span class="li-title">Explain prototypes and prototypal inheritance. How do ES6 classes relate?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

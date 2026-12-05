@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explain IAM: users, roles, policies, least privilege and how worklo… | AWS interview guide</title>
+<meta name="description" content="Users (long-lived credentials): avoid for humans (use IAM Identity Center/SSO) and for workloads. Roles: assumed through STS to obtain temporary credentials." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/aws/explain-iam-users-roles-policies-least-privilege-and-how-workloads-get-c/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Explain IAM: users, roles, policies, least privilege and how worklo… | AWS interview guide" />
+<meta property="og:description" content="Users (long-lived credentials): avoid for humans (use IAM Identity Center/SSO) and for workloads. Roles: assumed through STS to obtain temporary credentials." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/aws/explain-iam-users-roles-policies-least-privilege-and-how-workloads-get-c/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain IAM: users, roles, policies, least privilege and how workloads get credentials.","description":"Users (long-lived credentials): avoid for humans (use IAM Identity Center/SSO) and for workloads. Roles: assumed through STS to obtain temporary credentials.","proficiencyLevel":"Expert","about":"AWS","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/aws/explain-iam-users-roles-policies-least-privilege-and-how-workloads-get-c/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"AWS","item":"https://techinterviewroom.org/cloud-devops/aws/"},{"@type":"ListItem","position":4,"name":"Explain IAM: users, roles, policies, least privilege and …","item":"https://techinterviewroom.org/cloud-devops/aws/explain-iam-users-roles-policies-least-privilege-and-how-workloads-get-c/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/aws/">AWS</a></li><li aria-current="page">Explain IAM: users, roles, policies, least privilege and …</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/aws/">AWS</a></p>
+    <h1>Explain IAM: users, roles, policies, least privilege and how workloads get credentials.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 6 of 7 in AWS</p>
+  </header>
+  <div class="prose">
+    <h3 id="principals-and-policies">Principals and policies</h3><ul>
+<li><strong>Users</strong> (long-lived credentials): avoid for humans (use IAM Identity Center/SSO) and for workloads.</li>
+<li><strong>Roles</strong>: assumed through <strong>STS</strong> to obtain temporary credentials. Used by EC2 instance profiles, ECS task roles, Lambda execution roles, EKS pods, CI pipelines (OIDC) and cross-account access.</li>
+<li><strong>Policies</strong>: JSON documents with <code>Effect</code>, <code>Action</code>, <code>Resource</code>, <code>Condition</code>. Identity-based (attached to users and roles), resource-based (S3 bucket policies, KMS key policies, SQS queue policies), permission boundaries, session policies and organisation-level <strong>SCPs</strong> (guardrails that cap what accounts can do).</li>
+</ul>
+<h3 id="evaluation-logic">Evaluation logic</h3><p>Default deny → an explicit <strong>Deny</strong> anywhere wins → otherwise access requires an <strong>Allow</strong> that is not cut off by SCPs, permission boundaries or session policies. Cross-account access requires an allow on both sides (the caller&#39;s identity policy and the resource policy or role trust policy).</p>
+<h3 id="least-privilege-in-practice">Least privilege in practice</h3><ul>
+<li>One role per service with only the actions and resources it needs (<code>s3:GetObject</code> on <code>arn:aws:s3:::invoices/*</code>, not <code>s3:*</code> on <code>*</code>).</li>
+<li>Use conditions (<code>aws:SourceVpce</code>, <code>aws:PrincipalTag</code>, <code>kms:ViaService</code>).</li>
+<li>Generate policies from CloudTrail activity with IAM Access Analyzer; remove unused permissions.</li>
+<li>No access keys in code, images or config.</li>
+</ul>
+<h3 id="workload-credentials">Workload credentials</h3><ul>
+<li><strong>EKS</strong>: IRSA (IAM Roles for Service Accounts, using the cluster&#39;s OIDC provider) or <strong>EKS Pod Identity</strong>: each Kubernetes service account maps to an IAM role; the AWS SDK picks up temporary credentials automatically.</li>
+<li><strong>ECS</strong>: task roles. <strong>EC2</strong>: instance profiles (with IMDSv2 required). <strong>CI</strong>: GitHub Actions OIDC → <code>AssumeRoleWithWebIdentity</code>.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">json</span><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;Version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2012-10-17&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;Statement&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;Effect&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Allow&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;Action&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;sqs:ReceiveMessage&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;sqs:DeleteMessage&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;sqs:GetQueueAttributes&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;Resource&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;arn:aws:sqs:ap-south-1:123456789012:order-events&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;Effect&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Allow&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;Action&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;secretsmanager:GetSecretValue&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;Resource&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;arn:aws:secretsmanager:ap-south-1:123456789012:secret:orders/db-*&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How does cross-account access work?</summary><div><p>Account B creates a role with a <strong>trust policy</strong> allowing a principal from account A to assume it (optionally requiring an <code>ExternalId</code> or MFA) and a permissions policy for what it may do in B. Account A&#39;s principal needs <code>sts:AssumeRole</code> on that role ARN. The caller then uses the temporary credentials returned by STS. Alternatively, resource policies (S3, KMS, SQS) can grant access directly to principals in another account.</p>
+</div></details><details class="fu"><summary>Why require IMDSv2 on EC2?</summary><div><p>The instance metadata service hands out the instance role&#39;s credentials. IMDSv1 answers simple GET requests, so an SSRF vulnerability in the application can steal them (the cause of well-known breaches). IMDSv2 requires a session token obtained with a PUT request and a hop limit, which blocks typical SSRF and container escapes.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/"><small>← Previous</small><span>How do you choose between RDS/Aurora, DynamoDB and ElastiCache? How do you design DynamoDB keys?</span></a>
+    <a class="next" href="/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/"><small>Next →</small><span>How do you design for high availability and disaster recovery on AWS?</span></a>
+  </nav>
+  <section class="related"><h2>More in AWS</h2><ul class="lessons"><li><a href="/cloud-devops/aws/how-do-you-choose-between-ec2-ecs-eks-fargate-and-lambda-for-a-java-serv/"><span class="li-title">How do you choose between EC2, ECS, EKS, Fargate and Lambda for a Java service?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/when-do-you-use-sqs-sns-eventbridge-kinesis-or-msk/"><span class="li-title">When do you use SQS, SNS, EventBridge, Kinesis or MSK?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/explain-s3-storage-classes-consistency-presigned-urls-and-using-cloudfro/"><span class="li-title">Explain S3 storage classes, consistency, presigned URLs and using CloudFront.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/design-a-vpc-for-a-three-tier-application-explain-subnets-nat-security-g/"><span class="li-title">Design a VPC for a three-tier application. Explain subnets, NAT, security groups and NACLs.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/how-do-you-choose-between-rds-aurora-dynamodb-and-elasticache-how-do-you/"><span class="li-title">How do you choose between RDS/Aurora, DynamoDB and ElastiCache? How do you design DynamoDB keys?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/aws/how-do-you-design-for-high-availability-and-disaster-recovery-on-aws/"><span class="li-title">How do you design for high availability and disaster recovery on AWS?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

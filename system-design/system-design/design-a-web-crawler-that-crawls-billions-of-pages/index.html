@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a web crawler that crawls billions of pages. | System Design interview guide</title>
+<meta name="description" content="Crawl about 1 B pages per month, store content for indexing, revisit pages based on change frequency." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-web-crawler-that-crawls-billions-of-pages/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a web crawler that crawls billions of pages. | System Design interview guide" />
+<meta property="og:description" content="Crawl about 1 B pages per month, store content for indexing, revisit pages based on change frequency." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-web-crawler-that-crawls-billions-of-pages/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a web crawler that crawls billions of pages.","description":"Crawl about 1 B pages per month, store content for indexing, revisit pages based on change frequency.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-web-crawler-that-crawls-billions-of-pages/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a web crawler that crawls billions of pages.","item":"https://techinterviewroom.org/system-design/system-design/design-a-web-crawler-that-crawls-billions-of-pages/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a web crawler that crawls billions of pages.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a web crawler that crawls billions of pages.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 14 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🕷️</span><div><small>Design at a glance</small><p>A polite, prioritised queue of URLs, fetched in parallel, deduplicated twice.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>1 B</b><span>pages per month</span></div><div class="bp-num"><b>400/s</b><span>pages fetched on average</span></div><div class="bp-num"><b>100 TB</b><span>raw content per month</span></div><div class="bp-num"><b>1</b><span>request per host at a time</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>URL Frontier (priority + per-host queues)</span><i>→</i><span>Fetcher workers</span><i>→</i><span>DNS cache</span><i>→</i><span>Parser + dedup</span><i>→</i><span>URL seen-set</span><i>→</i><span>S3 raw pages</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>The frontier has priority queues and per-host queues, so important pages go first and no site is hammered.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>BFS breadth: wide coverage, shallow on each site</div><span>vs</span><div>Priority by importance: better pages first, needs a scoring signal</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Politeness: robots.txt and one connection per host</li><li>Dedup URLs (Bloom filter) and content (SimHash)</li><li>Store raw pages in S3, stream them to indexing</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Crawl about 1 B pages per month, store content for indexing, revisit pages based on change frequency.</li>
+<li><strong>Politeness</strong>: obey <code>robots.txt</code> and do not overload any single host.</li>
+<li>Robust against traps (infinite calendars, session ids), duplicates and malformed content; scalable and resumable.</li>
+</ul>
+<h3 id="2-estimates">2. Estimates</h3><p>1 B pages/month ≈ 400 pages/s average; at about 100 KB per page that is 100 TB/month of raw content.</p>
+<h3 id="3-build-it-step-by-step">3. Build it step by step</h3><h3 id="stage-1-a-single-threaded-crawler">Stage 1: a single-threaded crawler</h3><figure class="diagram"><figcaption>Stage 1: one loop on one machine</figcaption><div class="dg-tier"><span class="dg-label">Seeds</span><div class="dg-nodes"><span class="dg-node k-client">Seed URLs</span></div></div><div class="dg-edge"><span>↓</span><em>1. queue</em></div><div class="dg-tier"><span class="dg-label">Crawler</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Crawler process (fetch</span><span class="dg-node k-box">parse</span><span class="dg-node k-box">enqueue)</span></div></div><div class="dg-edge"><span>↓</span><em>2. store pages</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-storage">Local disk</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Take a URL from an in-memory queue.</li>
+<li>Download it, store the page, extract links and add new ones to the queue.</li>
+</ol>
+<p><strong>Problem:</strong> about one page per second; no politeness (it can hammer one site); revisits the same URLs; loses everything on a crash.</p>
+<h3 id="stage-2-a-distributed-frontier-and-many-async-fetchers">Stage 2: a distributed frontier and many async fetchers</h3><figure class="diagram"><figcaption>Stage 2: frontier service and fetcher fleet</figcaption><div class="dg-tier"><span class="dg-label">Seeds</span><div class="dg-nodes"><span class="dg-node k-client">Seed URLs</span></div></div><div class="dg-edge"><span>↓</span><em>1. enqueue</em></div><div class="dg-tier"><span class="dg-label">Frontier</span><div class="dg-nodes"><span class="dg-node k-box">+URL Frontier (priority + per-host queues)</span></div></div><div class="dg-edge"><span>↓</span><em>2. next URL whose host is allowed now</em></div><div class="dg-tier"><span class="dg-label">Fetchers</span><div class="dg-nodes"><span class="dg-node k-box">+Fetcher workers (async HTTP)</span><span class="dg-node k-box">+DNS resolver cache</span></div></div><div class="dg-edge"><span>↓</span><em>3. raw pages</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-storage">Raw pages (S3 or HDFS)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>URLs enter the frontier, which keeps a queue per host.</li>
+<li>A fetcher receives a URL only when that host&#39;s politeness delay has passed (respecting robots.txt).</li>
+<li>Thousands of concurrent async fetches per machine store raw pages.</li>
+</ol>
+<p><strong>Problem:</strong> duplicate URLs and duplicate content waste most of the capacity; traps (infinite calendars) never end.</p>
+<h3 id="final-architecture-deduplication-processing-and-re-crawl">Final architecture: deduplication, processing and re-crawl</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Seeds</span><div class="dg-nodes"><span class="dg-node k-client">Seed URLs</span><span class="dg-node k-box">+Re-crawl scheduler</span></div></div><div class="dg-edge"><span>↓</span><em>1. enqueue</em></div><div class="dg-tier"><span class="dg-label">Frontier</span><div class="dg-nodes"><span class="dg-node k-box">URL Frontier (priority queues + per-host queues)</span></div></div><div class="dg-edge"><span>↓</span><em>2. next URL respecting politeness</em></div><div class="dg-tier"><span class="dg-label">Fetchers</span><div class="dg-nodes"><span class="dg-node k-box">DNS resolver cache</span><span class="dg-node k-box">Fetcher workers (async HTTP)</span></div></div><div class="dg-edge"><span>↓</span><em>3. raw pages</em></div><div class="dg-tier"><span class="dg-label">Processing</span><div class="dg-nodes"><span class="dg-node k-box">+Content parser</span><span class="dg-node k-box">+Dedup (content hash + SimHash)</span><span class="dg-node k-box">+URL extractor + filter</span></div></div><div class="dg-edge"><span>↓</span><em>4. store</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-storage">Raw pages (S3 or HDFS)</span><span class="dg-node k-box">+[db] URL seen-set (Bloom + DB)</span><span class="dg-node k-box">+[db] Page metadata</span></div></div><div class="dg-edge dashed"><span>↓</span><em>5. new URLs back to frontier</em></div><div class="dg-tier"><span class="dg-label">Indexing</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka to indexer</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. The frontier hands out URLs by priority and politeness.
+3. Fetchers download pages with timeouts and size limits.
+4. Parsers drop exact and near-duplicate content, normalise extracted URLs, filter traps, and check the seen-set (Bloom filter in front of a database) before re-enqueuing.
+5. New pages go to the indexer via Kafka, and the scheduler re-enqueues pages based on how often they change.</p>
+<h3 id="4-deep-dives">4. Deep dives</h3><ul>
+<li><strong>URL frontier</strong>: two levels. <strong>Front queues</strong> by priority (PageRank-like importance, freshness need); <strong>back queues</strong> per host, each consumed by at most one fetcher at a time with a delay between requests (politeness). A heap keyed by &quot;next allowed fetch time per host&quot; picks the next host. Partition the frontier across machines by host hash, so one host is always handled by one node.</li>
+<li><strong>Fetching</strong>: asynchronous HTTP (thousands of concurrent connections per machine), timeouts, size limits, a local DNS cache (DNS lookups are a hidden bottleneck), <code>robots.txt</code> cached per host.</li>
+<li><strong>Deduplication</strong>: normalise URLs (lowercase host, remove fragments and tracking parameters, sort query parameters) and check a <strong>seen set</strong> (a Bloom filter in front of a persistent store) before enqueuing. Detect duplicate content with a hash of the body, and near-duplicates with <strong>SimHash</strong>.</li>
+<li><strong>Traps</strong>: limit URL length and path depth, cap pages per host per crawl, detect repeating path patterns.</li>
+<li><strong>Re-crawl</strong>: estimate each page&#39;s change rate from history (ETag/Last-Modified and content hash) and schedule revisits accordingly; use conditional GETs.</li>
+<li><strong>Fault tolerance</strong>: frontier state is persisted (Kafka or a disk-backed queue) so crashed workers resume; fetches are idempotent.</li>
+<li><strong>Storage</strong>: raw pages compressed in object storage or WARC files; metadata (url, last crawl, hash, status) in a wide-column store.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you make the crawler polite to a single website?</summary><div><p>Map every URL of a host to one back queue served by a single fetch thread at a time; enforce a minimum delay between requests (respecting <code>Crawl-delay</code> in robots.txt, or adapting to the server&#39;s response time, for example waiting 10× the last fetch duration); back off on 429 and 5xx; crawl during the host&#39;s off-peak hours for large sites; and identify the crawler with a clear User-Agent and contact URL.</p>
+</div></details><details class="fu"><summary>Why use a Bloom filter for the seen set, and what is the downside?</summary><div><p>Billions of URLs do not fit in memory as a hash set, but a Bloom filter answers &quot;definitely not seen&quot; or &quot;probably seen&quot; in a few bits per URL with constant-time lookups. The downside is false positives: a small fraction of new URLs are wrongly treated as seen and skipped. Size it for a low false-positive rate (around 1%), and for important URLs confirm with the persistent store.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-news-feed-or-timeline-like-twitter-x-or-instagram/"><small>← Previous</small><span>Design a news feed or timeline like Twitter/X or Instagram.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-video-streaming-platform-like-youtube-or-netflix/"><small>Next →</small><span>Design a video streaming platform like YouTube or Netflix.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

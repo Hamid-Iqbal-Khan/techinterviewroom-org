@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Secure a microservice with the Spring Security filter chain and JWT… | Spring Microservices interview guide</title>
+<meta name="description" content="Every request to /orders/ must carry a valid JWT; /admin/ requires the ADMIN role; /actuator/health is public." />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Secure a microservice with the Spring Security filter chain and JWT… | Spring Microservices interview guide" />
+<meta property="og:description" content="Every request to /orders/ must carry a valid JWT; /admin/ requires the ADMIN role; /actuator/health is public." />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Secure a microservice with the Spring Security filter chain and JWT. Compare an interceptor, a custom JWT filter and the built-in resource server.","description":"Every request to /orders/ must carry a valid JWT; /admin/ requires the ADMIN role; /actuator/health is public.","proficiencyLevel":"Expert","about":"Spring Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Spring Microservices","item":"https://techinterviewroom.org/microservices/spring-microservices/"},{"@type":"ListItem","position":4,"name":"Secure a microservice with the Spring Security filter cha…","item":"https://techinterviewroom.org/microservices/spring-microservices/secure-a-microservice-with-the-spring-security-filter-chain-and-jwt-comp/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/spring-microservices/">Spring Microservices</a></li><li aria-current="page">Secure a microservice with the Spring Security filter cha…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/spring-microservices/">Spring Microservices</a></p>
+    <h1>Secure a microservice with the Spring Security filter chain and JWT. Compare an interceptor, a custom JWT filter and the built-in resource server.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 2 of 5 in Spring Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Every request to <code>/orders/**</code> must carry a valid JWT; <code>/admin/**</code> requires the <code>ADMIN</code> role; <code>/actuator/health</code> is public. Show where authentication belongs in Spring and how the filter chain works.</p>
+<h3 id="how-a-request-flows-through-spring-security">How a request flows through Spring Security</h3><figure class="diagram"><div class="dg-tier"><span class="dg-label">Client</span><div class="dg-nodes"><span class="dg-node k-client">Mobile app with Bearer JWT</span></div></div><div class="dg-edge"><span>↓</span><em>1. HTTP request</em></div><div class="dg-tier"><span class="dg-label">Servlet container</span><div class="dg-nodes"><span class="dg-node k-box">DelegatingFilterProxy</span></div></div><div class="dg-edge"><span>↓</span><em>2. delegates to Spring</em></div><div class="dg-tier"><span class="dg-label">Security</span><div class="dg-nodes"><span class="dg-node k-box">FilterChainProxy (picks the matching SecurityFilterChain)</span></div></div><div class="dg-edge"><span>↓</span><em>3. ordered filters</em></div><div class="dg-tier"><span class="dg-label">Filters</span><div class="dg-nodes"><span class="dg-node k-box">CorsFilter</span><span class="dg-node k-box">BearerTokenAuthenticationFilter or custom JwtAuthFilter</span><span class="dg-node k-box">ExceptionTranslationFilter</span><span class="dg-node k-box">AuthorizationFilter</span></div></div><div class="dg-edge"><span>↓</span><em>4. SecurityContext populated, access checked</em></div><div class="dg-tier"><span class="dg-label">MVC</span><div class="dg-nodes"><span class="dg-node k-box">DispatcherServlet</span><span class="dg-node k-box">OrderController (@PreAuthorize)</span></div></div></figure><h3 id="approach-1-a-handlerinterceptor-checking-the-header-feasible-but-the-wro">Approach 1: A HandlerInterceptor checking the header (feasible, but the wrong layer)</h3><p>It runs after the <code>DispatcherServlet</code>, so filters, static resources and error pages are not protected, Spring Security&#39;s <code>SecurityContext</code> stays empty (so <code>@PreAuthorize</code> and <code>@AuthenticationPrincipal</code> do not work), and you re-implement 401/403 handling.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> jakarta.servlet.http.HttpServletRequest;
+<span class="hljs-keyword">import</span> jakarta.servlet.http.HttpServletResponse;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Configuration;
+<span class="hljs-keyword">import</span> org.springframework.web.servlet.HandlerInterceptor;
+<span class="hljs-keyword">import</span> org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+<span class="hljs-keyword">import</span> org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TokenInterceptor</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">HandlerInterceptor</span> {
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">preHandle</span><span class="hljs-params">(HttpServletRequest request, HttpServletResponse response, Object handler)</span> {
+        <span class="hljs-type">String</span> <span class="hljs-variable">auth</span> <span class="hljs-operator">=</span> request.getHeader(<span class="hljs-string">&quot;Authorization&quot;</span>);
+        <span class="hljs-keyword">if</span> (auth == <span class="hljs-literal">null</span> || !auth.startsWith(<span class="hljs-string">&quot;Bearer &quot;</span>)) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;                                         <span class="hljs-comment">// still no signature check, no roles</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+}
+
+<span class="hljs-meta">@Configuration</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">InterceptorConfig</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">WebMvcConfigurer</span> {
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">addInterceptors</span><span class="hljs-params">(InterceptorRegistry registry)</span> {
+        registry.addInterceptor(<span class="hljs-keyword">new</span> <span class="hljs-title class_">TokenInterceptor</span>()).addPathPatterns(<span class="hljs-string">&quot;/orders/**&quot;</span>);
+    }
+}</code></pre></div><h3 id="approach-2-a-custom-onceperrequestfilter-inside-the-security-chain">Approach 2: A custom OncePerRequestFilter inside the security chain</h3><p>Validates the token with a <code>JwtDecoder</code>, puts an <code>Authentication</code> into the <code>SecurityContext</code>, and is registered <strong>before</strong> <code>UsernamePasswordAuthenticationFilter</code>. Correct layer, but you own the parsing, error responses and role mapping. Useful when tokens are non-standard (for example an internal HMAC-signed token).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> jakarta.servlet.FilterChain;
+<span class="hljs-keyword">import</span> jakarta.servlet.ServletException;
+<span class="hljs-keyword">import</span> jakarta.servlet.http.HttpServletRequest;
+<span class="hljs-keyword">import</span> jakarta.servlet.http.HttpServletResponse;
+<span class="hljs-keyword">import</span> java.io.IOException;
+<span class="hljs-keyword">import</span> java.nio.charset.StandardCharsets;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> javax.crypto.spec.SecretKeySpec;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Value;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Configuration;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpHeaders;
+<span class="hljs-keyword">import</span> org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+<span class="hljs-keyword">import</span> org.springframework.security.config.annotation.web.builders.HttpSecurity;
+<span class="hljs-keyword">import</span> org.springframework.security.config.http.SessionCreationPolicy;
+<span class="hljs-keyword">import</span> org.springframework.security.core.authority.SimpleGrantedAuthority;
+<span class="hljs-keyword">import</span> org.springframework.security.core.context.SecurityContext;
+<span class="hljs-keyword">import</span> org.springframework.security.core.context.SecurityContextHolder;
+<span class="hljs-keyword">import</span> org.springframework.security.oauth2.jwt.Jwt;
+<span class="hljs-keyword">import</span> org.springframework.security.oauth2.jwt.JwtDecoder;
+<span class="hljs-keyword">import</span> org.springframework.security.oauth2.jwt.JwtException;
+<span class="hljs-keyword">import</span> org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+<span class="hljs-keyword">import</span> org.springframework.security.web.SecurityFilterChain;
+<span class="hljs-keyword">import</span> org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+<span class="hljs-keyword">import</span> org.springframework.web.filter.OncePerRequestFilter;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">JwtAuthFilter</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">OncePerRequestFilter</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> JwtDecoder decoder;
+
+    JwtAuthFilter(JwtDecoder decoder) { <span class="hljs-built_in">this</span>.decoder = decoder; }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-keyword">protected</span> <span class="hljs-type">void</span> <span class="hljs-title function_">doFilterInternal</span><span class="hljs-params">(HttpServletRequest request, HttpServletResponse response, FilterChain chain)</span>
+            <span class="hljs-keyword">throws</span> ServletException, IOException {
+        <span class="hljs-type">String</span> <span class="hljs-variable">header</span> <span class="hljs-operator">=</span> request.getHeader(HttpHeaders.AUTHORIZATION);
+        <span class="hljs-keyword">if</span> (header != <span class="hljs-literal">null</span> &amp;&amp; header.startsWith(<span class="hljs-string">&quot;Bearer &quot;</span>)) {
+            <span class="hljs-keyword">try</span> {
+                <span class="hljs-type">Jwt</span> <span class="hljs-variable">jwt</span> <span class="hljs-operator">=</span> decoder.decode(header.substring(<span class="hljs-number">7</span>));      <span class="hljs-comment">// verifies signature, exp, nbf</span>
+                <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">roles</span> <span class="hljs-operator">=</span> jwt.getClaimAsStringList(<span class="hljs-string">&quot;roles&quot;</span>);
+                <span class="hljs-type">var</span> <span class="hljs-variable">authorities</span> <span class="hljs-operator">=</span> (roles == <span class="hljs-literal">null</span> ? List.&lt;String&gt;of() : roles).stream()
+                    .map(r -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">SimpleGrantedAuthority</span>(<span class="hljs-string">&quot;ROLE_&quot;</span> + r)).toList();
+                <span class="hljs-type">SecurityContext</span> <span class="hljs-variable">context</span> <span class="hljs-operator">=</span> SecurityContextHolder.createEmptyContext();
+                context.setAuthentication(<span class="hljs-keyword">new</span> <span class="hljs-title class_">UsernamePasswordAuthenticationToken</span>(jwt.getSubject(), <span class="hljs-literal">null</span>, authorities));
+                SecurityContextHolder.setContext(context);
+            } <span class="hljs-keyword">catch</span> (JwtException e) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, <span class="hljs-string">&quot;Invalid token&quot;</span>);
+                <span class="hljs-keyword">return</span>;
+            }
+        }
+        chain.doFilter(request, response);                        <span class="hljs-comment">// anonymous requests are rejected later by AuthorizationFilter</span>
+    }
+}
+
+<span class="hljs-meta">@Configuration</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CustomFilterSecurityConfig</span> {
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">JwtDecoder</span> <span class="hljs-title function_">hmacJwtDecoder</span><span class="hljs-params">(<span class="hljs-meta">@Value(&quot;${security.jwt.secret}&quot;)</span> String secret)</span> {
+        <span class="hljs-keyword">return</span> NimbusJwtDecoder.withSecretKey(<span class="hljs-keyword">new</span> <span class="hljs-title class_">SecretKeySpec</span>(secret.getBytes(StandardCharsets.UTF_8), <span class="hljs-string">&quot;HmacSHA256&quot;</span>)).build();
+    }
+
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">SecurityFilterChain</span> <span class="hljs-title function_">customFilterChain</span><span class="hljs-params">(HttpSecurity http, JwtDecoder hmacJwtDecoder)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-keyword">return</span> http
+            .csrf(csrf -&gt; csrf.disable())                         <span class="hljs-comment">// stateless bearer-token API</span>
+            .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers(<span class="hljs-string">&quot;/actuator/health&quot;</span>).permitAll()
+                .requestMatchers(<span class="hljs-string">&quot;/admin/**&quot;</span>).hasRole(<span class="hljs-string">&quot;ADMIN&quot;</span>)
+                .anyRequest().authenticated())
+            .addFilterBefore(<span class="hljs-keyword">new</span> <span class="hljs-title class_">JwtAuthFilter</span>(hmacJwtDecoder), UsernamePasswordAuthenticationFilter.class)
+            .build();
+    }
+}</code></pre></div><h3 id="approach-3-the-built-in-oauth2-resource-server-optimal-for-standard-jwts">Approach 3: The built-in OAuth2 resource server (optimal for standard JWTs)</h3><p>Spring validates the token against the issuer&#39;s public keys (JWKS), maps claims to authorities with a converter, and returns proper <code>401</code>/<code>403</code> responses with <code>WWW-Authenticate</code> headers. Configure <code>spring.security.oauth2.resourceserver.jwt.issuer-uri</code> and almost no code is needed.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Configuration;
+<span class="hljs-keyword">import</span> org.springframework.security.access.prepost.PreAuthorize;
+<span class="hljs-keyword">import</span> org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+<span class="hljs-keyword">import</span> org.springframework.security.config.annotation.web.builders.HttpSecurity;
+<span class="hljs-keyword">import</span> org.springframework.security.config.http.SessionCreationPolicy;
+<span class="hljs-keyword">import</span> org.springframework.security.core.annotation.AuthenticationPrincipal;
+<span class="hljs-keyword">import</span> org.springframework.security.oauth2.jwt.Jwt;
+<span class="hljs-keyword">import</span> org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+<span class="hljs-keyword">import</span> org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+<span class="hljs-keyword">import</span> org.springframework.security.web.SecurityFilterChain;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="hljs-meta">@Configuration</span>
+<span class="hljs-meta">@EnableMethodSecurity</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ResourceServerConfig</span> {
+    <span class="hljs-meta">@Bean</span>
+    <span class="hljs-type">SecurityFilterChain</span> <span class="hljs-title function_">resourceServerChain</span><span class="hljs-params">(HttpSecurity http)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-keyword">return</span> http
+            .csrf(csrf -&gt; csrf.disable())
+            .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers(<span class="hljs-string">&quot;/actuator/health&quot;</span>).permitAll()
+                .requestMatchers(<span class="hljs-string">&quot;/admin/**&quot;</span>).hasRole(<span class="hljs-string">&quot;ADMIN&quot;</span>)
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(oauth -&gt; oauth.jwt(jwt -&gt; jwt.jwtAuthenticationConverter(rolesConverter())))
+            .build();
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">JwtAuthenticationConverter</span> <span class="hljs-title function_">rolesConverter</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">JwtGrantedAuthoritiesConverter</span> <span class="hljs-variable">roles</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">JwtGrantedAuthoritiesConverter</span>();
+        roles.setAuthoritiesClaimName(<span class="hljs-string">&quot;roles&quot;</span>);                   <span class="hljs-comment">// e.g. Keycloak mapper or custom claim</span>
+        roles.setAuthorityPrefix(<span class="hljs-string">&quot;ROLE_&quot;</span>);
+        <span class="hljs-type">JwtAuthenticationConverter</span> <span class="hljs-variable">converter</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">JwtAuthenticationConverter</span>();
+        converter.setJwtGrantedAuthoritiesConverter(roles);
+        <span class="hljs-keyword">return</span> converter;
+    }
+}
+
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">SecuredOrderController</span> {
+    <span class="hljs-meta">@GetMapping(&quot;/orders/{id}&quot;)</span>
+    <span class="hljs-meta">@PreAuthorize(&quot;hasRole(&#x27;USER&#x27;)&quot;)</span>
+    <span class="hljs-type">String</span> <span class="hljs-title function_">order</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> String id, <span class="hljs-meta">@AuthenticationPrincipal</span> Jwt jwt)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;order &quot;</span> + id + <span class="hljs-string">&quot; for &quot;</span> + jwt.getSubject();
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><ul>
+<li>Interceptor: works for a demo, but outside Spring Security; unsafe and incomplete.</li>
+<li>Custom <code>OncePerRequestFilter</code>: correct layer and full control; you maintain token parsing and error handling.</li>
+<li>Resource server: the standard, least code, correct 401/403 semantics, key rotation via JWKS. Use it unless your token format is non-standard.
+Test with <code>spring-security-test</code>: <code>mockMvc.perform(get(&quot;/orders/1&quot;).with(jwt().authorities(new SimpleGrantedAuthority(&quot;ROLE_USER&quot;))))</code>.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related: how do you add a filter that runs for every request, for example request logging or tenant resolution?</summary><div><p>Extend <code>OncePerRequestFilter</code> (guarantees one execution per request, even with forwards) and either add it to the security chain at a precise position (<code>addFilterAfter(filter, BearerTokenAuthenticationFilter.class)</code> when it needs the authenticated user), or register it as a normal servlet filter with <code>@Component</code> plus <code>@Order</code> (or a <code>FilterRegistrationBean</code> with URL patterns) when it does not depend on security.</p>
+</div></details><details class="fu"><summary>Related: how do you secure service-to-service calls?</summary><div><p>The calling service obtains its own token with the client credentials grant (<code>spring-boot-starter-oauth2-client</code> with an <code>OAuth2AuthorizedClientManager</code>, or an <code>OAuth2ClientHttpRequestInterceptor</code> on <code>RestClient</code> in Spring Security 6.4+), and the receiving service validates it like any JWT and checks scopes such as <code>SCOPE_inventory:read</code>. Add mTLS at the network level (service mesh) for transport identity.</p>
+</div></details><details class="fu"><summary>Related: why can CSRF protection be disabled here but not for a browser session app?</summary><div><p>CSRF exploits the browser automatically attaching <strong>cookies</strong> to cross-site requests. A bearer token in the <code>Authorization</code> header is never attached automatically, so stateless token APIs are not vulnerable. If you use cookie-based sessions (a server-side web app or a BFF), keep CSRF protection on.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/"><small>← Previous</small><span>Propagate a correlation id across HTTP calls, async work and Kafka. Compare manual logging, a filter with MDC, and Micrometer Tracing.</span></a>
+    <a class="next" href="/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/"><small>Next →</small><span>Call another microservice reliably. Compare RestTemplate, WebClient, RestClient and declarative HTTP interfaces with Resilience4j.</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Microservices</h2><ul class="lessons"><li><a href="/microservices/spring-microservices/propagate-a-correlation-id-across-http-calls-async-work-and-kafka-compar/"><span class="li-title">Propagate a correlation id across HTTP calls, async work and Kafka. Compare manual logging, a filter with MDC, and Micrometer Tracing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/call-another-microservice-reliably-compare-resttemplate-webclient-restcl/"><span class="li-title">Call another microservice reliably. Compare RestTemplate, WebClient, RestClient and declarative HTTP interfaces with Resilience4j.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/publish-and-consume-events-asynchronously-with-kafka-compare-async-publi/"><span class="li-title">Publish and consume events asynchronously with Kafka. Compare @Async, publishing directly after the database write, and the transactional outbox with an idempotent consumer.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/spring-microservices/make-a-payment-or-order-post-endpoint-idempotent-compare-no-protection-a/"><span class="li-title">Make a payment or order POST endpoint idempotent. Compare no protection, a unique business key, and an Idempotency-Key store.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

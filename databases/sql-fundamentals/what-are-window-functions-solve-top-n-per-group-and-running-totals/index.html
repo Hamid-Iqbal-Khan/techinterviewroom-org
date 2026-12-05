@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are window functions? Solve &quot;top N per group&quot; and running totals. | SQL Fundamentals interview guide</title>
+<meta name="description" content="A window function computes a value for each row using a set of related rows (the window), without collapsing rows the way GROUP BY does." />
+<link rel="canonical" href="https://techinterviewroom.org/databases/sql-fundamentals/what-are-window-functions-solve-top-n-per-group-and-running-totals/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are window functions? Solve &quot;top N per group&quot; and running totals. | SQL Fundamentals interview guide" />
+<meta property="og:description" content="A window function computes a value for each row using a set of related rows (the window), without collapsing rows the way GROUP BY does." />
+<meta property="og:url" content="https://techinterviewroom.org/databases/sql-fundamentals/what-are-window-functions-solve-top-n-per-group-and-running-totals/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are window functions? Solve \"top N per group\" and running totals.","description":"A window function computes a value for each row using a set of related rows (the window), without collapsing rows the way GROUP BY does.","proficiencyLevel":"Beginner","about":"SQL Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/sql-fundamentals/what-are-window-functions-solve-top-n-per-group-and-running-totals/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"SQL Fundamentals","item":"https://techinterviewroom.org/databases/sql-fundamentals/"},{"@type":"ListItem","position":4,"name":"What are window functions? Solve \"top N per group\" and ru…","item":"https://techinterviewroom.org/databases/sql-fundamentals/what-are-window-functions-solve-top-n-per-group-and-running-totals/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/databases/">SQL &amp; Databases</a></li><li><a href="/databases/sql-fundamentals/">SQL Fundamentals</a></li><li aria-current="page">What are window functions? Solve &quot;top N per group&quot; and ru…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/databases/sql-fundamentals/">SQL Fundamentals</a></p>
+    <h1>What are window functions? Solve &quot;top N per group&quot; and running totals.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 8 in SQL Fundamentals</p>
+  </header>
+  <div class="prose">
+    <p>A <strong>window function</strong> computes a value for each row using a set of related rows (the window), <strong>without collapsing rows</strong> the way <code>GROUP BY</code> does.</p>
+<h3 id="syntax">Syntax</h3><p><code>function() OVER (PARTITION BY ... ORDER BY ... ROWS/RANGE frame)</code></p>
+<ul>
+<li><code>PARTITION BY</code> splits rows into groups (like GROUP BY, but rows are kept).</li>
+<li><code>ORDER BY</code> orders rows inside each partition.</li>
+<li>The frame (<code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>) limits which rows feed the calculation.</li>
+</ul>
+<h3 id="common-functions">Common functions</h3><ul>
+<li>Ranking: <code>ROW_NUMBER()</code> (always unique), <code>RANK()</code> (gaps after ties: 1,1,3), <code>DENSE_RANK()</code> (no gaps: 1,1,2), <code>NTILE(n)</code>.</li>
+<li>Offsets: <code>LAG(col)</code>, <code>LEAD(col)</code> for previous and next row: month-over-month change, session gaps.</li>
+<li>Aggregates as windows: <code>SUM(...) OVER (...)</code> for running totals, <code>AVG</code> for moving averages.</li>
+<li><code>FIRST_VALUE</code>, <code>LAST_VALUE</code> (watch the default frame).</li>
+</ul>
+<p>Supported by PostgreSQL, MySQL 8+, Oracle, SQL Server and Cloud SQL.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-comment">-- Top 3 highest-paid employees per department (ties included with DENSE_RANK)</span>
+<span class="hljs-keyword">WITH</span> ranked <span class="hljs-keyword">AS</span> (
+  <span class="hljs-keyword">SELECT</span> e.<span class="hljs-operator">*</span>,
+         <span class="hljs-built_in">DENSE_RANK</span>() <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">PARTITION</span> <span class="hljs-keyword">BY</span> department_id <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> salary <span class="hljs-keyword">DESC</span>) <span class="hljs-keyword">AS</span> rnk
+  <span class="hljs-keyword">FROM</span> employees e
+)
+<span class="hljs-keyword">SELECT</span> department_id, name, salary
+<span class="hljs-keyword">FROM</span> ranked
+<span class="hljs-keyword">WHERE</span> rnk <span class="hljs-operator">&lt;=</span> <span class="hljs-number">3</span>;
+
+<span class="hljs-comment">-- Running total and month-over-month change of revenue</span>
+<span class="hljs-keyword">SELECT</span> <span class="hljs-keyword">month</span>,
+       revenue,
+       <span class="hljs-built_in">SUM</span>(revenue) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> <span class="hljs-keyword">month</span> <span class="hljs-keyword">ROWS</span> <span class="hljs-keyword">BETWEEN</span> UNBOUNDED PRECEDING <span class="hljs-keyword">AND</span> <span class="hljs-keyword">CURRENT</span> <span class="hljs-type">ROW</span>) <span class="hljs-keyword">AS</span> running_total,
+       revenue <span class="hljs-operator">-</span> <span class="hljs-built_in">LAG</span>(revenue) <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> <span class="hljs-keyword">month</span>) <span class="hljs-keyword">AS</span> change_vs_prev
+<span class="hljs-keyword">FROM</span> monthly_revenue
+<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> <span class="hljs-keyword">month</span>;
+
+<span class="hljs-comment">-- Second highest salary overall (a classic)</span>
+<span class="hljs-keyword">SELECT</span> <span class="hljs-keyword">DISTINCT</span> salary
+<span class="hljs-keyword">FROM</span> (<span class="hljs-keyword">SELECT</span> salary, <span class="hljs-built_in">DENSE_RANK</span>() <span class="hljs-keyword">OVER</span> (<span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> salary <span class="hljs-keyword">DESC</span>) <span class="hljs-keyword">AS</span> r <span class="hljs-keyword">FROM</span> employees) t
+<span class="hljs-keyword">WHERE</span> r <span class="hljs-operator">=</span> <span class="hljs-number">2</span>;</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why does LAST_VALUE often return the current row?</summary><div><p>With <code>ORDER BY</code> in the window, the default frame is <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>, so the &quot;last&quot; row of the frame is the current one. Specify <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code>, or use <code>FIRST_VALUE</code> with the opposite ordering.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/databases/sql-fundamentals/where-vs-having-and-in-what-order-does-sql-evaluate-a-query/"><small>← Previous</small><span>WHERE vs HAVING, and in what order does SQL evaluate a query?</span></a>
+    <a class="next" href="/databases/sql-fundamentals/how-do-indexes-work-when-does-a-database-not-use-an-index/"><small>Next →</small><span>How do indexes work? When does a database not use an index?</span></a>
+  </nav>
+  <section class="related"><h2>More in SQL Fundamentals</h2><ul class="lessons"><li><a href="/databases/sql-fundamentals/what-are-the-different-sql-joins-explain-with-an-example/"><span class="li-title">What are the different SQL joins? Explain with an example.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/where-vs-having-and-in-what-order-does-sql-evaluate-a-query/"><span class="li-title">WHERE vs HAVING, and in what order does SQL evaluate a query?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/how-do-indexes-work-when-does-a-database-not-use-an-index/"><span class="li-title">How do indexes work? When does a database not use an index?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/explain-acid-transaction-isolation-levels-and-the-anomalies-they-prevent/"><span class="li-title">Explain ACID, transaction isolation levels and the anomalies they prevent.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/normalisation-vs-denormalisation-explain-1nf-2nf-3nf-and-when-to-break-t/"><span class="li-title">Normalisation vs denormalisation: explain 1NF, 2NF, 3NF and when to break the rules.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/sql-fundamentals/how-do-you-find-and-fix-a-slow-query-explain-explain-plans/"><span class="li-title">How do you find and fix a slow query? Explain EXPLAIN plans.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

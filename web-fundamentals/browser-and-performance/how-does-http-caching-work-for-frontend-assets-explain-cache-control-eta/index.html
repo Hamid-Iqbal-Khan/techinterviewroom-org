@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How does HTTP caching work for frontend assets? Explain Cache-Contr… | Browser &amp; Performance interview guide</title>
+<meta name="description" content="max-age=N: the response is fresh for N seconds; no request is made at all. no-cache: may be stored, but must be revalidated with the server before each use." />
+<link rel="canonical" href="https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-does-http-caching-work-for-frontend-assets-explain-cache-control-eta/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How does HTTP caching work for frontend assets? Explain Cache-Contr… | Browser &amp; Performance interview guide" />
+<meta property="og:description" content="max-age=N: the response is fresh for N seconds; no request is made at all. no-cache: may be stored, but must be revalidated with the server before each use." />
+<meta property="og:url" content="https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-does-http-caching-work-for-frontend-assets-explain-cache-control-eta/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How does HTTP caching work for frontend assets? Explain Cache-Control, ETags and cache busting.","description":"max-age=N: the response is fresh for N seconds; no request is made at all. no-cache: may be stored, but must be revalidated with the server before each use.","proficiencyLevel":"Beginner","about":"Browser & Performance","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-does-http-caching-work-for-frontend-assets-explain-cache-control-eta/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"HTML, CSS & Web Performance","item":"https://techinterviewroom.org/web-fundamentals/"},{"@type":"ListItem","position":3,"name":"Browser & Performance","item":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/"},{"@type":"ListItem","position":4,"name":"How does HTTP caching work for frontend assets? Explain C…","item":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/how-does-http-caching-work-for-frontend-assets-explain-cache-control-eta/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a></li><li><a href="/web-fundamentals/browser-and-performance/">Browser &amp; Performance</a></li><li aria-current="page">How does HTTP caching work for frontend assets? Explain C…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/web-fundamentals/browser-and-performance/">Browser &amp; Performance</a></p>
+    <h1>How does HTTP caching work for frontend assets? Explain Cache-Control, ETags and cache busting.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 6 of 8 in Browser &amp; Performance</p>
+  </header>
+  <div class="prose">
+    <h3 id="cache-control-directives">Cache-Control directives</h3><ul>
+<li><code>max-age=N</code>: the response is fresh for N seconds; no request is made at all.</li>
+<li><code>no-cache</code>: may be stored, but must be <strong>revalidated</strong> with the server before each use.</li>
+<li><code>no-store</code>: never store (sensitive data).</li>
+<li><code>public</code> / <code>private</code>: whether shared caches (CDNs) may store it; <code>private</code> for per-user responses.</li>
+<li><code>immutable</code>: will never change, so the browser should not revalidate even on reload.</li>
+<li><code>s-maxage</code>: freshness for CDNs only. <code>stale-while-revalidate=N</code>: serve stale while fetching a fresh copy in the background.</li>
+</ul>
+<h3 id="validation">Validation</h3><p>When a response is stale, the browser sends <code>If-None-Match</code> (with the <code>ETag</code>) or <code>If-Modified-Since</code>. If nothing changed, the server replies <strong>304 Not Modified</strong> with no body.</p>
+<h3 id="the-standard-strategy-for-spas">The standard strategy for SPAs</h3><ol>
+<li>Build tools (Vite, webpack) put a <strong>content hash</strong> in file names: <code>app.3f9a1c.js</code>. Serve them with <code>Cache-Control: public, max-age=31536000, immutable</code>. A change produces a new file name (<strong>cache busting</strong>).</li>
+<li>Serve <code>index.html</code> with <code>Cache-Control: no-cache</code> so users always get the latest list of hashed files.</li>
+<li>API responses: usually <code>private, no-cache</code> or a short <code>max-age</code>, with ETags.</li>
+</ol>
+<h3 id="service-workers">Service workers</h3><p>Add a programmable cache in front of the network: cache-first for hashed assets, network-first for HTML, stale-while-revalidate for some API data (Workbox makes these one-liners). Remember to version caches and handle updates.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">text</span><pre><code class="hljs">GET /assets/app.3f9a1c.js
+Cache-Control: public, max-age=31536000, immutable
+
+GET /index.html
+Cache-Control: no-cache
+ETag: &quot;v42&quot;
+
+# later, revalidation
+GET /index.html
+If-None-Match: &quot;v42&quot;
+→ 304 Not Modified</code></pre></div><div class="code"><span class="code-lang">nginx</span><pre><code class="hljs"><span class="hljs-section">location</span> /assets/ {
+  <span class="hljs-attribute">add_header</span> Cache-Control <span class="hljs-string">&quot;public, max-age=31536000, immutable&quot;</span>;
+}
+<span class="hljs-section">location</span> = /index.html {
+  <span class="hljs-attribute">add_header</span> Cache-Control <span class="hljs-string">&quot;no-cache&quot;</span>;
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Users see a broken page after a deploy. Why?</summary><div><p>They have an old <code>index.html</code> (cached too long) pointing to hashed chunks that were deleted, or a lazily loaded chunk from the previous build is requested after the deploy. Keep old assets for a while after deploying, serve <code>index.html</code> with <code>no-cache</code>, and catch chunk load errors (<code>vite:preloadError</code>) by reloading the page once.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/web-fundamentals/browser-and-performance/how-do-you-make-a-web-app-accessible-which-wcag-rules-come-up-most-in-in/"><small>← Previous</small><span>How do you make a web app accessible? Which WCAG rules come up most in interviews?</span></a>
+    <a class="next" href="/web-fundamentals/browser-and-performance/how-do-you-protect-a-frontend-from-xss-and-csrf-explain-csp-and-cookie-f/"><small>Next →</small><span>How do you protect a frontend from XSS and CSRF? Explain CSP and cookie flags.</span></a>
+  </nav>
+  <section class="related"><h2>More in Browser &amp; Performance</h2><ul class="lessons"><li><a href="/web-fundamentals/browser-and-performance/what-happens-when-you-type-a-url-and-press-enter/"><span class="li-title">What happens when you type a URL and press Enter?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/explain-reflow-layout-repaint-and-compositing-what-is-layout-thrashing/"><span class="li-title">Explain reflow (layout), repaint and compositing. What is layout thrashing?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/what-are-core-web-vitals-and-how-do-you-improve-each/"><span class="li-title">What are Core Web Vitals and how do you improve each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/compare-browser-storage-options-cookies-localstorage-sessionstorage-inde/"><span class="li-title">Compare browser storage options: cookies, localStorage, sessionStorage, IndexedDB and the Cache API.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/how-do-you-make-a-web-app-accessible-which-wcag-rules-come-up-most-in-in/"><span class="li-title">How do you make a web app accessible? Which WCAG rules come up most in interviews?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/how-do-you-protect-a-frontend-from-xss-and-csrf-explain-csp-and-cookie-f/"><span class="li-title">How do you protect a frontend from XSS and CSRF? Explain CSP and cookie flags.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

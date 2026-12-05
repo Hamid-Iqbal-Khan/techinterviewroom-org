@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explain CSR, SSR, SSG, ISR, streaming and islands. How do you choos… | Browser &amp; Performance interview guide</title>
+<meta name="description" content="The server sends a nearly empty HTML shell plus a JavaScript bundle; the browser renders everything." />
+<link rel="canonical" href="https://techinterviewroom.org/web-fundamentals/browser-and-performance/explain-csr-ssr-ssg-isr-streaming-and-islands-how-do-you-choose-a-render/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Explain CSR, SSR, SSG, ISR, streaming and islands. How do you choos… | Browser &amp; Performance interview guide" />
+<meta property="og:description" content="The server sends a nearly empty HTML shell plus a JavaScript bundle; the browser renders everything." />
+<meta property="og:url" content="https://techinterviewroom.org/web-fundamentals/browser-and-performance/explain-csr-ssr-ssg-isr-streaming-and-islands-how-do-you-choose-a-render/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain CSR, SSR, SSG, ISR, streaming and islands. How do you choose a rendering strategy?","description":"The server sends a nearly empty HTML shell plus a JavaScript bundle; the browser renders everything.","proficiencyLevel":"Expert","about":"Browser & Performance","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/explain-csr-ssr-ssg-isr-streaming-and-islands-how-do-you-choose-a-render/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"HTML, CSS & Web Performance","item":"https://techinterviewroom.org/web-fundamentals/"},{"@type":"ListItem","position":3,"name":"Browser & Performance","item":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/"},{"@type":"ListItem","position":4,"name":"Explain CSR, SSR, SSG, ISR, streaming and islands. How do…","item":"https://techinterviewroom.org/web-fundamentals/browser-and-performance/explain-csr-ssr-ssg-isr-streaming-and-islands-how-do-you-choose-a-render/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a></li><li><a href="/web-fundamentals/browser-and-performance/">Browser &amp; Performance</a></li><li aria-current="page">Explain CSR, SSR, SSG, ISR, streaming and islands. How do…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/web-fundamentals/browser-and-performance/">Browser &amp; Performance</a></p>
+    <h1>Explain CSR, SSR, SSG, ISR, streaming and islands. How do you choose a rendering strategy?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 8 of 8 in Browser &amp; Performance</p>
+  </header>
+  <div class="prose">
+    <h3 id="client-side-rendering-csr-spa">Client-side rendering (CSR / SPA)</h3><p>The server sends a nearly empty HTML shell plus a JavaScript bundle; the browser renders everything. Simple hosting and fast navigation after load, but slow first paint on weak devices and poor for SEO without extra work.</p>
+<h3 id="server-side-rendering-ssr">Server-side rendering (SSR)</h3><p>HTML is rendered on each request, then <strong>hydrated</strong>. Fast first contentful paint and SEO-friendly, but it needs a server, adds time to first byte, and the page is not interactive until the JavaScript has loaded and hydrated.</p>
+<h3 id="static-site-generation-ssg">Static site generation (SSG)</h3><p>HTML is rendered <strong>at build time</strong> and served from a CDN. Fastest and cheapest; content is only as fresh as the last build.</p>
+<h3 id="incremental-static-regeneration-isr-stale-while-revalidate">Incremental static regeneration (ISR) / stale-while-revalidate</h3><p>Static pages that are regenerated in the background after a time or on demand. Fresh enough content with CDN speed (Next.js <code>revalidate</code>, Nuxt <code>swr</code> route rules).</p>
+<h3 id="streaming-ssr">Streaming SSR</h3><p>The server sends HTML in chunks: the shell first, slower parts later as their data resolves (React Suspense boundaries, Vue/Nuxt streaming). It improves time to first byte and LCP.</p>
+<h3 id="islands-and-partial-hydration">Islands and partial hydration</h3><p>Most of the page is static HTML; only interactive &quot;islands&quot; ship JavaScript and hydrate (Astro, Fresh). <strong>React Server Components</strong> reach a similar goal inside React: server-only components send no JavaScript.</p>
+<h3 id="choosing">Choosing</h3><ul>
+<li>Marketing, docs, blog: SSG or islands.</li>
+<li>E-commerce product and listing pages: SSR or ISR with streaming.</li>
+<li>Logged-in dashboards and internal tools: CSR is fine.</li>
+<li>Mix per route in meta-frameworks (Next.js, Nuxt, Remix/React Router, SvelteKit, Astro).</li>
+</ul>
+
+    <h2 id="example">Example</h2><figure class="diagram"><figcaption>Final: one app, a rendering mode per route</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span></div></div><div class="dg-edge"><span>↓</span><em>HTTPS</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">CDN (cached HTML and assets)</span></div></div><div class="dg-edge"><span>↓</span><em>cache miss</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Next.js or Nuxt server (SSR + streaming)</span><span class="dg-node k-box">Static pages (SSG)</span><span class="dg-node k-box">ISR revalidation</span></div></div><div class="dg-edge"><span>↓</span><em>data</em></div><div class="dg-tier"><span class="dg-label">Data</span><div class="dg-nodes"><span class="dg-node k-box">Product API</span><span class="dg-node k-box">Postgres</span><span class="dg-node k-box">Redis cache</span></div></div></figure><ul>
+<li><code>/</code> and <code>/blog/*</code>: SSG, served straight from the CDN.</li>
+<li><code>/products/*</code>: ISR (revalidate every 10 minutes) or streaming SSR for prices and stock.</li>
+<li><code>/account/*</code>: SSR with authentication, never cached publicly.</li>
+<li><code>/dashboard/*</code>: CSR, loaded after login.</li>
+</ul>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What does TTFB vs FCP vs TTI tell you about these strategies?</summary><div><p>CSR has a fast TTFB but slow FCP (nothing to show until JavaScript runs). SSR improves FCP and LCP but can worsen TTFB (server work) and leaves a gap until hydration (interactivity). SSG gives the best TTFB and FCP. Streaming reduces SSR&#39;s TTFB penalty. Measure INP too: heavy hydration can block early interactions.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/web-fundamentals/browser-and-performance/how-do-you-protect-a-frontend-from-xss-and-csrf-explain-csp-and-cookie-f/"><small>← Previous</small><span>How do you protect a frontend from XSS and CSRF? Explain CSP and cookie flags.</span></a>
+    <a class="next" href="/web-fundamentals/"><small>Back to</small><span>HTML, CSS &amp; Web Performance learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Browser &amp; Performance</h2><ul class="lessons"><li><a href="/web-fundamentals/browser-and-performance/what-happens-when-you-type-a-url-and-press-enter/"><span class="li-title">What happens when you type a URL and press Enter?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/explain-reflow-layout-repaint-and-compositing-what-is-layout-thrashing/"><span class="li-title">Explain reflow (layout), repaint and compositing. What is layout thrashing?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/what-are-core-web-vitals-and-how-do-you-improve-each/"><span class="li-title">What are Core Web Vitals and how do you improve each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/compare-browser-storage-options-cookies-localstorage-sessionstorage-inde/"><span class="li-title">Compare browser storage options: cookies, localStorage, sessionStorage, IndexedDB and the Cache API.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/how-do-you-make-a-web-app-accessible-which-wcag-rules-come-up-most-in-in/"><span class="li-title">How do you make a web app accessible? Which WCAG rules come up most in interviews?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/web-fundamentals/browser-and-performance/how-does-http-caching-work-for-frontend-assets-explain-cache-control-eta/"><span class="li-title">How does HTTP caching work for frontend assets? Explain Cache-Control, ETags and cache busting.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

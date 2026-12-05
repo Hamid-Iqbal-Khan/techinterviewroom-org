@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 8: Replace nested null checks with Optional. Show the alternat… | Java 8 interview guide</title>
+<meta name="description" content="user.getAddress().getCity() can fail with NullPointerException at any level. Return the city of a user's address in upper case, or &quot;UNKNOWN&quot;." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 8: Replace nested null checks with Optional. Show the alternat… | Java 8 interview guide" />
+<meta property="og:description" content="user.getAddress().getCity() can fail with NullPointerException at any level. Return the city of a user's address in upper case, or &quot;UNKNOWN&quot;." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.","description":"user.getAddress().getCity() can fail with NullPointerException at any level. Return the city of a user's address in upper case, or \"UNKNOWN\".","proficiencyLevel":"Beginner","about":"Java 8","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 8","item":"https://techinterviewroom.org/java/java-8/"},{"@type":"ListItem","position":4,"name":"Java 8: Replace nested null checks with Optional. Show th…","item":"https://techinterviewroom.org/java/java-8/java-8-replace-nested-null-checks-with-optional-show-the-alternatives-an/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-8/">Java 8</a></li><li aria-current="page">Java 8: Replace nested null checks with Optional. Show th…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-8/">Java 8</a></p>
+    <h1>Java 8: Replace nested null checks with Optional. Show the alternatives and the anti-patterns.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 5 of 10 in Java 8</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p><code>user.getAddress().getCity()</code> can fail with <code>NullPointerException</code> at any level. Return the city of a user&#39;s address in upper case, or <code>&quot;UNKNOWN&quot;</code>.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Optional;
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Address</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String city;
+    Address(String city) { <span class="hljs-built_in">this</span>.city = city; }
+    <span class="hljs-type">String</span> <span class="hljs-title function_">getCity</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> city; }
+}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">User</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Address address;
+    User(Address address) { <span class="hljs-built_in">this</span>.address = address; }
+    <span class="hljs-type">Address</span> <span class="hljs-title function_">getAddress</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> address; }                       <span class="hljs-comment">// may return null (legacy API)</span>
+    <span class="hljs-type">Optional</span>&lt;Address&gt; <span class="hljs-title function_">address</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> Optional.ofNullable(address); }   <span class="hljs-comment">// Optional-returning API</span>
+}</code></pre></div><h3 id="approach-1-nested-null-checks-java-7">Approach 1: Nested null checks (Java 7)</h3><p>Correct but deeply nested (&quot;arrow code&quot;) and easy to forget one level.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">CityNested</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">city</span><span class="hljs-params">(User user)</span> {
+        <span class="hljs-keyword">if</span> (user != <span class="hljs-literal">null</span>) {
+            <span class="hljs-type">Address</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> user.getAddress();
+            <span class="hljs-keyword">if</span> (a != <span class="hljs-literal">null</span>) {
+                <span class="hljs-type">String</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> a.getCity();
+                <span class="hljs-keyword">if</span> (c != <span class="hljs-literal">null</span> &amp;&amp; !c.isEmpty()) <span class="hljs-keyword">return</span> c.toUpperCase();
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;UNKNOWN&quot;</span>;
+    }
+}</code></pre></div><h3 id="approach-2-guard-clauses-flat-imperative-code">Approach 2: Guard clauses (flat imperative code)</h3><p>Early returns flatten the logic. Perfectly fine code, still manual.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">CityGuards</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">city</span><span class="hljs-params">(User user)</span> {
+        <span class="hljs-keyword">if</span> (user == <span class="hljs-literal">null</span> || user.getAddress() == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;UNKNOWN&quot;</span>;
+        <span class="hljs-type">String</span> <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> user.getAddress().getCity();
+        <span class="hljs-keyword">return</span> c == <span class="hljs-literal">null</span> || c.isEmpty() ? <span class="hljs-string">&quot;UNKNOWN&quot;</span> : c.toUpperCase();
+    }
+}</code></pre></div><h3 id="approach-3-optional-chain-with-map-java-8">Approach 3: Optional chain with map (Java 8)</h3><p>Each <code>map</code> runs only if a value is present; a <code>null</code> result becomes an empty <code>Optional</code>, so the chain short-circuits safely.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Optional;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CityOptional</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">city</span><span class="hljs-params">(User user)</span> {
+        <span class="hljs-keyword">return</span> Optional.ofNullable(user)
+            .map(User::getAddress)
+            .map(Address::getCity)
+            .filter(c -&gt; !c.isEmpty())
+            .map(String::toUpperCase)
+            .orElse(<span class="hljs-string">&quot;UNKNOWN&quot;</span>);
+    }
+}</code></pre></div><h3 id="approach-4-design-apis-to-return-optional-and-use-flatmap-best">Approach 4: Design APIs to return Optional and use flatMap (best)</h3><p>When getters already return <code>Optional</code>, chain them with <code>flatMap</code> (otherwise you get <code>Optional&lt;Optional&lt;Address&gt;&gt;</code>). Use <code>orElseThrow</code> when absence is a real error, and <code>orElseGet</code> for expensive defaults.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.Optional;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CityRepository</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;Long, User&gt; users;
+    CityRepository(Map&lt;Long, User&gt; users) { <span class="hljs-built_in">this</span>.users = users; }
+
+    <span class="hljs-type">Optional</span>&lt;User&gt; <span class="hljs-title function_">findById</span><span class="hljs-params">(<span class="hljs-type">long</span> id)</span> { <span class="hljs-keyword">return</span> Optional.ofNullable(users.get(id)); }
+
+    <span class="hljs-type">String</span> <span class="hljs-title function_">cityOf</span><span class="hljs-params">(<span class="hljs-type">long</span> userId)</span> {
+        <span class="hljs-keyword">return</span> findById(userId)
+            .flatMap(User::address)
+            .map(Address::getCity)
+            .map(String::toUpperCase)
+            .orElse(<span class="hljs-string">&quot;UNKNOWN&quot;</span>);
+    }
+
+    <span class="hljs-type">String</span> <span class="hljs-title function_">requiredCity</span><span class="hljs-params">(<span class="hljs-type">long</span> userId)</span> {
+        <span class="hljs-keyword">return</span> findById(userId).flatMap(User::address).map(Address::getCity)
+            .orElseThrow(() -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalStateException</span>(<span class="hljs-string">&quot;No city for user &quot;</span> + userId));
+    }
+}</code></pre></div><h3 id="run-all-approaches">Run all approaches</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CityDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">User</span> <span class="hljs-variable">full</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">User</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Address</span>(<span class="hljs-string">&quot;Pune&quot;</span>)), noAddress = <span class="hljs-keyword">new</span> <span class="hljs-title class_">User</span>(<span class="hljs-literal">null</span>), noCity = <span class="hljs-keyword">new</span> <span class="hljs-title class_">User</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Address</span>(<span class="hljs-literal">null</span>));
+        <span class="hljs-keyword">for</span> (User u : <span class="hljs-keyword">new</span> <span class="hljs-title class_">User</span>[] {full, noAddress, noCity, <span class="hljs-literal">null</span>}) {
+            System.out.println(CityNested.city(u) + <span class="hljs-string">&quot; &quot;</span> + CityGuards.city(u) + <span class="hljs-string">&quot; &quot;</span> + CityOptional.city(u));
+        }
+        <span class="hljs-type">Map</span>&lt;Long, User&gt; <span class="hljs-variable">db</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();
+        db.put(<span class="hljs-number">1L</span>, full);
+        <span class="hljs-type">CityRepository</span> <span class="hljs-variable">repo</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">CityRepository</span>(db);
+        System.out.println(repo.cityOf(<span class="hljs-number">1</span>) + <span class="hljs-string">&quot; &quot;</span> + repo.cityOf(<span class="hljs-number">2</span>));   <span class="hljs-comment">// PUNE UNKNOWN</span>
+        <span class="hljs-keyword">try</span> { repo.requiredCity(<span class="hljs-number">2</span>); } <span class="hljs-keyword">catch</span> (IllegalStateException e) { System.out.println(e.getMessage()); }
+    }
+}</code></pre></div><h3 id="anti-patterns-to-avoid">Anti-patterns to avoid</h3><ul>
+<li><code>if (opt.isPresent()) return opt.get();</code>: just a verbose null check; use <code>map</code>/<code>orElse</code>.</li>
+<li><code>opt.get()</code> without checking: throws <code>NoSuchElementException</code>; prefer <code>orElseThrow()</code> (Java 10) to make intent explicit.</li>
+<li><code>Optional</code> as a field, constructor or method <strong>parameter</strong>, or inside collections: it is designed as a return type, is not <code>Serializable</code>, and adds allocation.</li>
+<li><code>orElse(expensiveCall())</code>: the argument is always evaluated; use <code>orElseGet(() -&gt; expensiveCall())</code>.</li>
+<li>Returning <code>null</code> from a method declared to return <code>Optional</code>.</li>
+</ul>
+<h3 id="feasible-optimal">Feasible → optimal</h3><p>All are O(1). Approach 3 is the idiomatic fix for legacy nullable getters; Approach 4 (Optional-returning APIs with <code>flatMap</code>) is the best design because absence becomes part of the type and callers cannot forget it.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What did Java 9 to 11 add to Optional?</summary><div><p>Java 9: <code>ifPresentOrElse(action, emptyAction)</code>, <code>or(() -&gt; otherOptional)</code> for fallbacks that are themselves optional, and <code>stream()</code> (0 or 1 elements, handy for <code>flatMap(Optional::stream)</code> to drop empties from a stream). Java 10: no-argument <code>orElseThrow()</code> as a clearer alias of <code>get()</code>. Java 11: <code>isEmpty()</code>.</p>
+</div></details><details class="fu"><summary>Should a repository method return Optional&lt;List&lt;Order&gt;&gt;?</summary><div><p>No. Return an empty list for &quot;no results&quot;; collections already have a natural empty value. <code>Optional</code> is for single values that may be absent, such as <code>findById</code>.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><small>← Previous</small><span>Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span></a>
+    <a class="next" href="/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"><small>Next →</small><span>Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 8</h2><ul class="lessons"><li><a href="/java/java-8/java-8-count-word-frequencies-in-a-text-how-many-ways-can-you-solve-it-f/"><span class="li-title">Java 8: Count word frequencies in a text. How many ways can you solve it, from feasible to optimal?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-duplicate-elements-in-a-list-show-every-approach-from-brute/"><span class="li-title">Java 8: Find duplicate elements in a list. Show every approach from brute force to optimal.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-find-the-first-non-repeating-character-in-a-string-compare-all-ap/"><span class="li-title">Java 8: Find the first non-repeating character in a string. Compare all approaches.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-sort-a-list-of-employees-by-several-fields-show-the-evolution-fro/"><span class="li-title">Java 8: Sort a list of employees by several fields. Show the evolution from anonymous Comparator to Comparator.comparing.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-how-do-default-and-static-interface-methods-let-you-evolve-an-api/"><span class="li-title">Java 8: How do default and static interface methods let you evolve an API? Show the alternatives.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-8/java-8-date-and-time-problems-with-java-time-age-business-days-time-zone/"><span class="li-title">Java 8: Date and time problems with java.time (age, business days, time zones). Compare legacy and modern solutions.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

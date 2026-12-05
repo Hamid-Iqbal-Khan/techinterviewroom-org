@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Find where two linked lists intersect. Compare nested loops, HashSe… | Linked List interview guide</title>
+<meta name="description" content="Two singly linked lists may merge at some node (by reference, not by value). Return that node or null." />
+<link rel="canonical" href="https://techinterviewroom.org/coding-patterns/linked-list/find-where-two-linked-lists-intersect-compare-nested-loops-hashset-lengt/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Find where two linked lists intersect. Compare nested loops, HashSe… | Linked List interview guide" />
+<meta property="og:description" content="Two singly linked lists may merge at some node (by reference, not by value). Return that node or null." />
+<meta property="og:url" content="https://techinterviewroom.org/coding-patterns/linked-list/find-where-two-linked-lists-intersect-compare-nested-loops-hashset-lengt/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Find where two linked lists intersect. Compare nested loops, HashSet, length difference and the pointer-switch trick.","description":"Two singly linked lists may merge at some node (by reference, not by value). Return that node or null.","proficiencyLevel":"Beginner","about":"Linked List","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/linked-list/find-where-two-linked-lists-intersect-compare-nested-loops-hashset-lengt/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Linked List","item":"https://techinterviewroom.org/coding-patterns/linked-list/"},{"@type":"ListItem","position":4,"name":"Find where two linked lists intersect. Compare nested loo…","item":"https://techinterviewroom.org/coding-patterns/linked-list/find-where-two-linked-lists-intersect-compare-nested-loops-hashset-lengt/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/coding-patterns/">Coding Patterns (DSA)</a></li><li><a href="/coding-patterns/linked-list/">Linked List</a></li><li aria-current="page">Find where two linked lists intersect. Compare nested loo…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/coding-patterns/linked-list/">Linked List</a></p>
+    <h1>Find where two linked lists intersect. Compare nested loops, HashSet, length difference and the pointer-switch trick.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 4 of 5 in Linked List</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Two singly linked lists may merge at some node (by reference, not by value). Return that node or null.</p>
+<h3 id="pattern">Pattern</h3><p><strong>Two pointers that equalise path lengths</strong>: pointer A walks list A then list B; pointer B walks list B then list A. Both travel <code>a + b</code> steps, so they meet at the intersection (or both reach null together).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">LNode</span> {
+    <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> val;
+    LNode next;
+    LNode(<span class="hljs-type">int</span> val) { <span class="hljs-built_in">this</span>.val = val; }
+}</code></pre></div><h3 id="approach-1-nested-loops-feasible-o-m-n">Approach 1: Nested loops (feasible, O(m·n))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">IntersectBrute</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">LNode</span> <span class="hljs-title function_">find</span><span class="hljs-params">(LNode a, LNode b)</span> {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">LNode</span> <span class="hljs-variable">x</span> <span class="hljs-operator">=</span> a; x != <span class="hljs-literal">null</span>; x = x.next)
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">LNode</span> <span class="hljs-variable">y</span> <span class="hljs-operator">=</span> b; y != <span class="hljs-literal">null</span>; y = y.next)
+                <span class="hljs-keyword">if</span> (x == y) <span class="hljs-keyword">return</span> x;
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+}</code></pre></div><h3 id="approach-2-hashset-of-nodes-from-a-o-m-n-time-o-m-space">Approach 2: HashSet of nodes from A (O(m+n) time, O(m) space)</h3><p>Uses identity: <code>LNode</code> does not override <code>equals</code>, so the set compares references.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.HashSet;
+<span class="hljs-keyword">import</span> java.util.Set;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IntersectHashSet</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">LNode</span> <span class="hljs-title function_">find</span><span class="hljs-params">(LNode a, LNode b)</span> {
+        <span class="hljs-type">Set</span>&lt;LNode&gt; <span class="hljs-variable">seen</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashSet</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">LNode</span> <span class="hljs-variable">x</span> <span class="hljs-operator">=</span> a; x != <span class="hljs-literal">null</span>; x = x.next) seen.add(x);
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">LNode</span> <span class="hljs-variable">y</span> <span class="hljs-operator">=</span> b; y != <span class="hljs-literal">null</span>; y = y.next) <span class="hljs-keyword">if</span> (seen.contains(y)) <span class="hljs-keyword">return</span> y;
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+}</code></pre></div><h3 id="approach-3-length-difference-o-m-n-o-1">Approach 3: Length difference (O(m+n), O(1))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">IntersectLengths</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">length</span><span class="hljs-params">(LNode n)</span> { <span class="hljs-type">int</span> <span class="hljs-variable">len</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>; <span class="hljs-keyword">for</span> (; n != <span class="hljs-literal">null</span>; n = n.next) len++; <span class="hljs-keyword">return</span> len; }
+    <span class="hljs-keyword">static</span> <span class="hljs-type">LNode</span> <span class="hljs-title function_">find</span><span class="hljs-params">(LNode a, LNode b)</span> {
+        <span class="hljs-type">int</span> <span class="hljs-variable">la</span> <span class="hljs-operator">=</span> length(a), lb = length(b);
+        <span class="hljs-keyword">while</span> (la &gt; lb) { a = a.next; la--; }
+        <span class="hljs-keyword">while</span> (lb &gt; la) { b = b.next; lb--; }
+        <span class="hljs-keyword">while</span> (a != b) { a = a.next; b = b.next; }
+        <span class="hljs-keyword">return</span> a;
+    }
+}</code></pre></div><h3 id="approach-4-pointer-switching-o-m-n-o-1-no-length-pass-optimal">Approach 4: Pointer switching (O(m+n), O(1), no length pass) — optimal</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">IntersectSwitch</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">LNode</span> <span class="hljs-title function_">find</span><span class="hljs-params">(LNode headA, LNode headB)</span> {
+        <span class="hljs-type">LNode</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> headA, b = headB;
+        <span class="hljs-keyword">while</span> (a != b) {
+            a = a == <span class="hljs-literal">null</span> ? headB : a.next;
+            b = b == <span class="hljs-literal">null</span> ? headA : b.next;
+        }
+        <span class="hljs-keyword">return</span> a;                                                <span class="hljs-comment">// intersection or null</span>
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">IntersectDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">LNode</span> <span class="hljs-variable">common</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">8</span>); common.next = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">4</span>); common.next.next = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">5</span>);
+        <span class="hljs-type">LNode</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">4</span>); a.next = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">1</span>); a.next.next = common;
+        <span class="hljs-type">LNode</span> <span class="hljs-variable">b</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">5</span>); b.next = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">6</span>); b.next.next = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">1</span>); b.next.next.next = common;
+        System.out.println(IntersectBrute.find(a, b).val + <span class="hljs-string">&quot; &quot;</span> + IntersectHashSet.find(a, b).val + <span class="hljs-string">&quot; &quot;</span>
+            + IntersectLengths.find(a, b).val + <span class="hljs-string">&quot; &quot;</span> + IntersectSwitch.find(a, b).val);   <span class="hljs-comment">// 8 8 8 8</span>
+        System.out.println(IntersectSwitch.find(<span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">1</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">LNode</span>(<span class="hljs-number">2</span>)));             <span class="hljs-comment">// null</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>O(m·n) → O(m+n) with O(m) memory (HashSet) → O(m+n) with O(1) memory (length difference, or the pointer-switch trick, which is the shortest code).</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related (same pattern): detect a cycle and find where it starts.</summary><div><p>Floyd&#39;s tortoise and hare: when slow and fast meet, reset one pointer to the head and move both one step at a time; they meet at the cycle start. O(n), O(1) (see Reverse a linked list and detect a cycle).</p>
+</div></details><details class="fu"><summary>Related (same pattern): copy a list with random pointers.</summary><div><p>HashMap of original → copy (O(n) space), or interleave copies (<code>A → A&#39; → B → B&#39;</code>), set <code>A&#39;.random = A.random.next</code>, then unweave: O(n) time, O(1) extra space.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/coding-patterns/linked-list/remove-the-nth-node-from-the-end-of-a-linked-list-compare-two-passes-a-l/"><small>← Previous</small><span>Remove the Nth node from the end of a linked list. Compare two passes, a list of nodes, and one pass with two pointers.</span></a>
+    <a class="next" href="/coding-patterns/linked-list/merge-k-sorted-linked-lists/"><small>Next →</small><span>Merge K sorted linked lists.</span></a>
+  </nav>
+  <section class="related"><h2>More in Linked List</h2><ul class="lessons"><li><a href="/coding-patterns/linked-list/merge-two-sorted-linked-lists-compare-collecting-and-sorting-iterative-w/"><span class="li-title">Merge two sorted linked lists. Compare collecting and sorting, iterative with a dummy node, and recursion.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/coding-patterns/linked-list/reverse-a-linked-list-and-detect-a-cycle-in-it/"><span class="li-title">Reverse a linked list, and detect a cycle in it.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/linked-list/remove-the-nth-node-from-the-end-of-a-linked-list-compare-two-passes-a-l/"><span class="li-title">Remove the Nth node from the end of a linked list. Compare two passes, a list of nodes, and one pass with two pointers.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/linked-list/merge-k-sorted-linked-lists/"><span class="li-title">Merge K sorted linked lists.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

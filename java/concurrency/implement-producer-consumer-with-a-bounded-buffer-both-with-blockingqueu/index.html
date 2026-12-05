@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Implement producer-consumer with a bounded buffer, both with Blocki… | Concurrency interview guide</title>
+<meta name="description" content="Producers create items and consumers process them through a buffer with a fixed capacity." />
+<link rel="canonical" href="https://techinterviewroom.org/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Implement producer-consumer with a bounded buffer, both with Blocki… | Concurrency interview guide" />
+<meta property="og:description" content="Producers create items and consumers process them through a buffer with a fixed capacity." />
+<meta property="og:url" content="https://techinterviewroom.org/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implement producer-consumer with a bounded buffer, both with BlockingQueue and with wait/notify.","description":"Producers create items and consumers process them through a buffer with a fixed capacity.","proficiencyLevel":"Beginner","about":"Concurrency","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Concurrency","item":"https://techinterviewroom.org/java/concurrency/"},{"@type":"ListItem","position":4,"name":"Implement producer-consumer with a bounded buffer, both w…","item":"https://techinterviewroom.org/java/concurrency/implement-producer-consumer-with-a-bounded-buffer-both-with-blockingqueu/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/concurrency/">Concurrency</a></li><li aria-current="page">Implement producer-consumer with a bounded buffer, both w…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/concurrency/">Concurrency</a></p>
+    <h1>Implement producer-consumer with a bounded buffer, both with BlockingQueue and with wait/notify.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 5 in Concurrency</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Producers create items and consumers process them through a buffer with a fixed capacity. Producers must block when the buffer is full and consumers when it is empty.</p>
+<h3 id="approach-1-blockingqueue-what-you-use-in-production">Approach 1: BlockingQueue (what you use in production)</h3><p><code>ArrayBlockingQueue.put</code> blocks when full and <code>take</code> blocks when empty. A &quot;poison pill&quot; tells consumers to stop.</p>
+<h3 id="approach-2-your-own-bounded-buffer-with-a-lock-and-two-conditions">Approach 2: your own bounded buffer with a lock and two conditions</h3><p>Using <code>ReentrantLock</code> with separate <code>notFull</code> and <code>notEmpty</code> conditions avoids waking the wrong kind of thread. Always wait in a <code>while</code> loop to handle spurious wakeups.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayDeque;
+<span class="hljs-keyword">import</span> java.util.Deque;
+<span class="hljs-keyword">import</span> java.util.concurrent.ArrayBlockingQueue;
+<span class="hljs-keyword">import</span> java.util.concurrent.BlockingQueue;
+<span class="hljs-keyword">import</span> java.util.concurrent.locks.Condition;
+<span class="hljs-keyword">import</span> java.util.concurrent.locks.ReentrantLock;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">BoundedBuffer</span>&lt;T&gt; {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Deque</span>&lt;T&gt; <span class="hljs-variable">items</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> capacity;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">ReentrantLock</span> <span class="hljs-variable">lock</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ReentrantLock</span>();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Condition</span> <span class="hljs-variable">notFull</span> <span class="hljs-operator">=</span> lock.newCondition();
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Condition</span> <span class="hljs-variable">notEmpty</span> <span class="hljs-operator">=</span> lock.newCondition();
+
+    BoundedBuffer(<span class="hljs-type">int</span> capacity) { <span class="hljs-built_in">this</span>.capacity = capacity; }
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">put</span><span class="hljs-params">(T item)</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        lock.lock();
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-keyword">while</span> (items.size() == capacity) notFull.await();
+            items.addLast(item);
+            notEmpty.signal();
+        } <span class="hljs-keyword">finally</span> {
+            lock.unlock();
+        }
+    }
+
+    <span class="hljs-type">T</span> <span class="hljs-title function_">take</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        lock.lock();
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-keyword">while</span> (items.isEmpty()) notEmpty.await();
+            <span class="hljs-type">T</span> <span class="hljs-variable">item</span> <span class="hljs-operator">=</span> items.removeFirst();
+            notFull.signal();
+            <span class="hljs-keyword">return</span> item;
+        } <span class="hljs-keyword">finally</span> {
+            lock.unlock();
+        }
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ProducerConsumerDemo</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">POISON</span> <span class="hljs-operator">=</span> -<span class="hljs-number">1</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> InterruptedException {
+        <span class="hljs-type">BlockingQueue</span>&lt;Integer&gt; <span class="hljs-variable">queue</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayBlockingQueue</span>&lt;&gt;(<span class="hljs-number">10</span>);
+
+        <span class="hljs-type">Thread</span> <span class="hljs-variable">producer</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(() -&gt; {
+            <span class="hljs-keyword">try</span> {
+                <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>; i &lt;= <span class="hljs-number">100</span>; i++) queue.put(i);
+                queue.put(POISON);
+            } <span class="hljs-keyword">catch</span> (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        <span class="hljs-type">Thread</span> <span class="hljs-variable">consumer</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Thread</span>(() -&gt; {
+            <span class="hljs-keyword">try</span> {
+                <span class="hljs-type">long</span> <span class="hljs-variable">sum</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+                <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> v; (v = queue.take()) != POISON; ) sum += v;
+                System.out.println(<span class="hljs-string">&quot;sum = &quot;</span> + sum);   <span class="hljs-comment">// 5050</span>
+            } <span class="hljs-keyword">catch</span> (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        producer.start();
+        consumer.start();
+        producer.join();
+        consumer.join();
+    }
+}</code></pre></div><h3 id="complexity">Complexity</h3><p>O(1) per put or take; memory bounded by the capacity, which gives natural back-pressure.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you stop several consumers cleanly?</summary><div><p>Send one poison pill per consumer, or have a shared <code>volatile boolean done</code> flag plus <code>poll(timeout)</code> instead of <code>take()</code> so consumers re-check the flag periodically, or run consumers in an <code>ExecutorService</code> and call <code>shutdownNow()</code>, which interrupts blocked <code>take()</code> calls (they throw <code>InterruptedException</code>, and the consumer exits after restoring the interrupt flag).</p>
+</div></details><details class="fu"><summary>Why use two Conditions instead of wait/notifyAll on one monitor?</summary><div><p>With a single monitor, <code>notify()</code> might wake another producer when the buffer has just become full, and the signal is wasted (or threads stall); <code>notifyAll()</code> fixes it by waking everyone, at the cost of unnecessary context switches. Separate conditions let a producer signal exactly one waiting consumer and vice versa.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/"><small>Next →</small><span>Print numbers 1 to N alternately from two threads (odd and even).</span></a>
+  </nav>
+  <section class="related"><h2>More in Concurrency</h2><ul class="lessons"><li><a href="/java/concurrency/print-numbers-1-to-n-alternately-from-two-threads-odd-and-even/"><span class="li-title">Print numbers 1 to N alternately from two threads (odd and even).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/concurrency/implement-a-thread-safe-token-bucket-rate-limiter/"><span class="li-title">Implement a thread-safe token bucket rate limiter.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/concurrency/implement-a-thread-safe-in-memory-cache-with-per-entry-ttl/"><span class="li-title">Implement a thread-safe in-memory cache with per-entry TTL.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/concurrency/sum-a-large-array-using-multiple-threads-compare-single-threaded-executo/"><span class="li-title">Sum a large array using multiple threads. Compare single-threaded, ExecutorService chunks, ForkJoin, parallel streams and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

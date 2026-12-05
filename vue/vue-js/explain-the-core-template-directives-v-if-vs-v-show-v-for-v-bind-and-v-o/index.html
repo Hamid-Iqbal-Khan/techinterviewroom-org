@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explain the core template directives: v-if vs v-show, v-for, v-bind… | Vue.js interview guide</title>
+<meta name="description" content="v-if / v-else-if / v-else: the element is created or destroyed. Its components mount and unmount. Higher toggle cost, zero cost when false." />
+<link rel="canonical" href="https://techinterviewroom.org/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Explain the core template directives: v-if vs v-show, v-for, v-bind… | Vue.js interview guide" />
+<meta property="og:description" content="v-if / v-else-if / v-else: the element is created or destroyed. Its components mount and unmount. Higher toggle cost, zero cost when false." />
+<meta property="og:url" content="https://techinterviewroom.org/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.","description":"v-if / v-else-if / v-else: the element is created or destroyed. Its components mount and unmount. Higher toggle cost, zero cost when false.","proficiencyLevel":"Beginner","about":"Vue.js","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Vue.js","item":"https://techinterviewroom.org/vue/"},{"@type":"ListItem","position":3,"name":"Vue.js","item":"https://techinterviewroom.org/vue/vue-js/"},{"@type":"ListItem","position":4,"name":"Explain the core template directives: v-if vs v-show, v-f…","item":"https://techinterviewroom.org/vue/vue-js/explain-the-core-template-directives-v-if-vs-v-show-v-for-v-bind-and-v-o/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/vue/">Vue.js</a></li><li><a href="/vue/vue-js/">Vue.js</a></li><li aria-current="page">Explain the core template directives: v-if vs v-show, v-f…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/vue/vue-js/">Vue.js</a></p>
+    <h1>Explain the core template directives: v-if vs v-show, v-for, v-bind and v-on.</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 2 of 12 in Vue.js</p>
+  </header>
+  <div class="prose">
+    <h3 id="conditional-rendering">Conditional rendering</h3><ul>
+<li><code>v-if</code> / <code>v-else-if</code> / <code>v-else</code>: the element is <strong>created or destroyed</strong>. Its components mount and unmount. Higher toggle cost, zero cost when false.</li>
+<li><code>v-show</code>: the element is always rendered; only CSS <code>display: none</code> toggles. Higher initial cost, cheap toggling. Use for things toggled often, such as a dropdown.</li>
+</ul>
+<h3 id="lists">Lists</h3><p><code>v-for=&quot;item in items&quot; :key=&quot;item.id&quot;</code>. Always give a <strong>unique, stable key</strong> so Vue can reuse and move elements correctly. Do not put <code>v-if</code> and <code>v-for</code> on the same element: in Vue 3 <code>v-if</code> runs first and cannot see the loop variable; filter with a computed property, or wrap with <code>&lt;template v-for&gt;</code>.</p>
+<h3 id="binding-and-events">Binding and events</h3><ul>
+<li><code>v-bind:href=&quot;url&quot;</code>, short form <code>:href=&quot;url&quot;</code>. <code>:class</code> and <code>:style</code> accept objects and arrays. <code>v-bind=&quot;obj&quot;</code> spreads attributes.</li>
+<li><code>v-on:click=&quot;handler&quot;</code>, short form <code>@click</code>. Modifiers: <code>@submit.prevent</code>, <code>@click.stop</code>, <code>@keyup.enter</code>, <code>.once</code>, <code>.self</code>.</li>
+<li><code>v-model</code> gives two-way binding on inputs (and components).</li>
+<li><code>v-html</code> sets raw HTML: never use it with user input (XSS).</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">vue</span><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">import</span> { ref, computed } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;vue&#x27;</span>;
+<span class="hljs-keyword">const</span> tasks = <span class="hljs-title function_">ref</span>([
+  { <span class="hljs-attr">id</span>: <span class="hljs-number">1</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Write tests&#x27;</span>, <span class="hljs-attr">done</span>: <span class="hljs-literal">false</span> },
+  { <span class="hljs-attr">id</span>: <span class="hljs-number">2</span>, <span class="hljs-attr">title</span>: <span class="hljs-string">&#x27;Review PR&#x27;</span>, <span class="hljs-attr">done</span>: <span class="hljs-literal">true</span> },
+]);
+<span class="hljs-keyword">const</span> showDone = <span class="hljs-title function_">ref</span>(<span class="hljs-literal">true</span>);
+<span class="hljs-keyword">const</span> visible = <span class="hljs-title function_">computed</span>(<span class="hljs-function">() =&gt;</span> tasks.<span class="hljs-property">value</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">t</span> =&gt;</span> showDone.<span class="hljs-property">value</span> || !t.<span class="hljs-property">done</span>));
+<span class="hljs-keyword">const</span> menuOpen = <span class="hljs-title function_">ref</span>(<span class="hljs-literal">false</span>);
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">label</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;checkbox&quot;</span> <span class="hljs-attr">v-model</span>=<span class="hljs-string">&quot;showDone&quot;</span> /&gt;</span> Show done<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+
+  <span class="hljs-tag">&lt;<span class="hljs-name">ul</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;visible.length&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">v-for</span>=<span class="hljs-string">&quot;task in visible&quot;</span> <span class="hljs-attr">:key</span>=<span class="hljs-string">&quot;task.id&quot;</span> <span class="hljs-attr">:class</span>=<span class="hljs-string">&quot;{ done: task.done }&quot;</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;checkbox&quot;</span> <span class="hljs-attr">v-model</span>=<span class="hljs-string">&quot;task.done&quot;</span> /&gt;</span> {{ task.title }}
+    <span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">v-else</span>&gt;</span>Nothing to do 🎉<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+  <span class="hljs-tag">&lt;<span class="hljs-name">button</span> @<span class="hljs-attr">click</span>=<span class="hljs-string">&quot;menuOpen = !menuOpen&quot;</span>&gt;</span>Menu<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">nav</span> <span class="hljs-attr">v-show</span>=<span class="hljs-string">&quot;menuOpen&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What do the v-model modifiers do?</summary><div><p><code>.lazy</code> updates on <code>change</code> instead of every <code>input</code> event; <code>.number</code> casts the value with <code>parseFloat</code>; <code>.trim</code> removes surrounding whitespace. Components can define their own modifiers through <code>defineModel</code>.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><small>← Previous</small><span>What is Vue.js and how does a Single File Component work?</span></a>
+    <a class="next" href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><small>Next →</small><span>How do components communicate? Props, emits, v-model, slots and provide/inject.</span></a>
+  </nav>
+  <section class="related"><h2>More in Vue.js</h2><ul class="lessons"><li><a href="/vue/vue-js/what-is-vue-js-and-how-does-a-single-file-component-work/"><span class="li-title">What is Vue.js and how does a Single File Component work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-do-components-communicate-props-emits-v-model-slots-and-provide-inje/"><span class="li-title">How do components communicate? Props, emits, v-model, slots and provide/inject.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/how-does-vue-3-reactivity-work-ref-vs-reactive/"><span class="li-title">How does Vue 3 reactivity work? ref vs reactive.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/computed-vs-watch-vs-watcheffect-when-do-you-use-each/"><span class="li-title">computed vs watch vs watchEffect: when do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/explain-the-component-lifecycle-hooks-in-vue-3/"><span class="li-title">Explain the component lifecycle hooks in Vue 3.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/vue/vue-js/what-are-composables-write-one-and-compare-it-with-mixins/"><span class="li-title">What are composables? Write one and compare it with mixins.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

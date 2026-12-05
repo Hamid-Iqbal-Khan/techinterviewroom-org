@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a ticket booking system like BookMyShow or Ticketmaster. | System Design interview guide</title>
+<meta name="description" content="Browse events and shows, view a seat map, select specific seats, hold them while paying, confirm booking, cancel." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a ticket booking system like BookMyShow or Ticketmaster. | System Design interview guide" />
+<meta property="og:description" content="Browse events and shows, view a seat map, select specific seats, hold them while paying, confirm booking, cancel." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a ticket booking system like BookMyShow or Ticketmaster.","description":"Browse events and shows, view a seat map, select specific seats, hold them while paying, confirm booking, cancel.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a ticket booking system like BookMyShow or Ticketm…","item":"https://techinterviewroom.org/system-design/system-design/design-a-ticket-booking-system-like-bookmyshow-or-ticketmaster/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a ticket booking system like BookMyShow or Ticketm…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a ticket booking system like BookMyShow or Ticketmaster.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 22 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🎟️</span><div><small>Design at a glance</small><p>Hold the seat for a few minutes, take payment, then confirm, and let a waiting room shape the rush.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>5–10 min</b><span>seat hold</span></div><div class="bp-num"><b>1</b><span>winner per seat</span></div><div class="bp-num"><b>1000s/s</b><span>admitted from the waiting room</span></div><div class="bp-num"><b>0</b><span>double bookings</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>CDN for event pages</span><i>→</i><span>Virtual waiting room</span><i>→</i><span>Booking Service</span><i>→</i><span>Seat holds in Redis</span><i>→</i><span>Bookings DB</span><i>→</i><span>Payment</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>A temporary hold with expiry (atomic in Redis or a conditional SQL update) separates choosing a seat from paying for it.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Optimistic locking: fast when contention is low, many retries on hot seats</div><span>vs</span><div>Pessimistic holds: clear winner per seat, holds must expire</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Conditional update: only one user can hold a seat</li><li>Hold → pay → confirm, release on timeout</li><li>A waiting room turns a stampede into a queue</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Browse events and shows, view a seat map, select specific seats, hold them while paying, confirm booking, cancel.</li>
+<li><strong>No double booking</strong> of a seat; holds expire automatically; handle massive spikes for popular releases (millions of users at on-sale time); fair access.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-book-seats-with-a-database-update">Stage 1: book seats with a database update</h3><figure class="diagram"><figcaption>Stage 1: direct booking</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Web</span></div></div><div class="dg-edge"><span>↓</span><em>1. select seats, pay</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Booking Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. mark seats BOOKED</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Seats table</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The user picks seats and pays.</li>
+<li>The service marks them booked.</li>
+</ol>
+<p><strong>Problem:</strong> two users can pick the same seat while both are paying; seats are only &quot;taken&quot; after payment, which takes minutes.</p>
+<h3 id="stage-2-temporary-holds-with-expiry">Stage 2: temporary holds with expiry</h3><figure class="diagram"><figcaption>Stage 2: hold, pay, confirm</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Web</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. select seats</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">+Seat Inventory Service</span><span class="dg-node k-box">Booking Service</span><span class="dg-node k-box">+Payment Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. conditional update AVAILABLE to HELD (10 min)</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Seats table (status</span><span class="dg-node k-box">held_by</span><span class="dg-node k-box">hold_expires)</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Selecting seats sends a hold request.</li>
+<li>A conditional update changes <code>AVAILABLE → HELD</code> only if every requested seat is still available (otherwise nothing changes and the user is told).</li>
+<li>After payment, <code>HELD → BOOKED</code> succeeds only if the hold still belongs to the user. Expired holds are released by a sweeper or TTL.</li>
+</ol>
+<p><strong>Problem:</strong> a blockbuster on-sale brings millions of users at the same second; the seat map is read constantly.</p>
+<h3 id="final-architecture-waiting-room-and-hot-state-in-memory">Final architecture: waiting room and hot state in memory</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Web</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. high demand traffic</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">CDN (event pages</span><span class="dg-node k-box">seat map layout)</span><span class="dg-node k-box">+Virtual waiting room</span></div></div><div class="dg-edge"><span>↓</span><em>2. admitted users only</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Catalog Service</span><span class="dg-node k-box">Seat Inventory Service</span><span class="dg-node k-box">Booking Service</span><span class="dg-node k-box">Payment Service</span></div></div><div class="dg-edge"><span>↓</span><em>3. seat holds with TTL</em></div><div class="dg-tier"><span class="dg-label">Hot state</span><div class="dg-nodes"><span class="dg-node k-box">+Redis (seat holds</span><span class="dg-node k-box">availability bitmap)</span></div></div><div class="dg-edge"><span>↓</span><em>4. confirmed bookings</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Bookings DB (PostgreSQL)</span><span class="dg-node k-db">🗄️ Catalog DB</span></div></div><div class="dg-edge dashed"><span>↓</span><em>5. booking events</em></div><div class="dg-tier"><span class="dg-label">Events</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka to tickets</span><span class="dg-node k-box">emails</span><span class="dg-node k-box">analytics</span></div></div></figure><p><strong>End-to-end:</strong></p>
+<ol>
+<li>Event pages and the seat layout come from the CDN; at on-sale time users wait in a virtual queue.</li>
+<li>Users are admitted at the rate the system can handle.</li>
+<li>Holds are atomic Lua operations in Redis with TTLs; the seat map shows a cached availability bitmap refreshed every second.</li>
+<li>After payment the booking is written durably to PostgreSQL.</li>
+<li>Events trigger e-tickets and emails.</li>
+</ol>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Seat hold</strong>: when a user selects seats, atomically mark them <code>HELD</code> with the user id and an expiry (10 minutes). In the database: <code>UPDATE seat SET status=&#39;HELD&#39;, held_by=:u, hold_expires=now()+&#39;10 min&#39; WHERE show_id=:s AND seat_id IN (...) AND status=&#39;AVAILABLE&#39;</code> and check that all rows were updated (otherwise roll back). Or in Redis: a Lua script that checks and sets all seats or none, with key TTLs.</li>
+<li><strong>Confirmation</strong>: after payment succeeds, change <code>HELD → BOOKED</code> only if the hold still belongs to this user and has not expired (conditional update). If the hold expired while paying, refund or retry the hold.</li>
+<li><strong>Expiry</strong>: Redis TTLs, or a sweeper that releases expired holds, or a delayed message per hold. Seat map availability is derived from current state.</li>
+<li><strong>Seat map reads</strong>: served from a cached availability snapshot (bitmap per show) refreshed every second or pushed via WebSocket; the hold attempt is the authoritative check.</li>
+<li><strong>Spikes</strong>: a <strong>virtual waiting room</strong> (queue with tokens) admits users at a rate the system can handle, which is also fairer; static content on the CDN; protect the inventory service with rate limits and bulkheads; bot protection.</li>
+<li><strong>Partitioning</strong>: inventory sharded by show id; a single hot show still lands on one shard, so keep per-request work minimal (a few conditional updates).</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Optimistic or pessimistic locking for seat selection?</summary><div><p>Both work because the critical operation is a short conditional update on specific rows. A conditional <code>UPDATE ... WHERE status=&#39;AVAILABLE&#39;</code> is effectively optimistic: it never blocks, and the losers get zero updated rows and are told the seat is gone. Long-held pessimistic locks while the user pays would be wrong; the &quot;hold&quot; is a business-level lock with a TTL, not a database lock.</p>
+</div></details><details class="fu"><summary>How does a virtual waiting room work?</summary><div><p>Before on-sale, users land on a static waiting page served by the CDN and receive a signed, random-position token. A queue service admits tokens at the rate the booking backend can sustain; admitted users get a signed admission cookie that the gateway checks before allowing access to booking APIs. This flattens the spike into a steady flow, prevents meltdown, and makes access order fair rather than fastest-bot-wins.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-digital-wallet-or-banking-ledger-that-transfers-money-between-a/"><small>← Previous</small><span>Design a digital wallet or banking ledger that transfers money between accounts.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-stock-exchange-or-order-matching-engine/"><small>Next →</small><span>Design a stock exchange or order matching engine.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

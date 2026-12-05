@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How would you make a Spring Boot service handle high throughput and… | Spring Boot interview guide</title>
+<meta name="description" content="Load test (Gatling, k6, JMeter) with production-like data; watch p50/p95/p99 latency, throughput, error rate and saturation of every pool." />
+<link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How would you make a Spring Boot service handle high throughput and… | Spring Boot interview guide" />
+<meta property="og:description" content="Load test (Gatling, k6, JMeter) with production-like data; watch p50/p95/p99 latency, throughput, error rate and saturation of every pool." />
+<meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How would you make a Spring Boot service handle high throughput and low latency?","description":"Load test (Gatling, k6, JMeter) with production-like data; watch p50/p95/p99 latency, throughput, error rate and saturation of every pool.","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"How would you make a Spring Boot service handle high thro…","item":"https://techinterviewroom.org/spring-boot/spring-boot/how-would-you-make-a-spring-boot-service-handle-high-throughput-and-low/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/spring-boot/">Spring &amp; Spring Boot</a></li><li><a href="/spring-boot/spring-boot/">Spring Boot</a></li><li aria-current="page">How would you make a Spring Boot service handle high thro…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/spring-boot/spring-boot/">Spring Boot</a></p>
+    <h1>How would you make a Spring Boot service handle high throughput and low latency?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 10 of 10 in Spring Boot</p>
+  </header>
+  <div class="prose">
+    <h3 id="1-measure-first">1. Measure first</h3><p>Load test (Gatling, k6, JMeter) with production-like data; watch p50/p95/p99 latency, throughput, error rate and saturation of every pool. Profile with JFR or async-profiler. Fix the actual bottleneck.</p>
+<h3 id="2-threads-and-i-o">2. Threads and I/O</h3><ul>
+<li><strong>Virtual threads</strong> (<code>spring.threads.virtual.enabled=true</code>, Java 21+) remove the Tomcat thread pool (default 200) as the limit for I/O-bound services.</li>
+<li>Otherwise size <code>server.tomcat.threads.max</code> and <code>accept-count</code> deliberately.</li>
+<li><strong>WebFlux</strong> for streaming or extreme fan-out, if the whole stack is non-blocking.</li>
+</ul>
+<h3 id="3-database-usually-the-bottleneck">3. Database (usually the bottleneck)</h3><ul>
+<li><strong>HikariCP pool size</strong>: small. A good starting point is <code>connections ≈ (cores × 2) + effective spindles</code> on the DB server, often 10–30 per instance. The total across all instances must stay below the DB&#39;s <code>max_connections</code>; more connections than the database can run in parallel only adds contention.</li>
+<li>Indexes and query plans, fetch only needed columns (projections), batch writes, avoid N+1, keep transactions short, read replicas for read-heavy endpoints.</li>
+</ul>
+<h3 id="4-caching">4. Caching</h3><p>Local (Caffeine) and distributed (Redis) caches for hot reads, HTTP caching (<code>ETag</code>, <code>Cache-Control</code>) and CDN for public content.</p>
+<h3 id="5-outbound-calls">5. Outbound calls</h3><p>Connection pooling and keep-alive in the HTTP client, <strong>timeouts everywhere</strong> (connect, read, overall), circuit breakers and bulkheads (Resilience4j), and parallel fan-out with <code>CompletableFuture</code> or virtual threads.</p>
+<h3 id="6-asynchronous-work">6. Asynchronous work</h3><p>Move non-critical work (emails, analytics, search indexing) to Kafka or a queue; respond 202 Accepted for long operations.</p>
+<h3 id="7-payloads-and-jvm">7. Payloads and JVM</h3><p>Compression (<code>server.compression.enabled</code>), pagination, avoid huge JSON; right-size the heap and collector (ZGC for strict tail latency); JVM warm-up or CDS for fast autoscaling.</p>
+<h3 id="8-scale-out">8. Scale out</h3><p>Stateless instances behind a load balancer, autoscaled on CPU or request rate (HPA).</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Spring MVC or WebFlux for a new service?</summary><div><p>MVC (with virtual threads on Java 21+) for most CRUD and business services: simpler code, blocking JDBC and JPA, easier debugging. WebFlux when the entire call chain is non-blocking (R2DBC, reactive drivers) and you need streaming (SSE, WebSockets), back-pressure or very high concurrency with gateway-like fan-out. Mixing blocking calls into WebFlux event-loop threads is the classic mistake that destroys its performance.</p>
+</div></details><details class="fu"><summary>Why is a bigger connection pool often slower?</summary><div><p>A database can only execute about as many queries in parallel as it has CPU cores and I/O capacity. Beyond that, extra connections only add context switching, lock contention and memory on the DB server, so throughput falls and latency rises. A smaller pool with a short wait queue in the application usually performs better; HikariCP&#39;s own guidance and benchmarks show this.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/"><small>← Previous</small><span>Explain Spring Security's architecture and how you secure a REST API with JWT.</span></a>
+    <a class="next" href="/spring-boot/"><small>Back to</small><span>Spring &amp; Spring Boot learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Boot</h2><ul class="lessons"><li><a href="/spring-boot/spring-boot/how-does-externalised-configuration-work-in-spring-boot-configurationpro/"><span class="li-title">How does externalised configuration work in Spring Boot? @ConfigurationProperties vs @Value?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/"><span class="li-title">How do you design global exception handling and validation in a Spring Boot REST API?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-make-a-spring-boot-service-production-ready-with-actuator-and/"><span class="li-title">How do you make a Spring Boot service production-ready with Actuator and observability?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-test-a-spring-boot-application-effectively/"><span class="li-title">How do you test a Spring Boot application effectively?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-does-spring-boot-auto-configuration-work-how-would-you-write-a-custo/"><span class="li-title">How does Spring Boot auto-configuration work? How would you write a custom starter?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/what-happens-when-springapplication-run-executes-and-how-do-you-speed-up/"><span class="li-title">What happens when SpringApplication.run() executes, and how do you speed up startup?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

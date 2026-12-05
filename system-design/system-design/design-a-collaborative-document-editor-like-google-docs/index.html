@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a collaborative document editor like Google Docs. | System Design interview guide</title>
+<meta name="description" content="Multiple users edit the same document concurrently and see each other's changes and cursors in real time (under 100–200 ms); offline edits that sync later;…" />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a collaborative document editor like Google Docs. | System Design interview guide" />
+<meta property="og:description" content="Multiple users edit the same document concurrently and see each other's changes and cursors in real time (under 100–200 ms); offline edits that sync later;…" />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a collaborative document editor like Google Docs.","description":"Multiple users edit the same document concurrently and see each other's changes and cursors in real time (under 100–200 ms); offline edits that sync later;…","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design a collaborative document editor like Google Docs.","item":"https://techinterviewroom.org/system-design/system-design/design-a-collaborative-document-editor-like-google-docs/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design a collaborative document editor like Google Docs.</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design a collaborative document editor like Google Docs.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 29 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">📝</span><div><small>Design at a glance</small><p>Send small operations, not documents; one session per document orders them and transforms conflicts.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>&lt; 200 ms</b><span>to see others' edits</span></div><div class="bp-num"><b>1</b><span>authoritative session per document</span></div><div class="bp-num"><b>ops</b><span>what travels, not files</span></div><div class="bp-num"><b>snapshots</b><span>every N ops</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Browser editor (local copy + pending ops)</span><i>→</i><span>Load balancer sticky by document</span><i>→</i><span>Collaboration Service</span><i>→</i><span>Operation log</span><i>→</i><span>Snapshots</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>One authoritative session per document orders operations and transforms concurrent ones (OT), or the document is a CRDT that merges itself.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>OT: central server, compact, proven in Google Docs</div><span>vs</span><div>CRDT: peer-friendly and offline-first, more metadata</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Operations over WebSocket, applied locally first</li><li>One server orders a document's operations</li><li>Op log + periodic snapshots for history and recovery</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Multiple users edit the same document concurrently and see each other&#39;s changes and cursors in real time (under 100–200 ms); offline edits that sync later; revision history; comments; access control.</li>
+<li>All replicas must converge to the same document without losing anyone&#39;s edits.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-save-the-whole-document">Stage 1: save the whole document</h3><figure class="diagram"><figcaption>Stage 1: last write wins</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Editor A</span><span class="dg-node k-box">Editor B</span></div></div><div class="dg-edge"><span>↓</span><em>1. PUT whole document</em></div><div class="dg-tier"><span class="dg-label">Service</span><div class="dg-nodes"><span class="dg-node k-box">Document Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. overwrite</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Documents table</span></div></div></figure><p><strong>Flow:</strong>
+1–2. Each editor saves the whole document.</p>
+<p><strong>Problem:</strong> two people editing at once overwrite each other&#39;s work; nobody sees changes live.</p>
+<h3 id="stage-2-send-operations-over-websockets-to-one-session-per-document">Stage 2: send operations over WebSockets to one session per document</h3><figure class="diagram"><figcaption>Stage 2: real-time operations</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Browser editor (local copy + pending ops)</span></div></div><div class="dg-edge"><span>↓</span><em>1. insert/delete operations via WebSocket</em></div><div class="dg-tier"><span class="dg-label">Collaboration</span><div class="dg-nodes"><span class="dg-node k-box">+Collaboration Service (authoritative session per doc)</span></div></div><div class="dg-edge"><span>↓</span><em>2. transform, apply, broadcast</em></div><div class="dg-tier"><span class="dg-label">Clients again</span><div class="dg-nodes"><span class="dg-node k-box">Other editors of the same document</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Each keystroke becomes an operation (insert &quot;x&quot; at 5) sent with the revision it was based on.</li>
+<li>The document&#39;s single authoritative session transforms it against concurrent operations it has not seen (operational transformation), applies it, assigns the next revision and broadcasts it; clients transform incoming operations against their pending ones, so every copy converges.</li>
+</ol>
+<p><strong>Problem:</strong> operations are lost on restart; all editors of a document must reach the same node; there is no history.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Browser editor (local copy + pending ops)</span></div></div><div class="dg-edge"><span>↓</span><em>1. WebSocket per document session</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+Load balancer (sticky by document id)</span></div></div><div class="dg-edge"><span>↓</span><em>2. route to the document's owner node</em></div><div class="dg-tier"><span class="dg-label">Collaboration</span><div class="dg-nodes"><span class="dg-node k-box">Collaboration Service (one authoritative session per doc)</span><span class="dg-node k-box">+Presence + cursors</span></div></div><div class="dg-edge"><span>↓</span><em>3. append operations</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+[db] Operation log (per document)</span><span class="dg-node k-box">+[db] Snapshots</span><span class="dg-node k-storage">Exports and media</span></div></div><div class="dg-edge"><span>↓</span><em>4. metadata and ACLs</em></div><div class="dg-tier"><span class="dg-label">Platform</span><div class="dg-nodes"><span class="dg-node k-box">+Document Service + [db] Docs metadata</span><span class="dg-node k-box">+Auth Service</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. Every editor of a document is routed (consistent hashing on document id plus a lease) to the node that owns it.
+3. Each operation is appended to the per-document log before broadcast, and periodic snapshots make loading fast; if the node fails, another loads snapshot plus log.
+4. Permissions are checked when joining; cursors and presence are broadcast but not stored.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>The problem</strong>: user A inserts &quot;x&quot; at position 5 while user B deletes position 2. Applying both naively in different orders yields different documents.</li>
+<li><strong>Operational Transformation (OT)</strong> (Google Docs): a central server orders operations; each incoming op is <strong>transformed</strong> against concurrent ops it has not seen (B&#39;s delete shifts A&#39;s insert to position 4) before being applied and broadcast. Clients keep pending local ops and transform incoming ones against them. Requires a central authority per document, which is simple to reason about.</li>
+<li><strong>CRDTs</strong> (Figma-style variants, Automerge, Yjs): each character gets a unique, ordered identifier so concurrent inserts and deletes commute and merge without a central server; excellent for offline and peer-to-peer; costs metadata overhead (tombstones, ids) that needs compaction.</li>
+<li><strong>Session ownership</strong>: all editors of a document connect to the same collaboration node (consistent hashing on doc id plus a lease), which holds the document state in memory and sequences operations; on node failure another node loads the latest snapshot plus the op log.</li>
+<li><strong>Persistence</strong>: append every operation to a per-document log (gives fine-grained history and undo); periodically store snapshots so loading does not replay everything.</li>
+<li><strong>Presence</strong>: cursor positions and selections are ephemeral, broadcast but not persisted.</li>
+<li><strong>Offline</strong>: clients buffer operations with their base revision and send them on reconnect; the server transforms (OT) or merges (CRDT).</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>OT or CRDT for a new product?</summary><div><p>For a server-centric product with always-online editing, OT with a central sequencer is proven and compact. For offline-first, local-first or peer-to-peer collaboration, or when you want to avoid a single authoritative node per document, CRDT libraries (Yjs, Automerge) are now mature and easier than writing OT transforms yourself; budget for metadata growth and garbage collection.</p>
+</div></details><details class="fu"><summary>How do you implement version history and &quot;restore this version&quot;?</summary><div><p>Because every operation is logged with a revision number, author and timestamp, history is the op log grouped into sessions; viewing a past version replays from the nearest snapshot up to that revision. Restoring creates <strong>new</strong> operations that transform the current document into the old state, so the restore itself is just another edit that collaborators receive and that can be undone.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-product-search-for-an-e-commerce-site/"><small>← Previous</small><span>Design product search for an e-commerce site.</span></a>
+    <a class="next" href="/system-design/system-design/design-an-authentication-and-single-sign-on-sso-service-like-auth0-or-ok/"><small>Next →</small><span>Design an authentication and single sign-on (SSO) service like Auth0 or Okta.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

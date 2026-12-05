@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Explain InnoDB locking: record, gap and next-key locks, and common … | MySQL interview guide</title>
+<meta name="description" content="At the default Repeatable Read level, InnoDB locks index ranges, not just rows, to prevent phantoms: Record lock: locks one index record." />
+<link rel="canonical" href="https://techinterviewroom.org/databases/mysql/explain-innodb-locking-record-gap-and-next-key-locks-and-common-deadlock/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Explain InnoDB locking: record, gap and next-key locks, and common … | MySQL interview guide" />
+<meta property="og:description" content="At the default Repeatable Read level, InnoDB locks index ranges, not just rows, to prevent phantoms: Record lock: locks one index record." />
+<meta property="og:url" content="https://techinterviewroom.org/databases/mysql/explain-innodb-locking-record-gap-and-next-key-locks-and-common-deadlock/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Explain InnoDB locking: record, gap and next-key locks, and common deadlocks.","description":"At the default Repeatable Read level, InnoDB locks index ranges, not just rows, to prevent phantoms: Record lock: locks one index record.","proficiencyLevel":"Beginner","about":"MySQL","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/databases/mysql/explain-innodb-locking-record-gap-and-next-key-locks-and-common-deadlock/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"SQL & Databases","item":"https://techinterviewroom.org/databases/"},{"@type":"ListItem","position":3,"name":"MySQL","item":"https://techinterviewroom.org/databases/mysql/"},{"@type":"ListItem","position":4,"name":"Explain InnoDB locking: record, gap and next-key locks, a…","item":"https://techinterviewroom.org/databases/mysql/explain-innodb-locking-record-gap-and-next-key-locks-and-common-deadlock/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/databases/">SQL &amp; Databases</a></li><li><a href="/databases/mysql/">MySQL</a></li><li aria-current="page">Explain InnoDB locking: record, gap and next-key locks, a…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/databases/mysql/">MySQL</a></p>
+    <h1>Explain InnoDB locking: record, gap and next-key locks, and common deadlocks.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 5 in MySQL</p>
+  </header>
+  <div class="prose">
+    <p>At the default <strong>Repeatable Read</strong> level, InnoDB locks index ranges, not just rows, to prevent phantoms:</p>
+<ul>
+<li><strong>Record lock</strong>: locks one index record.</li>
+<li><strong>Gap lock</strong>: locks the gap between index records, so no one can insert there.</li>
+<li><strong>Next-key lock</strong>: record plus the gap before it (the default for locking reads and updates that scan a range).</li>
+<li><strong>Insert intention lock</strong>: a special gap lock taken by inserts.</li>
+</ul>
+<p>Plain <code>SELECT</code>s are non-locking consistent reads (MVCC). <code>SELECT ... FOR UPDATE</code>, <code>FOR SHARE</code>, <code>UPDATE</code> and <code>DELETE</code> take locks on <strong>every index record they scan</strong>, not only those that match.</p>
+<h3 id="why-this-causes-surprises">Why this causes surprises</h3><ul>
+<li>An <code>UPDATE ... WHERE status = &#39;NEW&#39;</code> without an index on <code>status</code> scans and locks the whole table.</li>
+<li>Two transactions doing &quot;check if row exists, else insert&quot; with <code>SELECT ... FOR UPDATE</code> on a missing key both take gap locks, then both try to insert → <strong>deadlock</strong>.</li>
+<li>Locks are held until commit, so long transactions block others.</li>
+</ul>
+<h3 id="mitigations">Mitigations</h3><p>Index the columns in <code>WHERE</code> of updates and locking reads; keep transactions short; access rows in a consistent order; prefer <code>INSERT ... ON DUPLICATE KEY UPDATE</code> over check-then-insert; consider <strong>Read Committed</strong>, which disables most gap locking (good for many OLTP apps, requires row-based binlog); retry on deadlock errors (1213).</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">sql</span><pre><code class="hljs"><span class="hljs-comment">-- Session A</span>
+<span class="hljs-keyword">START</span> TRANSACTION;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> seats <span class="hljs-keyword">WHERE</span> show_id <span class="hljs-operator">=</span> <span class="hljs-number">7</span> <span class="hljs-keyword">AND</span> seat_no <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;C4&#x27;</span> <span class="hljs-keyword">FOR</span> <span class="hljs-keyword">UPDATE</span>;  <span class="hljs-comment">-- row does not exist: gap lock</span>
+
+<span class="hljs-comment">-- Session B</span>
+<span class="hljs-keyword">START</span> TRANSACTION;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> seats <span class="hljs-keyword">WHERE</span> show_id <span class="hljs-operator">=</span> <span class="hljs-number">7</span> <span class="hljs-keyword">AND</span> seat_no <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;C5&#x27;</span> <span class="hljs-keyword">FOR</span> <span class="hljs-keyword">UPDATE</span>;  <span class="hljs-comment">-- same gap: also allowed</span>
+
+<span class="hljs-comment">-- A: INSERT INTO seats ... &#x27;C4&#x27;  → waits for B&#x27;s gap lock</span>
+<span class="hljs-comment">-- B: INSERT INTO seats ... &#x27;C5&#x27;  → waits for A  → deadlock, one is rolled back</span>
+
+<span class="hljs-comment">-- Safer: rely on the unique key</span>
+<span class="hljs-keyword">INSERT INTO</span> seats (show_id, seat_no, user_id) <span class="hljs-keyword">VALUES</span> (<span class="hljs-number">7</span>, <span class="hljs-string">&#x27;C4&#x27;</span>, <span class="hljs-number">99</span>);   <span class="hljs-comment">-- duplicate key error means taken</span></code></pre></div><p><code>SHOW ENGINE INNODB STATUS</code> shows the latest deadlock with both transactions&#39; locks; <code>performance_schema.data_locks</code> shows current locks.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you handle deadlocks in a Spring application?</summary><div><p>Treat them as transient: catch <code>CannotAcquireLockException</code> / <code>DeadlockLoserDataAccessException</code> and retry the whole transaction a few times with a short backoff (Spring Retry&#39;s <code>@Retryable</code> around the <code>@Transactional</code> method, so each attempt is a new transaction).</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/databases/mysql/why-does-the-choice-of-primary-key-matter-so-much-in-innodb/"><small>← Previous</small><span>Why does the choice of primary key matter so much in InnoDB?</span></a>
+    <a class="next" href="/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/"><small>Next →</small><span>How does MySQL replication work, and what are the HA options?</span></a>
+  </nav>
+  <section class="related"><h2>More in MySQL</h2><ul class="lessons"><li><a href="/databases/mysql/what-is-mysql-what-is-innodb-and-how-is-mysql-different-from-postgresql/"><span class="li-title">What is MySQL, what is InnoDB, and how is MySQL different from PostgreSQL?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/databases/mysql/why-does-the-choice-of-primary-key-matter-so-much-in-innodb/"><span class="li-title">Why does the choice of primary key matter so much in InnoDB?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/databases/mysql/how-does-mysql-replication-work-and-what-are-the-ha-options/"><span class="li-title">How does MySQL replication work, and what are the HA options?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/databases/mysql/how-do-you-change-the-schema-of-a-huge-mysql-table-online/"><span class="li-title">How do you change the schema of a huge MySQL table online?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

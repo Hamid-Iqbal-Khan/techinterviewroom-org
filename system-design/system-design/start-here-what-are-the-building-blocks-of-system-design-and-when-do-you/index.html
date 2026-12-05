@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Start here: what are the building blocks of system design, and when… | System Design interview guide</title>
+<meta name="description" content="Each block solves one specific problem. Learn what it fixes and what it costs, and you can assemble any architecture." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Start here: what are the building blocks of system design, and when… | System Design interview guide" />
+<meta property="og:description" content="Each block solves one specific problem. Learn what it fixes and what it costs, and you can assemble any architecture." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Start here: what are the building blocks of system design, and when do you use each?","description":"Each block solves one specific problem. Learn what it fixes and what it costs, and you can assemble any architecture.","proficiencyLevel":"Beginner","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Start here: what are the building blocks of system design…","item":"https://techinterviewroom.org/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Start here: what are the building blocks of system design…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Start here: what are the building blocks of system design, and when do you use each?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read · Lesson 2 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <h3 id="the-blocks-you-will-see-in-every-design">The blocks you will see in every design</h3><p>Each block solves one specific problem. Learn what it fixes and what it costs, and you can assemble any architecture.</p>
+<h3 id="1-load-balancer">1. Load balancer</h3><p>Spreads requests over several servers and stops sending traffic to unhealthy ones. Layer 4 (TCP) or layer 7 (HTTP, can route by path). <strong>Use when</strong> one server is not enough or you need failover. <strong>Cost:</strong> servers must be stateless; the balancer itself must be redundant (cloud load balancers are).</p>
+<figure class="diagram"><figcaption>Load balancer</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Users</span></div></div><div class="dg-edge"><span>↓</span><em>requests</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">Load balancer (health checks)</span></div></div><div class="dg-edge"><span>↓</span><em>spread evenly</em></div><div class="dg-tier"><span class="dg-label">Servers</span><div class="dg-nodes"><span class="dg-node k-box">Server A</span><span class="dg-node k-box">Server B</span><span class="dg-node k-box">Server C</span></div></div></figure><h3 id="2-cache">2. Cache</h3><p>Keeps frequently read data in memory (Redis, Memcached, or in-process Caffeine). <strong>Use when</strong> the same data is read far more often than it changes. <strong>Cost:</strong> stale data and invalidation complexity; a cold cache after restart.
+Pattern to remember, <strong>cache-aside</strong>: read cache → on miss read the database and fill the cache → on write update the database and delete the cache key.</p>
+<figure class="diagram"><figcaption>Cache-aside</figcaption><div class="dg-tier"><span class="dg-label">App</span><div class="dg-nodes"><span class="dg-node k-box">App server</span></div></div><div class="dg-edge"><span>↓</span><em>1. get key (hit returns here)</em></div><div class="dg-tier"><span class="dg-label">Cache</span><div class="dg-nodes"><span class="dg-node k-box">Redis cache</span></div></div><div class="dg-edge"><span>↓</span><em>2. on miss, read the database, then put the value in the cache</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Database</span></div></div></figure><h3 id="3-database-replication-and-sharding">3. Database replication and sharding</h3><ul>
+<li><strong>Replication</strong>: copies of the database. A primary takes writes; <strong>read replicas</strong> serve reads. Improves read throughput and availability; replicas may lag slightly behind.</li>
+<li><strong>Sharding (partitioning)</strong>: split the data across several databases by a <strong>shard key</strong> (user id, tenant id). Each shard holds a fraction of the data and writes. <strong>Cost:</strong> queries across shards are hard; choose a key that spreads load evenly and keeps related data together.</li>
+</ul>
+<figure class="diagram"><figcaption>Replication vs sharding</figcaption><div class="dg-tier"><span class="dg-label">App</span><div class="dg-nodes"><span class="dg-node k-box">Services</span></div></div><div class="dg-edge"><span>↓</span><em>writes go to the owning shard primary, reads may use replicas</em></div><div class="dg-tier"><span class="dg-label">Shards</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ Shard A users 0-49 (primary + replica)</span><span class="dg-node k-db">🗄️ Shard B users 50-99 (primary + replica)</span></div></div></figure><h3 id="4-message-queue-event-stream">4. Message queue / event stream</h3><p>Kafka, RabbitMQ, SQS or Pub/Sub let one service hand work to another <strong>asynchronously</strong>. <strong>Use when</strong> work is slow, can happen later, must survive failures and be retried, or several consumers need the same event. <strong>Cost:</strong> eventual consistency, duplicate deliveries (consumers must be idempotent), harder debugging.</p>
+<figure class="diagram"><figcaption>Asynchronous processing</figcaption><div class="dg-tier"><span class="dg-label">Producer</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span></div></div><div class="dg-edge dashed"><span>↓</span><em>publish OrderPlaced</em></div><div class="dg-tier"><span class="dg-label">Broker</span><div class="dg-nodes"><span class="dg-node k-box">Kafka topic</span></div></div><div class="dg-edge dashed"><span>↓</span><em>each consumer group gets a copy</em></div><div class="dg-tier"><span class="dg-label">Consumers</span><div class="dg-nodes"><span class="dg-node k-box">Email worker</span><span class="dg-node k-box">Inventory worker</span><span class="dg-node k-box">Analytics worker</span></div></div></figure><h3 id="5-cdn-content-delivery-network">5. CDN (content delivery network)</h3><p>Servers at the edge of the internet, close to users, that cache static files (images, video, scripts) and sometimes API responses. <strong>Use when</strong> users are spread geographically or you serve large files. <strong>Cost:</strong> cache invalidation and TTLs for content that changes.</p>
+<h3 id="6-object-storage">6. Object storage</h3><p>S3, GCS, Azure Blob: practically unlimited, cheap, durable storage for files. Clients usually upload and download directly using <strong>presigned URLs</strong> so large files do not pass through your servers.</p>
+<h3 id="7-api-gateway">7. API gateway</h3><p>One entry point that routes to services and handles cross-cutting concerns: authentication, rate limiting, TLS, logging. Keeps those out of every service.</p>
+<h3 id="8-search-index">8. Search index</h3><p>Elasticsearch or OpenSearch for full-text search, filtering and ranking, kept in sync with the main database through events. Not the source of truth.</p>
+<h3 id="9-consistent-hashing">9. Consistent hashing</h3><p>A way to spread keys over servers (cache nodes, database shards) so that adding or removing a server moves only a small fraction of keys. You will see it in caches, key-value stores and partitioned queues.</p>
+<h3 id="10-rate-limiter-circuit-breaker-retries">10. Rate limiter, circuit breaker, retries</h3><p>Protection mechanisms: a <strong>rate limiter</strong> stops clients from overloading you; <strong>retries with backoff</strong> survive brief failures; a <strong>circuit breaker</strong> stops calling a dependency that is failing so it can recover.</p>
+<h3 id="choosing-a-database-quick-guide">Choosing a database (quick guide)</h3><ul>
+<li>Relationships, transactions, flexible queries → <strong>relational</strong> (PostgreSQL, MySQL).</li>
+<li>Huge scale with simple key lookups → <strong>key-value / wide-column</strong> (DynamoDB, Cassandra).</li>
+<li>Flexible documents → <strong>document</strong> (MongoDB, Firestore).</li>
+<li>Analytics over billions of rows → <strong>columnar warehouse</strong> (BigQuery, ClickHouse, Redshift).</li>
+<li>Time series → <strong>time-series DB</strong> (Prometheus, InfluxDB, TimescaleDB).</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is the difference between vertical and horizontal scaling?</summary><div><p>Vertical scaling (&quot;scale up&quot;) means a bigger machine: simple, no code changes, but limited by the largest machine and still a single point of failure. Horizontal scaling (&quot;scale out&quot;) means more machines behind a load balancer: nearly unlimited and fault tolerant, but requires stateless services, data partitioning and coordination. Designs usually scale vertically first, then horizontally.</p>
+</div></details><details class="fu"><summary>What do consistency and availability mean in practice?</summary><div><p><strong>Strong consistency</strong>: every read sees the latest write (needed for balances and inventory at checkout). <strong>Eventual consistency</strong>: replicas converge after a short delay, so a read may be slightly stale (fine for likes, feeds, view counts). The CAP theorem says that during a network partition a distributed system must choose between staying available and staying consistent; good designs pick per feature.</p>
+</div></details><details class="fu"><summary>What do &quot;stateless service&quot; and &quot;idempotent operation&quot; mean, and why do they come up constantly?</summary><div><p>A <strong>stateless</strong> service keeps no per-user data in its own memory between requests (sessions live in Redis or in a token), so any instance can serve any request and instances can be added, removed or restarted freely. An <strong>idempotent</strong> operation gives the same result if performed twice, such as &quot;set status to SHIPPED&quot; or a payment with an idempotency key, which makes retries and duplicate messages safe. Both properties are what make scaling and failure recovery simple.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><small>← Previous</small><span>Start here: how do you approach any system design question, step by step?</span></a>
+    <a class="next" href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><small>Next →</small><span>Design a URL shortener like TinyURL or bit.ly.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-search-autocomplete-typeahead-for-a-search-box/"><span class="li-title">Design search autocomplete (typeahead) for a search box.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

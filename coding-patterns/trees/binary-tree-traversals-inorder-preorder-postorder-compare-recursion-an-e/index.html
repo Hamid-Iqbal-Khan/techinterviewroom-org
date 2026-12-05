@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Binary tree traversals (inorder, preorder, postorder). Compare recu… | Trees interview guide</title>
+<meta name="description" content="Return the inorder traversal of a binary tree (left, node, right), and know how to adapt for preorder and postorder." />
+<link rel="canonical" href="https://techinterviewroom.org/coding-patterns/trees/binary-tree-traversals-inorder-preorder-postorder-compare-recursion-an-e/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Binary tree traversals (inorder, preorder, postorder). Compare recu… | Trees interview guide" />
+<meta property="og:description" content="Return the inorder traversal of a binary tree (left, node, right), and know how to adapt for preorder and postorder." />
+<meta property="og:url" content="https://techinterviewroom.org/coding-patterns/trees/binary-tree-traversals-inorder-preorder-postorder-compare-recursion-an-e/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Binary tree traversals (inorder, preorder, postorder). Compare recursion, an explicit stack and Morris traversal.","description":"Return the inorder traversal of a binary tree (left, node, right), and know how to adapt for preorder and postorder.","proficiencyLevel":"Beginner","about":"Trees","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/trees/binary-tree-traversals-inorder-preorder-postorder-compare-recursion-an-e/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Trees","item":"https://techinterviewroom.org/coding-patterns/trees/"},{"@type":"ListItem","position":4,"name":"Binary tree traversals (inorder, preorder, postorder). Co…","item":"https://techinterviewroom.org/coding-patterns/trees/binary-tree-traversals-inorder-preorder-postorder-compare-recursion-an-e/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/coding-patterns/">Coding Patterns (DSA)</a></li><li><a href="/coding-patterns/trees/">Trees</a></li><li aria-current="page">Binary tree traversals (inorder, preorder, postorder). Co…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/coding-patterns/trees/">Trees</a></p>
+    <h1>Binary tree traversals (inorder, preorder, postorder). Compare recursion, an explicit stack and Morris traversal.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 3 of 5 in Trees</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Return the inorder traversal of a binary tree (left, node, right), and know how to adapt for preorder and postorder.</p>
+<h3 id="pattern">Pattern</h3><p><strong>Depth-first traversal</strong>: recursion uses the call stack; the iterative version makes the stack explicit (important for very deep trees); Morris traversal temporarily threads the tree to use O(1) extra space.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TreeNode</span> {
+    <span class="hljs-type">int</span> val;
+    TreeNode left, right;
+    TreeNode(<span class="hljs-type">int</span> val, TreeNode left, TreeNode right) { <span class="hljs-built_in">this</span>.val = val; <span class="hljs-built_in">this</span>.left = left; <span class="hljs-built_in">this</span>.right = right; }
+    TreeNode(<span class="hljs-type">int</span> val) { <span class="hljs-built_in">this</span>(val, <span class="hljs-literal">null</span>, <span class="hljs-literal">null</span>); }
+}</code></pre></div><h3 id="approach-1-recursive-o-n-time-o-h-stack">Approach 1: Recursive (O(n) time, O(h) stack)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TraverseRecursive</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-title function_">inorder</span><span class="hljs-params">(TreeNode root)</span> { <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(); in(root, out); <span class="hljs-keyword">return</span> out; }
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">in</span><span class="hljs-params">(TreeNode n, List&lt;Integer&gt; out)</span> {
+        <span class="hljs-keyword">if</span> (n == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span>;
+        in(n.left, out);
+        out.add(n.val);                                          <span class="hljs-comment">// move this line for pre-/postorder</span>
+        in(n.right, out);
+    }
+}</code></pre></div><h3 id="approach-2-iterative-with-an-explicit-stack-o-n-o-h">Approach 2: Iterative with an explicit stack (O(n), O(h))</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayDeque;
+<span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.Deque;
+<span class="hljs-keyword">import</span> java.util.LinkedList;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TraverseIterative</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-title function_">inorder</span><span class="hljs-params">(TreeNode root)</span> {
+        <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+        <span class="hljs-type">Deque</span>&lt;TreeNode&gt; <span class="hljs-variable">stack</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();
+        <span class="hljs-type">TreeNode</span> <span class="hljs-variable">cur</span> <span class="hljs-operator">=</span> root;
+        <span class="hljs-keyword">while</span> (cur != <span class="hljs-literal">null</span> || !stack.isEmpty()) {
+            <span class="hljs-keyword">while</span> (cur != <span class="hljs-literal">null</span>) { stack.push(cur); cur = cur.left; }   <span class="hljs-comment">// go as far left as possible</span>
+            cur = stack.pop();
+            out.add(cur.val);
+            cur = cur.right;
+        }
+        <span class="hljs-keyword">return</span> out;
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-title function_">preorder</span><span class="hljs-params">(TreeNode root)</span> {
+        <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+        <span class="hljs-type">Deque</span>&lt;TreeNode&gt; <span class="hljs-variable">stack</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();
+        <span class="hljs-keyword">if</span> (root != <span class="hljs-literal">null</span>) stack.push(root);
+        <span class="hljs-keyword">while</span> (!stack.isEmpty()) {
+            <span class="hljs-type">TreeNode</span> <span class="hljs-variable">n</span> <span class="hljs-operator">=</span> stack.pop();
+            out.add(n.val);
+            <span class="hljs-keyword">if</span> (n.right != <span class="hljs-literal">null</span>) stack.push(n.right);            <span class="hljs-comment">// right first so left is processed first</span>
+            <span class="hljs-keyword">if</span> (n.left != <span class="hljs-literal">null</span>) stack.push(n.left);
+        }
+        <span class="hljs-keyword">return</span> out;
+    }
+
+    <span class="hljs-comment">// Postorder = reverse of a (node, right, left) preorder</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-title function_">postorder</span><span class="hljs-params">(TreeNode root)</span> {
+        <span class="hljs-type">LinkedList</span>&lt;Integer&gt; <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedList</span>&lt;&gt;();
+        <span class="hljs-type">Deque</span>&lt;TreeNode&gt; <span class="hljs-variable">stack</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayDeque</span>&lt;&gt;();
+        <span class="hljs-keyword">if</span> (root != <span class="hljs-literal">null</span>) stack.push(root);
+        <span class="hljs-keyword">while</span> (!stack.isEmpty()) {
+            <span class="hljs-type">TreeNode</span> <span class="hljs-variable">n</span> <span class="hljs-operator">=</span> stack.pop();
+            out.addFirst(n.val);
+            <span class="hljs-keyword">if</span> (n.left != <span class="hljs-literal">null</span>) stack.push(n.left);
+            <span class="hljs-keyword">if</span> (n.right != <span class="hljs-literal">null</span>) stack.push(n.right);
+        }
+        <span class="hljs-keyword">return</span> out;
+    }
+}</code></pre></div><h3 id="approach-3-morris-inorder-traversal-o-n-time-o-1-extra-space">Approach 3: Morris inorder traversal (O(n) time, O(1) extra space)</h3><p>For each node with a left subtree, link its inorder predecessor&#39;s <code>right</code> back to it, descend left, and remove the link on the way back. The tree is restored afterwards.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TraverseMorris</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-title function_">inorder</span><span class="hljs-params">(TreeNode root)</span> {
+        <span class="hljs-type">List</span>&lt;Integer&gt; <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+        <span class="hljs-type">TreeNode</span> <span class="hljs-variable">cur</span> <span class="hljs-operator">=</span> root;
+        <span class="hljs-keyword">while</span> (cur != <span class="hljs-literal">null</span>) {
+            <span class="hljs-keyword">if</span> (cur.left == <span class="hljs-literal">null</span>) { out.add(cur.val); cur = cur.right; <span class="hljs-keyword">continue</span>; }
+            <span class="hljs-type">TreeNode</span> <span class="hljs-variable">pred</span> <span class="hljs-operator">=</span> cur.left;
+            <span class="hljs-keyword">while</span> (pred.right != <span class="hljs-literal">null</span> &amp;&amp; pred.right != cur) pred = pred.right;
+            <span class="hljs-keyword">if</span> (pred.right == <span class="hljs-literal">null</span>) { pred.right = cur; cur = cur.left; }      <span class="hljs-comment">// create thread</span>
+            <span class="hljs-keyword">else</span> { pred.right = <span class="hljs-literal">null</span>; out.add(cur.val); cur = cur.right; }     <span class="hljs-comment">// remove thread</span>
+        }
+        <span class="hljs-keyword">return</span> out;
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TraversalDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-comment">//        4</span>
+        <span class="hljs-comment">//      /   \</span>
+        <span class="hljs-comment">//     2     6</span>
+        <span class="hljs-comment">//    / \   / \</span>
+        <span class="hljs-comment">//   1   3 5   7</span>
+        <span class="hljs-type">TreeNode</span> <span class="hljs-variable">root</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeNode</span>(<span class="hljs-number">4</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeNode</span>(<span class="hljs-number">2</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeNode</span>(<span class="hljs-number">1</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeNode</span>(<span class="hljs-number">3</span>)), <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeNode</span>(<span class="hljs-number">6</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeNode</span>(<span class="hljs-number">5</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeNode</span>(<span class="hljs-number">7</span>)));
+        System.out.println(TraverseRecursive.inorder(root) + <span class="hljs-string">&quot; &quot;</span> + TraverseIterative.inorder(root) + <span class="hljs-string">&quot; &quot;</span> + TraverseMorris.inorder(root));
+        System.out.println(TraverseIterative.preorder(root) + <span class="hljs-string">&quot; &quot;</span> + TraverseIterative.postorder(root));
+        <span class="hljs-comment">// [1..7] x3 ; [4, 2, 1, 3, 6, 5, 7] [1, 3, 2, 5, 7, 6, 4]</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>All are O(n) time. Recursion is simplest (O(h) stack, overflow risk on skewed trees); the iterative stack is robust; Morris uses O(1) extra space at the cost of temporarily modifying the tree (not safe for concurrent readers).</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related (same pattern): kth smallest element in a BST.</summary><div><p>Iterative inorder and stop after popping k nodes: O(h + k) time, O(h) space. If the tree changes often and queries are frequent, augment each node with its subtree size and walk down in O(h).</p>
+</div></details><details class="fu"><summary>Related (same pattern): flatten a binary tree to a linked list in preorder.</summary><div><p>Reverse postorder (right, left, node) with a <code>prev</code> pointer: set <code>node.right = prev, node.left = null, prev = node</code>. Or a Morris-like O(1) approach: for each node with a left child, attach its right subtree to the rightmost node of the left subtree, then move the left subtree to the right.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/coding-patterns/trees/find-the-lowest-common-ancestor-of-two-nodes-in-a-binary-tree-and-in-a-b/"><small>← Previous</small><span>Find the lowest common ancestor of two nodes in a binary tree (and in a BST).</span></a>
+    <a class="next" href="/coding-patterns/trees/validate-a-binary-search-tree-compare-inorder-list-recursive-bounds-and/"><small>Next →</small><span>Validate a binary search tree. Compare inorder list, recursive bounds and iterative inorder.</span></a>
+  </nav>
+  <section class="related"><h2>More in Trees</h2><ul class="lessons"><li><a href="/coding-patterns/trees/return-the-level-order-traversal-of-a-binary-tree-and-its-right-side-vie/"><span class="li-title">Return the level-order traversal of a binary tree, and its right side view.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/trees/find-the-lowest-common-ancestor-of-two-nodes-in-a-binary-tree-and-in-a-b/"><span class="li-title">Find the lowest common ancestor of two nodes in a binary tree (and in a BST).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/trees/validate-a-binary-search-tree-compare-inorder-list-recursive-bounds-and/"><span class="li-title">Validate a binary search tree. Compare inorder list, recursive bounds and iterative inorder.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/coding-patterns/trees/diameter-of-a-binary-tree-compare-recomputing-heights-and-a-single-posto/"><span class="li-title">Diameter of a binary tree. Compare recomputing heights and a single postorder pass.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

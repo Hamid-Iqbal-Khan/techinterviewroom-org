@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is the N+1 query problem in JPA, and how do you tune Hibernate… | Spring Boot interview guide</title>
+<meta name="description" content="Loading N parent entities with one query, then touching a lazy association on each, triggers one extra query per parent: 1 + N round trips." />
+<link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is the N+1 query problem in JPA, and how do you tune Hibernate… | Spring Boot interview guide" />
+<meta property="og:description" content="Loading N parent entities with one query, then touching a lazy association on each, triggers one extra query per parent: 1 + N round trips." />
+<meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is the N+1 query problem in JPA, and how do you tune Hibernate performance?","description":"Loading N parent entities with one query, then touching a lazy association on each, triggers one extra query per parent: 1 + N round trips.","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"What is the N+1 query problem in JPA, and how do you tune…","item":"https://techinterviewroom.org/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/spring-boot/">Spring &amp; Spring Boot</a></li><li><a href="/spring-boot/spring-boot/">Spring Boot</a></li><li aria-current="page">What is the N+1 query problem in JPA, and how do you tune…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/spring-boot/spring-boot/">Spring Boot</a></p>
+    <h1>What is the N+1 query problem in JPA, and how do you tune Hibernate performance?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 7 of 10 in Spring Boot</p>
+  </header>
+  <div class="prose">
+    <h3 id="n-1">N+1</h3><p>Loading N parent entities with one query, then touching a lazy association on each, triggers one extra query per parent: 1 + N round trips. With 500 orders and their items, that is 501 queries. It is usually invisible in development and devastating in production.</p>
+<h3 id="detection">Detection</h3><p>Enable SQL logging in tests (<code>spring.jpa.show-sql</code>, or better <code>datasource-proxy</code>/p6spy), Hibernate statistics (<code>hibernate.generate_statistics</code>), and assert query counts in integration tests.</p>
+<h3 id="fixes">Fixes</h3><ul>
+<li><strong>JOIN FETCH</strong> in JPQL: <code>select o from Order o join fetch o.items where o.customerId = :id</code>.</li>
+<li><strong>@EntityGraph</strong> on repository methods to fetch associations per use case.</li>
+<li><strong>Batch fetching</strong>: <code>hibernate.default_batch_fetch_size=50</code> loads lazy collections for 50 parents in one <code>IN</code> query, turning N+1 into 1 + N/50 without changing queries.</li>
+<li><strong>DTO projections</strong> (interface or record projections, <code>select new ...</code>) for read-only views: fetch only the columns needed, with no dirty checking.</li>
+</ul>
+<h3 id="other-tuning-essentials">Other tuning essentials</h3><ul>
+<li>Make associations <strong>LAZY</strong> by default, including <code>@ManyToOne</code> and <code>@OneToOne</code> (which are eager by default).</li>
+<li><strong>Pagination with collection fetch joins</strong> is done in memory (Hibernate warns <code>HHH90003004</code>). Page the parent ids first, then fetch the details for those ids.</li>
+<li><strong>Batch writes</strong>: <code>hibernate.jdbc.batch_size=50</code>, <code>order_inserts=true</code>, <code>order_updates=true</code>; use <code>SEQUENCE</code> ids with a pooled optimiser, because <code>IDENTITY</code> disables insert batching.</li>
+<li>For large batch jobs, flush and <code>clear()</code> the <code>EntityManager</code> periodically, or use <code>StatelessSession</code>/plain JDBC.</li>
+<li>Turn off <strong>open-in-view</strong> (<code>spring.jpa.open-in-view=false</code>).</li>
+<li>Use indexes that match your queries and check execution plans.</li>
+</ul>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">OrderRepository</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">JpaRepository</span>&lt;Order, Long&gt; {
+    <span class="hljs-meta">@EntityGraph(attributePaths = {&quot;items&quot;, &quot;customer&quot;})</span>
+    <span class="hljs-type">List</span>&lt;Order&gt; <span class="hljs-title function_">findByStatus</span><span class="hljs-params">(OrderStatus status)</span>;
+
+    <span class="hljs-meta">@Query(&quot;select new com.shop.OrderSummary(o.id, o.total, c.name) from Order o join o.customer c where o.createdAt &gt; :since&quot;)</span>
+    <span class="hljs-type">List</span>&lt;OrderSummary&gt; <span class="hljs-title function_">summariesSince</span><span class="hljs-params">(Instant since)</span>;
+}</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is LazyInitializationException and why is open-in-view a bad fix?</summary><div><p>It is thrown when code accesses a lazy association after the persistence context (session) has closed, typically in a controller or during JSON serialisation. Open Session in View keeps the session open for the entire request so lazy loading &quot;works&quot;, but it hides N+1 queries in the view layer, holds a database connection for the whole request (including slow serialisation), and blurs transaction boundaries. Better: fetch what the use case needs inside the transaction (fetch joins, entity graphs or DTOs) and return DTOs, not entities.</p>
+</div></details><details class="fu"><summary>What are Hibernate's first-level and second-level caches?</summary><div><p>The <strong>first-level cache</strong> is the persistence context itself: per session/transaction, always on. It guarantees one instance per id and enables dirty checking. The <strong>second-level cache</strong> (Ehcache, Infinispan, Hazelcast via JCache) is shared across sessions for entities and collections, and is useful for read-mostly reference data. It adds invalidation complexity in clustered deployments, so many teams prefer an explicit application cache (Spring Cache with Redis) for DTOs instead.</p>
+</div></details><details class="fu"><summary>Why does IDENTITY generation hurt batch inserts?</summary><div><p>With <code>GenerationType.IDENTITY</code>, the id is only known after the row is inserted, so Hibernate must execute each insert immediately to read the generated key and cannot group inserts into a JDBC batch. A <code>SEQUENCE</code> with <code>allocationSize=50</code> lets Hibernate fetch a block of ids up front and batch the inserts.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/spring-boot/spring-boot/what-happens-when-springapplication-run-executes-and-how-do-you-speed-up/"><small>← Previous</small><span>What happens when SpringApplication.run() executes, and how do you speed up startup?</span></a>
+    <a class="next" href="/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/"><small>Next →</small><span>How do you prevent lost updates? Explain optimistic vs pessimistic locking in JPA.</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Boot</h2><ul class="lessons"><li><a href="/spring-boot/spring-boot/how-does-externalised-configuration-work-in-spring-boot-configurationpro/"><span class="li-title">How does externalised configuration work in Spring Boot? @ConfigurationProperties vs @Value?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/"><span class="li-title">How do you design global exception handling and validation in a Spring Boot REST API?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-make-a-spring-boot-service-production-ready-with-actuator-and/"><span class="li-title">How do you make a Spring Boot service production-ready with Actuator and observability?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-test-a-spring-boot-application-effectively/"><span class="li-title">How do you test a Spring Boot application effectively?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-does-spring-boot-auto-configuration-work-how-would-you-write-a-custo/"><span class="li-title">How does Spring Boot auto-configuration work? How would you write a custom starter?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/what-happens-when-springapplication-run-executes-and-how-do-you-speed-up/"><span class="li-title">What happens when SpringApplication.run() executes, and how do you speed up startup?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

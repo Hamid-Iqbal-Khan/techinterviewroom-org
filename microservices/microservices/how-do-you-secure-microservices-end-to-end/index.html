@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you secure microservices end to end? | Microservices interview guide</title>
+<meta name="description" content="TLS everywhere; WAF and DDoS protection at the CDN or load balancer. Users authenticate with an OIDC provider (Keycloak, Okta, Cognito, Entra ID) using…" />
+<link rel="canonical" href="https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you secure microservices end to end? | Microservices interview guide" />
+<meta property="og:description" content="TLS everywhere; WAF and DDoS protection at the CDN or load balancer. Users authenticate with an OIDC provider (Keycloak, Okta, Cognito, Entra ID) using…" />
+<meta property="og:url" content="https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you secure microservices end to end?","description":"TLS everywhere; WAF and DDoS protection at the CDN or load balancer. Users authenticate with an OIDC provider (Keycloak, Okta, Cognito, Entra ID) using…","proficiencyLevel":"Expert","about":"Microservices","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Microservices","item":"https://techinterviewroom.org/microservices/"},{"@type":"ListItem","position":3,"name":"Microservices","item":"https://techinterviewroom.org/microservices/microservices/"},{"@type":"ListItem","position":4,"name":"How do you secure microservices end to end?","item":"https://techinterviewroom.org/microservices/microservices/how-do-you-secure-microservices-end-to-end/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/microservices/">Microservices</a></li><li><a href="/microservices/microservices/">Microservices</a></li><li aria-current="page">How do you secure microservices end to end?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/microservices/microservices/">Microservices</a></p>
+    <h1>How do you secure microservices end to end?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 10 of 10 in Microservices</p>
+  </header>
+  <div class="prose">
+    <h3 id="edge-north-south">Edge (north-south)</h3><ul>
+<li>TLS everywhere; WAF and DDoS protection at the CDN or load balancer.</li>
+<li>Users authenticate with an <strong>OIDC</strong> provider (Keycloak, Okta, Cognito, Entra ID) using Authorization Code + <strong>PKCE</strong>; the gateway or each service validates <strong>JWT access tokens</strong> (signature against JWKS, <code>exp</code>, <code>iss</code>, <code>aud</code>).</li>
+<li>Rate limiting, input validation and payload size limits at the gateway.</li>
+</ul>
+<h3 id="service-to-service-east-west">Service to service (east-west)</h3><ul>
+<li><strong>mTLS</strong> between services (service mesh or platform) so traffic is encrypted and each side proves its identity; combine with network policies (default deny).</li>
+<li><strong>Service identity and authorisation</strong>: services obtain their own tokens with the <strong>client credentials</strong> grant, or use workload identities (SPIFFE/SPIRE, Kubernetes service account tokens, cloud IAM). Each service checks <em>which service</em> is calling and <em>which scopes</em> it has.</li>
+<li><strong>User context propagation</strong>: forward the user&#39;s token, or better, exchange it for a downscoped token for the downstream audience (<strong>OAuth 2.0 Token Exchange</strong>, RFC 8693), so a compromised service cannot replay a broad token everywhere.</li>
+<li><strong>Authorisation</strong> close to the data: fine-grained checks in the owning service (<code>@PreAuthorize</code>, or a policy engine such as OPA). Do not rely on the gateway alone.</li>
+</ul>
+<h3 id="secrets-and-supply-chain">Secrets and supply chain</h3><ul>
+<li>Secrets in Vault or a cloud secrets manager, injected at runtime, rotated; never in images, Git or logs.</li>
+<li>Least-privilege IAM per service.</li>
+<li>Dependency and container scanning, signed images (cosign), SBOMs, minimal non-root images.</li>
+<li>Audit logs for security-relevant actions.</li>
+</ul>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">Users</span><div class="dg-nodes"><span class="dg-node k-box">Browser</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>OIDC login (PKCE) and bearer JWT</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">WAF</span><span class="dg-node k-box">API Gateway (JWT validation</span><span class="dg-node k-box">rate limits)</span></div></div><div class="dg-edge"><span>↓</span><em>mTLS + downscoped tokens</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">Payment Service</span></div></div><div class="dg-edge"><span>↓</span><em>secrets at runtime</em></div><div class="dg-tier"><span class="dg-label">Security</span><div class="dg-nodes"><span class="dg-node k-box">Identity Provider (Keycloak or Okta)</span><span class="dg-node k-box">Vault or Secrets Manager</span></div></div></figure>
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why not just trust any request inside the private network?</summary><div><p>Perimeter-only security assumes attackers never get inside, but a single compromised pod, dependency or misconfigured ingress then gives access to everything (lateral movement). <strong>Zero trust</strong> means every call is authenticated and authorised, traffic is encrypted, and each service has only the permissions it needs, so a breach is contained.</p>
+</div></details><details class="fu"><summary>API keys or OAuth 2.0 for partner APIs?</summary><div><p>API keys identify an application and are simple, but they are long-lived bearer secrets with no standard scoping, expiry or rotation. OAuth 2.0 client credentials gives short-lived tokens with scopes, standard rotation and revocation, and centralised management; add mTLS-bound tokens for high-value partners. Use API keys only for low-risk, read-only or metering scenarios.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/microservices/microservices/explain-kafka-partitions-consumer-groups-ordering-and-delivery-guarantee/"><small>← Previous</small><span>Explain Kafka partitions, consumer groups, ordering and delivery guarantees.</span></a>
+    <a class="next" href="/microservices/"><small>Back to</small><span>Microservices learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Microservices</h2><ul class="lessons"><li><a href="/microservices/microservices/how-should-microservices-communicate-rest-grpc-or-messaging-choreography/"><span class="li-title">How should microservices communicate: REST, gRPC or messaging? Choreography or orchestration?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/what-does-an-api-gateway-do-and-how-does-service-discovery-work/"><span class="li-title">What does an API gateway do, and how does service discovery work?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/how-do-you-implement-observability-across-microservices/"><span class="li-title">How do you implement observability across microservices?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/when-would-you-choose-microservices-over-a-monolith-and-how-do-you-decom/"><span class="li-title">When would you choose microservices over a monolith, and how do you decompose a system?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/how-do-you-handle-a-transaction-that-spans-several-microservices-explain/"><span class="li-title">How do you handle a transaction that spans several microservices? Explain the Saga pattern.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/microservices/microservices/what-is-the-transactional-outbox-pattern-and-how-do-you-build-idempotent/"><span class="li-title">What is the transactional outbox pattern, and how do you build idempotent consumers?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

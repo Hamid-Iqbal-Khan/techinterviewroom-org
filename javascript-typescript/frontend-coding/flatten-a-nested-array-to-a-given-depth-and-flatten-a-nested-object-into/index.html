@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flatten a nested array to a given depth and flatten a nested object… | Frontend Coding interview guide</title>
+<meta name="description" content="Like Array.prototype.flat(depth): walk the array and, for each element that is an array, recurse with depth - 1 while depth remains." />
+<link rel="canonical" href="https://techinterviewroom.org/javascript-typescript/frontend-coding/flatten-a-nested-array-to-a-given-depth-and-flatten-a-nested-object-into/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Flatten a nested array to a given depth and flatten a nested object… | Frontend Coding interview guide" />
+<meta property="og:description" content="Like Array.prototype.flat(depth): walk the array and, for each element that is an array, recurse with depth - 1 while depth remains." />
+<meta property="og:url" content="https://techinterviewroom.org/javascript-typescript/frontend-coding/flatten-a-nested-array-to-a-given-depth-and-flatten-a-nested-object-into/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Flatten a nested array to a given depth and flatten a nested object into dot paths.","description":"Like Array.prototype.flat(depth): walk the array and, for each element that is an array, recurse with depth - 1 while depth remains.","proficiencyLevel":"Beginner","about":"Frontend Coding","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/javascript-typescript/frontend-coding/flatten-a-nested-array-to-a-given-depth-and-flatten-a-nested-object-into/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"JavaScript & TypeScript","item":"https://techinterviewroom.org/javascript-typescript/"},{"@type":"ListItem","position":3,"name":"Frontend Coding","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/"},{"@type":"ListItem","position":4,"name":"Flatten a nested array to a given depth and flatten a nes…","item":"https://techinterviewroom.org/javascript-typescript/frontend-coding/flatten-a-nested-array-to-a-given-depth-and-flatten-a-nested-object-into/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a></li><li><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></li><li aria-current="page">Flatten a nested array to a given depth and flatten a nes…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/javascript-typescript/frontend-coding/">Frontend Coding</a></p>
+    <h1>Flatten a nested array to a given depth and flatten a nested object into dot paths.</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 7 of 10 in Frontend Coding</p>
+  </header>
+  <div class="prose">
+    <h3 id="array-flatten">Array flatten</h3><p>Like <code>Array.prototype.flat(depth)</code>: walk the array and, for each element that is an array, recurse with <code>depth - 1</code> while depth remains. Recursion is clear; an explicit stack avoids call-stack limits for very deep input. <code>flat</code> also <strong>skips holes</strong> in sparse arrays.</p>
+<h3 id="object-flatten">Object flatten</h3><p>Turn <code>{ user: { address: { city: &#39;Pune&#39; } } }</code> into <code>{ &#39;user.address.city&#39;: &#39;Pune&#39; }</code>. Useful for form libraries, query strings, analytics payloads, translation keys and diffing. Decide how to treat arrays (index paths such as <code>tags.0</code>) and empty objects. The inverse, <code>unflatten</code>, splits each path and builds nested objects.</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">flatten</span>(<span class="hljs-params">arr, depth = <span class="hljs-number">1</span></span>) {
+  <span class="hljs-keyword">const</span> out = [];
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> item <span class="hljs-keyword">of</span> arr) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(item) &amp;&amp; depth &gt; <span class="hljs-number">0</span>) out.<span class="hljs-title function_">push</span>(...<span class="hljs-title function_">flatten</span>(item, depth - <span class="hljs-number">1</span>));
+    <span class="hljs-keyword">else</span> out.<span class="hljs-title function_">push</span>(item);
+  }
+  <span class="hljs-keyword">return</span> out;
+}
+
+<span class="hljs-comment">// Iterative, unlimited depth, no recursion limit</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">flattenDeep</span>(<span class="hljs-params">arr</span>) {
+  <span class="hljs-keyword">const</span> stack = [...arr];
+  <span class="hljs-keyword">const</span> out = [];
+  <span class="hljs-keyword">while</span> (stack.<span class="hljs-property">length</span>) {
+    <span class="hljs-keyword">const</span> item = stack.<span class="hljs-title function_">pop</span>();
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(item)) stack.<span class="hljs-title function_">push</span>(...item);
+    <span class="hljs-keyword">else</span> out.<span class="hljs-title function_">push</span>(item);
+  }
+  <span class="hljs-keyword">return</span> out.<span class="hljs-title function_">reverse</span>();
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">flattenObject</span>(<span class="hljs-params">obj, prefix = <span class="hljs-string">&#x27;&#x27;</span>, out = {}</span>) {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [key, value] <span class="hljs-keyword">of</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(obj)) {
+    <span class="hljs-keyword">const</span> path = prefix ? <span class="hljs-string">`<span class="hljs-subst">${prefix}</span>.<span class="hljs-subst">${key}</span>`</span> : key;
+    <span class="hljs-keyword">if</span> (value &amp;&amp; <span class="hljs-keyword">typeof</span> value === <span class="hljs-string">&#x27;object&#x27;</span> &amp;&amp; !(value <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">Date</span>) &amp;&amp; <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">keys</span>(value).<span class="hljs-property">length</span>) {
+      <span class="hljs-title function_">flattenObject</span>(value, path, out);
+    } <span class="hljs-keyword">else</span> {
+      out[path] = value;
+    }
+  }
+  <span class="hljs-keyword">return</span> out;
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">unflattenObject</span>(<span class="hljs-params">flat</span>) {
+  <span class="hljs-keyword">const</span> result = {};
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [path, value] <span class="hljs-keyword">of</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(flat)) {
+    <span class="hljs-keyword">const</span> keys = path.<span class="hljs-title function_">split</span>(<span class="hljs-string">&#x27;.&#x27;</span>);
+    <span class="hljs-keyword">let</span> node = result;
+    keys.<span class="hljs-title function_">forEach</span>(<span class="hljs-function">(<span class="hljs-params">key, i</span>) =&gt;</span> {
+      <span class="hljs-keyword">if</span> (i === keys.<span class="hljs-property">length</span> - <span class="hljs-number">1</span>) node[key] = value;
+      <span class="hljs-keyword">else</span> node = node[key] ??= <span class="hljs-regexp">/^\d+$/</span>.<span class="hljs-title function_">test</span>(keys[i + <span class="hljs-number">1</span>]) ? [] : {};
+    });
+  }
+  <span class="hljs-keyword">return</span> result;
+}
+
+<span class="hljs-comment">// Demo</span>
+<span class="hljs-keyword">const</span> nested = [<span class="hljs-number">1</span>, [<span class="hljs-number">2</span>, [<span class="hljs-number">3</span>, [<span class="hljs-number">4</span>, [<span class="hljs-number">5</span>]]]]];
+assert.<span class="hljs-title function_">deepEqual</span>(<span class="hljs-title function_">flatten</span>(nested), [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, [<span class="hljs-number">3</span>, [<span class="hljs-number">4</span>, [<span class="hljs-number">5</span>]]]]);
+assert.<span class="hljs-title function_">deepEqual</span>(<span class="hljs-title function_">flatten</span>(nested, <span class="hljs-number">2</span>), [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, [<span class="hljs-number">4</span>, [<span class="hljs-number">5</span>]]]);
+assert.<span class="hljs-title function_">deepEqual</span>(<span class="hljs-title function_">flatten</span>(nested, <span class="hljs-title class_">Infinity</span>), nested.<span class="hljs-title function_">flat</span>(<span class="hljs-title class_">Infinity</span>));
+assert.<span class="hljs-title function_">deepEqual</span>(<span class="hljs-title function_">flattenDeep</span>(nested), [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>]);
+
+<span class="hljs-keyword">const</span> profile = { <span class="hljs-attr">user</span>: { <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;Asha&#x27;</span>, <span class="hljs-attr">address</span>: { <span class="hljs-attr">city</span>: <span class="hljs-string">&#x27;Pune&#x27;</span> }, <span class="hljs-attr">tags</span>: [<span class="hljs-string">&#x27;js&#x27;</span>, <span class="hljs-string">&#x27;vue&#x27;</span>] }, <span class="hljs-attr">active</span>: <span class="hljs-literal">true</span> };
+<span class="hljs-keyword">const</span> flat = <span class="hljs-title function_">flattenObject</span>(profile);
+assert.<span class="hljs-title function_">deepEqual</span>(flat, { <span class="hljs-string">&#x27;user.name&#x27;</span>: <span class="hljs-string">&#x27;Asha&#x27;</span>, <span class="hljs-string">&#x27;user.address.city&#x27;</span>: <span class="hljs-string">&#x27;Pune&#x27;</span>, <span class="hljs-string">&#x27;user.tags.0&#x27;</span>: <span class="hljs-string">&#x27;js&#x27;</span>, <span class="hljs-string">&#x27;user.tags.1&#x27;</span>: <span class="hljs-string">&#x27;vue&#x27;</span>, <span class="hljs-attr">active</span>: <span class="hljs-literal">true</span> });
+assert.<span class="hljs-title function_">deepEqual</span>(<span class="hljs-title function_">unflattenObject</span>(flat), profile);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(flat);</code></pre></div>
+    <h2 id="example">Example</h2><p>A related one-liner question is safely reading a nested path, like lodash <code>get</code>:</p>
+<div class="code"><span class="code-lang">js</span><pre><code class="hljs"><span class="hljs-keyword">const</span> <span class="hljs-title function_">get</span> = (<span class="hljs-params">obj, path, fallback</span>) =&gt;
+  path.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/\[(\d+)\]/g</span>, <span class="hljs-string">&#x27;.$1&#x27;</span>).<span class="hljs-title function_">split</span>(<span class="hljs-string">&#x27;.&#x27;</span>).<span class="hljs-title function_">reduce</span>(<span class="hljs-function">(<span class="hljs-params">node, key</span>) =&gt;</span> node?.[key], obj) ?? fallback;
+
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">get</span>({ <span class="hljs-attr">a</span>: { <span class="hljs-attr">b</span>: [{ <span class="hljs-attr">c</span>: <span class="hljs-number">3</span> }] } }, <span class="hljs-string">&#x27;a.b[0].c&#x27;</span>), <span class="hljs-number">3</span>);
+assert.<span class="hljs-title function_">equal</span>(<span class="hljs-title function_">get</span>({ <span class="hljs-attr">a</span>: {} }, <span class="hljs-string">&#x27;a.x.y&#x27;</span>, <span class="hljs-string">&#x27;none&#x27;</span>), <span class="hljs-string">&#x27;none&#x27;</span>);</code></pre></div><p>Optional chaining (<code>?.</code>) inside the reducer stops at the first missing level instead of throwing.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What are the complexities?</summary><div><p>Both flatten functions are O(n) in the total number of elements or leaf values visited. Using <code>out.push(...items)</code> with huge arrays can exceed the argument limit; push items one by one or use the iterative version for very large inputs.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/javascript-typescript/frontend-coding/implement-curry-compose-and-pipe/"><small>← Previous</small><span>Implement curry, compose and pipe.</span></a>
+    <a class="next" href="/javascript-typescript/frontend-coding/implement-memoize-and-an-lru-cache/"><small>Next →</small><span>Implement memoize and an LRU cache.</span></a>
+  </nav>
+  <section class="related"><h2>More in Frontend Coding</h2><ul class="lessons"><li><a href="/javascript-typescript/frontend-coding/implement-an-eventemitter-pub-sub-with-on-off-once-and-emit/"><span class="li-title">Implement an EventEmitter (pub/sub) with on, off, once and emit.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/write-polyfills-for-array-prototype-map-filter-reduce-and-function-proto/"><span class="li-title">Write polyfills for Array.prototype.map, filter, reduce and Function.prototype.bind.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-debounce-and-throttle-when-do-you-use-each/"><span class="li-title">Implement debounce and throttle. When do you use each?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-promise-all-promise-allsettled-and-promise-any-from-scratch/"><span class="li-title">Implement Promise.all, Promise.allSettled and Promise.any from scratch.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-deep-clone-and-deep-equal-handling-dates-maps-sets-and-circula/"><span class="li-title">Implement deep clone and deep equal, handling Dates, Maps, Sets and circular references.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/javascript-typescript/frontend-coding/implement-curry-compose-and-pipe/"><span class="li-title">Implement curry, compose and pipe.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

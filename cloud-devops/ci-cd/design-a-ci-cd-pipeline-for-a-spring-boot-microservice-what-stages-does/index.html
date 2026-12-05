@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design a CI/CD pipeline for a Spring Boot microservice. What stages… | CI/CD interview guide</title>
+<meta name="description" content="Build once, deploy many: one immutable artifact (container image tagged with the commit SHA) is promoted through environments; only configuration changes." />
+<link rel="canonical" href="https://techinterviewroom.org/cloud-devops/ci-cd/design-a-ci-cd-pipeline-for-a-spring-boot-microservice-what-stages-does/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design a CI/CD pipeline for a Spring Boot microservice. What stages… | CI/CD interview guide" />
+<meta property="og:description" content="Build once, deploy many: one immutable artifact (container image tagged with the commit SHA) is promoted through environments; only configuration changes." />
+<meta property="og:url" content="https://techinterviewroom.org/cloud-devops/ci-cd/design-a-ci-cd-pipeline-for-a-spring-boot-microservice-what-stages-does/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design a CI/CD pipeline for a Spring Boot microservice. What stages does it have and why?","description":"Build once, deploy many: one immutable artifact (container image tagged with the commit SHA) is promoted through environments; only configuration changes.","proficiencyLevel":"Beginner","about":"CI/CD","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/cloud-devops/ci-cd/design-a-ci-cd-pipeline-for-a-spring-boot-microservice-what-stages-does/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Cloud & DevOps","item":"https://techinterviewroom.org/cloud-devops/"},{"@type":"ListItem","position":3,"name":"CI/CD","item":"https://techinterviewroom.org/cloud-devops/ci-cd/"},{"@type":"ListItem","position":4,"name":"Design a CI/CD pipeline for a Spring Boot microservice. W…","item":"https://techinterviewroom.org/cloud-devops/ci-cd/design-a-ci-cd-pipeline-for-a-spring-boot-microservice-what-stages-does/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cloud-devops/">Cloud &amp; DevOps</a></li><li><a href="/cloud-devops/ci-cd/">CI/CD</a></li><li aria-current="page">Design a CI/CD pipeline for a Spring Boot microservice. W…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/cloud-devops/ci-cd/">CI/CD</a></p>
+    <h1>Design a CI/CD pipeline for a Spring Boot microservice. What stages does it have and why?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 1 of 6 in CI/CD</p>
+  </header>
+  <div class="prose">
+    <h3 id="principles">Principles</h3><ul>
+<li><strong>Build once, deploy many</strong>: one immutable artifact (container image tagged with the commit SHA) is promoted through environments; only configuration changes.</li>
+<li><strong>Fast feedback</strong>: the commit stage should finish in under about 10 minutes; slower suites run later or in parallel.</li>
+<li><strong>Everything as code</strong>: pipeline, infrastructure (Terraform), deployment manifests (Helm/Kustomize).</li>
+<li><strong>Trunk-based development</strong> with short-lived branches and pull requests; main is always releasable.</li>
+</ul>
+<h3 id="stages">Stages</h3><ol>
+<li><strong>Pull request / commit stage</strong>: compile, unit tests, static analysis (Checkstyle/SpotBugs/Error Prone, SonarQube quality gate), dependency vulnerability scan (OWASP Dependency-Check, Snyk, GitHub Dependabot), secret scanning. Required to merge.</li>
+<li><strong>Build artifact</strong>: <code>mvn verify</code> with integration tests (Testcontainers), build the image (Jib, Buildpacks or a multi-stage Dockerfile), scan it (Trivy/Grype), generate an SBOM (Syft/CycloneDX), <strong>sign</strong> it (cosign), push to the registry tagged with the git SHA.</li>
+<li><strong>Deploy to dev/test</strong> automatically; run smoke tests and <strong>contract tests</strong>.</li>
+<li><strong>Staging</strong>: database migrations (Flyway/Liquibase, backward compatible), end-to-end and performance tests, DAST (OWASP ZAP) where relevant.</li>
+<li><strong>Production</strong>: progressive delivery (canary or blue-green), automated analysis of error rate and latency, automatic rollback; manual approval only where regulation requires it.</li>
+<li><strong>Post-deploy</strong>: release markers on dashboards, alerting, change tracking (DORA metrics: deployment frequency, lead time, change failure rate, time to restore).</li>
+</ol>
+<figure class="diagram"><div class="dg-tier"><span class="dg-label">Developer</span><div class="dg-nodes"><span class="dg-node k-box">Pull request on main</span></div></div><div class="dg-edge"><span>↓</span><em>trigger</em></div><div class="dg-tier"><span class="dg-label">CI</span><div class="dg-nodes"><span class="dg-node k-box">Build and unit tests</span><span class="dg-node k-box">Static analysis and SCA</span><span class="dg-node k-box">Integration tests with Testcontainers</span></div></div><div class="dg-edge"><span>↓</span><em>on merge</em></div><div class="dg-tier"><span class="dg-label">Package</span><div class="dg-nodes"><span class="dg-node k-box">Build image (Jib)</span><span class="dg-node k-box">Scan + SBOM + cosign sign</span></div></div><div class="dg-edge"><span>↓</span><em>push sha-tagged image</em></div><div class="dg-tier"><span class="dg-label">Registry</span><div class="dg-nodes"><span class="dg-node k-storage">Container registry</span></div></div><div class="dg-edge"><span>↓</span><em>GitOps promotion</em></div><div class="dg-tier"><span class="dg-label">Environments</span><div class="dg-nodes"><span class="dg-node k-box">Dev (auto)</span><span class="dg-node k-box">Staging (auto + e2e)</span><span class="dg-node k-box">Production (canary + auto rollback)</span></div></div></figure>
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">yaml</span><pre><code class="hljs"><span class="hljs-comment"># .github/workflows/ci.yml (simplified)</span>
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">build:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v4</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-java@v4</span>
+        <span class="hljs-attr">with:</span> { <span class="hljs-attr">distribution:</span> <span class="hljs-string">temurin</span>, <span class="hljs-attr">java-version:</span> <span class="hljs-number">21</span>, <span class="hljs-attr">cache:</span> <span class="hljs-string">maven</span> }
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">./mvnw</span> <span class="hljs-string">-B</span> <span class="hljs-string">verify</span>                       <span class="hljs-comment"># unit + integration tests</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">./mvnw</span> <span class="hljs-string">-B</span> <span class="hljs-string">jib:build</span> <span class="hljs-string">-Djib.to.image=$REGISTRY/orders:${{</span> <span class="hljs-string">github.sha</span> <span class="hljs-string">}}</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">trivy</span> <span class="hljs-string">image</span> <span class="hljs-string">--exit-code</span> <span class="hljs-number">1</span> <span class="hljs-string">--severity</span> <span class="hljs-string">CRITICAL,HIGH</span> <span class="hljs-string">$REGISTRY/orders:${{</span> <span class="hljs-string">github.sha</span> <span class="hljs-string">}}</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">cosign</span> <span class="hljs-string">sign</span> <span class="hljs-string">--yes</span> <span class="hljs-string">$REGISTRY/orders:${{</span> <span class="hljs-string">github.sha</span> <span class="hljs-string">}}</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>The pipeline takes 40 minutes. How do you speed it up?</summary><div><p>Measure each stage first. Then: cache dependencies (Maven repo, Docker layers, Gradle build cache), run test suites in parallel and shard them, run only affected modules in a monorepo, move slow end-to-end suites out of the merge path into a post-merge or nightly stage, reuse Testcontainers, use bigger or self-hosted runners, and fix or quarantine flaky tests that cause reruns.</p>
+</div></details><details class="fu"><summary>Trunk-based development or Gitflow?</summary><div><p>Trunk-based development (small changes merged to main daily, behind feature flags if incomplete) minimises merge conflicts and enables continuous delivery, and is what high-performing teams in the DORA research use. Gitflow&#39;s long-lived develop and release branches suit products with versioned releases maintained in parallel (installed software, libraries), but slow down feedback for continuously deployed services.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/cloud-devops/ci-cd/how-do-you-version-store-and-promote-build-artifacts-across-environments/"><small>Next →</small><span>How do you version, store and promote build artifacts across environments?</span></a>
+  </nav>
+  <section class="related"><h2>More in CI/CD</h2><ul class="lessons"><li><a href="/cloud-devops/ci-cd/how-do-you-version-store-and-promote-build-artifacts-across-environments/"><span class="li-title">How do you version, store and promote build artifacts across environments?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/what-quality-and-security-gates-belong-in-a-pipeline/"><span class="li-title">What quality and security gates belong in a pipeline?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/jenkins-vs-github-actions-vs-gitlab-ci-how-do-you-structure-reusable-pip/"><span class="li-title">Jenkins vs GitHub Actions vs GitLab CI: how do you structure reusable pipelines?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/compare-rolling-blue-green-and-canary-deployments-how-do-you-handle-data/"><span class="li-title">Compare rolling, blue-green and canary deployments. How do you handle database migrations safely?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/cloud-devops/ci-cd/what-is-gitops-and-how-do-argo-cd-or-flux-work/"><span class="li-title">What is GitOps, and how do Argo CD or Flux work?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

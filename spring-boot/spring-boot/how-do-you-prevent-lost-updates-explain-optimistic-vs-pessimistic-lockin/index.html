@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you prevent lost updates? Explain optimistic vs pessimistic … | Spring Boot interview guide</title>
+<meta name="description" content="Two users read a product with stock 10. Both decrement locally and save 9. The real result should be 8; one update was lost." />
+<link rel="canonical" href="https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you prevent lost updates? Explain optimistic vs pessimistic … | Spring Boot interview guide" />
+<meta property="og:description" content="Two users read a product with stock 10. Both decrement locally and save 9. The real result should be 8; one update was lost." />
+<meta property="og:url" content="https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you prevent lost updates? Explain optimistic vs pessimistic locking in JPA.","description":"Two users read a product with stock 10. Both decrement locally and save 9. The real result should be 8; one update was lost.","proficiencyLevel":"Expert","about":"Spring Boot","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Spring & Spring Boot","item":"https://techinterviewroom.org/spring-boot/"},{"@type":"ListItem","position":3,"name":"Spring Boot","item":"https://techinterviewroom.org/spring-boot/spring-boot/"},{"@type":"ListItem","position":4,"name":"How do you prevent lost updates? Explain optimistic vs pe…","item":"https://techinterviewroom.org/spring-boot/spring-boot/how-do-you-prevent-lost-updates-explain-optimistic-vs-pessimistic-lockin/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/spring-boot/">Spring &amp; Spring Boot</a></li><li><a href="/spring-boot/spring-boot/">Spring Boot</a></li><li aria-current="page">How do you prevent lost updates? Explain optimistic vs pe…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/spring-boot/spring-boot/">Spring Boot</a></p>
+    <h1>How do you prevent lost updates? Explain optimistic vs pessimistic locking in JPA.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 8 of 10 in Spring Boot</p>
+  </header>
+  <div class="prose">
+    <h3 id="the-problem">The problem</h3><p>Two users read a product with stock 10. Both decrement locally and save 9. The real result should be 8; one update was lost. Isolation levels alone (READ COMMITTED) do not prevent this read-modify-write race.</p>
+<h3 id="optimistic-locking">Optimistic locking</h3><ul>
+<li>Add a <code>@Version</code> column. Hibernate issues <code>UPDATE ... SET stock = ?, version = version + 1 WHERE id = ? AND version = ?</code>.</li>
+<li>If another transaction changed the row first, zero rows are updated and Hibernate throws <code>OptimisticLockException</code> (<code>ObjectOptimisticLockingFailureException</code> in Spring).</li>
+<li>No locks are held while users think, so it scales well. Suited to <strong>low contention</strong> and long &quot;think time&quot;, including web forms: include the version in the DTO so a stale edit is rejected.</li>
+<li>Handle the conflict: retry (re-read and re-apply) for automatic operations, or return HTTP 409 Conflict to the user.</li>
+</ul>
+<h3 id="pessimistic-locking">Pessimistic locking</h3><ul>
+<li><code>@Lock(LockModeType.PESSIMISTIC_WRITE)</code> issues <code>SELECT ... FOR UPDATE</code>; other writers block until commit.</li>
+<li>Suited to <strong>high contention</strong> on a few rows where retries would thrash (a hot inventory row in a flash sale), and must be short.</li>
+<li>Risks: deadlocks (lock rows in a consistent order) and blocked threads; always set a lock timeout (<code>jakarta.persistence.lock.timeout</code>), and consider <code>SKIP LOCKED</code> for work-queue tables.</li>
+</ul>
+<h3 id="often-best-atomic-sql">Often best: atomic SQL</h3><p><code>UPDATE inventory SET stock = stock - :qty WHERE sku = :sku AND stock &gt;= :qty</code> and check the affected row count. One round trip, no lost update, no explicit lock management.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-meta">@Entity</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Product</span> {
+    <span class="hljs-meta">@Id</span> Long id;
+    <span class="hljs-type">int</span> stock;
+    <span class="hljs-meta">@Version</span> <span class="hljs-type">long</span> version;
+}
+
+<span class="hljs-meta">@Retryable(retryFor = ObjectOptimisticLockingFailureException.class, maxAttempts = 3, backoff = @Backoff(delay = 50, multiplier = 2))</span>
+<span class="hljs-meta">@Transactional</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">reserve</span><span class="hljs-params">(<span class="hljs-type">long</span> productId, <span class="hljs-type">int</span> qty)</span> {
+    <span class="hljs-type">Product</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> repo.findById(productId).orElseThrow();
+    <span class="hljs-keyword">if</span> (p.stock &lt; qty) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">OutOfStockException</span>(productId);
+    p.stock -= qty;                       <span class="hljs-comment">// version check happens on flush at commit</span>
+}</code></pre></div><p>Note that <code>@Retryable</code> must wrap the transaction (be the outer proxy) so each attempt runs in a fresh transaction.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>How do you implement a job queue in a relational database without workers fighting over rows?</summary><div><p><code>SELECT * FROM job WHERE status = &#39;READY&#39; ORDER BY created_at LIMIT 10 FOR UPDATE SKIP LOCKED</code> (PostgreSQL, MySQL 8, Oracle). Each worker locks a different set of rows and skips rows locked by others, so there is no blocking and no double processing; mark the jobs <code>IN_PROGRESS</code> in the same transaction.</p>
+</div></details><details class="fu"><summary>How would you handle optimistic lock failures in a REST API?</summary><div><p>Expose the version as an <code>ETag</code> and require <code>If-Match</code> on updates. On mismatch return <strong>412 Precondition Failed</strong> (or 409 Conflict) with the current state, so the client can show the user what changed and let them merge or retry. Never retry user edits automatically, because that would overwrite someone else&#39;s change.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/spring-boot/spring-boot/what-is-the-n-1-query-problem-in-jpa-and-how-do-you-tune-hibernate-perfo/"><small>← Previous</small><span>What is the N+1 query problem in JPA, and how do you tune Hibernate performance?</span></a>
+    <a class="next" href="/spring-boot/spring-boot/explain-spring-security-s-architecture-and-how-you-secure-a-rest-api-wit/"><small>Next →</small><span>Explain Spring Security's architecture and how you secure a REST API with JWT.</span></a>
+  </nav>
+  <section class="related"><h2>More in Spring Boot</h2><ul class="lessons"><li><a href="/spring-boot/spring-boot/how-does-externalised-configuration-work-in-spring-boot-configurationpro/"><span class="li-title">How does externalised configuration work in Spring Boot? @ConfigurationProperties vs @Value?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-design-global-exception-handling-and-validation-in-a-spring-b/"><span class="li-title">How do you design global exception handling and validation in a Spring Boot REST API?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-make-a-spring-boot-service-production-ready-with-actuator-and/"><span class="li-title">How do you make a Spring Boot service production-ready with Actuator and observability?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-do-you-test-a-spring-boot-application-effectively/"><span class="li-title">How do you test a Spring Boot application effectively?</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/how-does-spring-boot-auto-configuration-work-how-would-you-write-a-custo/"><span class="li-title">How does Spring Boot auto-configuration work? How would you write a custom starter?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/spring-boot/spring-boot/what-happens-when-springapplication-run-executes-and-how-do-you-speed-up/"><span class="li-title">What happens when SpringApplication.run() executes, and how do you speed up startup?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

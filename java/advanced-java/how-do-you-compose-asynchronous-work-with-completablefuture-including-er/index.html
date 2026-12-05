@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you compose asynchronous work with CompletableFuture, includ… | Advanced Java interview guide</title>
+<meta name="description" content="thenApply(fn): transform the result (like map). thenCompose(fn): chain another async call that returns a CompletableFuture (like flatMap), avoiding nested…" />
+<link rel="canonical" href="https://techinterviewroom.org/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you compose asynchronous work with CompletableFuture, includ… | Advanced Java interview guide" />
+<meta property="og:description" content="thenApply(fn): transform the result (like map). thenCompose(fn): chain another async call that returns a CompletableFuture (like flatMap), avoiding nested…" />
+<meta property="og:url" content="https://techinterviewroom.org/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you compose asynchronous work with CompletableFuture, including errors and timeouts?","description":"thenApply(fn): transform the result (like map). thenCompose(fn): chain another async call that returns a CompletableFuture (like flatMap), avoiding nested…","proficiencyLevel":"Expert","about":"Advanced Java","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Advanced Java","item":"https://techinterviewroom.org/java/advanced-java/"},{"@type":"ListItem","position":4,"name":"How do you compose asynchronous work with CompletableFutu…","item":"https://techinterviewroom.org/java/advanced-java/how-do-you-compose-asynchronous-work-with-completablefuture-including-er/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/advanced-java/">Advanced Java</a></li><li aria-current="page">How do you compose asynchronous work with CompletableFutu…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/advanced-java/">Advanced Java</a></p>
+    <h1>How do you compose asynchronous work with CompletableFuture, including errors and timeouts?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 5 of 10 in Advanced Java</p>
+  </header>
+  <div class="prose">
+    <h3 id="composition">Composition</h3><ul>
+<li><code>thenApply(fn)</code>: transform the result (like <code>map</code>).</li>
+<li><code>thenCompose(fn)</code>: chain another async call that returns a <code>CompletableFuture</code> (like <code>flatMap</code>), avoiding nested futures.</li>
+<li><code>thenCombine(other, fn)</code>: combine two independent futures.</li>
+<li><code>allOf(...)</code>: wait for all; <code>anyOf(...)</code>: first to complete.</li>
+<li><code>thenAccept</code> / <code>thenRun</code>: side effects.</li>
+</ul>
+<h3 id="threads">Threads</h3><p>Non-<code>Async</code> variants run on whichever thread completes the previous stage (or the caller if already done). <code>*Async</code> variants without an executor use <code>ForkJoinPool.commonPool()</code>. For blocking I/O, <strong>always pass a dedicated executor</strong> (or a virtual-thread executor).</p>
+<h3 id="errors">Errors</h3><ul>
+<li><code>exceptionally(fn)</code>: recover from a failure.</li>
+<li><code>handle((result, ex) -&gt; ...)</code>: always runs, sees both.</li>
+<li><code>whenComplete</code>: side effect, does not change the result.</li>
+<li>Exceptions arrive wrapped in <code>CompletionException</code>; unwrap <code>getCause()</code>.</li>
+</ul>
+<h3 id="timeouts-java-9">Timeouts (Java 9+)</h3><p><code>orTimeout(d, unit)</code> completes exceptionally with <code>TimeoutException</code>; <code>completeOnTimeout(value, d, unit)</code> completes with a fallback. Note that the underlying task keeps running unless you cancel it at the source.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-type">ExecutorService</span> <span class="hljs-variable">io</span> <span class="hljs-operator">=</span> Executors.newVirtualThreadPerTaskExecutor();
+
+<span class="hljs-type">CompletableFuture</span>&lt;Profile&gt; <span class="hljs-variable">profile</span> <span class="hljs-operator">=</span> supplyAsync(() -&gt; users.get(id), io);
+<span class="hljs-type">CompletableFuture</span>&lt;List&lt;Order&gt;&gt; <span class="hljs-variable">orders</span> <span class="hljs-operator">=</span> supplyAsync(() -&gt; orderClient.recent(id), io)
+        .completeOnTimeout(List.of(), <span class="hljs-number">300</span>, MILLISECONDS);          <span class="hljs-comment">// degrade gracefully</span>
+<span class="hljs-type">CompletableFuture</span>&lt;Score&gt; <span class="hljs-variable">score</span> <span class="hljs-operator">=</span> profile.thenCompose(p -&gt; supplyAsync(() -&gt; risk.score(p), io));
+
+<span class="hljs-type">Dashboard</span> <span class="hljs-variable">d</span> <span class="hljs-operator">=</span> profile.thenCombine(orders, Dashboard::<span class="hljs-keyword">new</span>)
+        .thenCombine(score, Dashboard::withScore)
+        .exceptionally(ex -&gt; Dashboard.unavailable(ex.getCause()))
+        .join();</code></pre></div><p>The profile, orders and score calls run concurrently, so latency is the slowest branch rather than the sum.</p>
+
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is the difference between thenApply and thenCompose?</summary><div><p><code>thenApply</code> with a function returning <code>CompletableFuture&lt;T&gt;</code> gives you <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>. <code>thenCompose</code> flattens it into <code>CompletableFuture&lt;T&gt;</code>, chaining the second async call after the first. Use <code>thenCompose</code> when the next step is itself asynchronous.</p>
+</div></details><details class="fu"><summary>join() vs get()?</summary><div><p>Both block. <code>get()</code> throws checked <code>InterruptedException</code> and <code>ExecutionException</code>, and has a timeout overload. <code>join()</code> throws unchecked <code>CompletionException</code>, which is more convenient inside lambdas and streams. In request-handling code, prefer composing to the end and blocking once (or returning the future to a framework that supports it, such as Spring MVC&#39;s <code>CompletableFuture</code> return type).</p>
+</div></details><details class="fu"><summary>How do errors behave with allOf?</summary><div><p><code>allOf</code> completes exceptionally if any input fails, but only after <strong>all</strong> inputs complete, and its result is <code>Void</code>. To collect partial results, attach <code>exceptionally</code> or <code>handle</code> to each future first, then <code>allOf</code> and read each with <code>join()</code>. To fail fast, complete a shared future exceptionally as soon as any one fails.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/"><small>← Previous</small><span>How do you configure ThreadPoolExecutor correctly for production?</span></a>
+    <a class="next" href="/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"><small>Next →</small><span>What are virtual threads, when should you use them and what are the pitfalls?</span></a>
+  </nav>
+  <section class="related"><h2>More in Advanced Java</h2><ul class="lessons"><li><a href="/java/advanced-java/explain-the-java-memory-model-happens-before-and-the-volatile-keyword/"><span class="li-title">Explain the Java Memory Model, happens-before and the volatile keyword.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/compare-synchronized-reentrantlock-readwritelock-and-stampedlock/"><span class="li-title">Compare synchronized, ReentrantLock, ReadWriteLock and StampedLock.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-does-concurrenthashmap-work-internally-in-java-8/"><span class="li-title">How does ConcurrentHashMap work internally in Java 8+?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/how-do-you-configure-threadpoolexecutor-correctly-for-production/"><span class="li-title">How do you configure ThreadPoolExecutor correctly for production?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/what-are-virtual-threads-when-should-you-use-them-and-what-are-the-pitfa/"><span class="li-title">What are virtual threads, when should you use them and what are the pitfalls?</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/advanced-java/describe-the-jvm-memory-areas-and-the-class-loading-process/"><span class="li-title">Describe the JVM memory areas and the class-loading process.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

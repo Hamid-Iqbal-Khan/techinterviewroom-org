@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 21: Migrate a legacy report method from Java 7 to Java 8, 17 a… | Java 21 interview guide</title>
+<meta name="description" content="A legacy method takes raw transactions (Map&lt;String, Object&gt; rows with type, amount and date), keeps the last 30 days, and produces totals per type where…" />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-21/java-21-migrate-a-legacy-report-method-from-java-7-to-java-8-17-and-21-s/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 21: Migrate a legacy report method from Java 7 to Java 8, 17 a… | Java 21 interview guide" />
+<meta property="og:description" content="A legacy method takes raw transactions (Map&lt;String, Object&gt; rows with type, amount and date), keeps the last 30 days, and produces totals per type where…" />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-21/java-21-migrate-a-legacy-report-method-from-java-7-to-java-8-17-and-21-s/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Migrate a legacy report method from Java 7 to Java 8, 17 and 21, step by step.","description":"A legacy method takes raw transactions (Map<String, Object> rows with type, amount and date), keeps the last 30 days, and produces totals per type where…","proficiencyLevel":"Expert","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-migrate-a-legacy-report-method-from-java-7-to-java-8-17-and-21-s/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 21","item":"https://techinterviewroom.org/java/java-21/"},{"@type":"ListItem","position":4,"name":"Java 21: Migrate a legacy report method from Java 7 to Ja…","item":"https://techinterviewroom.org/java/java-21/java-21-migrate-a-legacy-report-method-from-java-7-to-java-8-17-and-21-s/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-21/">Java 21</a></li><li aria-current="page">Java 21: Migrate a legacy report method from Java 7 to Ja…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-21/">Java 21</a></p>
+    <h1>Java 21: Migrate a legacy report method from Java 7 to Java 8, 17 and 21, step by step.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 8 of 8 in Java 21</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>A legacy method takes raw transactions (<code>Map&lt;String, Object&gt;</code> rows with <code>type</code>, <code>amount</code> and <code>date</code>), keeps the last 30 days, and produces totals per type where <code>REFUND</code> counts as negative and <code>FEE</code> as a fixed charge. Interviewers love &quot;how would you modernise this?&quot; because it tests every version at once. The behaviour must stay identical across versions.</p>
+<h3 id="version-1-java-7-the-starting-point">Version 1: Java 7 (the starting point)</h3><p>Raw maps, casts, <code>Date</code> arithmetic in milliseconds, manual null checks, string comparisons and mutable accumulators.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.Date;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ReportJava7</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-title function_">totals</span><span class="hljs-params">(List&lt;Map&lt;String, Object&gt;&gt; rows, Date today)</span> {
+        <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-variable">totals</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeMap</span>&lt;String, Long&gt;();
+        <span class="hljs-type">long</span> <span class="hljs-variable">cutoff</span> <span class="hljs-operator">=</span> today.getTime() - <span class="hljs-number">30L</span> * <span class="hljs-number">24</span> * <span class="hljs-number">60</span> * <span class="hljs-number">60</span> * <span class="hljs-number">1000</span>;          <span class="hljs-comment">// DST-unsafe millisecond math</span>
+        <span class="hljs-keyword">for</span> (Map&lt;String, Object&gt; row : rows) {
+            <span class="hljs-keyword">if</span> (row == <span class="hljs-literal">null</span> || row.get(<span class="hljs-string">&quot;date&quot;</span>) == <span class="hljs-literal">null</span>) <span class="hljs-keyword">continue</span>;
+            <span class="hljs-type">Date</span> <span class="hljs-variable">d</span> <span class="hljs-operator">=</span> (Date) row.get(<span class="hljs-string">&quot;date&quot;</span>);
+            <span class="hljs-keyword">if</span> (d.getTime() &lt; cutoff) <span class="hljs-keyword">continue</span>;
+            <span class="hljs-type">String</span> <span class="hljs-variable">type</span> <span class="hljs-operator">=</span> (String) row.get(<span class="hljs-string">&quot;type&quot;</span>);
+            <span class="hljs-type">long</span> <span class="hljs-variable">amount</span> <span class="hljs-operator">=</span> ((Number) row.get(<span class="hljs-string">&quot;amount&quot;</span>)).longValue();
+            <span class="hljs-type">long</span> value;
+            <span class="hljs-keyword">if</span> (<span class="hljs-string">&quot;REFUND&quot;</span>.equals(type)) value = -amount;
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-string">&quot;FEE&quot;</span>.equals(type)) value = <span class="hljs-number">25</span>;
+            <span class="hljs-keyword">else</span> value = amount;
+            <span class="hljs-type">Long</span> <span class="hljs-variable">current</span> <span class="hljs-operator">=</span> totals.get(type);
+            totals.put(type, current == <span class="hljs-literal">null</span> ? value : current + value);
+        }
+        <span class="hljs-keyword">return</span> totals;
+    }
+}</code></pre></div><h3 id="version-2-java-8-streams-java-time-method-references">Version 2: Java 8 (streams, java.time, method references)</h3><p>Typed <code>LocalDate</code> comparisons, a stream pipeline, <code>toMap</code> with a merge function. Rows are still untyped maps.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.Objects;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ReportJava8</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-title function_">totals</span><span class="hljs-params">(List&lt;Map&lt;String, Object&gt;&gt; rows, LocalDate today)</span> {
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">cutoff</span> <span class="hljs-operator">=</span> today.minusDays(<span class="hljs-number">30</span>);
+        <span class="hljs-keyword">return</span> rows.stream()
+            .filter(Objects::nonNull)
+            .filter(r -&gt; r.get(<span class="hljs-string">&quot;date&quot;</span>) <span class="hljs-keyword">instanceof</span> LocalDate)
+            .filter(r -&gt; !((LocalDate) r.get(<span class="hljs-string">&quot;date&quot;</span>)).isBefore(cutoff))
+            .collect(Collectors.toMap(
+                r -&gt; (String) r.get(<span class="hljs-string">&quot;type&quot;</span>),
+                r -&gt; signedAmount((String) r.get(<span class="hljs-string">&quot;type&quot;</span>), ((Number) r.get(<span class="hljs-string">&quot;amount&quot;</span>)).longValue()),
+                Long::sum, TreeMap::<span class="hljs-keyword">new</span>));
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">long</span> <span class="hljs-title function_">signedAmount</span><span class="hljs-params">(String type, <span class="hljs-type">long</span> amount)</span> {
+        <span class="hljs-keyword">if</span> (<span class="hljs-string">&quot;REFUND&quot;</span>.equals(type)) <span class="hljs-keyword">return</span> -amount;
+        <span class="hljs-keyword">if</span> (<span class="hljs-string">&quot;FEE&quot;</span>.equals(type)) <span class="hljs-keyword">return</span> <span class="hljs-number">25</span>;
+        <span class="hljs-keyword">return</span> amount;
+    }
+}</code></pre></div><h3 id="version-3-java-17-records-enums-switch-expressions-tolist">Version 3: Java 17 (records, enums, switch expressions, toList)</h3><p>Parse untyped rows <strong>once at the boundary</strong> into a typed record; business logic then works on types, and the switch expression is exhaustive over the enum.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">enum</span> <span class="hljs-title class_">TxnType</span> { PAYMENT, REFUND, FEE }
+
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Txn</span><span class="hljs-params">(TxnType type, <span class="hljs-type">long</span> amountPaise, LocalDate date)</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Txn</span> <span class="hljs-title function_">fromRow</span><span class="hljs-params">(Map&lt;String, Object&gt; row)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Txn</span>(TxnType.valueOf((String) row.get(<span class="hljs-string">&quot;type&quot;</span>)),
+                       ((Number) row.get(<span class="hljs-string">&quot;amount&quot;</span>)).longValue(), (LocalDate) row.get(<span class="hljs-string">&quot;date&quot;</span>));
+    }
+    <span class="hljs-type">long</span> <span class="hljs-title function_">signedAmount</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (type) {
+            <span class="hljs-keyword">case</span> PAYMENT -&gt; amountPaise;
+            <span class="hljs-keyword">case</span> REFUND -&gt; -amountPaise;
+            <span class="hljs-keyword">case</span> FEE -&gt; <span class="hljs-number">25</span>;
+        };
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ReportJava17</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-title function_">totals</span><span class="hljs-params">(List&lt;Txn&gt; txns, LocalDate today)</span> {
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">cutoff</span> <span class="hljs-operator">=</span> today.minusDays(<span class="hljs-number">30</span>);
+        <span class="hljs-keyword">return</span> txns.stream()
+            .filter(t -&gt; !t.date().isBefore(cutoff))
+            .collect(Collectors.groupingBy(t -&gt; t.type().name(), TreeMap::<span class="hljs-keyword">new</span>, Collectors.summingLong(Txn::signedAmount)));
+    }
+}</code></pre></div><h3 id="version-4-java-21-sealed-records-pattern-matching-for-switch-sequenced-m">Version 4: Java 21 (sealed records, pattern matching for switch, sequenced maps)</h3><p>When each kind of transaction carries different data (a refund references the original payment, a fee has a reason), model them as sealed records and let one exhaustive switch express the rules. <code>SequencedMap</code> gives the first and last entries directly.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.SequencedMap;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+
+<span class="hljs-keyword">sealed</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Txn21</span> <span class="hljs-keyword">permits</span> Payment21, Refund21, Fee21 {
+    <span class="hljs-type">LocalDate</span> <span class="hljs-title function_">date</span><span class="hljs-params">()</span>;
+}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Payment21</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise, LocalDate date)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Txn21</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Refund21</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise, String originalPaymentId, LocalDate date)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Txn21</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Fee21</span><span class="hljs-params">(String reason, LocalDate date)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Txn21</span> {}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ReportJava21</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">long</span> <span class="hljs-variable">FEE_PAISE</span> <span class="hljs-operator">=</span> <span class="hljs-number">25</span>;
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">Txn21</span> <span class="hljs-title function_">fromRow</span><span class="hljs-params">(Map&lt;String, Object&gt; row)</span> {
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">date</span> <span class="hljs-operator">=</span> (LocalDate) row.get(<span class="hljs-string">&quot;date&quot;</span>);
+        <span class="hljs-type">long</span> <span class="hljs-variable">amount</span> <span class="hljs-operator">=</span> ((Number) row.get(<span class="hljs-string">&quot;amount&quot;</span>)).longValue();
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> ((String) row.get(<span class="hljs-string">&quot;type&quot;</span>)) {
+            <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;PAYMENT&quot;</span> -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Payment21</span>(amount, date);
+            <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;REFUND&quot;</span> -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Refund21</span>(amount, String.valueOf(row.getOrDefault(<span class="hljs-string">&quot;ref&quot;</span>, <span class="hljs-string">&quot;unknown&quot;</span>)), date);
+            <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;FEE&quot;</span> -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Fee21</span>(String.valueOf(row.getOrDefault(<span class="hljs-string">&quot;reason&quot;</span>, <span class="hljs-string">&quot;service&quot;</span>)), date);
+            <span class="hljs-keyword">case</span> String other -&gt; <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;unknown type &quot;</span> + other);
+        };
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">SequencedMap</span>&lt;String, Long&gt; <span class="hljs-title function_">totals</span><span class="hljs-params">(List&lt;Txn21&gt; txns, LocalDate today)</span> {
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">cutoff</span> <span class="hljs-operator">=</span> today.minusDays(<span class="hljs-number">30</span>);
+        <span class="hljs-type">TreeMap</span>&lt;String, Long&gt; <span class="hljs-variable">totals</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (Txn21 t : txns) {
+            <span class="hljs-keyword">if</span> (t.date().isBefore(cutoff)) <span class="hljs-keyword">continue</span>;
+            <span class="hljs-keyword">switch</span> (t) {
+                <span class="hljs-type">case</span> <span class="hljs-title function_">Payment21</span><span class="hljs-params">(<span class="hljs-type">long</span> amount, <span class="hljs-keyword">var</span> date)</span> -&gt; totals.merge(<span class="hljs-string">&quot;PAYMENT&quot;</span>, amount, Long::sum);
+                <span class="hljs-type">case</span> <span class="hljs-title function_">Refund21</span><span class="hljs-params">(<span class="hljs-type">long</span> amount, <span class="hljs-keyword">var</span> ref, <span class="hljs-keyword">var</span> date)</span> -&gt; totals.merge(<span class="hljs-string">&quot;REFUND&quot;</span>, -amount, Long::sum);
+                <span class="hljs-keyword">case</span> Fee21 fee -&gt; totals.merge(<span class="hljs-string">&quot;FEE&quot;</span>, FEE_PAISE, Long::sum);
+            }
+        }
+        <span class="hljs-keyword">return</span> totals;
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">MigrationDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">today</span> <span class="hljs-operator">=</span> LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">1</span>);
+        <span class="hljs-type">List</span>&lt;Map&lt;String, Object&gt;&gt; <span class="hljs-variable">rows</span> <span class="hljs-operator">=</span> List.of(
+            Map.of(<span class="hljs-string">&quot;type&quot;</span>, <span class="hljs-string">&quot;PAYMENT&quot;</span>, <span class="hljs-string">&quot;amount&quot;</span>, <span class="hljs-number">10_000</span>, <span class="hljs-string">&quot;date&quot;</span>, today.minusDays(<span class="hljs-number">1</span>)),
+            Map.of(<span class="hljs-string">&quot;type&quot;</span>, <span class="hljs-string">&quot;PAYMENT&quot;</span>, <span class="hljs-string">&quot;amount&quot;</span>, <span class="hljs-number">5_000</span>, <span class="hljs-string">&quot;date&quot;</span>, today.minusDays(<span class="hljs-number">40</span>)),      <span class="hljs-comment">// too old</span>
+            Map.of(<span class="hljs-string">&quot;type&quot;</span>, <span class="hljs-string">&quot;REFUND&quot;</span>, <span class="hljs-string">&quot;amount&quot;</span>, <span class="hljs-number">2_000</span>, <span class="hljs-string">&quot;date&quot;</span>, today.minusDays(<span class="hljs-number">3</span>), <span class="hljs-string">&quot;ref&quot;</span>, <span class="hljs-string">&quot;p-1&quot;</span>),
+            Map.of(<span class="hljs-string">&quot;type&quot;</span>, <span class="hljs-string">&quot;FEE&quot;</span>, <span class="hljs-string">&quot;amount&quot;</span>, <span class="hljs-number">0</span>, <span class="hljs-string">&quot;date&quot;</span>, today.minusDays(<span class="hljs-number">2</span>)),
+            Map.of(<span class="hljs-string">&quot;type&quot;</span>, <span class="hljs-string">&quot;PAYMENT&quot;</span>, <span class="hljs-string">&quot;amount&quot;</span>, <span class="hljs-number">7_500</span>, <span class="hljs-string">&quot;date&quot;</span>, today));
+
+        <span class="hljs-comment">// Java 7 needs java.util.Date rows: convert for the comparison</span>
+        <span class="hljs-type">List</span>&lt;Map&lt;String, Object&gt;&gt; <span class="hljs-variable">legacyRows</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.ArrayList&lt;&gt;();
+        <span class="hljs-keyword">for</span> (Map&lt;String, Object&gt; r : rows) {
+            <span class="hljs-type">Map</span>&lt;String, Object&gt; <span class="hljs-variable">copy</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.HashMap&lt;&gt;(r);
+            copy.put(<span class="hljs-string">&quot;date&quot;</span>, java.util.Date.from(((LocalDate) r.get(<span class="hljs-string">&quot;date&quot;</span>)).atStartOfDay(java.time.ZoneOffset.UTC).toInstant()));
+            legacyRows.add(copy);
+        }
+        java.util.<span class="hljs-type">Date</span> <span class="hljs-variable">legacyToday</span> <span class="hljs-operator">=</span> java.util.Date.from(today.atStartOfDay(java.time.ZoneOffset.UTC).toInstant());
+
+        <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-variable">v7</span> <span class="hljs-operator">=</span> ReportJava7.totals(legacyRows, legacyToday);
+        <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-variable">v8</span> <span class="hljs-operator">=</span> ReportJava8.totals(rows, today);
+        <span class="hljs-type">Map</span>&lt;String, Long&gt; <span class="hljs-variable">v17</span> <span class="hljs-operator">=</span> ReportJava17.totals(rows.stream().map(Txn::fromRow).toList(), today);
+        <span class="hljs-type">SequencedMap</span>&lt;String, Long&gt; <span class="hljs-variable">v21</span> <span class="hljs-operator">=</span> ReportJava21.totals(rows.stream().map(ReportJava21::fromRow).toList(), today);
+
+        System.out.println(v7 + <span class="hljs-string">&quot;\n&quot;</span> + v8 + <span class="hljs-string">&quot;\n&quot;</span> + v17 + <span class="hljs-string">&quot;\n&quot;</span> + v21);    <span class="hljs-comment">// {FEE=25, PAYMENT=17500, REFUND=-2000} x4</span>
+        System.out.println(<span class="hljs-string">&quot;identical: &quot;</span> + (v7.equals(v8) &amp;&amp; v8.equals(v17) &amp;&amp; v17.equals(v21)));
+        System.out.println(<span class="hljs-string">&quot;first=&quot;</span> + v21.firstEntry() + <span class="hljs-string">&quot; last=&quot;</span> + v21.lastEntry());
+    }
+}</code></pre></div><h3 id="how-to-present-the-migration">How to present the migration</h3><ol>
+<li><strong>Lock behaviour first</strong>: write characterisation tests around the legacy method (the demo&#39;s &quot;identical&quot; check) before changing anything.</li>
+<li><strong>Java 8</strong>: replace <code>Date</code>/millisecond arithmetic with <code>java.time</code>, loops with streams where they read better, nulls with <code>Optional</code> or filtering.</li>
+<li><strong>Java 17</strong>: parse untyped data once at the boundary into records and enums; use switch expressions; remove casts from business logic.</li>
+<li><strong>Java 21</strong>: sealed records with pattern matching when variants carry different data; sequenced collections; virtual threads if the method does I/O.</li>
+<li>Upgrade the build (<code>--release 21</code>), dependencies (Spring Boot 3 needs Java 17+ and the <code>jakarta.*</code> namespace), and run tools such as OpenRewrite recipes to automate much of the mechanical change.</li>
+</ol>
+<h3 id="feasible-optimal">Feasible → optimal</h3><p>Every version is O(n). The gains are correctness (no DST bugs, no <code>ClassCastException</code> deep in business logic), readability, and compiler help: exhaustive switches mean adding a new transaction type is caught at compile time instead of being silently counted as a payment.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What breaks most often when upgrading a Spring application from Java 8 to 17 or 21?</summary><div><p>The <code>javax.*</code> to <code>jakarta.*</code> namespace change when moving to Spring Boot 3; removed Java EE modules (JAXB, JAX-WS) that must be added as dependencies; strong encapsulation of JDK internals (libraries using reflection on <code>sun.*</code> or private fields need upgrades or <code>--add-opens</code>); old versions of Lombok, Mockito, ByteBuddy, ASM and Jacoco that cannot read newer class files; and changed defaults such as TLS versions. Upgrade the build tools and libraries first, then the JDK, then adopt language features gradually.</p>
+</div></details><details class="fu"><summary>Should you rewrite all loops as streams during a migration?</summary><div><p>No. Migrate for safety and clarity, not fashion. Streams are better for declarative transformations and aggregations; plain loops are often clearer for early exits, complex state, checked exceptions and performance-critical code. Mixed codebases are normal; consistency within a module matters more than using every new feature.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-21/java-21-handle-validation-errors-without-exceptions-for-control-flow-com/"><small>← Previous</small><span>Java 21: Handle validation errors without exceptions for control flow. Compare exceptions, Optional and a sealed Result type with pattern matching.</span></a>
+    <a class="next" href="/java/"><small>Back to</small><span>Java learning path</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 21</h2><ul class="lessons"><li><a href="/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"><span class="li-title">Java 21: Keep a &quot;recently viewed&quot; list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"><span class="li-title">Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"><span class="li-title">Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"><span class="li-title">Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/"><span class="li-title">Java 21: Fan out to several suppliers with a timeout and pick the cheapest quote. Compare CompletableFuture, invokeAll on virtual threads and structured concurrency.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-build-a-thread-safe-request-counter-under-100-000-virtual-thread/"><span class="li-title">Java 21: Build a thread-safe request counter under 100,000 virtual threads. Compare unsynchronised, synchronized, ReentrantLock, AtomicLong and LongAdder.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

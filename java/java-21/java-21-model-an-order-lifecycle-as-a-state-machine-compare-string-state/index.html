@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Java 21: Model an order lifecycle as a state machine. Compare strin… | Java 21 interview guide</title>
+<meta name="description" content="An order moves through New → Placed → Paid → Shipped, and can be Cancelled before shipping." />
+<link rel="canonical" href="https://techinterviewroom.org/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Java 21: Model an order lifecycle as a state machine. Compare strin… | Java 21 interview guide" />
+<meta property="og:description" content="An order moves through New → Placed → Paid → Shipped, and can be Cancelled before shipping." />
+<meta property="og:url" content="https://techinterviewroom.org/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.","description":"An order moves through New → Placed → Paid → Shipped, and can be Cancelled before shipping.","proficiencyLevel":"Expert","about":"Java 21","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Java","item":"https://techinterviewroom.org/java/"},{"@type":"ListItem","position":3,"name":"Java 21","item":"https://techinterviewroom.org/java/java-21/"},{"@type":"ListItem","position":4,"name":"Java 21: Model an order lifecycle as a state machine. Com…","item":"https://techinterviewroom.org/java/java-21/java-21-model-an-order-lifecycle-as-a-state-machine-compare-string-state/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/java/">Java</a></li><li><a href="/java/java-21/">Java 21</a></li><li aria-current="page">Java 21: Model an order lifecycle as a state machine. Com…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/java/java-21/">Java 21</a></p>
+    <h1>Java 21: Model an order lifecycle as a state machine. Compare string states, polymorphic states and pattern matching on (state, event) pairs.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 4 of 8 in Java 21</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>An order moves through <code>New → Placed → Paid → Shipped</code>, and can be <code>Cancelled</code> before shipping. Events: <code>PlaceOrder(total)</code>, <code>Pay(amount)</code>, <code>Ship(trackingId)</code>, <code>Cancel(reason)</code>. Payment must match the order total. Invalid transitions must be rejected. This is a common senior-level design question; Java 21 makes it very concise.</p>
+<h3 id="approach-1-string-status-with-if-else-feasible-error-prone">Approach 1: String status with if/else (feasible, error-prone)</h3><p>Typos compile, invalid combinations are easy to forget, and the data for each state (total, tracking id) lives in nullable fields.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">OrderStrings</span> {
+    <span class="hljs-type">String</span> <span class="hljs-variable">status</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;NEW&quot;</span>;
+    <span class="hljs-type">long</span> total;
+    String tracking;
+
+    <span class="hljs-type">void</span> <span class="hljs-title function_">apply</span><span class="hljs-params">(String event, String arg)</span> {
+        <span class="hljs-keyword">if</span> (status.equals(<span class="hljs-string">&quot;NEW&quot;</span>) &amp;&amp; event.equals(<span class="hljs-string">&quot;PLACE&quot;</span>)) { total = Long.parseLong(arg); status = <span class="hljs-string">&quot;PLACED&quot;</span>; }
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (status.equals(<span class="hljs-string">&quot;PLACED&quot;</span>) &amp;&amp; event.equals(<span class="hljs-string">&quot;PAY&quot;</span>) &amp;&amp; Long.parseLong(arg) == total) status = <span class="hljs-string">&quot;PAID&quot;</span>;
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (status.equals(<span class="hljs-string">&quot;PAID&quot;</span>) &amp;&amp; event.equals(<span class="hljs-string">&quot;SHIP&quot;</span>)) { tracking = arg; status = <span class="hljs-string">&quot;SHIPPED&quot;</span>; }
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> ((status.equals(<span class="hljs-string">&quot;PLACED&quot;</span>) || status.equals(<span class="hljs-string">&quot;PAID&quot;</span>)) &amp;&amp; event.equals(<span class="hljs-string">&quot;CANCEL&quot;</span>)) status = <span class="hljs-string">&quot;CANCELLED&quot;</span>;
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalStateException</span>(event + <span class="hljs-string">&quot; not allowed in &quot;</span> + status);
+    }
+}</code></pre></div><h3 id="approach-2-enum-states-with-a-transition-method-java-8-the-and-quot-stat">Approach 2: Enum states with a transition method (Java 8, the &quot;State pattern&quot;)</h3><p>Type-safe states, but the per-state data still needs nullable fields, and events are loosely typed.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">enum</span> <span class="hljs-title class_">Status</span> {
+    NEW, PLACED, PAID, SHIPPED, CANCELLED;
+
+    <span class="hljs-type">Status</span> <span class="hljs-title function_">on</span><span class="hljs-params">(String event)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (<span class="hljs-built_in">this</span>) {
+            <span class="hljs-keyword">case</span> NEW -&gt; event.equals(<span class="hljs-string">&quot;PLACE&quot;</span>) ? PLACED : fail(event);
+            <span class="hljs-keyword">case</span> PLACED -&gt; event.equals(<span class="hljs-string">&quot;PAY&quot;</span>) ? PAID : event.equals(<span class="hljs-string">&quot;CANCEL&quot;</span>) ? CANCELLED : fail(event);
+            <span class="hljs-keyword">case</span> PAID -&gt; event.equals(<span class="hljs-string">&quot;SHIP&quot;</span>) ? SHIPPED : event.equals(<span class="hljs-string">&quot;CANCEL&quot;</span>) ? CANCELLED : fail(event);
+            <span class="hljs-keyword">case</span> SHIPPED, CANCELLED -&gt; fail(event);
+        };
+    }
+    <span class="hljs-keyword">private</span> <span class="hljs-type">Status</span> <span class="hljs-title function_">fail</span><span class="hljs-params">(String event)</span> { <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalStateException</span>(event + <span class="hljs-string">&quot; not allowed in &quot;</span> + <span class="hljs-built_in">this</span>); }
+}</code></pre></div><h3 id="approach-3-sealed-states-and-events-as-records-one-pattern-switch-over-t">Approach 3: Sealed states and events as records + one pattern switch over the pair (Java 21)</h3><p>Each state carries exactly the data it has (<code>Paid</code> has a total, <code>Shipped</code> has a tracking id), events carry their payloads, and every transition is one readable line. Guards (<code>when</code>) express business rules. The <code>default</code> catches invalid combinations explicitly.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">sealed</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">OrderState</span> <span class="hljs-keyword">permits</span> NewOrder, Placed, Paid, Shipped, Cancelled {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">NewOrder</span><span class="hljs-params">()</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderState</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Placed</span><span class="hljs-params">(<span class="hljs-type">long</span> totalPaise)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderState</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Paid</span><span class="hljs-params">(<span class="hljs-type">long</span> totalPaise)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderState</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Shipped</span><span class="hljs-params">(<span class="hljs-type">long</span> totalPaise, String trackingId)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderState</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Cancelled</span><span class="hljs-params">(String reason, <span class="hljs-type">boolean</span> refundDue)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderState</span> {}
+
+<span class="hljs-keyword">sealed</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">OrderEvent</span> <span class="hljs-keyword">permits</span> PlaceOrder, Pay, Ship, Cancel {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">PlaceOrder</span><span class="hljs-params">(<span class="hljs-type">long</span> totalPaise)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderEvent</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Pay</span><span class="hljs-params">(<span class="hljs-type">long</span> amountPaise)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderEvent</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Ship</span><span class="hljs-params">(String trackingId)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderEvent</span> {}
+<span class="hljs-keyword">record</span> <span class="hljs-title class_">Cancel</span><span class="hljs-params">(String reason)</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">OrderEvent</span> {}
+
+<span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">OrderMachine</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">Step</span><span class="hljs-params">(OrderState state, OrderEvent event)</span> {}
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">OrderState</span> <span class="hljs-title function_">apply</span><span class="hljs-params">(OrderState state, OrderEvent event)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (<span class="hljs-keyword">new</span> <span class="hljs-title class_">Step</span>(state, event)) {
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Step</span><span class="hljs-params">(NewOrder n, PlaceOrder(<span class="hljs-type">long</span> total)</span>) <span class="hljs-keyword">when</span> total &gt; <span class="hljs-number">0</span> -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Placed</span>(total);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Step</span><span class="hljs-params">(Placed(<span class="hljs-type">long</span> total)</span>, Pay(<span class="hljs-type">long</span> amount)) <span class="hljs-keyword">when</span> amount == total -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Paid</span>(total);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Step</span><span class="hljs-params">(Placed(<span class="hljs-type">long</span> total)</span>, Pay(<span class="hljs-type">long</span> amount)) -&gt;
+                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;payment &quot;</span> + amount + <span class="hljs-string">&quot; does not match total &quot;</span> + total);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Step</span><span class="hljs-params">(Paid(<span class="hljs-type">long</span> total)</span>, Ship(String tracking)) -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Shipped</span>(total, tracking);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Step</span><span class="hljs-params">(Placed p, Cancel(String reason)</span>) -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cancelled</span>(reason, <span class="hljs-literal">false</span>);
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Step</span><span class="hljs-params">(Paid p, Cancel(String reason)</span>) -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cancelled</span>(reason, <span class="hljs-literal">true</span>);      <span class="hljs-comment">// money must be refunded</span>
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Step</span><span class="hljs-params">(OrderState s, OrderEvent e)</span> -&gt; <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalStateException</span>(
+                e.getClass().getSimpleName() + <span class="hljs-string">&quot; not allowed in &quot;</span> + s.getClass().getSimpleName());
+        };
+    }
+
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">describe</span><span class="hljs-params">(OrderState s)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">switch</span> (s) {                                  <span class="hljs-comment">// exhaustive: no default</span>
+            <span class="hljs-keyword">case</span> NewOrder n -&gt; <span class="hljs-string">&quot;draft&quot;</span>;
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Placed</span><span class="hljs-params">(<span class="hljs-type">long</span> t)</span> -&gt; <span class="hljs-string">&quot;awaiting payment of &quot;</span> + t;
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Paid</span><span class="hljs-params">(<span class="hljs-type">long</span> t)</span> -&gt; <span class="hljs-string">&quot;paid &quot;</span> + t + <span class="hljs-string">&quot;, ready to ship&quot;</span>;
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Shipped</span><span class="hljs-params">(<span class="hljs-type">long</span> t, String tracking)</span> -&gt; <span class="hljs-string">&quot;shipped, tracking &quot;</span> + tracking;
+            <span class="hljs-type">case</span> <span class="hljs-title function_">Cancelled</span><span class="hljs-params">(String reason, <span class="hljs-type">boolean</span> refund)</span> -&gt; <span class="hljs-string">&quot;cancelled (&quot;</span> + reason + <span class="hljs-string">&quot;)&quot;</span> + (refund ? <span class="hljs-string">&quot;, refund due&quot;</span> : <span class="hljs-string">&quot;&quot;</span>);
+        };
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">OrderMachineDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        <span class="hljs-type">OrderState</span> <span class="hljs-variable">s</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">NewOrder</span>();
+        <span class="hljs-keyword">for</span> (OrderEvent e : java.util.List.of(<span class="hljs-keyword">new</span> <span class="hljs-title class_">PlaceOrder</span>(<span class="hljs-number">49_900</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Pay</span>(<span class="hljs-number">49_900</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Ship</span>(<span class="hljs-string">&quot;AWB123&quot;</span>))) {
+            s = OrderMachine.apply(s, e);
+            System.out.println(OrderMachine.describe(s));
+        }
+        <span class="hljs-type">OrderState</span> <span class="hljs-variable">paid</span> <span class="hljs-operator">=</span> OrderMachine.apply(OrderMachine.apply(<span class="hljs-keyword">new</span> <span class="hljs-title class_">NewOrder</span>(), <span class="hljs-keyword">new</span> <span class="hljs-title class_">PlaceOrder</span>(<span class="hljs-number">100</span>)), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Pay</span>(<span class="hljs-number">100</span>));
+        System.out.println(OrderMachine.describe(OrderMachine.apply(paid, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cancel</span>(<span class="hljs-string">&quot;customer request&quot;</span>))));
+        <span class="hljs-keyword">try</span> { OrderMachine.apply(s, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Cancel</span>(<span class="hljs-string">&quot;too late&quot;</span>)); } <span class="hljs-keyword">catch</span> (IllegalStateException e) { System.out.println(e.getMessage()); }
+        <span class="hljs-keyword">try</span> { OrderMachine.apply(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Placed</span>(<span class="hljs-number">100</span>), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Pay</span>(<span class="hljs-number">90</span>)); } <span class="hljs-keyword">catch</span> (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+
+        <span class="hljs-type">OrderStrings</span> <span class="hljs-variable">legacy</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">OrderStrings</span>();
+        legacy.apply(<span class="hljs-string">&quot;PLACE&quot;</span>, <span class="hljs-string">&quot;100&quot;</span>); legacy.apply(<span class="hljs-string">&quot;PAY&quot;</span>, <span class="hljs-string">&quot;100&quot;</span>); legacy.apply(<span class="hljs-string">&quot;SHIP&quot;</span>, <span class="hljs-string">&quot;AWB9&quot;</span>);
+        System.out.println(legacy.status + <span class="hljs-string">&quot; &quot;</span> + Status.NEW.on(<span class="hljs-string">&quot;PLACE&quot;</span>).on(<span class="hljs-string">&quot;PAY&quot;</span>).on(<span class="hljs-string">&quot;SHIP&quot;</span>));   <span class="hljs-comment">// SHIPPED SHIPPED</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>All are O(1) per event. Strings are feasible but unsafe; enum states are type-safe but lose per-state data; sealed states plus record patterns over <code>(state, event)</code> pairs give type-safe data, explicit business rules, and an exhaustive <code>describe</code>. In a real service the transition function stays pure like this, and the caller persists the new state with optimistic locking and publishes an event via the outbox.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why is a pure transition function (state, event) → state a good design?</summary><div><p>It has no I/O, so every rule is unit-testable with plain values, it can be replayed from an event log (event sourcing), and concurrency is handled outside it (load state with a version, apply, save with a version check). Side effects such as emails or refunds are triggered from the resulting state or events after commit, not hidden inside the rules.</p>
+</div></details><details class="fu"><summary>When would you use a workflow engine instead?</summary><div><p>When the process spans services and time: waiting days for a payment, timers and reminders, retries of external calls, compensation, and human steps. Temporal, Camunda or AWS Step Functions persist state and timers durably; the pattern-matched transition function above is ideal for the in-process rules of a single aggregate.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"><small>← Previous</small><span>Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.</span></a>
+    <a class="next" href="/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/"><small>Next →</small><span>Java 21: Fan out to several suppliers with a timeout and pick the cheapest quote. Compare CompletableFuture, invokeAll on virtual threads and structured concurrency.</span></a>
+  </nav>
+  <section class="related"><h2>More in Java 21</h2><ul class="lessons"><li><a href="/java/java-21/java-21-keep-a-recently-viewed-list-and-access-first-and-last-elements-c/"><span class="li-title">Java 21: Keep a &quot;recently viewed&quot; list and access first and last elements. Compare Java 8 lists, LinkedHashSet, LinkedHashMap and Sequenced Collections.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-run-1-000-blocking-i-o-tasks-concurrently-compare-sequential-thr/"><span class="li-title">Java 21: Run 1,000 blocking I/O tasks concurrently. Compare sequential, thread pools, CompletableFuture and virtual threads.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-evaluate-and-simplify-an-expression-tree-compare-instanceof-chai/"><span class="li-title">Java 21: Evaluate and simplify an expression tree. Compare instanceof chains, polymorphism, the visitor and pattern matching for switch with record patterns.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-fan-out-to-several-suppliers-with-a-timeout-and-pick-the-cheapes/"><span class="li-title">Java 21: Fan out to several suppliers with a timeout and pick the cheapest quote. Compare CompletableFuture, invokeAll on virtual threads and structured concurrency.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-build-a-thread-safe-request-counter-under-100-000-virtual-thread/"><span class="li-title">Java 21: Build a thread-safe request counter under 100,000 virtual threads. Compare unsynchronised, synchronized, ReentrantLock, AtomicLong and LongAdder.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li><li><a href="/java/java-21/java-21-handle-validation-errors-without-exceptions-for-control-flow-com/"><span class="li-title">Java 21: Handle validation errors without exceptions for control flow. Compare exceptions, Optional and a sealed Result type with pattern matching.</span><span class="li-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

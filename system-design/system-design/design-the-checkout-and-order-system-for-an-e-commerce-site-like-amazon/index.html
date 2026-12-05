@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design the checkout and order system for an e-commerce site like Am… | System Design interview guide</title>
+<meta name="description" content="Cart, checkout, inventory reservation, payment, order creation, order tracking, cancellations and returns." />
+<link rel="canonical" href="https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Design the checkout and order system for an e-commerce site like Am… | System Design interview guide" />
+<meta property="og:description" content="Cart, checkout, inventory reservation, payment, order creation, order tracking, cancellations and returns." />
+<meta property="og:url" content="https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Design the checkout and order system for an e-commerce site like Amazon or Flipkart.","description":"Cart, checkout, inventory reservation, payment, order creation, order tracking, cancellations and returns.","proficiencyLevel":"Expert","about":"System Design","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"System Design","item":"https://techinterviewroom.org/system-design/"},{"@type":"ListItem","position":3,"name":"System Design","item":"https://techinterviewroom.org/system-design/system-design/"},{"@type":"ListItem","position":4,"name":"Design the checkout and order system for an e-commerce si…","item":"https://techinterviewroom.org/system-design/system-design/design-the-checkout-and-order-system-for-an-e-commerce-site-like-amazon/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/system-design/">System Design</a></li><li><a href="/system-design/system-design/">System Design</a></li><li aria-current="page">Design the checkout and order system for an e-commerce si…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/system-design/system-design/">System Design</a></p>
+    <h1>Design the checkout and order system for an e-commerce site like Amazon or Flipkart.</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 3 min read · Lesson 19 of 36 in System Design</p>
+  </header>
+  <div class="prose">
+    <section class="blueprint" aria-label="Design at a glance">
+  <div class="bp-head"><span class="bp-icon">🛒</span><div><small>Design at a glance</small><p>Reserve stock, take payment, confirm the order: a saga with a compensation for every step.</p></div></div>
+  <div class="bp-nums"><div class="bp-num"><b>3</b><span>steps: reserve, pay, confirm</span></div><div class="bp-num"><b>10–15 min</b><span>reservation expiry</span></div><div class="bp-num"><b>1</b><span>order per idempotency key</span></div><div class="bp-num"><b>0</b><span>oversold units</span></div></div>
+  <div class="bp-row"><small>Core building blocks</small><div class="bp-core"><span>Cart Service</span><i>→</i><span>Checkout Orchestrator</span><i>→</i><span>Inventory Service</span><i>→</i><span>Payment Service</span><i>→</i><span>Orders DB</span><i>→</i><span>Kafka order events</span></div></div>
+  <div class="bp-row"><small>Key decision</small><p>An orchestrated saga: each step has a compensating action (release stock, refund), so no distributed transaction is needed.</p></div>
+  <div class="bp-row"><small>Trade-off</small><div class="bp-trade"><div>Orchestration: one place sees the whole flow, easier to debug</div><span>vs</span><div>Choreography: services react to events, looser but harder to trace</div></div></div>
+  <div class="bp-row"><small>Remember</small><ul><li>Idempotency key on &quot;place order&quot;</li><li>Reserve stock with expiry, never decrement blindly</li><li>Outbox + events for everything after confirmation</li></ul></div>
+</section><h3 id="1-requirements">1. Requirements</h3><ul>
+<li>Cart, checkout, inventory reservation, payment, order creation, order tracking, cancellations and returns.</li>
+<li><strong>Never oversell</strong> limited stock; never charge without an order (or create an order without payment); handle peak sales (10–50× traffic); 99.99% availability for checkout.</li>
+</ul>
+<h3 id="2-build-it-step-by-step">2. Build it step by step</h3><h3 id="stage-1-one-checkout-transaction">Stage 1: one checkout transaction</h3><figure class="diagram"><figcaption>Stage 1: monolith with one database transaction</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web</span></div></div><div class="dg-edge"><span>↓</span><em>1. POST /checkout</em></div><div class="dg-tier"><span class="dg-label">App</span><div class="dg-nodes"><span class="dg-node k-svc">⚙️ Shop monolith</span></div></div><div class="dg-edge"><span>↓</span><em>2. one DB transaction: decrement stock, create order, call payment</em></div><div class="dg-tier"><span class="dg-label">Database</span><div class="dg-nodes"><span class="dg-node k-db">🗄️ PostgreSQL</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The user checks out.</li>
+<li>Inside one transaction the app decrements stock, creates the order and calls the payment provider.</li>
+</ol>
+<p><strong>Problem:</strong> a slow payment provider holds database locks; during a sale the single database and app melt; a double-click can charge twice.</p>
+<h3 id="stage-2-services-and-a-reservation-with-ttl">Stage 2: services and a reservation with TTL</h3><figure class="diagram"><figcaption>Stage 2: cart, inventory and order services</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. add to cart, checkout</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">+Cart Service</span><span class="dg-node k-box">+Inventory Service</span><span class="dg-node k-box">+Order Service</span></div></div><div class="dg-edge"><span>↓</span><em>2. carts in Redis, stock and orders in their own DBs</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">+Redis carts</span><span class="dg-node k-db">🗄️ Inventory DB</span><span class="dg-node k-db">🗄️ Orders DB</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>Carts live in Redis.</li>
+<li>At checkout, Inventory <strong>reserves</strong> stock with an atomic conditional update and a 10-minute expiry; the Order Service creates an order in <code>PENDING_PAYMENT</code>.</li>
+</ol>
+<p><strong>Problem:</strong> the steps span services, so a crash between them leaves stock reserved or an order unpaid; payments and side effects still need coordination.</p>
+<h3 id="stage-3-an-orchestrated-saga-with-idempotent-payment">Stage 3: an orchestrated saga with idempotent payment</h3><figure class="diagram"><figcaption>Stage 3: checkout orchestrator</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. place order with Idempotency-Key</em></div><div class="dg-tier"><span class="dg-label">Orchestrator</span><div class="dg-nodes"><span class="dg-node k-box">+Checkout Orchestrator</span></div></div><div class="dg-edge"><span>↓</span><em>2. reserve, create order, authorise, confirm</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Inventory Service</span><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">+Payment Service</span></div></div><div class="dg-edge"><span>↓</span><em>3. PSP call with idempotency key</em></div><div class="dg-tier"><span class="dg-label">External</span><div class="dg-nodes"><span class="dg-node k-box">+[ext] Payment provider</span></div></div></figure><p><strong>Flow:</strong></p>
+<ol>
+<li>The client sends an idempotency key so retries return the same order.</li>
+<li>The orchestrator runs the steps and records progress.</li>
+<li>Payment is authorised with the same key; on success the order is confirmed; on failure or timeout the reservation is released and the order cancelled (compensation).</li>
+</ol>
+<p><strong>Problem:</strong> emails, fulfilment and search updates must happen reliably after commit without slowing checkout.</p>
+<h3 id="final-architecture">Final architecture</h3><figure class="diagram"><figcaption>Final architecture</figcaption><div class="dg-tier"><span class="dg-label">Clients</span><div class="dg-nodes"><span class="dg-node k-box">Web</span><span class="dg-node k-box">Mobile app</span></div></div><div class="dg-edge"><span>↓</span><em>1. HTTPS</em></div><div class="dg-tier"><span class="dg-label">Edge</span><div class="dg-nodes"><span class="dg-node k-box">+CDN (catalog pages)</span><span class="dg-node k-box">API Gateway</span></div></div><div class="dg-edge"><span>↓</span><em>2. checkout APIs</em></div><div class="dg-tier"><span class="dg-label">Services</span><div class="dg-nodes"><span class="dg-node k-box">Cart Service</span><span class="dg-node k-box">Checkout Orchestrator</span><span class="dg-node k-box">Inventory Service</span><span class="dg-node k-box">Payment Service</span><span class="dg-node k-box">Order Service</span><span class="dg-node k-box">+Pricing + Promotions</span></div></div><div class="dg-edge dashed"><span>↓</span><em>3. order events via outbox</em></div><div class="dg-tier"><span class="dg-label">Messaging</span><div class="dg-nodes"><span class="dg-node k-box">+Kafka</span></div></div><div class="dg-edge"><span>↓</span><em>4. consumers</em></div><div class="dg-tier"><span class="dg-label">Downstream</span><div class="dg-nodes"><span class="dg-node k-box">+Fulfillment Service</span><span class="dg-node k-box">+Notification Service</span><span class="dg-node k-box">+Search + Analytics</span></div></div><div class="dg-edge"><span>↓</span><em>owned data</em></div><div class="dg-tier"><span class="dg-label">Storage</span><div class="dg-nodes"><span class="dg-node k-box">Redis carts</span><span class="dg-node k-db">🗄️ Inventory DB (PostgreSQL)</span><span class="dg-node k-db">🗄️ Orders DB (sharded by customer)</span><span class="dg-node k-db">🗄️ Payments DB</span></div></div></figure><p><strong>End-to-end:</strong>
+1–2. Catalogue pages come from the CDN; checkout calls go through the gateway. Pricing re-validates prices and promotions. The saga reserves, creates, authorises and confirms.
+3. The confirmation is written together with an outbox row, and the outbox publishes <code>OrderPlaced</code>.
+4. Fulfilment, emails, search and analytics consume asynchronously. A reconciliation job and PSP webhooks repair any order stuck in <code>PENDING_PAYMENT</code>.</p>
+<h3 id="3-deep-dives">3. Deep dives</h3><ul>
+<li><strong>Cart</strong>: per-user cart in Redis (or DynamoDB) with TTL; anonymous carts merged at login. Prices are re-validated at checkout, never trusted from the client.</li>
+<li><strong>Checkout as a saga</strong> (orchestrated):<ol>
+<li>Validate cart, calculate price, tax and promotions.</li>
+<li><strong>Reserve inventory</strong> with a TTL (for example 10 minutes): atomic <code>UPDATE stock SET available = available - :q, reserved = reserved + :q WHERE sku = :s AND available &gt;= :q</code>.</li>
+<li>Create the order in <code>PENDING_PAYMENT</code>.</li>
+<li>Authorise payment through the PSP with an <strong>idempotency key</strong> (redirects for 3-D Secure, UPI and so on).</li>
+<li>On success: confirm the order, convert the reservation into a commitment, publish <code>OrderPlaced</code> (outbox).</li>
+<li>On failure or timeout: release the reservation, cancel the order.</li>
+</ol>
+</li>
+<li><strong>Idempotency</strong>: the client sends an idempotency key with &quot;Place order&quot;, so double-clicks and retries return the same order.</li>
+<li><strong>Inventory hot spots</strong>: for flash sales, see the dedicated flash-sale design (pre-loaded counters in Redis, queues).</li>
+<li><strong>Order data</strong>: shard by customer id (most queries are &quot;my orders&quot;); seller-side views via CQRS read models.</li>
+<li><strong>Downstream</strong>: fulfillment, emails, search updates and analytics consume events asynchronously, so they cannot slow checkout down.</li>
+<li><strong>Resilience</strong>: if recommendations or reviews fail, the page still renders; checkout depends on as few services as possible.</li>
+</ul>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Payment succeeded but your service crashed before confirming the order. What happens?</summary><div><p>The order is still <code>PENDING_PAYMENT</code> with the payment&#39;s idempotency key recorded. Recovery paths: the PSP&#39;s <strong>webhook</strong> reports the successful payment and the order is confirmed by its handler; and a <strong>reconciliation job</strong> periodically queries the PSP for pending orders older than a few minutes and completes or refunds them. Because every step is idempotent, replaying is safe. The customer sees &quot;processing&quot; rather than a failure.</p>
+</div></details><details class="fu"><summary>Reserve inventory at add-to-cart or at checkout?</summary><div><p>Usually at checkout (or at payment start) with a short TTL: reserving at add-to-cart lets abandoned carts lock stock for hours. For scarce, high-demand items, a reservation at checkout entry with a visible countdown is common. Expired reservations are released by a TTL sweeper or delayed message.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/system-design/system-design/design-a-food-delivery-platform-like-swiggy-zomato-or-doordash/"><small>← Previous</small><span>Design a food delivery platform like Swiggy, Zomato or DoorDash.</span></a>
+    <a class="next" href="/system-design/system-design/design-a-payment-system-or-gateway-like-stripe-or-razorpay/"><small>Next →</small><span>Design a payment system or gateway like Stripe or Razorpay.</span></a>
+  </nav>
+  <section class="related"><h2>More in System Design</h2><ul class="lessons"><li><a href="/system-design/system-design/start-here-how-do-you-approach-any-system-design-question-step-by-step/"><span class="li-title">Start here: how do you approach any system design question, step by step?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/start-here-what-are-the-building-blocks-of-system-design-and-when-do-you/"><span class="li-title">Start here: what are the building blocks of system design, and when do you use each?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-url-shortener-like-tinyurl-or-bit-ly/"><span class="li-title">Design a URL shortener like TinyURL or bit.ly.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 4 min read</span></a></li><li><a href="/system-design/system-design/design-a-distributed-rate-limiter-for-an-api-platform/"><span class="li-title">Design a distributed rate limiter for an API platform.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li><li><a href="/system-design/system-design/design-a-unique-id-generator-for-a-distributed-system-like-twitter-snowf/"><span class="li-title">Design a unique ID generator for a distributed system (like Twitter Snowflake).</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li><li><a href="/system-design/system-design/design-a-notification-system-that-sends-push-sms-and-email/"><span class="li-title">Design a notification system that sends push, SMS and email.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 3 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Reverse a string and reverse the words of a sentence. How many ways… | Strings interview guide</title>
+<meta name="description" content="Reverse &quot;hello&quot; → &quot;olleh&quot;; reverse the word order of &quot; the sky is blue &quot; → &quot;blue is sky the&quot; (collapse extra spaces)." />
+<link rel="canonical" href="https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="Reverse a string and reverse the words of a sentence. How many ways… | Strings interview guide" />
+<meta property="og:description" content="Reverse &quot;hello&quot; → &quot;olleh&quot;; reverse the word order of &quot; the sky is blue &quot; → &quot;blue is sky the&quot; (collapse extra spaces)." />
+<meta property="og:url" content="https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Reverse a string and reverse the words of a sentence. How many ways can you do it in Java?","description":"Reverse \"hello\" → \"olleh\"; reverse the word order of \" the sky is blue \" → \"blue is sky the\" (collapse extra spaces).","proficiencyLevel":"Beginner","about":"Strings","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Coding Patterns (DSA)","item":"https://techinterviewroom.org/coding-patterns/"},{"@type":"ListItem","position":3,"name":"Strings","item":"https://techinterviewroom.org/coding-patterns/strings/"},{"@type":"ListItem","position":4,"name":"Reverse a string and reverse the words of a sentence. How…","item":"https://techinterviewroom.org/coding-patterns/strings/reverse-a-string-and-reverse-the-words-of-a-sentence-how-many-ways-can-y/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/coding-patterns/">Coding Patterns (DSA)</a></li><li><a href="/coding-patterns/strings/">Strings</a></li><li aria-current="page">Reverse a string and reverse the words of a sentence. How…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/coding-patterns/strings/">Strings</a></p>
+    <h1>Reverse a string and reverse the words of a sentence. How many ways can you do it in Java?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 1 of 4 in Strings</p>
+  </header>
+  <div class="prose">
+    <h3 id="problem">Problem</h3><p>Reverse <code>&quot;hello&quot;</code> → <code>&quot;olleh&quot;</code>; reverse the word order of <code>&quot;  the sky  is blue &quot;</code> → <code>&quot;blue is sky the&quot;</code> (collapse extra spaces). The most frequently asked Java string question.</p>
+<h3 id="pattern">Pattern</h3><p><strong>Two pointers swapping in a char array</strong>, or library helpers. For word order: reverse the whole string, then each word (in place), or split and join.</p>
+<h3 id="approach-1-loop-from-the-end-with-string-concatenation-feasible-but-o-n">Approach 1: Loop from the end with string concatenation (feasible but O(n²))</h3><p>Each <code>+=</code> creates a new String, so a long string costs quadratic time.</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ReverseConcat</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">reverse</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">String</span> <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> s.length() - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) out += s.charAt(i);
+        <span class="hljs-keyword">return</span> out;
+    }
+}</code></pre></div><h3 id="approach-2-stringbuilder-reverse-o-n-the-practical-answer">Approach 2: StringBuilder.reverse() (O(n), the practical answer)</h3><p>Also handles surrogate pairs correctly (emoji are not split).</p>
+<div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ReverseBuilder</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">reverse</span><span class="hljs-params">(String s)</span> { <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>(s).reverse().toString(); }
+}</code></pre></div><h3 id="approach-3-char-array-with-two-pointers-o-n-shows-the-algorithm">Approach 3: Char array with two pointers (O(n), shows the algorithm)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ReverseTwoPointers</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">reverse</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">char</span>[] <span class="hljs-variable">c</span> <span class="hljs-operator">=</span> s.toCharArray();
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>, j = c.length - <span class="hljs-number">1</span>; i &lt; j; i++, j--) { <span class="hljs-type">char</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> c[i]; c[i] = c[j]; c[j] = t; }
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">String</span>(c);
+    }
+}</code></pre></div><h3 id="approach-4-java-8-streams-concise-slower">Approach 4: Java 8 streams (concise, slower)</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.stream.Collectors;
+<span class="hljs-keyword">import</span> java.util.stream.IntStream;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ReverseStreams</span> {
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">reverse</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-keyword">return</span> IntStream.range(<span class="hljs-number">0</span>, s.length()).mapToObj(i -&gt; String.valueOf(s.charAt(s.length() - <span class="hljs-number">1</span> - i))).collect(Collectors.joining());
+    }
+}</code></pre></div><h3 id="reverse-the-words-three-ways">Reverse the words: three ways</h3><div class="code"><span class="code-lang">java</span><pre><code class="hljs"><span class="hljs-keyword">import</span> java.util.ArrayDeque;
+<span class="hljs-keyword">import</span> java.util.Arrays;
+<span class="hljs-keyword">import</span> java.util.Collections;
+<span class="hljs-keyword">import</span> java.util.Deque;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ReverseWords</span> {
+    <span class="hljs-comment">// 1. split + Collections.reverse + join</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">withSplit</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">words</span> <span class="hljs-operator">=</span> Arrays.asList(s.trim().split(<span class="hljs-string">&quot;\\s+&quot;</span>));
+        Collections.reverse(words);
+        <span class="hljs-keyword">return</span> String.join(<span class="hljs-string">&quot; &quot;</span>, words);
+    }
+
+    <span class="hljs-comment">// 2. Streams with a deque (Java 8)</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">withStreams</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-keyword">return</span> Arrays.stream(s.trim().split(<span class="hljs-string">&quot;\\s+&quot;</span>))
+            .collect(Collectors.toCollection(ArrayDeque::<span class="hljs-keyword">new</span>))
+            .stream().reduce((a, b) -&gt; b + <span class="hljs-string">&quot; &quot;</span> + a).orElse(<span class="hljs-string">&quot;&quot;</span>);
+    }
+
+    <span class="hljs-comment">// 3. Manual scan from the end without split or regex: O(n), one StringBuilder</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">manual</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-type">StringBuilder</span> <span class="hljs-variable">out</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>();
+        <span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> s.length() - <span class="hljs-number">1</span>;
+        <span class="hljs-keyword">while</span> (i &gt;= <span class="hljs-number">0</span>) {
+            <span class="hljs-keyword">while</span> (i &gt;= <span class="hljs-number">0</span> &amp;&amp; s.charAt(i) == <span class="hljs-string">&#x27; &#x27;</span>) i--;
+            <span class="hljs-keyword">if</span> (i &lt; <span class="hljs-number">0</span>) <span class="hljs-keyword">break</span>;
+            <span class="hljs-type">int</span> <span class="hljs-variable">end</span> <span class="hljs-operator">=</span> i;
+            <span class="hljs-keyword">while</span> (i &gt;= <span class="hljs-number">0</span> &amp;&amp; s.charAt(i) != <span class="hljs-string">&#x27; &#x27;</span>) i--;
+            <span class="hljs-keyword">if</span> (out.length() &gt; <span class="hljs-number">0</span>) out.append(<span class="hljs-string">&#x27; &#x27;</span>);
+            out.append(s, i + <span class="hljs-number">1</span>, end + <span class="hljs-number">1</span>);
+        }
+        <span class="hljs-keyword">return</span> out.toString();
+    }
+
+    <span class="hljs-comment">// Java 21: SequencedCollection.reversed() view on a List</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">java21</span><span class="hljs-params">(String s)</span> {
+        <span class="hljs-keyword">return</span> String.join(<span class="hljs-string">&quot; &quot;</span>, Arrays.asList(s.trim().split(<span class="hljs-string">&quot;\\s+&quot;</span>)).reversed());
+    }
+}
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">ReverseDemo</span> {
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> {
+        System.out.println(ReverseConcat.reverse(<span class="hljs-string">&quot;hello&quot;</span>) + <span class="hljs-string">&quot; &quot;</span> + ReverseBuilder.reverse(<span class="hljs-string">&quot;hello&quot;</span>) + <span class="hljs-string">&quot; &quot;</span>
+            + ReverseTwoPointers.reverse(<span class="hljs-string">&quot;hello&quot;</span>) + <span class="hljs-string">&quot; &quot;</span> + ReverseStreams.reverse(<span class="hljs-string">&quot;hello&quot;</span>));          <span class="hljs-comment">// olleh x4</span>
+        <span class="hljs-type">String</span> <span class="hljs-variable">sentence</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;  the sky  is blue &quot;</span>;
+        System.out.println(<span class="hljs-string">&quot;[&quot;</span> + ReverseWords.withSplit(sentence) + <span class="hljs-string">&quot;] [&quot;</span> + ReverseWords.withStreams(sentence) + <span class="hljs-string">&quot;] [&quot;</span>
+            + ReverseWords.manual(sentence) + <span class="hljs-string">&quot;] [&quot;</span> + ReverseWords.java21(sentence) + <span class="hljs-string">&quot;]&quot;</span>);        <span class="hljs-comment">// [blue is sky the] x4</span>
+    }
+}</code></pre></div><h3 id="feasible-optimal">Feasible → optimal</h3><p>String concatenation in a loop: O(n²) (the classic trap). <code>StringBuilder.reverse()</code> and two pointers: O(n). Streams: O(n) but with boxing and per-character strings. For words, a manual scan avoids regex and intermediate arrays; <code>split</code> + <code>reverse</code> + <code>join</code> is the readable choice; Java 21&#39;s <code>reversed()</code> makes it one line.</p>
+
+    
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Related (same pattern): reverse each word but keep the word order.</summary><div><p>Split on spaces and reverse each token (<code>Arrays.stream(s.split(&quot; &quot;)).map(w -&gt; new StringBuilder(w).reverse().toString()).collect(joining(&quot; &quot;))</code>), or scan once and reverse each run of non-space characters in a char array with two pointers. O(n).</p>
+</div></details><details class="fu"><summary>Related (same pattern): check if a string is a rotation of another.</summary><div><p><code>a.length() == b.length() &amp;&amp; (a + a).contains(b)</code>. O(n) with a good substring search (KMP); the JDK&#39;s <code>contains</code> is fine in practice.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <span></span>
+    <a class="next" href="/coding-patterns/strings/check-whether-two-strings-are-anagrams-compare-sorting-int-26-hashmap-an/"><small>Next →</small><span>Check whether two strings are anagrams. Compare sorting, int[26], HashMap and streams.</span></a>
+  </nav>
+  <section class="related"><h2>More in Strings</h2><ul class="lessons"><li><a href="/coding-patterns/strings/check-whether-two-strings-are-anagrams-compare-sorting-int-26-hashmap-an/"><span class="li-title">Check whether two strings are anagrams. Compare sorting, int[26], HashMap and streams.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/coding-patterns/strings/longest-common-prefix-of-an-array-of-strings-compare-horizontal-vertical/"><span class="li-title">Longest common prefix of an array of strings. Compare horizontal, vertical, sort-based and stream solutions.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/coding-patterns/strings/longest-palindromic-substring-compare-brute-force-dynamic-programming-an/"><span class="li-title">Longest palindromic substring. Compare brute force, dynamic programming and expand around centre.</span><span class="li-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue and Angular.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a></div>
+    <div><h3>&nbsp;</h3><a href="/coding-patterns/">Coding Patterns (DSA)</a><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>
