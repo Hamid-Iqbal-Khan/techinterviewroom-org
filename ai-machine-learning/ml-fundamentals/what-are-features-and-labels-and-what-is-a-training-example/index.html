@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are features and labels, and what is a training example? | ML Fundamentals interview guide</title>
+<meta name="description" content="Features are the input variables a model uses to make a prediction, such as age, number of logins or text words, and the label is the target value the model…" />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/what-are-features-and-labels-and-what-is-a-training-example/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are features and labels, and what is a training example? | ML Fundamentals interview guide" />
+<meta property="og:description" content="Features are the input variables a model uses to make a prediction, such as age, number of logins or text words, and the label is the target value the model…" />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/what-are-features-and-labels-and-what-is-a-training-example/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are features and labels, and what is a training example?","description":"Features are the input variables a model uses to make a prediction, such as age, number of logins or text words, and the label is the target value the model…","proficiencyLevel":"Beginner","about":"ML Fundamentals","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/what-are-features-and-labels-and-what-is-a-training-example/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"ML Fundamentals","item":"https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/"},{"@type":"ListItem","position":4,"name":"What are features and labels, and what is a training exam…","item":"https://techinterviewroom.org/ai-machine-learning/ml-fundamentals/what-are-features-and-labels-and-what-is-a-training-example/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/ml-fundamentals/">ML Fundamentals</a></li><li aria-current="page">What are features and labels, and what is a training exam…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/ml-fundamentals/">ML Fundamentals</a></p>
+    <h1>What are features and labels, and what is a training example?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 6 of 44 in ML Fundamentals</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Features are the input variables a model uses to make a prediction, such as age, number of logins or text words, and the label is the target value the model should predict, such as churned or not. A training example is one row combining a set of feature values with its known label.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Features (X) can be numeric, categorical, text, images or time series.</li>
+<li>Label (y) is known for training data, unknown at prediction time.</li>
+<li>Feature quality usually matters more than algorithm choice.</li>
+<li>Features must be available at prediction time (no leakage).</li>
+<li>Unsupervised learning has features but no labels.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Defining the label precisely is as important as choosing features: &quot;churned&quot; must mean something exact, such as no activity for 30 days after the prediction date. Features must use only information that would exist when the prediction is made in production.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+
+data = pd.DataFrame({
+    <span class="hljs-string">&quot;sessions_last_14d&quot;</span>: [<span class="hljs-number">12</span>, <span class="hljs-number">0</span>, <span class="hljs-number">5</span>, <span class="hljs-number">1</span>],
+    <span class="hljs-string">&quot;plan&quot;</span>: [<span class="hljs-string">&quot;pro&quot;</span>, <span class="hljs-string">&quot;free&quot;</span>, <span class="hljs-string">&quot;free&quot;</span>, <span class="hljs-string">&quot;pro&quot;</span>],
+    <span class="hljs-string">&quot;days_since_signup&quot;</span>: [<span class="hljs-number">200</span>, <span class="hljs-number">15</span>, <span class="hljs-number">60</span>, <span class="hljs-number">400</span>],
+    <span class="hljs-string">&quot;churned_next_30d&quot;</span>: [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>],          <span class="hljs-comment"># label</span>
+})
+X = data.drop(columns=<span class="hljs-string">&quot;churned_next_30d&quot;</span>)      <span class="hljs-comment"># features</span>
+y = data[<span class="hljs-string">&quot;churned_next_30d&quot;</span>]
+<span class="hljs-built_in">print</span>(X.shape, y.tolist())
+<span class="hljs-keyword">assert</span> X.shape == (<span class="hljs-number">4</span>, <span class="hljs-number">3</span>) <span class="hljs-keyword">and</span> <span class="hljs-string">&quot;churned_next_30d&quot;</span> <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> X.columns</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What is a target leak in feature design?</summary><div><p>A feature that directly encodes the label or information only known after the outcome, such as &quot;cancellation_reason&quot; when predicting cancellation.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/ai-machine-learning/ml-fundamentals/what-is-the-difference-between-classification-and-regression/"><small>← Previous</small><span>What is the difference between classification and regression?</span></a>
+    <a class="next" href="/ai-machine-learning/ml-fundamentals/what-are-training-validation-and-test-sets-and-why-do-you-need-all-three/"><small>Next →</small><span>What are training, validation and test sets, and why do you need all three?</span></a>
+  </nav>
+  <section class="related"><h2>More in ML Fundamentals</h2><ul class="lessons"><li><a href="/ai-machine-learning/ml-fundamentals/what-are-supervised-unsupervised-self-supervised-and-reinforcement-learn/"><span class="li-title">What are supervised, unsupervised, self-supervised and reinforcement learning?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-fundamentals/which-metrics-do-you-use-for-regression-and-what-are-their-trade-offs/"><span class="li-title">Which metrics do you use for regression, and what are their trade-offs?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-fundamentals/what-is-feature-engineering-and-how-do-you-encode-scale-and-select-featu/"><span class="li-title">What is feature engineering, and how do you encode, scale and select features?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-fundamentals/what-is-machine-learning-and-how-is-it-different-from-traditional-progra/"><span class="li-title">What is machine learning, and how is it different from traditional programming?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-fundamentals/what-is-the-difference-between-classification-and-regression/"><span class="li-title">What is the difference between classification and regression?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-fundamentals/what-are-training-validation-and-test-sets-and-why-do-you-need-all-three/"><span class="li-title">What are training, validation and test sets, and why do you need all three?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

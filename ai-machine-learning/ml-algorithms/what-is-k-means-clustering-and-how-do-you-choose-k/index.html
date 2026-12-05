@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is k-means clustering, and how do you choose k? | ML Algorithms interview guide</title>
+<meta name="description" content="k-means groups data into k clusters by repeatedly assigning each point to the nearest cluster centre (centroid) and moving each centroid to the mean of its…" />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-k-means-clustering-and-how-do-you-choose-k/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is k-means clustering, and how do you choose k? | ML Algorithms interview guide" />
+<meta property="og:description" content="k-means groups data into k clusters by repeatedly assigning each point to the nearest cluster centre (centroid) and moving each centroid to the mean of its…" />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-k-means-clustering-and-how-do-you-choose-k/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is k-means clustering, and how do you choose k?","description":"k-means groups data into k clusters by repeatedly assigning each point to the nearest cluster centre (centroid) and moving each centroid to the mean of its…","proficiencyLevel":"Beginner","about":"ML Algorithms","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-k-means-clustering-and-how-do-you-choose-k/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"ML Algorithms","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/"},{"@type":"ListItem","position":4,"name":"What is k-means clustering, and how do you choose k?","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-k-means-clustering-and-how-do-you-choose-k/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/ml-algorithms/">ML Algorithms</a></li><li aria-current="page">What is k-means clustering, and how do you choose k?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/ml-algorithms/">ML Algorithms</a></p>
+    <h1>What is k-means clustering, and how do you choose k?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 8 of 40 in ML Algorithms</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>k-means groups data into k clusters by repeatedly assigning each point to the nearest cluster centre (centroid) and moving each centroid to the mean of its assigned points, minimising the within-cluster sum of squared distances. The number of clusters k is chosen with the elbow method, silhouette scores and, most importantly, business interpretability.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Steps: initialise centroids (k-means++), assign, update, repeat until stable.</li>
+<li>Assumes roughly spherical, similar-sized clusters.</li>
+<li>Scale features first.</li>
+<li>Elbow: look for where inertia stops dropping sharply.</li>
+<li>Silhouette score: how well points fit their own cluster vs the nearest other.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>k-means is widely used for customer segmentation because it is fast and simple. Its results depend on scaling and initialisation, and it struggles with clusters of unusual shapes or very different densities, where DBSCAN or Gaussian mixtures may fit better.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">from</span> sklearn.cluster <span class="hljs-keyword">import</span> KMeans
+<span class="hljs-keyword">from</span> sklearn.datasets <span class="hljs-keyword">import</span> make_blobs
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> silhouette_score
+
+X, _ = make_blobs(n_samples=<span class="hljs-number">600</span>, centers=<span class="hljs-number">4</span>, cluster_std=<span class="hljs-number">0.8</span>, random_state=<span class="hljs-number">0</span>)
+scores = {}
+<span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2</span>, <span class="hljs-number">7</span>):
+    labels = KMeans(n_clusters=k, n_init=<span class="hljs-number">10</span>, random_state=<span class="hljs-number">0</span>).fit_predict(X)
+    scores[k] = silhouette_score(X, labels)
+<span class="hljs-built_in">print</span>({k: <span class="hljs-built_in">round</span>(v, <span class="hljs-number">3</span>) <span class="hljs-keyword">for</span> k, v <span class="hljs-keyword">in</span> scores.items()})
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">max</span>(scores, key=scores.get) == <span class="hljs-number">4</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why use k-means++ initialisation?</summary><div><p>It spreads initial centroids apart, which leads to faster convergence and better clusters than random initialisation.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/ai-machine-learning/ml-algorithms/what-is-a-random-forest-and-why-is-it-more-robust-than-a-single-decision/"><small>← Previous</small><span>What is a random forest, and why is it more robust than a single decision tree?</span></a>
+    <a class="next" href="/ai-machine-learning/ml-algorithms/what-is-a-support-vector-machine-svm-in-simple-terms/"><small>Next →</small><span>What is a support vector machine (SVM) in simple terms?</span></a>
+  </nav>
+  <section class="related"><h2>More in ML Algorithms</h2><ul class="lessons"><li><a href="/ai-machine-learning/ml-algorithms/how-do-linear-and-logistic-regression-work/"><span class="li-title">How do linear and logistic regression work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-simple-linear-regression-find-the-best-fit-line/"><span class="li-title">How does simple linear regression find the best-fit line?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-logistic-regression-turn-a-linear-score-into-a-probability/"><span class="li-title">How does logistic regression turn a linear score into a probability?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-a-decision-tree-decide-where-to-split/"><span class="li-title">How does a decision tree decide where to split?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-k-nearest-neighbours-k-nn-make-predictions/"><span class="li-title">How does k-nearest neighbours (k-NN) make predictions?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/what-is-naive-bayes-and-why-does-it-work-well-for-text-classification/"><span class="li-title">What is Naive Bayes, and why does it work well for text classification?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What are survival analysis models, and when are they used? | ML Algorithms interview guide</title>
+<meta name="description" content="Survival analysis models the time until an event occurs, such as churn, machine failure or loan default, while correctly handling censored observations whose…" />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-are-survival-analysis-models-and-when-are-they-used/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What are survival analysis models, and when are they used? | ML Algorithms interview guide" />
+<meta property="og:description" content="Survival analysis models the time until an event occurs, such as churn, machine failure or loan default, while correctly handling censored observations whose…" />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-are-survival-analysis-models-and-when-are-they-used/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What are survival analysis models, and when are they used?","description":"Survival analysis models the time until an event occurs, such as churn, machine failure or loan default, while correctly handling censored observations whose…","proficiencyLevel":"Beginner","about":"ML Algorithms","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-are-survival-analysis-models-and-when-are-they-used/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"ML Algorithms","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/"},{"@type":"ListItem","position":4,"name":"What are survival analysis models, and when are they used?","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-are-survival-analysis-models-and-when-are-they-used/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/ml-algorithms/">ML Algorithms</a></li><li aria-current="page">What are survival analysis models, and when are they used?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/ml-algorithms/">ML Algorithms</a></p>
+    <h1>What are survival analysis models, and when are they used?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 30 of 40 in ML Algorithms</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Survival analysis models the time until an event occurs, such as churn, machine failure or loan default, while correctly handling censored observations whose event has not happened yet. Common methods are the Kaplan-Meier estimator for survival curves and the Cox proportional hazards model for the effect of features on the event rate.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Censoring: we know only that the event had not occurred by the last observation.</li>
+<li>Kaplan-Meier: non-parametric survival curve; compare groups with the log-rank test.</li>
+<li>Cox model: hazard ratio per feature; assumes proportional hazards.</li>
+<li>Machine learning variants: survival forests, gradient boosting with survival loss.</li>
+<li>Answers &quot;when&quot; rather than just &quot;whether&quot;.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Treating customers who have not churned yet as non-churners biases churn models, especially for recent signups. Survival methods use partial information properly and estimate the probability of remaining active at any time horizon.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">kaplan_meier</span>(<span class="hljs-params">durations, events</span>):
+    times = np.unique(durations[events == <span class="hljs-number">1</span>])
+    survival, s = [], <span class="hljs-number">1.0</span>
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> times:
+        at_risk = np.<span class="hljs-built_in">sum</span>(durations &gt;= t)
+        died = np.<span class="hljs-built_in">sum</span>((durations == t) &amp; (events == <span class="hljs-number">1</span>))
+        s *= <span class="hljs-number">1</span> - died / at_risk
+        survival.append((t, <span class="hljs-built_in">round</span>(s, <span class="hljs-number">3</span>)))
+    <span class="hljs-keyword">return</span> survival
+
+months = np.array([<span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">3</span>, <span class="hljs-number">5</span>, <span class="hljs-number">6</span>, <span class="hljs-number">8</span>, <span class="hljs-number">8</span>, <span class="hljs-number">12</span>, <span class="hljs-number">12</span>, <span class="hljs-number">12</span>])
+churned = np.array([<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>])      <span class="hljs-comment"># 0 = still active (censored)</span>
+curve = kaplan_meier(months, churned)
+<span class="hljs-built_in">print</span>(curve)
+<span class="hljs-keyword">assert</span> curve[<span class="hljs-number">0</span>] == (<span class="hljs-number">2</span>, <span class="hljs-number">0.9</span>) <span class="hljs-keyword">and</span> curve[-<span class="hljs-number">1</span>][<span class="hljs-number">1</span>] &lt; <span class="hljs-number">0.6</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What does a hazard ratio of 1.5 for a feature mean in a Cox model?</summary><div><p>At any point in time, a one-unit increase in that feature multiplies the instantaneous event rate by 1.5, holding other features constant.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/ai-machine-learning/ml-algorithms/how-do-you-build-a-text-classification-model-with-classic-ml-tf-idf-line/"><small>← Previous</small><span>How do you build a text classification model with classic ML (TF-IDF + linear model)?</span></a>
+    <a class="next" href="/ai-machine-learning/ml-algorithms/how-do-learning-to-rank-algorithms-work/"><small>Next →</small><span>How do learning-to-rank algorithms work?</span></a>
+  </nav>
+  <section class="related"><h2>More in ML Algorithms</h2><ul class="lessons"><li><a href="/ai-machine-learning/ml-algorithms/how-do-linear-and-logistic-regression-work/"><span class="li-title">How do linear and logistic regression work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-simple-linear-regression-find-the-best-fit-line/"><span class="li-title">How does simple linear regression find the best-fit line?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-logistic-regression-turn-a-linear-score-into-a-probability/"><span class="li-title">How does logistic regression turn a linear score into a probability?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-a-decision-tree-decide-where-to-split/"><span class="li-title">How does a decision tree decide where to split?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-k-nearest-neighbours-k-nn-make-predictions/"><span class="li-title">How does k-nearest neighbours (k-NN) make predictions?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/what-is-naive-bayes-and-why-does-it-work-well-for-text-classification/"><span class="li-title">What is Naive Bayes, and why does it work well for text classification?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

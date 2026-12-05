@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is a vector database, and why is it used with LLMs? | LLMs &amp; Generative AI interview guide</title>
+<meta name="description" content="A vector database stores embeddings (numeric vectors representing meaning) and finds the most similar vectors to a query quickly using approximate nearest…" />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-a-vector-database-and-why-is-it-used-with-llms/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is a vector database, and why is it used with LLMs? | LLMs &amp; Generative AI interview guide" />
+<meta property="og:description" content="A vector database stores embeddings (numeric vectors representing meaning) and finds the most similar vectors to a query quickly using approximate nearest…" />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-a-vector-database-and-why-is-it-used-with-llms/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is a vector database, and why is it used with LLMs?","description":"A vector database stores embeddings (numeric vectors representing meaning) and finds the most similar vectors to a query quickly using approximate nearest…","proficiencyLevel":"Beginner","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-a-vector-database-and-why-is-it-used-with-llms/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"What is a vector database, and why is it used with LLMs?","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/what-is-a-vector-database-and-why-is-it-used-with-llms/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/">LLMs &amp; Generative AI</a></li><li aria-current="page">What is a vector database, and why is it used with LLMs?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/llms-and-generative-ai/">LLMs &amp; Generative AI</a></p>
+    <h1>What is a vector database, and why is it used with LLMs?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 10 of 45 in LLMs &amp; Generative AI</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A vector database stores embeddings (numeric vectors representing meaning) and finds the most similar vectors to a query quickly using approximate nearest neighbour indexes. With LLMs it powers semantic search and retrieval-augmented generation, finding relevant passages for a question even when they use different words.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Stores vectors plus metadata (source, date, permissions).</li>
+<li>Similarity: cosine similarity, dot product or Euclidean distance.</li>
+<li>Index types: HNSW, IVF, product quantisation.</li>
+<li>Metadata filtering restricts results (tenant, language, date).</li>
+<li>Options: pgvector, Elasticsearch/OpenSearch, Pinecone, Weaviate, Qdrant, Milvus.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Keyword search misses &quot;How do I reset my password?&quot; when the document says &quot;recover account access&quot;. Embedding search matches meaning. Many teams start with pgvector in an existing Postgres database before adopting a dedicated vector store.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+docs = [<span class="hljs-string">&quot;recover account access if you forgot your password&quot;</span>,
+        <span class="hljs-string">&quot;update billing address and payment method&quot;</span>,
+        <span class="hljs-string">&quot;export interview reports as PDF&quot;</span>]
+vocab = <span class="hljs-built_in">sorted</span>({w <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> docs <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> d.split()} | {<span class="hljs-string">&quot;reset&quot;</span>, <span class="hljs-string">&quot;my&quot;</span>, <span class="hljs-string">&quot;password&quot;</span>, <span class="hljs-string">&quot;login&quot;</span>})
+synonyms = {<span class="hljs-string">&quot;reset&quot;</span>: <span class="hljs-string">&quot;recover&quot;</span>, <span class="hljs-string">&quot;login&quot;</span>: <span class="hljs-string">&quot;access&quot;</span>}
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">embed</span>(<span class="hljs-params">text</span>):                                <span class="hljs-comment"># toy embedding: bag of normalised words</span>
+    v = np.zeros(<span class="hljs-built_in">len</span>(vocab))
+    <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> text.lower().split():
+        w = synonyms.get(w, w)
+        <span class="hljs-keyword">if</span> w <span class="hljs-keyword">in</span> vocab:
+            v[vocab.index(w)] += <span class="hljs-number">1</span>
+    <span class="hljs-keyword">return</span> v / (np.linalg.norm(v) <span class="hljs-keyword">or</span> <span class="hljs-number">1</span>)
+
+index = np.stack([embed(d) <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> docs])
+query = embed(<span class="hljs-string">&quot;reset my password login&quot;</span>)
+scores = index @ query
+<span class="hljs-built_in">print</span>(scores.<span class="hljs-built_in">round</span>(<span class="hljs-number">3</span>), docs[<span class="hljs-built_in">int</span>(scores.argmax())])
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">int</span>(scores.argmax()) == <span class="hljs-number">0</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why use approximate rather than exact nearest neighbour search?</summary><div><p>Exact search compares the query with every vector, which is too slow for millions of items; approximate indexes return nearly the same results in milliseconds.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/ai-machine-learning/llms-and-generative-ai/what-is-the-difference-between-a-base-model-an-instruction-tuned-model-a/"><small>← Previous</small><span>What is the difference between a base model, an instruction-tuned model and a chat model?</span></a>
+    <a class="next" href="/ai-machine-learning/llms-and-generative-ai/what-is-chunking-in-rag-and-how-do-you-choose-chunk-size/"><small>Next →</small><span>What is chunking in RAG, and how do you choose chunk size?</span></a>
+  </nav>
+  <section class="related"><h2>More in LLMs &amp; Generative AI</h2><ul class="lessons"><li><a href="/ai-machine-learning/llms-and-generative-ai/how-do-large-language-models-work-tokens-pre-training-and-next-token-pre/"><span class="li-title">How do large language models work? Tokens, pre-training, and next-token prediction.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-is-generative-ai-and-how-is-it-different-from-traditional-predictiv/"><span class="li-title">What is generative AI, and how is it different from traditional (predictive) AI?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-are-tokens-and-why-do-they-matter-for-cost-and-context-limits/"><span class="li-title">What are tokens, and why do they matter for cost and context limits?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-is-a-context-window-and-what-happens-when-you-exceed-it/"><span class="li-title">What is a context window, and what happens when you exceed it?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-is-prompt-engineering-and-what-are-the-basic-techniques/"><span class="li-title">What is prompt engineering, and what are the basic techniques?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-are-zero-shot-few-shot-and-chain-of-thought-prompting/"><span class="li-title">What are zero-shot, few-shot and chain-of-thought prompting?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

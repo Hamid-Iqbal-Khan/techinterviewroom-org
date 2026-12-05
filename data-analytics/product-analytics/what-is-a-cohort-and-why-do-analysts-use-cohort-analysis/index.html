@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is a cohort, and why do analysts use cohort analysis? | Product Analytics interview guide</title>
+<meta name="description" content="A cohort is a group of users who share a starting characteristic, most often the period they signed up or first purchased." />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/product-analytics/what-is-a-cohort-and-why-do-analysts-use-cohort-analysis/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is a cohort, and why do analysts use cohort analysis? | Product Analytics interview guide" />
+<meta property="og:description" content="A cohort is a group of users who share a starting characteristic, most often the period they signed up or first purchased." />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/product-analytics/what-is-a-cohort-and-why-do-analysts-use-cohort-analysis/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is a cohort, and why do analysts use cohort analysis?","description":"A cohort is a group of users who share a starting characteristic, most often the period they signed up or first purchased.","proficiencyLevel":"Beginner","about":"Product Analytics","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/product-analytics/what-is-a-cohort-and-why-do-analysts-use-cohort-analysis/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Product Analytics","item":"https://techinterviewroom.org/data-analytics/product-analytics/"},{"@type":"ListItem","position":4,"name":"What is a cohort, and why do analysts use cohort analysis?","item":"https://techinterviewroom.org/data-analytics/product-analytics/what-is-a-cohort-and-why-do-analysts-use-cohort-analysis/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/product-analytics/">Product Analytics</a></li><li aria-current="page">What is a cohort, and why do analysts use cohort analysis?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/product-analytics/">Product Analytics</a></p>
+    <h1>What is a cohort, and why do analysts use cohort analysis?</h1>
+    <p class="a-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read · Lesson 5 of 29 in Product Analytics</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A cohort is a group of users who share a starting characteristic, most often the period they signed up or first purchased. Cohort analysis tracks each group&#39;s behaviour over time, separating genuine product improvements from changes in the user mix that blended metrics hide.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Common cohorts: signup month, first purchase week, acquisition channel, app version.</li>
+<li>Metrics by cohort age: retention, revenue, orders.</li>
+<li>Compare cohorts at the same age (month 1 vs month 1).</li>
+<li>Newer cohorts improving means the product or onboarding is getting better.</li>
+<li>Heatmaps show cohorts as rows and age as columns.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Overall retention can look stable while new cohorts retain worse, masked by loyal older users. Cohort views reveal such trends early, which is why they are central to growth analysis.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">text</span><pre><code class="hljs">Retention (% active)   M0    M1    M2    M3
+Jan cohort           100%   42%   35%   31%
+Feb cohort           100%   45%   38%   33%
+Mar cohort           100%   51%   44%    -     &lt;- onboarding redesign shipped in March
+Apr cohort           100%   52%    -     -</code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What other cohort definitions are useful besides signup date?</summary><div><p>Acquisition channel, first product purchased, plan type or the feature first used, which help explain why some groups retain better.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/data-analytics/product-analytics/what-is-a-conversion-rate-and-how-can-it-be-misleading/"><small>← Previous</small><span>What is a conversion rate, and how can it be misleading?</span></a>
+    <a class="next" href="/data-analytics/product-analytics/what-is-an-activation-metric-and-how-do-you-find-the-aha-moment/"><small>Next →</small><span>What is an activation metric, and how do you find the &quot;aha moment&quot;?</span></a>
+  </nav>
+  <section class="related"><h2>More in Product Analytics</h2><ul class="lessons"><li><a href="/data-analytics/product-analytics/how-do-you-choose-metrics-for-a-product-north-star-input-guardrail-and-c/"><span class="li-title">How do you choose metrics for a product: North Star, input, guardrail and counter metrics?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/how-do-you-approach-a-guesstimate-market-sizing-question/"><span class="li-title">How do you approach a guesstimate (market sizing) question?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/what-are-dau-wau-and-mau-and-what-does-the-dau-mau-ratio-tell-you/"><span class="li-title">What are DAU, WAU and MAU, and what does the DAU/MAU ratio tell you?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/what-is-a-conversion-rate-and-how-can-it-be-misleading/"><span class="li-title">What is a conversion rate, and how can it be misleading?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/what-is-an-activation-metric-and-how-do-you-find-the-aha-moment/"><span class="li-title">What is an activation metric, and how do you find the &quot;aha moment&quot;?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/what-is-the-aarrr-pirate-metrics-framework/"><span class="li-title">What is the AARRR (pirate metrics) framework?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

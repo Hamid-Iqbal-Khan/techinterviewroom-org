@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How would you build a churn prediction model and use it in the prod… | Product Analytics interview guide</title>
+<meta name="description" content="A churn prediction model estimates each customer's probability of leaving within a future period based on behavioural, account and engagement features." />
+<link rel="canonical" href="https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-build-a-churn-prediction-model-and-use-it-in-the-product/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How would you build a churn prediction model and use it in the prod… | Product Analytics interview guide" />
+<meta property="og:description" content="A churn prediction model estimates each customer's probability of leaving within a future period based on behavioural, account and engagement features." />
+<meta property="og:url" content="https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-build-a-churn-prediction-model-and-use-it-in-the-product/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How would you build a churn prediction model and use it in the product?","description":"A churn prediction model estimates each customer's probability of leaving within a future period based on behavioural, account and engagement features.","proficiencyLevel":"Beginner","about":"Product Analytics","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-build-a-churn-prediction-model-and-use-it-in-the-product/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"Data Analytics","item":"https://techinterviewroom.org/data-analytics/"},{"@type":"ListItem","position":3,"name":"Product Analytics","item":"https://techinterviewroom.org/data-analytics/product-analytics/"},{"@type":"ListItem","position":4,"name":"How would you build a churn prediction model and use it i…","item":"https://techinterviewroom.org/data-analytics/product-analytics/how-would-you-build-a-churn-prediction-model-and-use-it-in-the-product/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/data-analytics/">Data Analytics</a></li><li><a href="/data-analytics/product-analytics/">Product Analytics</a></li><li aria-current="page">How would you build a churn prediction model and use it i…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/data-analytics/product-analytics/">Product Analytics</a></p>
+    <h1>How would you build a churn prediction model and use it in the product?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 22 of 29 in Product Analytics</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>A churn prediction model estimates each customer&#39;s probability of leaving within a future period based on behavioural, account and engagement features. Its value comes from using the predictions in targeted retention actions and measuring whether those actions reduce churn, typically through experiments.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Define churn and the prediction window precisely (e.g. cancel within 30 days).</li>
+<li>Features from the period before the prediction date only (avoid leakage).</li>
+<li>Evaluate with precision/recall at a target operating point and calibration.</li>
+<li>Combine risk with value to prioritise interventions.</li>
+<li>Test interventions in experiments; predict uplift if possible.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>A highly accurate churn model is useless if no action follows, or if the targeted users would have stayed anyway. Measuring the retention lift of interventions on high-risk users, against a holdout, shows the real business value.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> sklearn.linear_model <span class="hljs-keyword">import</span> LogisticRegression
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> roc_auc_score
+
+rng = np.random.default_rng(<span class="hljs-number">0</span>)
+n = <span class="hljs-number">5000</span>
+sessions_14d = rng.poisson(<span class="hljs-number">6</span>, n)
+days_since_last = rng.integers(<span class="hljs-number">0</span>, <span class="hljs-number">30</span>, n)
+failed_payments = rng.binomial(<span class="hljs-number">1</span>, <span class="hljs-number">0.1</span>, n)
+logit = -<span class="hljs-number">2</span> + <span class="hljs-number">0.12</span> * days_since_last - <span class="hljs-number">0.25</span> * sessions_14d + <span class="hljs-number">1.2</span> * failed_payments
+churned = rng.random(n) &lt; <span class="hljs-number">1</span> / (<span class="hljs-number">1</span> + np.exp(-logit))
+X = np.column_stack([sessions_14d, days_since_last, failed_payments])
+model = LogisticRegression(max_iter=<span class="hljs-number">1000</span>).fit(X[:<span class="hljs-number">4000</span>], churned[:<span class="hljs-number">4000</span>])
+auc = roc_auc_score(churned[<span class="hljs-number">4000</span>:], model.predict_proba(X[<span class="hljs-number">4000</span>:])[:, <span class="hljs-number">1</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">round</span>(auc, <span class="hljs-number">3</span>))
+<span class="hljs-keyword">assert</span> auc &gt; <span class="hljs-number">0.75</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why include a holdout group when acting on churn predictions?</summary><div><p>Without it, you cannot tell whether retained high-risk users stayed because of the intervention or would have stayed anyway.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/data-analytics/product-analytics/how-do-you-measure-and-improve-retention-for-a-subscription-product/"><small>← Previous</small><span>How do you measure and improve retention for a subscription product?</span></a>
+    <a class="next" href="/data-analytics/product-analytics/how-do-you-analyse-a-two-sided-marketplace-s-health/"><small>Next →</small><span>How do you analyse a two-sided marketplace's health?</span></a>
+  </nav>
+  <section class="related"><h2>More in Product Analytics</h2><ul class="lessons"><li><a href="/data-analytics/product-analytics/how-do-you-choose-metrics-for-a-product-north-star-input-guardrail-and-c/"><span class="li-title">How do you choose metrics for a product: North Star, input, guardrail and counter metrics?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/how-do-you-approach-a-guesstimate-market-sizing-question/"><span class="li-title">How do you approach a guesstimate (market sizing) question?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/what-are-dau-wau-and-mau-and-what-does-the-dau-mau-ratio-tell-you/"><span class="li-title">What are DAU, WAU and MAU, and what does the DAU/MAU ratio tell you?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/what-is-a-conversion-rate-and-how-can-it-be-misleading/"><span class="li-title">What is a conversion rate, and how can it be misleading?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/what-is-a-cohort-and-why-do-analysts-use-cohort-analysis/"><span class="li-title">What is a cohort, and why do analysts use cohort analysis?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/data-analytics/product-analytics/what-is-an-activation-metric-and-how-do-you-find-the-aha-moment/"><span class="li-title">What is an activation metric, and how do you find the &quot;aha moment&quot;?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is reinforcement learning, and how do Q-learning and policy gr… | ML Algorithms interview guide</title>
+<meta name="description" content="Reinforcement learning trains an agent to take actions in an environment to maximise cumulative reward through trial and error." />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-reinforcement-learning-and-how-do-q-learning-and-policy-gradient/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="What is reinforcement learning, and how do Q-learning and policy gr… | ML Algorithms interview guide" />
+<meta property="og:description" content="Reinforcement learning trains an agent to take actions in an environment to maximise cumulative reward through trial and error." />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-reinforcement-learning-and-how-do-q-learning-and-policy-gradient/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What is reinforcement learning, and how do Q-learning and policy gradients work?","description":"Reinforcement learning trains an agent to take actions in an environment to maximise cumulative reward through trial and error.","proficiencyLevel":"Beginner","about":"ML Algorithms","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-reinforcement-learning-and-how-do-q-learning-and-policy-gradient/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"ML Algorithms","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/"},{"@type":"ListItem","position":4,"name":"What is reinforcement learning, and how do Q-learning and…","item":"https://techinterviewroom.org/ai-machine-learning/ml-algorithms/what-is-reinforcement-learning-and-how-do-q-learning-and-policy-gradient/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/ml-algorithms/">ML Algorithms</a></li><li aria-current="page">What is reinforcement learning, and how do Q-learning and…</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/ml-algorithms/">ML Algorithms</a></p>
+    <h1>What is reinforcement learning, and how do Q-learning and policy gradients work?</h1>
+    <p class="a-meta"><span class="lvl lvl-intermediate">Intermediate</span> · 2 min read · Lesson 35 of 40 in ML Algorithms</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Reinforcement learning trains an agent to take actions in an environment to maximise cumulative reward through trial and error. Q-learning learns the value of each action in each state and acts greedily on those values, while policy gradient methods directly learn a probability distribution over actions by increasing the probability of actions that led to high rewards.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Components: states, actions, rewards, policy, value function.</li>
+<li>Exploration vs exploitation (epsilon-greedy, entropy bonuses).</li>
+<li>Q-learning update: Q(s,a) ← Q(s,a) + α[r + γ maxₐ&#39; Q(s&#39;,a&#39;) − Q(s,a)].</li>
+<li>Deep RL uses neural networks (DQN, PPO).</li>
+<li>Applications: games, robotics, recommendations, RLHF for LLMs.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>RL is powerful when decisions affect future states and rewards, but it is data-hungry and hard to train safely in the real world. In business, bandits and offline RL are more common than full online RL.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-comment"># Corridor of 5 cells; reaching cell 4 gives reward 1. Actions: 0 = left, 1 = right.</span>
+rng = np.random.default_rng(<span class="hljs-number">0</span>)
+Q = np.zeros((<span class="hljs-number">5</span>, <span class="hljs-number">2</span>))
+alpha, gamma, eps = <span class="hljs-number">0.5</span>, <span class="hljs-number">0.9</span>, <span class="hljs-number">0.2</span>
+<span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">300</span>):
+    s = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">while</span> s != <span class="hljs-number">4</span>:
+        a = rng.integers(<span class="hljs-number">2</span>) <span class="hljs-keyword">if</span> rng.random() &lt; eps <span class="hljs-keyword">else</span> <span class="hljs-built_in">int</span>(np.argmax(Q[s]))
+        s_next = <span class="hljs-built_in">max</span>(<span class="hljs-number">0</span>, s - <span class="hljs-number">1</span>) <span class="hljs-keyword">if</span> a == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> s + <span class="hljs-number">1</span>
+        r = <span class="hljs-number">1.0</span> <span class="hljs-keyword">if</span> s_next == <span class="hljs-number">4</span> <span class="hljs-keyword">else</span> <span class="hljs-number">0.0</span>
+        Q[s, a] += alpha * (r + gamma * Q[s_next].<span class="hljs-built_in">max</span>() - Q[s, a])
+        s = s_next
+policy = Q[:<span class="hljs-number">4</span>].argmax(axis=<span class="hljs-number">1</span>)
+<span class="hljs-built_in">print</span>(Q.<span class="hljs-built_in">round</span>(<span class="hljs-number">2</span>), policy)
+<span class="hljs-keyword">assert</span> <span class="hljs-built_in">list</span>(policy) == [<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>]          <span class="hljs-comment"># always move right</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>What does the discount factor γ control?</summary><div><p>How much future rewards matter relative to immediate ones; γ near 1 makes the agent far-sighted, near 0 makes it short-sighted.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/ai-machine-learning/ml-algorithms/what-is-quantile-regression-and-why-is-it-useful-for-forecasting/"><small>← Previous</small><span>What is quantile regression, and why is it useful for forecasting?</span></a>
+    <a class="next" href="/ai-machine-learning/ml-algorithms/what-is-pca-and-when-do-you-use-dimensionality-reduction/"><small>Next →</small><span>What is PCA and when do you use dimensionality reduction?</span></a>
+  </nav>
+  <section class="related"><h2>More in ML Algorithms</h2><ul class="lessons"><li><a href="/ai-machine-learning/ml-algorithms/how-do-linear-and-logistic-regression-work/"><span class="li-title">How do linear and logistic regression work?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-simple-linear-regression-find-the-best-fit-line/"><span class="li-title">How does simple linear regression find the best-fit line?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-logistic-regression-turn-a-linear-score-into-a-probability/"><span class="li-title">How does logistic regression turn a linear score into a probability?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-a-decision-tree-decide-where-to-split/"><span class="li-title">How does a decision tree decide where to split?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/how-does-k-nearest-neighbours-k-nn-make-predictions/"><span class="li-title">How does k-nearest neighbours (k-NN) make predictions?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/ml-algorithms/what-is-naive-bayes-and-why-does-it-work-well-for-text-classification/"><span class="li-title">What is Naive Bayes, and why does it work well for text classification?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>

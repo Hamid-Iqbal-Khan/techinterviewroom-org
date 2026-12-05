@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How do you build reliable multi-step agent workflows? | LLMs &amp; Generative AI interview guide</title>
+<meta name="description" content="Reliable agent workflows combine LLM decision-making with deterministic structure: explicit steps or state machines where possible, well-designed tools,…" />
+<link rel="canonical" href="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-build-reliable-multi-step-agent-workflows/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Interview Room" />
+<meta property="og:title" content="How do you build reliable multi-step agent workflows? | LLMs &amp; Generative AI interview guide" />
+<meta property="og:description" content="Reliable agent workflows combine LLM decision-making with deterministic structure: explicit steps or state machines where possible, well-designed tools,…" />
+<meta property="og:url" content="https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-build-reliable-multi-step-agent-workflows/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#4F46E5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3ETIR%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+<link rel="stylesheet" href="/assets/site.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do you build reliable multi-step agent workflows?","description":"Reliable agent workflows combine LLM decision-making with deterministic structure: explicit steps or state machines where possible, well-designed tools,…","proficiencyLevel":"Expert","about":"LLMs & Generative AI","inLanguage":"en","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Tech Interview Room","url":"https://techinterviewroom.org"},"mainEntityOfPage":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-build-reliable-multi-step-agent-workflows/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://techinterviewroom.org/"},{"@type":"ListItem","position":2,"name":"AI & Machine Learning","item":"https://techinterviewroom.org/ai-machine-learning/"},{"@type":"ListItem","position":3,"name":"LLMs & Generative AI","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/"},{"@type":"ListItem","position":4,"name":"How do you build reliable multi-step agent workflows?","item":"https://techinterviewroom.org/ai-machine-learning/llms-and-generative-ai/how-do-you-build-reliable-multi-step-agent-workflows/"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="logo">TIR</span><span>Tech Interview Room<small>Study guides</small></span></a>
+    <nav aria-label="Main">
+      <a href="/#paths">Learning paths</a>
+      <a href="/search/">Search</a>
+      <a href="https://techinterviewroom.com/" class="ext">Practice questions</a>
+      <a href="https://techinterviewroom.online/" class="btn-nav">Live interview ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/">LLMs &amp; Generative AI</a></li><li aria-current="page">How do you build reliable multi-step agent workflows?</li></ol></nav>
+  <header class="a-head">
+    <p class="kicker"><a href="/ai-machine-learning/llms-and-generative-ai/">LLMs &amp; Generative AI</a></p>
+    <h1>How do you build reliable multi-step agent workflows?</h1>
+    <p class="a-meta"><span class="lvl lvl-advanced">Advanced</span> · 2 min read · Lesson 42 of 45 in LLMs &amp; Generative AI</p>
+  </header>
+  <div class="prose">
+    <aside class="definition"><strong>Definition</strong><p>Reliable agent workflows combine LLM decision-making with deterministic structure: explicit steps or state machines where possible, well-designed tools, validation of every intermediate output, checkpoints and retries, human approval for risky actions, and comprehensive tracing and evaluation of whole trajectories.</p>
+</aside>
+    <h3 id="key-points">Key points</h3><ul>
+<li>Prefer workflows (fixed steps) over open-ended agents when the process is known.</li>
+<li>Validate tool inputs and outputs; use structured outputs.</li>
+<li>Checkpoint state so failures resume instead of restarting.</li>
+<li>Budgets: steps, tokens, time, money.</li>
+<li>Trace every step; evaluate end-to-end task success on realistic scenarios.</li>
+</ul>
+<h3 id="explanation">Explanation</h3><p>Errors compound across steps: 95% reliability per step becomes about 60% over ten steps. Constraining the agent&#39;s freedom, validating each step and adding recovery paths are what turn impressive demos into dependable systems.</p>
+
+    <h2 id="example">Example</h2><div class="code"><span class="code-lang">python</span><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">run_workflow</span>(<span class="hljs-params">steps, state, max_retries=<span class="hljs-number">2</span></span>):
+    <span class="hljs-keyword">for</span> name, fn, validate <span class="hljs-keyword">in</span> steps:
+        <span class="hljs-keyword">for</span> attempt <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(max_retries + <span class="hljs-number">1</span>):
+            output = fn(state)
+            ok, reason = validate(output)
+            <span class="hljs-keyword">if</span> ok:
+                state[name] = output
+                <span class="hljs-keyword">break</span>
+            state.setdefault(<span class="hljs-string">&quot;errors&quot;</span>, []).append(<span class="hljs-string">f&quot;<span class="hljs-subst">{name}</span> attempt <span class="hljs-subst">{attempt + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">{reason}</span>&quot;</span>)
+        <span class="hljs-keyword">else</span>:
+            <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;status&quot;</span>: <span class="hljs-string">&quot;needs_human&quot;</span>, <span class="hljs-string">&quot;state&quot;</span>: state}
+    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;status&quot;</span>: <span class="hljs-string">&quot;done&quot;</span>, <span class="hljs-string">&quot;state&quot;</span>: state}
+
+calls = {<span class="hljs-string">&quot;n&quot;</span>: <span class="hljs-number">0</span>}
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">flaky_extract</span>(<span class="hljs-params">state</span>):
+    calls[<span class="hljs-string">&quot;n&quot;</span>] += <span class="hljs-number">1</span>
+    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;skills&quot;</span>: []} <span class="hljs-keyword">if</span> calls[<span class="hljs-string">&quot;n&quot;</span>] == <span class="hljs-number">1</span> <span class="hljs-keyword">else</span> {<span class="hljs-string">&quot;skills&quot;</span>: [<span class="hljs-string">&quot;Java&quot;</span>, <span class="hljs-string">&quot;Kafka&quot;</span>]}
+
+steps = [(<span class="hljs-string">&quot;extract&quot;</span>, flaky_extract, <span class="hljs-keyword">lambda</span> o: (<span class="hljs-built_in">bool</span>(o[<span class="hljs-string">&quot;skills&quot;</span>]), <span class="hljs-string">&quot;no skills found&quot;</span>)),
+         (<span class="hljs-string">&quot;plan&quot;</span>, <span class="hljs-keyword">lambda</span> s: [<span class="hljs-string">f&quot;practise <span class="hljs-subst">{k}</span>&quot;</span> <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> s[<span class="hljs-string">&quot;extract&quot;</span>][<span class="hljs-string">&quot;skills&quot;</span>]], <span class="hljs-keyword">lambda</span> o: (<span class="hljs-built_in">len</span>(o) &gt; <span class="hljs-number">0</span>, <span class="hljs-string">&quot;empty plan&quot;</span>))]
+result = run_workflow(steps, {})
+<span class="hljs-built_in">print</span>(result[<span class="hljs-string">&quot;status&quot;</span>], result[<span class="hljs-string">&quot;state&quot;</span>][<span class="hljs-string">&quot;plan&quot;</span>], result[<span class="hljs-string">&quot;state&quot;</span>][<span class="hljs-string">&quot;errors&quot;</span>])
+<span class="hljs-keyword">assert</span> result[<span class="hljs-string">&quot;status&quot;</span>] == <span class="hljs-string">&quot;done&quot;</span> <span class="hljs-keyword">and</span> calls[<span class="hljs-string">&quot;n&quot;</span>] == <span class="hljs-number">2</span></code></pre></div>
+    <h2 id="follow-ups">Follow-up questions interviewers ask</h2><p class="muted">Try answering each one before you open it.</p><details class="fu"><summary>Why might ten 95%-reliable steps be a problem?</summary><div><p>Independent failures multiply: 0.95¹⁰ ≈ 0.60, so the whole workflow fails about 40% of the time without validation and recovery.</p>
+</div></details>
+  </div>
+  <aside class="cta">
+  <div><strong>Practise it out loud</strong><p>Recall answers with spaced repetition on the practice site, or run a mock round in the live interview room.</p></div>
+  <div class="cta-btns"><a class="btn" href="https://techinterviewroom.com/">Practice questions</a><a class="btn ghost" href="https://techinterviewroom.online/">Start a live interview ↗</a></div>
+</aside>
+  <nav class="pager" aria-label="Lessons">
+    <a class="prev" href="/ai-machine-learning/llms-and-generative-ai/how-do-you-serve-open-weight-llms-efficiently-at-scale/"><small>← Previous</small><span>How do you serve open-weight LLMs efficiently at scale?</span></a>
+    <a class="next" href="/ai-machine-learning/llms-and-generative-ai/how-do-you-evaluate-and-red-team-an-llm-application-before-launch/"><small>Next →</small><span>How do you evaluate and red-team an LLM application before launch?</span></a>
+  </nav>
+  <section class="related"><h2>More in LLMs &amp; Generative AI</h2><ul class="lessons"><li><a href="/ai-machine-learning/llms-and-generative-ai/how-do-large-language-models-work-tokens-pre-training-and-next-token-pre/"><span class="li-title">How do large language models work? Tokens, pre-training, and next-token prediction.</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-is-generative-ai-and-how-is-it-different-from-traditional-predictiv/"><span class="li-title">What is generative AI, and how is it different from traditional (predictive) AI?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-are-tokens-and-why-do-they-matter-for-cost-and-context-limits/"><span class="li-title">What are tokens, and why do they matter for cost and context limits?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-is-a-context-window-and-what-happens-when-you-exceed-it/"><span class="li-title">What is a context window, and what happens when you exceed it?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-is-prompt-engineering-and-what-are-the-basic-techniques/"><span class="li-title">What is prompt engineering, and what are the basic techniques?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li><li><a href="/ai-machine-learning/llms-and-generative-ai/what-are-zero-shot-few-shot-and-chain-of-thought-prompting/"><span class="li-title">What are zero-shot, few-shot and chain-of-thought prompting?</span><span class="li-meta"><span class="lvl lvl-beginner">Beginner</span> · 2 min read</span></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><strong>Tech Interview Room</strong><p>Free interview preparation from beginner to advanced: Java, Spring Boot, microservices, cloud, databases, system design, coding patterns, React, Vue, Angular, data analytics and AI/ML.</p></div>
+    <div><h3>Family</h3><a href="/">techinterviewroom.org · Study guides</a><a href="https://techinterviewroom.com/">techinterviewroom.com · Practice questions</a><a href="https://techinterviewroom.online/">techinterviewroom.online · Live interviews</a></div>
+    <div><h3>Paths</h3><a href="/java/">Java</a><a href="/spring-boot/">Spring &amp; Spring Boot</a><a href="/microservices/">Microservices</a><a href="/databases/">SQL &amp; Databases</a><a href="/cloud-devops/">Cloud &amp; DevOps</a><a href="/system-design/">System Design</a><a href="/coding-patterns/">Coding Patterns (DSA)</a></div>
+    <div><h3>&nbsp;</h3><a href="/javascript-typescript/">JavaScript &amp; TypeScript</a><a href="/web-fundamentals/">HTML, CSS &amp; Web Performance</a><a href="/react/">React</a><a href="/vue/">Vue.js</a><a href="/angular/">Angular</a><a href="/data-analytics/">Data Analytics</a><a href="/ai-machine-learning/">AI &amp; Machine Learning</a></div>
+  </div>
+  <p class="wrap copy">© 2026 Tech Interview Room</p>
+</footer>
+</body>
+</html>
